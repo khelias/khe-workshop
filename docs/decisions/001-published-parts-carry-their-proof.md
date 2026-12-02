@@ -1,6 +1,6 @@
 # ADR-001: Published parts carry their proof, in OpenSCAD, with generated data committed
 
-- **Status:** Accepted (2026-11-24); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence
+- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -38,9 +38,9 @@ the page, and licences that respect where each shape came from.
    since the slicer profile stays private; no check stands behind them.
 4. **Licences are per part.** The tools are MIT and our own models CC BY 4.0. The
    U6-LR holder is CC BY-NC 4.0 with credit, because its twist-lock was measured
-   from Printables model 789473 by Peter H, which is CC BY-NC. The star egg is
-   CC BY-NC 4.0 too, because its prints are sold, and NC keeps selling them the
-   household's.
+   from Printables model 789473 by Peter H, which is CC BY-NC. A model whose
+   prints are sold is CC BY-NC 4.0 too, so NC keeps selling them the household's:
+   the star egg and the relief egg.
 
 ## Alternatives considered
 

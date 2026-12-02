@@ -1,0 +1,317 @@
+{
+ "id": "relief-egg",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "egg",
+   "file": "relief-egg.stl",
+   "triangles": 27408,
+   "size_mm": [
+    41.345,
+    41.345,
+    50.995
+   ],
+   "volume_cm3": 33.1,
+   "nonmanifold_edges": 0,
+   "sha256": "de774e518a716d821dae7bee79fc876ce035753f153bb1d07ece5bc2e9110553"
+  },
+  {
+   "id": "base",
+   "file": "relief-egg-base.stl",
+   "triangles": 16444,
+   "size_mm": [
+    41.204,
+    41.204,
+    25.12
+   ],
+   "volume_cm3": 16.3,
+   "nonmanifold_edges": 0,
+   "sha256": "49b88c47ecd69fe6eb5e0c094900c25fc08a85c3ee880f86b507f3b7818d7613"
+  },
+  {
+   "id": "cap",
+   "file": "relief-egg-cap.stl",
+   "triangles": 15890,
+   "size_mm": [
+    41.345,
+    41.345,
+    30.675
+   ],
+   "volume_cm3": 16.4,
+   "nonmanifold_edges": 0,
+   "sha256": "3a3f449a892277c5423dfb638bf3715ea3650ca99fd8603e57aa48ee23d38a3b"
+  },
+  {
+   "id": "pieces-soma",
+   "file": "relief-egg-pieces-soma.stl",
+   "triangles": 1232,
+   "size_mm": [
+    81.88,
+    68.92,
+    14.2
+   ],
+   "volume_cm3": 9.4,
+   "nonmanifold_edges": 0,
+   "sha256": "b1f927c37c9b33630b7e7f9c5249c173682fed64a33d61b7a16bbb58c660ab0d"
+  },
+  {
+   "id": "pieces-hard",
+   "file": "relief-egg-pieces-hard.stl",
+   "triangles": 1220,
+   "size_mm": [
+    81.88,
+    48.76,
+    7.0
+   ],
+   "volume_cm3": 9.4,
+   "nonmanifold_edges": 0,
+   "sha256": "a9939454dbed47d5ceb58c5405f0610e49623815af7f79f0f50ffb91c33e8292"
+  },
+  {
+   "id": "test-base",
+   "file": "relief-egg-test-base.stl",
+   "triangles": 5442,
+   "size_mm": [
+    41.075,
+    41.075,
+    6.8
+   ],
+   "volume_cm3": 3.9,
+   "nonmanifold_edges": 0,
+   "sha256": "686ee60b2deb2f96157d81f2ce95a4bb8eba75ba957c7154ae4d1340a295e1b0"
+  },
+  {
+   "id": "test-cap",
+   "file": "relief-egg-test-cap.stl",
+   "triangles": 12048,
+   "size_mm": [
+    41.154,
+    41.154,
+    12.0
+   ],
+   "volume_cm3": 5.0,
+   "nonmanifold_edges": 0,
+   "sha256": "2013014411492ceaaa2ade1eeb8d2f4bd393c1b8ee747c219b94ed5ad89f00b4"
+  },
+  {
+   "id": "test-piece",
+   "file": "relief-egg-test-piece.stl",
+   "triangles": 202,
+   "size_mm": [
+    21.4,
+    14.2,
+    7.0
+   ],
+   "volume_cm3": 1.4,
+   "nonmanifold_edges": 0,
+   "sha256": "45843125ab6ec0923290fe6a62fbc5a74c4a9b1eb66d5d11547199ad52f31503"
+  }
+ ],
+ "probes": [
+  {
+   "id": "soma",
+   "label": {
+    "et": "Soma kuubik, 7 tükki",
+    "en": "Soma cube, 7 pieces"
+   },
+   "checks": [
+    {
+     "id": "closed",
+     "label": {
+      "et": "Kokkupandud kuubik mahub munasse ja kork läheb peale",
+      "en": "The packed cube fits and the cap goes on"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "raised",
+     "label": {
+      "et": "1,5 mm kõrgemale jäänud tükk ei lase korki peale",
+      "en": "A piece standing 1.5 mm high stops the cap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "thread",
+     "label": {
+      "et": "Keermel on vahet, kork ei hõõrdu alusesse",
+      "en": "The thread has play, the cap does not rub the base"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "side-gap",
+     "label": {
+      "et": "Kuubiku ja süvendi seina vahel on vähemalt 0,3 mm",
+      "en": "At least 0.3 mm between the cube and the pocket wall"
+     },
+     "passed": true,
+     "value": 0.35
+    },
+    {
+     "id": "corner-wall",
+     "label": {
+      "et": "Süvendi nurga ja keerme vahel on vähemalt 1,5 mm seina",
+      "en": "At least 1.5 mm of wall between the pocket corner and the thread"
+     },
+     "passed": true,
+     "value": 1.5
+    },
+    {
+     "id": "bore-wall",
+     "label": {
+      "et": "Korgi sein on keerme kohal vähemalt 1,5 mm paks",
+      "en": "The cap wall over the thread is at least 1.5 mm thick"
+     },
+     "passed": true,
+     "value": 1.64761
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "label": {
+    "et": "Raske kuubik, 6 tükki",
+    "en": "Hard cube, 6 pieces"
+   },
+   "checks": [
+    {
+     "id": "closed",
+     "label": {
+      "et": "Kokkupandud kuubik mahub munasse ja kork läheb peale",
+      "en": "The packed cube fits and the cap goes on"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "raised",
+     "label": {
+      "et": "1,5 mm kõrgemale jäänud tükk ei lase korki peale",
+      "en": "A piece standing 1.5 mm high stops the cap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "thread",
+     "label": {
+      "et": "Keermel on vahet, kork ei hõõrdu alusesse",
+      "en": "The thread has play, the cap does not rub the base"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "side-gap",
+     "label": {
+      "et": "Kuubiku ja süvendi seina vahel on vähemalt 0,3 mm",
+      "en": "At least 0.3 mm between the cube and the pocket wall"
+     },
+     "passed": true,
+     "value": 0.35
+    },
+    {
+     "id": "corner-wall",
+     "label": {
+      "et": "Süvendi nurga ja keerme vahel on vähemalt 1,5 mm seina",
+      "en": "At least 1.5 mm of wall between the pocket corner and the thread"
+     },
+     "passed": true,
+     "value": 1.5
+    },
+    {
+     "id": "bore-wall",
+     "label": {
+      "et": "Korgi sein on keerme kohal vähemalt 1,5 mm paks",
+      "en": "The cap wall over the thread is at least 1.5 mm thick"
+     },
+     "passed": true,
+     "value": 1.64761
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "piece-v",
+   "file": "assembly-piece-v.stl",
+   "triangles": 126,
+   "size_mm": [
+    14.2,
+    14.2,
+    7.0
+   ],
+   "sha256": "ab829c6ec565729f9ac6508444220b428c51d11312272fa542db56de1e40e84a"
+  },
+  {
+   "id": "piece-l",
+   "file": "assembly-piece-l.stl",
+   "triangles": 134,
+   "size_mm": [
+    7.0,
+    14.2,
+    21.4
+   ],
+   "sha256": "4aa641b9975ac0b1895bff23b83d5a59afa87085dcc1b6d4aa8d64dc70796323"
+  },
+  {
+   "id": "piece-t",
+   "file": "assembly-piece-t.stl",
+   "triangles": 136,
+   "size_mm": [
+    14.2,
+    7.0,
+    21.4
+   ],
+   "sha256": "73e52f72b44ff675639e7be0caead468bba04858b5e2b9626f0f185e0b4a3175"
+  },
+  {
+   "id": "piece-z",
+   "file": "assembly-piece-z.stl",
+   "triangles": 164,
+   "size_mm": [
+    21.4,
+    14.2,
+    7.0
+   ],
+   "sha256": "8506a77ed7c6b01c702bfe78929af09e6dcbc9b9795048c9234943502bbc4284"
+  },
+  {
+   "id": "piece-a",
+   "file": "assembly-piece-a.stl",
+   "triangles": 146,
+   "size_mm": [
+    14.2,
+    14.2,
+    14.2
+   ],
+   "sha256": "99c64b6bfafccb5a587863564bf07c52aa5dacc95c736ef4ff3d174a58b993b3"
+  },
+  {
+   "id": "piece-b",
+   "file": "assembly-piece-b.stl",
+   "triangles": 162,
+   "size_mm": [
+    14.2,
+    14.2,
+    14.2
+   ],
+   "sha256": "71c7cce0bcf0df90344ed8b3a2e178b65fd8f38b803d8ffd627197b8c63fabbf"
+  },
+  {
+   "id": "piece-p",
+   "file": "assembly-piece-p.stl",
+   "triangles": 164,
+   "size_mm": [
+    14.2,
+    14.2,
+    14.2
+   ],
+   "sha256": "b635e4dc551d2ac407714e7394a0ff7a141c8fb4079a1340176a1c2d6cb20edf"
+  }
+ ]
+}

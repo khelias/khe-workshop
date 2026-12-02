@@ -40,5 +40,5 @@ failure that names the part and 2 when OpenSCAD is missing.
 
 The tools are under the [MIT licence](LICENSE). Each model has its own licence,
 listed in [LICENSE-MODELS](LICENSE-MODELS). The U6-LR holder is non-commercial,
-because its twist-lock is measured from another maker's model, and so is the star
-egg, whose prints we sell.
+because its twist-lock is measured from another maker's model, and so are the star
+egg and the relief egg, whose prints we sell.
