@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -92,14 +92,20 @@ test('every page asks not to be indexed and links only files the build wrote', (
   }
 });
 
-test('the public build writes nothing of the private room', () => {
-  const published = mkdtempSync(join(tmpdir(), 'workshop-public-'));
+test('the public build is the same with and without the private room in the repo', () => {
+  const [published, without, bare] = ['public', 'bare-out', 'bare-repo'].map((name) => mkdtempSync(join(tmpdir(), `workshop-${name}-`)));
   try {
+    for (const folder of ['scripts', 'web', 'parts', 'fonts']) cpSync(join(root, folder), join(bare, folder), { recursive: true });
+    rmSync(join(bare, 'scripts', 'projects_site.py'));
+    rmSync(join(bare, 'web', 'private'), { recursive: true });
     execFileSync('python3', [join(root, 'scripts', 'site_build.py'), published], { stdio: 'pipe' });
-    const files = readdirSync(published, { recursive: true }).map(String);
-    assert.ok(!files.some((file) => /private|pictures|made-up/.test(file)));
+    execFileSync('python3', [join(bare, 'scripts', 'site_build.py'), without], { stdio: 'pipe' });
+    const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile()).map((entry) => relative(folder, join(entry.parentPath, entry.name))).sort();
+    assert.deepEqual(files(published), files(without));
+    for (const name of files(published)) assert.ok(readFileSync(join(published, name)).equals(readFileSync(join(without, name))), name);
     assert.doesNotMatch(readFileSync(join(published, 'index.html'), 'utf8'), /noindex|Loobutud|class="group"/);
   } finally {
-    rmSync(published, { recursive: true, force: true });
+    [published, without, bare].forEach((folder) => rmSync(folder, { recursive: true, force: true }));
   }
 });

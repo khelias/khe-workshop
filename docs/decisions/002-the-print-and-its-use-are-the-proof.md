@@ -23,7 +23,7 @@ printer really ran. That shows the print layer by layer, which a photo does not.
    plate, and the page plays them one after another as one print.
    The date is that of a job in the printer's history whose G-code was kept as
    proof, fetched while the printer's file was still unchanged since before the
-   job started (ADR-001 of the private khe-workshop-data), and the replay is made
+   job started (decision 001 of the private khe-workshop-data), and the replay is made
    from that G-code. Only a print of the part's public geometry counts: a private
    variant of it, such as one with another mark or other colours, is not its
    proof. Parts published before 2026-12-11 keep the date and replay they were
