@@ -1,0 +1,23 @@
+/* What only the private room has: its groups, pictures and the record under a project. Loaded after room.css. */
+.room__head--index { margin-block-end: 0; }
+.group { margin-block-end: 48px; }
+.group h2 { width: var(--column); margin-inline: auto; }
+.row__picture { object-fit: contain; border-radius: 8px; background: #ece6dc; }
+.room__picture { width: var(--column); margin: 0 auto; }
+.room__picture img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: #ece6dc; }
+.block--wide { grid-column: 1 / -1; }
+.slices, .decisions { margin: 0; padding-inline-start: 18px; }
+.slices li, .decisions li { margin-block-end: 12px; }
+.slice__note { color: var(--ink); }
+code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
+.prints__file { overflow-wrap: anywhere; font-size: 14px; }
+details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
+
+@media (max-width: 520px) {
+  /* A print is two lines, its date and numbers over its file name, so the table fits a phone. */
+  .table table, .table tbody { display: block; }
+  .table thead { display: none; }
+  .table tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--rule); }
+  .table tbody th, .table tbody td { padding: 0; border: 0; }
+  .table tbody td.prints__file { flex-basis: 100%; }
+}

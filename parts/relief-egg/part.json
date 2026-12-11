@@ -15,9 +15,7 @@
   "licence": "CC-BY-NC-4.0",
   "credit": null,
   "source": "relief-egg.scad",
-  "published": true,
-  "draft": true,
-  "stage_colour": "#c42d26",
+  "published": false,
   "exports": [
     {
       "id": "egg",

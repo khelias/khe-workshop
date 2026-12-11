@@ -1,0 +1,4 @@
+{"filament_mm": 10000, "file": "egg_first.gcode", "id": "000001", "project": "made-up-egg", "seconds": 5400, "start": 1767348000, "status": "completed"}
+{"filament_mm": 100, "file": "egg_failed.gcode", "id": "000002", "project": "made-up-egg", "seconds": 60, "start": 1767434400, "status": "cancelled"}
+{"id": "000003", "ignored": true, "start": 1767520800}
+{"filament_mm": 500, "file": ".vase.3mf/vase_plate_1.gcode", "id": "000004", "project": "made-up-vase", "proof": {"path": "projects/made-up-vase/proof/x.gcode.gz", "sha256": "0"}, "seconds": 600, "start": 1767607200, "status": "completed"}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -14,8 +14,12 @@ const PAGE_URL = /\b(?:src|href)="([^"]+)"/g;
 const STAGE_CONFIG = /<script type="application\/json" data-stage-config>(.*?)<\/script>/gs;
 
 const out = mkdtempSync(join(tmpdir(), 'workshop-site-'));
-after(() => rmSync(out, { recursive: true, force: true }));
-execFileSync('python3', [join(root, 'scripts', 'site_build.py'), out, '--base', BASE], { stdio: 'pipe' });
+// The build runs on a copy of the repo that adds a made-up draft part, since no real part needs to be one.
+const copy = mkdtempSync(join(tmpdir(), 'workshop-repo-'));
+after(() => [out, copy].forEach((folder) => rmSync(folder, { recursive: true, force: true })));
+for (const folder of ['scripts', 'web', 'parts', 'fonts']) cpSync(join(root, folder), join(copy, folder), { recursive: true });
+cpSync(join(root, 'web', 'test', 'fixtures', 'draft-part'), join(copy, 'parts', 'fixture-draft'), { recursive: true });
+execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--base', BASE], { stdio: 'pipe' });
 const files = readdirSync(out, { recursive: true }).map(String);
 
 function pathOf(url) {
@@ -194,37 +198,36 @@ test('the index shows one part on its stage, starting in print replay', () => {
 });
 
 test('a draft is labelled beside its title and on its index row, with no print view or print facts', () => {
-  const name = join('star-egg', 'index.html');
+  const name = join('fixture-draft', 'index.html');
   const page = readFileSync(join(out, name), 'utf8');
-  assert.match(page, /<h1>Kaheksakandi muna <span class="room__draft">Kavand, veel printimata<\/span><\/h1>/);
+  assert.match(page, /<h1>Näidiskarp <span class="room__draft">Kavand, veel printimata<\/span><\/h1>/);
   assert.match(readFileSync(join(out, 'en', name), 'utf8'), /<span class="room__draft">Draft, not printed yet<\/span>/);
   const config = stageConfig(name);
   assert.deepEqual(config.plates, []);
-  assert.deepEqual(config.stageItems.map((index) => config.assembly.items[index].colour),
-    ['#c42d26', '#f2efe8', '#f2efe8', '#c42d26', '#2f8f4e', '#f2b81f', '#2f8f4e', '#f2b81f', '#c42d26', '#f2efe8', '#f2b81f', '#2f8f4e', '#2f8f4e', '#2f8f4e'],
+  assert.deepEqual(config.stageItems.map((index) => config.assembly.items[index].colour), ['#c42d26', '#f2efe8'],
     'the model view draws both halves in their colours');
   assert.equal(config.colour, '#c42d26');
   assert.ok(!page.includes('data-view="print"'));
   assert.doesNotMatch(facts(name), /<dt>(?:Kihte|Printimise aeg|Materjal)<\/dt>/);
   assert.doesNotMatch(page, /Prinditud \d/, 'no print date');
   const index = readFileSync(join(out, 'index.html'), 'utf8');
-  const row = index.slice(index.indexOf('star-egg/'), index.indexOf('</li>', index.indexOf('star-egg/')));
+  const row = index.slice(index.indexOf('fixture-draft/'), index.indexOf('</li>', index.indexOf('fixture-draft/')));
   assert.match(row, /<span class="fact row__fact">Kavand, veel printimata<\/span>/);
-  for (const source of ['star-egg/star-egg.scad', 'soma-egg/soma-egg.scad']) {
+  for (const source of ['fixture-draft/fixture-draft.scad', 'fixture-draft/shapes.scad']) {
     assert.ok(page.includes(`href="https://github.com/khelias/khe-workshop/blob/main/parts/${source}"`), `the page links ${source}`);
   }
 });
 
 test('the plate view lays out the copies plate.py prints, for each batch plate', () => {
-  const { batch, assembly } = stageConfig(join('star-egg', 'index.html'));
-  assert.deepEqual(batch.map((plate) => plate.title), ['Alused', 'Korgid']);
+  const { batch, assembly } = stageConfig(join('fixture-draft', 'index.html'));
+  assert.deepEqual(batch.map((plate) => plate.title), ['Alused', 'Kaaned']);
   for (const [index, id] of ['bases', 'caps'].entries()) {
-    const layout = JSON.parse(execFileSync('python3', [join(root, 'scripts', 'plate.py'), 'star-egg', id, '--json'], { encoding: 'utf8' }));
+    const layout = JSON.parse(execFileSync('python3', [join(copy, 'scripts', 'plate.py'), 'fixture-draft', id, '--json'], { encoding: 'utf8' }));
     assert.deepEqual(batch[index].positions, layout.positions, id);
     assert.equal(layout.positions.length, 25, `${id} fills the bed with a 5 x 5 grid`);
     for (const item of batch[index].items) assert.ok(assembly.items[item], `${id} names assembly item ${item}`);
   }
-  const page = readFileSync(join(out, 'en', 'star-egg', 'index.html'), 'utf8');
+  const page = readFileSync(join(out, 'en', 'fixture-draft', 'index.html'), 'utf8');
   assert.match(page, /data-view="plate"[^>]*>Plate</);
-  assert.equal(stageConfig(join('en', 'star-egg', 'index.html')).text.slider.plate, 'Eggs on the plate');
+  assert.equal(stageConfig(join('en', 'fixture-draft', 'index.html')).text.slider.plate, 'Eggs on the plate');
 });

@@ -1,0 +1,10 @@
+{
+  "title": { "et": "Näidisloom", "en": "Fixture animal" },
+  "kind": "download",
+  "public_part": null,
+  "state": "dropped",
+  "files": ["animal_*"],
+  "source": "https://example.com/model",
+  "licence": "Example licence",
+  "picture": "preview.png"
+}

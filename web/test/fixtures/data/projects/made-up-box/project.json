@@ -1,0 +1,7 @@
+{
+  "title": { "et": "Näidiskast", "en": "Fixture crate" },
+  "kind": "own",
+  "public_part": null,
+  "state": "draft",
+  "files": ["crate_*"]
+}

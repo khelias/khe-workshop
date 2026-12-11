@@ -1,0 +1,7 @@
+{
+  "title": { "et": "Näidisvaas", "en": "Fixture vase" },
+  "kind": "own",
+  "public_part": "fixture-draft",
+  "state": "printed",
+  "files": ["vase_*"]
+}

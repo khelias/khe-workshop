@@ -1,0 +1,8 @@
+{
+  "title": { "et": "Näidismuna", "en": "Fixture egg" },
+  "kind": "own",
+  "public_part": "soma-egg",
+  "state": "waiting",
+  "files": ["egg_*"],
+  "waiting": [{ "file": "egg_second.gcode.3mf", "note": { "et": "Teine muna", "en": "A second egg" }, "time": "1 h 16 min", "grams": 30.7, "at": "elsewhere" }]
+}

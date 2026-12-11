@@ -1,0 +1,47 @@
+{
+ "id": "fixture-draft",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "box",
+   "file": "fixture-draft.stl",
+   "triangles": 32,
+   "size_mm": [
+    40.0,
+    40.0,
+    14.0
+   ],
+   "volume_cm3": 12.0,
+   "nonmanifold_edges": 0,
+   "sha256": "62c80ca97ea85fdf49eb19223c7f552a85c32d32a53851bb415b0de7fd2ec17d"
+  },
+  {
+   "id": "base",
+   "file": "fixture-draft-base.stl",
+   "triangles": 28,
+   "size_mm": [
+    40.0,
+    40.0,
+    10.0
+   ],
+   "volume_cm3": 5.6,
+   "nonmanifold_edges": 0,
+   "sha256": "fb1b2aad53084ee050adf65fd6a4ebeaf5e13b902f47ab4426b805cda8beaca5"
+  },
+  {
+   "id": "cap",
+   "file": "fixture-draft-cap.stl",
+   "triangles": 12,
+   "size_mm": [
+    40.0,
+    40.0,
+    4.0
+   ],
+   "volume_cm3": 6.4,
+   "nonmanifold_edges": 0,
+   "sha256": "7d35832904c94bf04d227e7153b9d825fc353c0d643510802184ec9dac0b433c"
+  }
+ ],
+ "probes": [],
+ "assembly": []
+}

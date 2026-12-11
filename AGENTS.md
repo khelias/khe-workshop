@@ -35,6 +35,12 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   link of its own, since the site header switches language. Marker comments
   (`khe:head`, `khe:header`, `khe:footer`, `khe:consent`) are where khe-sites adds
   the family shell.
+- `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
+  private room instead: every project there grouped by state, each with its model
+  (its public part, else its own STL) or picture, its waiting slices, its prints from
+  the printer's record and its latest decisions (`projects_site.py`, styles in
+  `web/private/`). An unpublished part is rendered with OpenSCAD. The public build
+  never reads that repo.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -46,8 +52,9 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   enters the room or a public build, and an external part never becomes a part of
   the repo, so ADR-001 does not apply to it.
 - `node --test web/test/*.test.mjs` - the decoder, the slider, the loaders, the parts
-  view's paths, the camera fit, the pinch zoom, a `--base` build of the published parts and a
-  preview of an external part.
+  view's paths, the camera fit, the pinch zoom, a `--base` build of the published parts
+  (plus a made-up draft part in `web/test/fixtures/draft-part/`), the private room of
+  made-up projects in `web/test/fixtures/data/` and a preview of an external part.
 - `npm run -s lint` - the family design check, against an empty baseline.
 - `parts/<id>/data/prep.py` - prepares a part's data from open sources, by hand, with
   the pinned `uv run` command in its docstring; never part of the check or CI
@@ -71,6 +78,7 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only; a p
   Familjen Grotesk SemiBold under its `OFL.txt`, from
   `github.com/Familjen-Sthlm/Familjen-Grotesk` at `de7dfe09`, SHA-256 `f24fba62882e8f0d19b53b5fd554ac1b01b14ede25a2a8a95de64fe56a156d8e`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
+- `web/private/` - the private room's extra styles, copied only into that build
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` has its
   import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews
@@ -78,12 +86,13 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only; a p
 ## Family data stays out
 
 Everything here is public for good. The family's stamp text, slicer projects,
-G-code and printed files stay in the private working layer. The check searches
-every file for the private terms when that list is beside the checkout, and it
-says so when the list is missing. Before any push, search the history too:
+G-code and printed files stay in the private working layer, the
+`khe-workshop-data` repo. The check searches every file for the private terms
+when that repo is beside the checkout (`../khe-workshop-data/public-terms.txt`),
+and it says so when the list is missing. Before any push, search the history too:
 
 ```bash
-git log -p --all | grep -i -c -f ../khe-meta/house/parts/public-terms.txt
+git log -p --all | grep -i -c -f ../khe-workshop-data/public-terms.txt
 ```
 
 It must print 0. A failure message never repeats a term.
@@ -139,7 +148,8 @@ once sliced, `sliced: {seconds, changes}`, copied by hand from the sliced file
 at the pitch with as many copies as fit on the bed with their brims, which the check
 keeps inside the bed and apart, and which the room and `plate.py` both use.
 
-A part not printed yet may be published as a draft
+Drafts are private: the private room shows them. A part not printed yet is
+published as a draft only on the operator's word
 ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 3):
 `"draft": true` beside `published: true`, no `proof` or replay, and a `stage_colour`
 for its model. Its page has no Print view and carries the draft label; it leaves

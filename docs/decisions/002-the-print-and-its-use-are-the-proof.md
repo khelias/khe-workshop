@@ -1,6 +1,6 @@
 # ADR-002: The real print and its use are the proof, a photo is optional
 
-- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg
+- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
@@ -21,11 +21,20 @@ printer really ran. That shows the print layer by layer, which a photo does not.
    in Estonian and English on where and how the part is used. The page shows both
    under the part's story. A part printed on several plates has a replay of each
    plate, and the page plays them one after another as one print.
+   The date is that of a job in the printer's history whose G-code was kept as
+   proof, fetched while the printer's file was still unchanged since before the
+   job started (ADR-001 of the private khe-workshop-data), and the replay is made
+   from that G-code. Only a print of the part's public geometry counts: a private
+   variant of it, such as one with another mark or other colours, is not its
+   proof. Parts published before 2026-12-11 keep the date and replay they were
+   published with.
 2. **A photo is optional.** When `proof.photo` is set, the file must exist in
    `published/` and the page shows it; without one, the page is complete.
-3. **A part may be published as a draft before it is printed.** `"draft": true`
-   beside `published: true` publishes it without `proof` or a replay, so the
-   family can see it in the room before spending a print on it. Its page has the
+3. **A part may be published as a draft before it is printed, only on the
+   operator's word.** Drafts are otherwise private: every project, printed or not,
+   is in the private room built from khe-workshop-data. `"draft": true`
+   beside `published: true` publishes a part without `proof` or a replay, so the
+   family can see it in the public room before spending a print on it. Its page has the
    model, cut, parts and plate views but no print view, and shows "Draft, not
    printed yet" beside its title and on its index row. It leaves draft when its
    proof and replay are added and `draft` is removed; the check refuses a draft
@@ -40,5 +49,5 @@ printer really ran. That shows the print layer by layer, which a photo does not.
 ## Consequences
 
 - A part can go live as soon as it has been printed, used and replayed, or
-  earlier as a labelled draft.
+  earlier as a labelled draft the operator asked for.
 - The claim that a part is in use rests on the recorded sentence, not a picture.

@@ -402,6 +402,11 @@ def replay_path(part: dict, plate: dict) -> Path:
     return REPLAYS / f"{name}.bin.gz"
 
 
+def has_local_replays(part: dict) -> bool:
+    """Whether this machine has made the replay of every plate; true for a part with no plates."""
+    return all(replay_path(part, plate).exists() for plate in plates(part))
+
+
 def published_replay(part: dict, plate: dict) -> Path:
     name = f"replay-{plate['id']}" if plate["id"] else "replay"
     return part["_dir"] / "published" / f"{name}.bin.gz"

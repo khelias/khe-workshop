@@ -14,8 +14,7 @@ print layer by layer.
 Each part is a parametric OpenSCAD file with a check that proves it: the mesh
 is closed, it fits the printer, and where a part has to fit something else, the
 fit is tested in the model. A part is published once it has been printed and
-used, with its real print recorded; a part not printed yet may show in the room
-as a labelled draft. khe-sites builds the room into khe.ee from a checkout of
+used, with its real print recorded; drafts stay in our private copy of the room. khe-sites builds the room into khe.ee from a checkout of
 this repo
 ([estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)).
 

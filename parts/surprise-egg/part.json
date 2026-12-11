@@ -12,15 +12,13 @@
   "licence": "CC-BY-4.0",
   "credit": null,
   "source": "surprise-egg.scad",
-  "published": true,
-  "draft": true,
+  "published": false,
   "exports": [
     { "id": "egg", "file": "surprise-egg.stl", "defines": { "mode": "egg", "steps": 48, "flute_nt": 200, "flute_nz": 90 }, "title": { "et": "Muna koos korgiga", "en": "Egg with its cap" } },
     { "id": "base", "file": "surprise-egg-base.stl", "defines": { "mode": "base", "steps": 48, "flute_nt": 200, "flute_nz": 90 }, "title": { "et": "Alus", "en": "Base" } },
     { "id": "cap", "file": "surprise-egg-cap.stl", "defines": { "mode": "cap", "steps": 48, "flute_nt": 200, "flute_nz": 90 }, "title": { "et": "Kork", "en": "Cap" } }
   ],
   "stage_export": "egg",
-  "stage_colour": "#e23a2e",
   "stage_items": ["base", "cap"],
   "allowed_nonmanifold_edges": 0,
   "assembly": {

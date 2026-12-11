@@ -214,7 +214,11 @@ def repo_files() -> list[Path]:
 
 def terms_path() -> Path:
     override = os.environ.get("KHE_PUBLIC_TERMS")
-    return Path(override) if override else ws.ROOT.parent / "khe-meta" / "house" / "parts" / "public-terms.txt"
+    if override:
+        return Path(override)
+    path = ws.ROOT.parent / "khe-workshop-data" / "public-terms.txt"
+    # A machine without khe-workshop-data yet may still have the list at its old place.
+    return path if path.exists() else ws.ROOT.parent / "khe-meta" / "house" / "parts" / "public-terms.txt"
 
 
 def readable(file: Path) -> bytes:
@@ -233,6 +237,7 @@ def scan_repo(known: set[str]) -> dict[str, list[str]]:
     terms = []
     if path.exists():
         terms = [line.strip().casefold() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        print(f"private terms: searching for {len(terms)} spellings listed in {path.parent.name}/{path.name}")
     else:
         print("note: the private terms file is not beside this checkout, so the terms search did not run")
     found: dict[str, list[str]] = {}

@@ -3,7 +3,8 @@
 
 Without --preview only published parts are built, each verified first, and the build fails when
 there are none. With --base the pages and modules use root-relative URLs under that path, and
-data URLs carry a content version, for a site that caches by URL.
+data URLs carry a content version, for a site that caches by URL. With --projects it writes the
+private room instead, from a khe-workshop-data checkout (projects_site.py).
 """
 from __future__ import annotations
 
@@ -156,6 +157,21 @@ def outline(path: Path) -> str:
             f'<path d="{"".join(parts)}"/></svg>')
 
 
+def row_html(href: str, drawing: str, title: str, summary: str, fact: str) -> str:
+    """A row of an index; without a drawing it has no picture column rather than an empty one."""
+    link_class = "row__link" if drawing else "row__link row__link--bare"
+    return f"""<li class="row">
+<a class="{link_class}" href="{href}">
+{drawing}
+<span class="row__text">
+<span class="row__title">{esc(title)}</span>
+<span class="row__summary">{esc(summary)}</span>
+</span>
+<span class="fact row__fact">{esc(fact)}</span>
+</a>
+</li>"""
+
+
 def date_text(value: str, lang: str) -> str:
     day = datetime.date.fromisoformat(value)
     return f"{day.day}.{day.month}.{day.year}" if lang == "et" else f"{day.day} {MONTHS[day.month - 1]} {day.year}"
@@ -184,6 +200,8 @@ class Site:
     # A page that is only its stage zooms with a plain wheel and comes close; the room's wheel scrolls past it
     # and shows how to zoom.
     close_up = False
+    # The folders of web/ copied into the build's assets.
+    asset_folders = ("src", "vendor")
 
     def __init__(self, out: Path, preview: bool, base: str | None = None) -> None:
         self.out = out
@@ -193,7 +211,7 @@ class Site:
             if not (preview or part.get("published")):
                 continue
             has_replay = "replay" in part or "plates" in part
-            if not part.get("published") and not (has_replay and all(ws.replay_path(part, plate).exists() for plate in ws.plates(part))):
+            if not part.get("published") and not (has_replay and ws.has_local_replays(part)):
                 print(f"note: {part['id']} is left out, it has no replay data yet")
                 continue
             self.parts.append(part)
@@ -262,6 +280,10 @@ class Site:
             else:
                 ws.render_or_exit(part, folder / name, item["defines"], f"assembly {item['id']}")
 
+    def head_extra(self, depth: int) -> str:
+        """Lines a subclass adds at the end of <head>."""
+        return ""
+
     def page(self, lang: str, depth: int, title: str, description: str, paths: dict[str, str], body: str) -> str:
         """`paths` holds the page's path below the room's root in each language."""
         t = TEXT[lang]
@@ -280,7 +302,7 @@ class Site:
 <!-- khe:head -->
 <link rel="stylesheet" href="{self.link(depth, 'assets/src/room.css')}">
 <script type="module" src="{self.link(depth, 'assets/src/main.js')}"></script>
-</head>
+{self.head_extra(depth)}</head>
 <body>
 <!-- khe:header -->
 <main class="room">
@@ -309,19 +331,9 @@ class Site:
                 layer_unit = t["layers_one"] if meta["total_layers"] == 1 else t["layers_many"]
                 facts = f"{meta['total_layers']} {layer_unit}, {duration(meta['print_seconds'])}"
             shown_plate = ws.stage_plate(part) or (metas[0][0] if metas else None)
-            # A draft has no print to draw, so its row has no picture column rather than an empty one.
+            # A draft has no print to draw.
             drawing = outline(self.replay_file(part, shown_plate)) if shown_plate else ""
-            link_class = "row__link" if shown_plate else "row__link row__link--bare"
-            rows.append(f"""<li class="row">
-<a class="{link_class}" href="{href}">
-{drawing}
-<span class="row__text">
-<span class="row__title">{esc(part['title'][lang])}</span>
-<span class="row__summary">{esc(part['summary'][lang])}</span>
-</span>
-<span class="fact row__fact">{esc(facts)}</span>
-</a>
-</li>""")
+            rows.append(row_html(href, drawing, part["title"][lang], part["summary"][lang], facts))
         # The hero replays a print, so it shows the first part that has one.
         shown = next((part for part in self.parts if ws.plates(part)), None)
         if shown is None:
@@ -585,21 +597,30 @@ class Site:
     def build(self) -> None:
         assets = self.out / "assets"
         shutil.rmtree(assets, ignore_errors=True)
-        shutil.copytree(ws.ROOT / "web" / "src", assets / "src")
-        shutil.copytree(ws.ROOT / "web" / "vendor", assets / "vendor")
+        for name in self.asset_folders:
+            shutil.copytree(ws.ROOT / "web" / name, assets / name)
         if self.base:
             for module in sorted(assets.rglob("*.js")):
                 self.root_imports(module)
-        for part in self.parts:
-            self.copy_data(part)
+        self.copy_files()
         for lang in LANGS:
             base = self.out if lang == "et" else self.out / "en"
             base.mkdir(parents=True, exist_ok=True)
             (base / "index.html").write_text(self.index(lang), encoding="utf-8")
-            for part in self.parts:
-                folder = base / part["id"]
+            for name, page in self.pages(lang):
+                folder = base / name
                 folder.mkdir(exist_ok=True)
-                (folder / "index.html").write_text(self.part_page(part, lang), encoding="utf-8")
+                (folder / "index.html").write_text(page, encoding="utf-8")
+
+    def copy_files(self) -> None:
+        """What the pages link besides the assets."""
+        for part in self.parts:
+            self.copy_data(part)
+
+    def pages(self, lang: str):
+        """Each page below the index, as its folder's name and its HTML."""
+        for part in self.parts:
+            yield part["id"], self.part_page(part, lang)
 
 
 def main() -> int:
@@ -607,11 +628,18 @@ def main() -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("--preview", action="store_true", help="include parts that are not published")
     parser.add_argument("--base", help="the root-relative path the room is served at, such as /workshop/")
+    parser.add_argument("--projects", type=Path, help="write the private room from this khe-workshop-data checkout")
     args = parser.parse_args()
     if args.base is not None and not re.fullmatch(r"/(?:[\w-]+/)*", args.base):
         parser.error("--base is a root-relative path that starts and ends with /")
-    if args.preview and not ws.require_openscad():
+    if (args.preview or args.projects) and not ws.require_openscad():
         return 2
+    if args.projects:
+        import projects_site
+        private = projects_site.ProjectsSite(args.out, args.projects, args.base)
+        private.build()
+        print(f"built {len(private.projects)} project(s) into {args.out}")
+        return 0
     site = Site(args.out, args.preview, args.base)
     if not site.parts:
         print("FAIL: no part is published, so there is nothing to build", file=sys.stderr)

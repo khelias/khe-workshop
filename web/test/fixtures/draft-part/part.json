@@ -1,0 +1,32 @@
+{
+  "id": "fixture-draft",
+  "title": { "et": "Näidiskarp", "en": "Fixture box" },
+  "summary": { "et": "Testide väljamõeldud karp.", "en": "A made-up box for the tests." },
+  "story": { "et": "Seda karpi pole olemas.", "en": "This box does not exist." },
+  "licence": "CC-BY-4.0",
+  "credit": null,
+  "source": "fixture-draft.scad",
+  "published": true,
+  "draft": true,
+  "stage_colour": "#c42d26",
+  "exports": [
+    { "id": "box", "file": "fixture-draft.stl", "defines": { "mode": "box" }, "title": { "et": "Karp", "en": "Box" } },
+    { "id": "base", "file": "fixture-draft-base.stl", "defines": { "mode": "base" }, "title": { "et": "Alus", "en": "Base" } },
+    { "id": "cap", "file": "fixture-draft-cap.stl", "defines": { "mode": "cap" }, "title": { "et": "Kaas", "en": "Lid" } }
+  ],
+  "stage_export": "box",
+  "stage_items": ["base", "cap"],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": { "et": "Osad", "en": "Parts" },
+    "start": 0.3,
+    "items": [
+      { "id": "base", "export": "base", "colour": "#c42d26" },
+      { "id": "cap", "export": "cap", "colour": "#f2efe8", "path": [[0, 0, 0, 0], [1, 0, 0, 30]] }
+    ]
+  },
+  "batch": [
+    { "id": "bases", "title": { "et": "Alused", "en": "Bases" }, "items": ["base"], "pitch": 51 },
+    { "id": "caps", "title": { "et": "Kaaned", "en": "Lids" }, "items": ["cap"], "pitch": 51 }
+  ]
+}
