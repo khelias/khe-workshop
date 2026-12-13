@@ -595,6 +595,8 @@ def published_problems(part: dict) -> list[str]:
             problems.append(f"{name} cannot be read: {broken}")
             continue
         first, last = replay_format.layer_span(plate)
+        if (first > 1 or last < meta.get("total_layers", last)) and not _bilingual(plate.get("note")):
+            problems.append(f"{name} leaves layers out, so its note says which and why, in et and en")
         if starts != first or layers != last - first + 1:
             problems.append(f"{name} runs from layer {starts} over {layers} layers, it must run from {first} to {last}")
     return problems

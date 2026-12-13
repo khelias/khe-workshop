@@ -114,11 +114,12 @@ regions do not overlap and fill the object exactly.
 
 A replay covers `replay.first_layer` (default 1) to `last_layer`, so layers that
 held family text are left out at either end; `before_label` and `after_label` name
-what the room shows in their place. `stage_inlay` names an export the stage draws
-inside the stage mesh in the colour printed below the replay. `replay.tolerance`
-(1/100 mm, default 2) merges more for a replay over its budget, and an export's
-`defines` may lower `$fn` or a mesh resolution for a part over its 10 MB budget
-([ADR-001](docs/decisions/001-published-parts-carry-their-proof.md)).
+what the room shows in their place, on the stage plate only. A replay that leaves
+layers out needs a `note` saying which and why (ADR-002). `stage_inlay` names an
+export the stage draws inside the stage mesh in the colour printed below the replay.
+`replay.tolerance` (1/100 mm, default 2) merges more for a replay over its budget, and
+an export's `defines` may lower `$fn` or a mesh resolution for a part over its 10 MB
+budget ([ADR-001](docs/decisions/001-published-parts-carry-their-proof.md)).
 
 A part printed on several plates lists `plates` instead of `replay`, in print order:
 each an `id`, a `title` in et and en, the replay settings above and an optional

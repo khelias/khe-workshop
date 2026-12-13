@@ -5,17 +5,24 @@
     "en": "Relief egg"
   },
   "summary": {
-    "et": "Kaheksakandi muna ühes värvis, reljeefse mustri ja suuremate tükkidega. Sees on Soma kuubik või raskem kuubik kuuest tükist.",
-    "en": "The star egg in one colour, with a raised pattern and bigger pieces. Inside is a Soma cube or a harder cube of six pieces."
+    "et": "Väike Soma muna reljeefse kirivöömustriga. Sees on Soma kuubik või raskem kuubik kuuest tükist.",
+    "en": "A small Soma egg with a raised belt pattern. Inside is a Soma cube or a harder cube of six pieces."
   },
   "story": {
-    "et": "Muna on sama suur kui kaheksakandi muna, aga tükid on suuremad ja neid on kaks komplekti. Muster tõuseb kestast välja, nii et muna prinditakse ühest rullist.",
-    "en": "The egg is the size of the star egg, but the pieces are bigger and come in two sets. The pattern stands out of the shell, so the egg prints from one spool."
+    "et": "Kaheksakand on Eesti kinnaste ja kirivööde täht. Siin tõuseb see muna kestast välja, nii et kest prinditakse ühe värviga. Teist värvi on ainult põhjal olev märk. Muna on Soma munast väiksem, aga kork läheb samamoodi kinni ainult siis, kui tükid on sees kuubikuks kokku pandud.",
+    "en": "The kaheksakand is the eight-pointed star of Estonian mittens and woven belts. Here it stands out of the shell, so the shell prints in one colour. Only the mark on the bottom is in others. The egg is smaller than the Soma egg, but its cap too closes only when the pieces inside are packed into a cube."
   },
   "licence": "CC-BY-NC-4.0",
   "credit": null,
   "source": "relief-egg.scad",
-  "published": false,
+  "published": true,
+  "proof": {
+    "printed": "2026-12-07",
+    "use": {
+      "et": "Teeme neid kingituseks: 16 muna, igas oma kuubik.",
+      "en": "We make them as gifts: 16 eggs, each with its own cube."
+    }
+  },
   "exports": [
     {
       "id": "egg",
@@ -37,9 +44,62 @@
         "steps": 32
       },
       "title": {
-        "et": "Alus",
-        "en": "Base"
-      }
+        "et": "Alus, kest",
+        "en": "Base, shell"
+      },
+      "object": "base-object"
+    },
+    {
+      "id": "base-ground",
+      "file": "relief-egg-base-ground.stl",
+      "defines": {
+        "mode": "base_ground",
+        "steps": 32
+      },
+      "title": {
+        "et": "Alus, must põhi",
+        "en": "Base, black bottom"
+      },
+      "object": "base-object"
+    },
+    {
+      "id": "base-mark",
+      "file": "relief-egg-base-mark.stl",
+      "defines": {
+        "mode": "base_mark",
+        "steps": 32
+      },
+      "title": {
+        "et": "Alus, valge märk",
+        "en": "Base, white mark"
+      },
+      "object": "base-object"
+    },
+    {
+      "id": "base-mark-accent",
+      "file": "relief-egg-base-mark-accent.stl",
+      "defines": {
+        "mode": "base_mark_accent",
+        "steps": 32
+      },
+      "title": {
+        "et": "Alus, märgi punane .ee",
+        "en": "Base, the mark's red .ee"
+      },
+      "object": "base-object"
+    },
+    {
+      "id": "base-object",
+      "file": "relief-egg-base-object.stl",
+      "defines": {
+        "mode": "base_object",
+        "steps": 32
+      },
+      "title": {
+        "et": "Alus tervikuna",
+        "en": "The whole base"
+      },
+      "check_only": true
     },
     {
       "id": "cap",
@@ -73,8 +133,8 @@
         "puzzle": "diabolical"
       },
       "title": {
-        "et": "Rasked tükid",
-        "en": "Hard pieces"
+        "et": "Rasked tükid, veel printimata",
+        "en": "Hard pieces, not printed yet"
       }
     },
     {
@@ -115,6 +175,13 @@
     }
   ],
   "stage_export": "egg",
+  "stage_items": [
+    "base",
+    "base-ground",
+    "base-mark",
+    "base-mark-accent",
+    "cap"
+  ],
   "allowed_nonmanifold_edges": 0,
   "assembly": {
     "label": {
@@ -126,12 +193,27 @@
       {
         "id": "base",
         "export": "base",
-        "colour": "#c42d26"
+        "colour": "#2f7fd0"
+      },
+      {
+        "id": "base-ground",
+        "export": "base-ground",
+        "colour": "#1c1c1e"
+      },
+      {
+        "id": "base-mark",
+        "export": "base-mark",
+        "colour": "#f2efe8"
+      },
+      {
+        "id": "base-mark-accent",
+        "export": "base-mark-accent",
+        "colour": "#e23a2e"
       },
       {
         "id": "cap",
         "export": "cap",
-        "colour": "#c42d26",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -159,7 +241,7 @@
           "mode": "solved_piece",
           "piece": 0
         },
-        "colour": "#c42d26",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -193,7 +275,7 @@
           "mode": "solved_piece",
           "piece": 1
         },
-        "colour": "#f2efe8",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -227,7 +309,7 @@
           "mode": "solved_piece",
           "piece": 2
         },
-        "colour": "#c42d26",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -261,7 +343,7 @@
           "mode": "solved_piece",
           "piece": 3
         },
-        "colour": "#f2efe8",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -295,7 +377,7 @@
           "mode": "solved_piece",
           "piece": 4
         },
-        "colour": "#c42d26",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -329,7 +411,7 @@
           "mode": "solved_piece",
           "piece": 5
         },
-        "colour": "#f2efe8",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -363,7 +445,7 @@
           "mode": "solved_piece",
           "piece": 6
         },
-        "colour": "#c42d26",
+        "colour": "#2f7fd0",
         "path": [
           [
             0,
@@ -393,6 +475,33 @@
       }
     ]
   },
+  "plates": [
+    {
+      "id": "egg",
+      "title": {
+        "et": "Alus ja kork",
+        "en": "Base and cap"
+      },
+      "colour": "#2f7fd0",
+      "first_layer": 3,
+      "last_layer": 153,
+      "rotate_deg": 0,
+      "note": {
+        "et": "Siin on päris prinditöö alates 3. kihist. Kahes alumises kihis oli kingituse oma märk, seepärast jäid need kihid välja.",
+        "en": "The replay is the real print from layer 3. The first two layers held the gift's own mark, so they are left out."
+      }
+    },
+    {
+      "id": "pieces",
+      "title": {
+        "et": "Seitse tükki",
+        "en": "Seven pieces"
+      },
+      "colour": "#2f7fd0",
+      "last_layer": 71,
+      "rotate_deg": 0
+    }
+  ],
   "probes": {
     "variant_heading": {
       "et": "Tükid",
@@ -501,6 +610,45 @@
         "expect": "value",
         "log_key": "bore_wall",
         "min": 1.5
+      },
+      {
+        "id": "overlap",
+        "label": {
+          "et": "Värvilised osad ei kattu",
+          "en": "No two colour parts overlap"
+        },
+        "defines": {
+          "mode": "overlap",
+          "steps": 32
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "union-minus-parts",
+        "label": {
+          "et": "Värvilised osad täidavad aluse tervenisti",
+          "en": "The colour parts fill the base completely"
+        },
+        "defines": {
+          "mode": "union_minus_parts",
+          "steps": 32
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "parts-minus-union",
+        "label": {
+          "et": "Ükski värviline osa ei ulatu alusest välja",
+          "en": "No colour part reaches outside the base"
+        },
+        "defines": {
+          "mode": "parts_minus_union",
+          "steps": 32
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
       }
     ]
   }

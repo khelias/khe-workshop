@@ -1,8 +1,8 @@
-// Relief egg: the star egg's 40.6 x 51 mm egg in one filament, with a raised belt of
-// kaheksakands and zigzag ribs instead of inlays. The seam sits 6 mm higher, near the
-// widest belly, and the solved cube stands 5 mm above the spigot into the cap, so the
-// cube is 21.6 mm against the star egg's 18. Inside is the Soma cube or, as `puzzle`
-// "diabolical", the six flat pieces of the Diabolical cube.
+// Relief egg: the star egg's 40.6 x 51 mm egg with a raised belt of kaheksakands and zigzag
+// ribs instead of inlays, so only the mark on the bottom changes colour. The seam sits
+// 6 mm higher, near the widest belly, and the solved cube stands 5 mm above the spigot
+// into the cap, so the cube is 21.6 mm against the star egg's 18. Inside is the Soma cube
+// or, as `puzzle` "diabolical", the six flat pieces of the Diabolical cube.
 
 // Set before the include: the Soma egg's pocket_floor and ceil_z, reassigned below, are
 // evaluated where the Soma egg first assigns them.
@@ -41,7 +41,7 @@ ceil_z = spigot_h + protrude + ceil_gap;
 
 /* Relief */
 relief_h = 0.48;
-mark_depth = 0.4;  // two layers
+mark_depth = 0.4;  // two layers, flush: letters this small close up when sunk into the bed face
 F = "Familjen Grotesk:style=SemiBold";
 grow = 0.05;       // thickens small strokes so none is under 0.5 mm
 
@@ -197,16 +197,34 @@ module glyphs(s, size) offset(delta = grow) text(s, size = size, font = F);
 
 function advance(s, size) = textmetrics(s, size = size, font = F).advance[0];
 
-// A kaheksakand over KHE.ee, drawn as it reads from below.
-module mark2d() {
+// A kaheksakand over KHE.ee, drawn as it reads from below; part 0 is white, part 1 the accent.
+module mark2d(part) {
     size = 3.7;
     x_ee = advance("KHE", size) + 0.04 * size;
     w = x_ee + advance(".ee", 0.75 * size);
-    translate([0, 3.2]) rotate(22.5) kaheksakand2d(2.15, 0.2);
+    if (part == 0) translate([0, 3.2]) rotate(22.5) kaheksakand2d(2.15, 0.2);
     translate([-w / 2, -4.3]) {
-        glyphs("KHE", size);
-        translate([x_ee, 0]) glyphs(".ee", 0.75 * size);
+        if (part == 0) glyphs("KHE", size);
+        if (part == 1) translate([x_ee, 0]) glyphs(".ee", 0.75 * size);
     }
+}
+
+module mark_letters(part, below = 0) translate([0, 0, bottom_z - below])
+    linear_extrude(mark_depth + below) mirror([1, 0, 0]) mark2d(part);
+
+module bottom_layers() translate([-egg_b, -egg_b, bottom_z - 1]) cube([2 * egg_b, 2 * egg_b, 1 + mark_depth]);
+
+// The base's colour regions: the shell, the dark bottom layers, and the mark in two colours.
+// The letters reach below the bottom when they are cut out, so no sheet stays over them.
+base_count = 4;
+module base_region(i) {
+    if (i == 0) difference() { rbase(); bottom_layers(); }
+    else if (i == 1) difference() {
+        intersection() { rbase(); bottom_layers(); }
+        mark_letters(0, 1);
+        mark_letters(1, 1);
+    }
+    else mark_letters(i - 2);
 }
 
 module rbase() difference() {
@@ -216,7 +234,6 @@ module rbase() difference() {
         intersection() { relief_base(); clip(bottom_z, 0); }
     }
     translate([-a, -a, pocket_floor]) cube([2 * a, 2 * a, 3 * u + 2]);
-    translate([0, 0, bottom_z - 0.5]) linear_extrude(0.5 + mark_depth) mirror([1, 0, 0]) mark2d();
 }
 
 module rcap() {
@@ -255,7 +272,11 @@ if (mode == "egg") {
         translate([0, 0, -1]) cylinder(r = r_core - 0.5, h = thread_top + 2);
     }
 }
-else if (mode == "base") rbase();
+else if (mode == "base") base_region(0);
+else if (mode == "base_ground") base_region(1);
+else if (mode == "base_mark") base_region(2);
+else if (mode == "base_mark_accent") base_region(3);
+else if (mode == "base_object") rbase();
 else if (mode == "cap") rcap();
 else if (mode == "pieces") pieces_plate();
 else if (mode == "solved_piece") assert(piece < len(set_solution), str("no piece ", piece)) translate([-3 * u / 2, -3 * u / 2, pocket_floor]) rpiece(set_solution[piece][1], false);
@@ -265,6 +286,12 @@ else if (mode == "test_piece") rpiece(pieces[1][1]);
 else if (mode == "closed") intersection() { union() { rbase(); rcap(); } rsolved(); }
 else if (mode == "raised") intersection() { rcap(); rsolved(lift); }
 else if (mode == "thread") intersection() { rbase(); translate([0, 0, 0.05]) rcap(); }
+// Probes: no two colour regions overlap, and together they are the base exactly.
+else if (mode == "overlap") {
+    for (i = [0 : base_count - 1], j = [0 : base_count - 1]) if (i < j) intersection() { base_region(i); base_region(j); }
+}
+else if (mode == "union_minus_parts") difference() { rbase(); for (i = [0 : base_count - 1]) base_region(i); }
+else if (mode == "parts_minus_union") difference() { for (i = [0 : base_count - 1]) base_region(i); rbase(); }
 else if (mode == "walls") {
     echo(corner_wall = r_core - rc);
     echo(bore_wall = egg_r(thread_top) - r_crest - thread_gap);

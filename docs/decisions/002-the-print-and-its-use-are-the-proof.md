@@ -1,6 +1,6 @@
 # ADR-002: The real print and its use are the proof, a photo is optional
 
-- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word
+- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
@@ -24,10 +24,11 @@ printer really ran. That shows the print layer by layer, which a photo does not.
    The date is that of a job in the printer's history whose G-code was kept as
    proof, fetched while the printer's file was still unchanged since before the
    job started (decision 001 of the private khe-workshop-data), and the replay is made
-   from that G-code. Only a print of the part's public geometry counts: a private
-   variant of it, such as one with another mark or other colours, is not its
-   proof. Parts published before 2026-12-11 keep the date and replay they were
-   published with.
+   from that G-code. Only a print of the part's public shape counts, in any filament
+   or colour, except in layers that held a private mark: the replay leaves those out,
+   and the plate's `note` says so.
+   Parts published before 2026-12-11 keep the date and replay they were published
+   with.
 2. **A photo is optional.** When `proof.photo` is set, the file must exist in
    `published/` and the page shows it; without one, the page is complete.
 3. **A part may be published as a draft before it is printed, only on the
