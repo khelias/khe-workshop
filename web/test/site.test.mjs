@@ -233,6 +233,43 @@ test('a parameter the source does not assign its default at top level, a remix w
   }
 });
 
+test('a 3MF list without a different known plate per entry, a layer change it does not declare or lacks, or a layer_tools that is no boolean, fails the build', () => {
+  // On the capsule tower, whose first 3MF has a layer colour change and whose second has none.
+  const tower = (change) => (part) => ({ ...part, project_3mf: change(part.project_3mf) });
+  const cases = {
+    'no plate': [tower(([first, second]) => [first, { exports: second.exports }]), 'a different plate'],
+    'same plate': [tower(([first, second]) => [first, { ...second, plate: first.plate }]), 'a different plate'],
+    'unknown plate': [tower(([first, second]) => [first, { ...second, plate: 'lid' }]), 'a plate the part does not list'],
+    'not a boolean': [tower(([first, second]) => [{ ...first, layer_tools: 'yes' }, second]), 'layer_tools is true or false'],
+    undeclared: [tower(([{ layer_tools, ...first }, second]) => [first, second]), 'what an unsliced project does not'],
+    missing: [(part) => part, 'has no layer colour change'],
+  };
+  for (const [name, [change, message]] of Object.entries(cases)) {
+    const repo = mkdtempSync(join(tmpdir(), 'workshop-bad-3mf-'));
+    try {
+      for (const folder of ['scripts', 'web', 'fonts']) cpSync(join(copy, folder), join(repo, folder), { recursive: true });
+      cpSync(join(copy, 'parts', 'capsule-tower'), join(repo, 'parts', 'capsule-tower'), { recursive: true });
+      const file = join(repo, 'parts', 'capsule-tower', 'part.json');
+      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
+      if (name === 'missing') {
+        const project = join(repo, 'parts', 'capsule-tower', 'published', 'capsule-tower-tower.3mf');
+        execFileSync('python3', ['-c', `import sys, zipfile
+layers = 'Metadata/custom_gcode_per_layer.xml'
+with zipfile.ZipFile(sys.argv[1]) as src:
+    assert layers in src.namelist(), 'the tower 3MF has no layer change to take out'
+    items = [(i, src.read(i)) for i in src.infolist() if i.filename != layers]
+with zipfile.ZipFile(sys.argv[1], 'w') as dst:
+    for i, data in items:
+        dst.writestr(i, data)`, project]);
+      }
+      assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
+        (error) => String(error.stderr).includes('FAIL capsule-tower') && String(error.stderr).includes(message), name);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }
+});
+
 test('the index is a card per part, newest print first and drafts last, with no stage', () => {
   const index = readFileSync(join(out, 'index.html'), 'utf8');
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
