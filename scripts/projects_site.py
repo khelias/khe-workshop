@@ -29,7 +29,6 @@ GROUPS = (("waiting", "test"), ("draft", "idea"), ("printed", "in_use"), ("dropp
 PLA_GRAMS_PER_MM = math.pi * (1.75 / 2) ** 2 * 1.24 / 1000
 SHOWN_PRINTS = 10
 SHOWN_DECISIONS = 3
-SHOWN_QUEUE = 4
 # The printer and the family are in Tallinn; the deploy builds on a runner in UTC.
 ZONE = zoneinfo.ZoneInfo("Europe/Tallinn")
 TIME = re.compile(r"\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*")
@@ -43,7 +42,6 @@ TEXT = {
                    "printed": "Prinditud", "in_use": "Kasutusel", "dropped": "Loobutud"},
         "kinds": {"own": "Oma kavand", "remix": "Kohandus", "download": "Allalaetud mudel", "gift": "Kingitus"},
         "waiting": "Ootel failid", "prints": "Printimised", "decisions": "Viimased otsused",
-        "queue": "Printerile järgmiseks", "queue_all": "Kõik ootel failid ({n})", "more": "veel {n}",
         "files_one": "1 fail", "files_many": "{n} faili",
         "public": "Avalikus Töökojas", "draft": "kavand", "total": "{n}, kokku {facts}",
         "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
@@ -53,7 +51,6 @@ TEXT = {
         "status": {"completed": "", "cancelled": "katkestatud", "in_progress": "pooleli", "error": "ebaõnnestus"},
         "kept": "G-kood alles",
         "printed_one": "1 printimine", "printed_many": "{n} printimist",
-        "waiting_one": "1 fail ootel", "waiting_many": "{n} faili ootel",
     },
     "en": {
         "lead": "Every project we print: what waits for the printer, what is still a draft and what is done.",
@@ -63,7 +60,6 @@ TEXT = {
                    "printed": "Printed", "in_use": "In use", "dropped": "Dropped"},
         "kinds": {"own": "Our design", "remix": "Remix", "download": "Downloaded model", "gift": "Gift"},
         "waiting": "Slices waiting", "prints": "Prints", "decisions": "Latest decisions",
-        "queue": "Next on the printer", "queue_all": "Every waiting slice ({n})", "more": "{n} more",
         "files_one": "1 slice", "files_many": "{n} slices",
         "public": "In the public Workshop", "draft": "draft", "total": "{n}, {facts} in all",
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
@@ -73,7 +69,6 @@ TEXT = {
         "status": {"completed": "", "cancelled": "cancelled", "in_progress": "unfinished", "error": "failed"},
         "kept": "G-code kept",
         "printed_one": "1 print", "printed_many": "{n} prints",
-        "waiting_one": "1 slice waiting", "waiting_many": "{n} slices waiting",
     },
 }
 
@@ -289,10 +284,7 @@ class ProjectsSite(site_build.Site):
         state = t["states"][project["state"]]
         # The group's heading already says it, unless the group holds several states.
         facts = [state] if state != heading else []
-        if project.get("waiting"):
-            count = len(project["waiting"])
-            facts.append(t["waiting_one"] if count == 1 else t["waiting_many"].format(n=count))
-        elif done:
+        if done:
             count = len(done)
             last = moment(done[0]["start"]).date()
             facts += [t["printed_one"] if count == 1 else t["printed_many"].format(n=count), short_date(last, lang, self.year)]
@@ -341,29 +333,28 @@ class ProjectsSite(site_build.Site):
             groups.append((index, members))
         return groups
 
-    def queue(self, groups: list[tuple[int, list[dict]]], lang: str, depth: int) -> str:
-        """What goes on the printer next: the totals of every waiting slice, the first projects that
-        wait and every slice folded under them."""
+    def queue(self, members: list[dict], lang: str, depth: int) -> str:
+        """The first group, what waits for the printer: every waiting slice on its own row, with its
+        project's card, and the total of their times and weights; a project of the group without a
+        slice (a test between prints) under them."""
         t = TEXT[lang]
-        waiting = [project for _, members in groups for project in members if project.get("waiting")]
-        if not waiting:
+        if not members:
             return ""
+        waiting = [project for project in members if project.get("waiting")]
         slices = [item for project in waiting for item in project["waiting"]]
         rows = []
-        for project in waiting[:SHOWN_QUEUE]:
-            first, more = project["waiting"][0], len(project["waiting"]) - 1
+        for project in waiting:
             card = self.card(project, depth)
             shown = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
-            who = project["title"][lang] + (f", {t['more'].format(n=files_text(more, lang))}" if more else "")
-            rows.append(f'<li><a class="queue__row" href="{self.href(project, lang, depth)}">'
-                        f'<span class="queue__picture">{shown}</span><span class="queue__text">'
-                        f'<span class="queue__note">{esc(first["note"][lang])}</span><span>{esc(who)}</span>'
-                        f'<span class="fact">{esc(", ".join(slice_facts([first], lang)))}</span></span></a></li>')
-        every = "".join(f'<h3>{esc(project["title"][lang])}</h3>{self.slice_list(project["waiting"], lang)}' for project in waiting)
+            for item in project["waiting"]:
+                rows.append(f'<li><a class="queue__row" href="{self.href(project, lang, depth)}">'
+                            f'<span class="queue__picture">{shown}</span><span class="queue__text">'
+                            f'<span class="queue__note">{esc(item["note"][lang])}</span><span>{esc(project["title"][lang])}</span>'
+                            f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span></a></li>')
         return f"""<section class="queue">
-<div class="queue__head"><h2>{t['queue']}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)))}</p></div>
+<div class="queue__head"><h2>{t['groups'][0]}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)))}</p></div>
 <ul class="queue__rows">{''.join(rows)}</ul>
-<details class="queue__all"><summary>{t['queue_all'].format(n=len(slices))}</summary>{every}</details>
+{self.listing([project for project in members if not project.get("waiting")], lang, depth, t['groups'][0])}
 </section>"""
 
     def total_line(self, lang: str) -> str:
@@ -382,7 +373,7 @@ class ProjectsSite(site_build.Site):
         t = TEXT[lang]
         depth = PREFIX[lang].count("/")
         ordered, groups = self.ordered(), []
-        for index, members in ordered:
+        for index, members in ordered[1:]:
             if not members:
                 continue
             heading = t["groups"][index]
@@ -393,7 +384,7 @@ class ProjectsSite(site_build.Site):
             else:
                 groups.append(f'<section class="group">\n{title}\n{listing}\n</section>')
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
-{self.queue(ordered, lang, depth)}
+{self.queue(ordered[0][1], lang, depth)}
 {chr(10).join(groups)}
 {self.total_line(lang)}"""
         return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)

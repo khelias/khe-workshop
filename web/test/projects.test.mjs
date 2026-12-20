@@ -30,21 +30,22 @@ execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--project
 const read = (...path) => readFileSync(join(out, ...path), 'utf8');
 const config = (page) => JSON.parse(page.match(/<script type="application\/json" data-stage-config>(.*?)<\/script>/s)[1]);
 
-test('the index groups projects by state, what waits first and what was dropped folded last', () => {
+test('the index lists what waits first, then the other projects by state, what was dropped folded last', () => {
   const index = read('index.html');
   assert.match(index, /<h1 class="visually-hidden">Projektid<\/h1>/);
   const headings = [...index.matchAll(/<h2>(.*?) <span class="fact">(\d+)<\/span><\/h2>/g)].map((match) => `${match[1]} ${match[2]}`);
-  assert.deepEqual(headings, ['Ootab printimist 5', 'Kavandid ja ideed 2', 'Valmis 1', 'Loobutud 1']);
-  const order = ['made-up-egg/', 'made-up-cup/', 'made-up-peg/', 'made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => index.lastIndexOf(` href="${link}">`));
+  assert.deepEqual(headings, ['Kavandid ja ideed 2', 'Valmis 1', 'Loobutud 1'], 'what waits is in the queue, not again as a group');
+  assert.doesNotMatch(index, /class="(tile|row)__link" href="made-up-(egg|cup|hook|lid|peg)\//);
+  const groups = index.slice(index.indexOf('</section>', index.indexOf('<section class="queue">')));
+  const order = ['made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => groups.lastIndexOf(` href="${link}">`));
   assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `projects follow their groups: ${order}`);
   assert.match(index, /<details class="group group--dropped">\n<summary><h2>Loobutud <span class="fact">1<\/span><\/h2><\/summary>\n<ul class="tiles">[\s\S]*made-up-toy\//);
-  assert.match(read('en', 'index.html'), /<h2>Waiting to print <span class="fact">5<\/span><\/h2>/);
+  assert.match(read('en', 'index.html'), /<h2>Waiting to print<\/h2>/);
 });
 
-test('a project says its state only where the group heading does not, and its slices or its prints', () => {
+test('a project says its state only where the group heading does not, and its prints', () => {
   const index = read('index.html');
   const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
-  assert.match(tile('made-up-egg'), /<span class="fact">3 faili ootel<\/span>/);
   assert.match(tile('made-up-box'), /<span class="fact">Kavand<\/span>/);
   assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
 });
@@ -52,9 +53,8 @@ test('a project says its state only where the group heading does not, and its sl
 test('a project with a card is a tile with that picture; one without is a plain row under the tiles', () => {
   const index = read('index.html');
   const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
-  assert.match(index, /<a class="tile__link" href="made-up-egg\/">\n<span class="tile__picture"><img src="cards\/made-up-egg\.jpg" alt="" loading="lazy"><\/span>/);
-  assert.ok(existsSync(join(out, 'cards', 'made-up-egg.jpg')));
-  assert.match(index, /<a class="tile__link" href="made-up-toy\/">/);
+  assert.match(index, /<a class="tile__link" href="made-up-toy\/">\n<span class="tile__picture"><img src="cards\/made-up-toy\.jpg" alt="" loading="lazy"><\/span>/);
+  assert.ok(existsSync(join(out, 'cards', 'made-up-toy.jpg')));
   assert.match(index, /<a class="row__link" href="made-up-vase\/"><span class="row__title">Näidisvaas<\/span>/, 'no card, no tile');
   assert.doesNotMatch(index, /Pilt puudub|pictures\//);
   const done = index.slice(index.indexOf('<h2>Valmis'), index.indexOf('</section>', index.indexOf('<h2>Valmis')));
@@ -62,19 +62,17 @@ test('a project with a card is a tile with that picture; one without is a plain 
   assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
 });
 
-test('the queue counts every waiting slice, leaves a missing time or weight out of its sum and shows the first four projects', () => {
+test('the queue lists every waiting slice on its own row with its project card, and sums what it knows', () => {
   const index = read('index.html');
   const queue = index.slice(index.indexOf('<section class="queue">'), index.indexOf('</section>', index.indexOf('<section class="queue">')));
-  assert.match(queue, /<h2>Printerile järgmiseks<\/h2><p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
-  const shown = queue.slice(0, queue.indexOf('<details'));
-  assert.deepEqual([...shown.matchAll(/class="queue__row" href="([\w-]+)\/"/g)].map((match) => match[1]),
-    ['made-up-egg', 'made-up-cup', 'made-up-hook', 'made-up-lid']);
-  assert.match(shown, /<span class="queue__note">Teine muna<\/span><span>Näidismuna, veel 2 faili<\/span><span class="fact">1 h 16 min, 31 g<\/span>/);
-  const every = queue.slice(queue.indexOf('<details'));
-  assert.match(every, /<summary>Kõik ootel failid \(7\)<\/summary>/);
-  assert.match(every, /<h3>Näidisnael<\/h3>/);
-  assert.match(every, /Kolmas muna<\/span><span class="fact">5 g<\/span>/);
-  assert.match(every, /Neljas muna<\/span><span class="fact">20 min<\/span>/);
+  assert.match(queue, /<h2>Ootab printimist<\/h2><p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
+  assert.deepEqual([...queue.matchAll(/class="queue__row" href="([\w-]+)\/"/g)].map((match) => match[1]),
+    ['made-up-egg', 'made-up-egg', 'made-up-egg', 'made-up-cup', 'made-up-hook', 'made-up-lid', 'made-up-peg']);
+  assert.match(queue, /<span class="queue__picture"><img src="cards\/made-up-egg\.jpg" alt="" loading="lazy"><\/span>/);
+  assert.match(queue, /<span class="queue__note">Teine muna<\/span><span>Näidismuna<\/span><span class="fact">1 h 16 min, 31 g<\/span>/);
+  assert.match(queue, /Kolmas muna<\/span><span>Näidismuna<\/span><span class="fact">5 g<\/span>/);
+  assert.match(queue, /Neljas muna<\/span><span>Näidismuna<\/span><span class="fact">20 min<\/span>/);
+  assert.doesNotMatch(queue, /<details|veel \d/);
 });
 
 test('a project with a public part shows its model, the part, its waiting slices, its prints by day and its dated decisions', () => {

@@ -22,8 +22,7 @@
 .queue__text { display: grid; min-width: 0; font-size: 14px; line-height: 1.4; }
 .queue__note { color: var(--ink); font-size: 15px; font-weight: 500; }
 .queue__row:hover .queue__note { text-decoration: underline; }
-.queue__all summary { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.queue__all h3, .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
 .group { margin-block-end: 48px; }
 .total { margin-block: -16px 48px; }
