@@ -201,12 +201,13 @@ test('a part with parameters shows their defaults and where to change them, and 
   assert.ok(!readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8').includes('Tee oma versioon'));
 });
 
-test('a parameter the source does not assign its default at top level, a remix without its credit, or a published part without its card or kind, fails the build', () => {
+test('a parameter the source does not assign its default at top level, a remix without its credit, or a published part without its card, with one over 300 KB or without its kind, fails the build', () => {
   const cases = {
     parameter: (part) => ({ ...part, parameters: [{ name: 'colour', default: 'red', label: { et: 'Värv', en: 'Colour' } }] }),
     card: ({ card, ...part }) => part,
     kind: (part) => ({ ...part, kind: 'download' }),
     credit: (part) => ({ ...part, kind: 'remix', credit: null }),
+    'big card': (part) => part,
     default: (part) => ({ ...part, parameters: [{ name: 'mode', default: 'lid', label: { et: 'Osa', en: 'Part' } }] }),
   };
   for (const [name, change] of Object.entries(cases)) {
@@ -216,6 +217,8 @@ test('a parameter the source does not assign its default at top level, a remix w
       cpSync(join(copy, 'parts', 'fixture-draft'), join(repo, 'parts', 'fixture-draft'), { recursive: true });
       const file = join(repo, 'parts', 'fixture-draft', 'part.json');
       writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
+      // Over the card picture's 300 KB.
+      if (name === 'big card') writeFileSync(join(repo, 'parts', 'fixture-draft', 'published', 'card.jpg'), Buffer.alloc(300 * 1024 + 1));
       assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
         (error) => String(error.stderr).includes('FAIL fixture-draft'), name);
     } finally {
