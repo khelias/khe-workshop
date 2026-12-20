@@ -25,8 +25,8 @@
   "proof": {
     "printed": "2026-10-24",
     "use": {
-      "et": "Hoiab meie UniFi U6-LR pääsupunkti seinal pistikupesas.",
-      "en": "Holds our UniFi U6-LR access point on the wall, in a socket."
+      "et": "Hoiab UniFi U6-LR pääsupunkti seinal pistikupesas.",
+      "en": "Holds a UniFi U6-LR access point on the wall, in a socket."
     }
   },
   "exports": [
