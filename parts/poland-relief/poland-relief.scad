@@ -1,7 +1,8 @@
-// Poland relief map in one piece: the land rises from a narrow sea inside a flat frame, with the
+// Poland relief map in one piece: the land rises inside a flat frame, with the
 // voivodeship borders, a heart and a name inlaid flush in the frame's colour. Heights and shapes
 // come from data/, prepared from open data by data/prep.py (ADR-003). It prints on its back, with
-// two keyholes cut into the back, and in three colour parts: base (frame and sea), land, inlay.
+// two keyholes cut into the back, and in three colour parts: base (the frame and what the land
+// stands on), land, inlay.
 
 include <data/shapes.scad>
 use <../../fonts/FamiljenGrotesk-SemiBold.ttf>

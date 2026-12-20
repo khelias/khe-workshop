@@ -58,10 +58,10 @@ MM = SCALE / 1000  # metres per map millimetre
 CELL_MM = 0.5
 CELL_M = CELL_MM * MM
 SMOOTH_CELLS = 1.2  # the surface model's speckle (forests, towns) smoothed away at this sigma
-BASE_MM = 3.0  # the sea's top; the land stands on it
-COAST_MM = 0.6  # the step from the sea to the lowest land
+BASE_MM = 3.0  # the ledge's top; the land stands on it
+COAST_MM = 0.6  # the step from the ledge to the lowest land
 TOP_MM = 12.0  # the highest land above the land floor; heights follow a square root, so lowland hills read
-GROW_MM = 5.0  # the sea round the coast, over water only
+GROW_MM = 0.4  # one line round the coast, over water only, so spits as thin as Hel stand on a printable base
 FRAME_MM = 5.0  # the frame round the outline, a brim that stays on
 BORDER_MM = 0.8  # the voivodeship borders' width
 COARSE = 2  # the exports' grid is every second cell, so an export stays within its budget (ADR-001)
@@ -121,8 +121,8 @@ def build_vectors(paths: dict[str, Path]) -> dict:
     land = Polygon(land.exterior).simplify(0.05 * MM)
     neighbours = unary_union([country(n) for n in NEIGHBOURS]).intersection(land.buffer(100 * MM))
     neighbours = neighbours.difference(land)
-    sea = land.buffer(GROW_MM * MM).difference(neighbours)
-    outline = max(parts(unary_union([land, sea])), key=lambda p: p.area)
+    ledge = land.buffer(GROW_MM * MM).difference(neighbours)
+    outline = max(parts(unary_union([land, ledge])), key=lambda p: p.area)
     outline = Polygon(outline.exterior).simplify(0.05 * MM)
     if not outline.buffer(0.1 * MM).contains(land):
         raise SystemExit("some land lies outside the outline")
