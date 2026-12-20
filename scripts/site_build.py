@@ -46,7 +46,8 @@ TEXT = {
         "why": "Asjast", "proof": "Kontroll", "facts": "Prinditöö",
         "own": "Oma kavand", "remix": "Kohandus", "licence": "litsents", "source": "Lähtekood", "original": "Allika mudel",
         "project": "3MF meie K2 seadetega",
-        "project_note": "Creality K2 Plus, meie seadetega. Teise printeri programm avab ainult kuju, värvid on STL-ides.",
+        "project_note": "Creality K2, meie seadetega. Teise printeri programm avab ainult kuju, värvid on STL-ides.",
+        "project_other": "Teise printeri programm avab ainult kuju.",
         "parameters": "Tee oma versioon",
         "parameters_how": "Laadi alla {zip}, ava selles {file} OpenSCADis ja muuda väärtusi Customizeri paneelis.",
         "zip": "kogu hoidla zip-failina",
@@ -83,7 +84,8 @@ TEXT = {
         "why": "About it", "proof": "Checks", "facts": "The print",
         "own": "Our design", "remix": "Remix", "licence": "licence", "source": "Source", "original": "Source model",
         "project": "3MF with our K2 settings",
-        "project_note": "Creality K2 Plus, with our settings. Another printer's software opens only the shapes; the colours are in the STL files.",
+        "project_note": "Creality K2, with our settings. Another printer's software opens only the shapes; the colours are in the STL files.",
+        "project_other": "Another printer's software opens only the shapes.",
         "parameters": "Make your own version",
         "parameters_how": "Download {zip}, open {file} in it with OpenSCAD and change the values in the Customizer panel.",
         "zip": "the whole repository as a zip",
@@ -248,8 +250,7 @@ class Site:
         folder.mkdir(parents=True, exist_ok=True)
         for plate in ws.plates(part):
             shutil.copyfile(self.replay_file(part, plate), folder / ws.published_replay(part, plate).name)
-        project = ws.project_file(part) if part.get("published") else None
-        if project:
+        for project in ws.project_files(part) if part.get("published") else []:
             shutil.copyfile(project, folder / project.name)
         photo = photo_name(part)
         if photo:
@@ -539,11 +540,23 @@ class Site:
         exports = ws.published_exports(part)
         tests = [item for item in exports if item.get("test")]
         models = [item for item in exports if not item.get("test")]
-        project = ws.project_file(part) if part.get("published") else None
+        order = [plate.get("id") for plate in ws.plates(part)]
+        projects = sorted(ws.project_entries(part) if part.get("published") else [],
+                          key=lambda item: order.index(item[0]["plate"]) if item[0].get("plate") in order else 0)
         rows = []
-        if project:
-            lead = (f'<a class="download__project" href="{href(project.name)}" download>'
-                    f'<span><strong>{t["project"]}</strong><span>{t["project_note"]}</span></span>{mark}</a>')
+        if projects:
+            # One 3MF per plate the part prints on: a part with several names each by its plate and
+            # says what a 3MF is once, among the rows.
+            several = len(projects) > 1
+            titles = {plate["id"]: plate["title"][lang] for plate in ws.plates(part)}
+            cards = []
+            for entry, path in projects:
+                strong, note = (esc(titles.get(entry.get("plate"), "")), t["project"]) if several else (t["project"], t["project_note"])
+                cards.append(f'<a class="download__project" href="{href(path.name)}" download><span><strong>{strong}</strong>'
+                             f'<span>{note}</span></span>{mark}</a>')
+            lead = "".join(cards)
+            if several:
+                rows.append(f'<li>{t["project_other"]}</li>')
             rows.append(f'<li>STL: {inline(models)}</li>')
         else:
             lead = '<ul class="download__files">' + "".join(

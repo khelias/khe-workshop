@@ -250,7 +250,7 @@ def readable(file: Path) -> list[bytes]:
 
 def published_projects(parts: list[dict]) -> set[Path]:
     """The 3MF projects parts publish (ADR-001 point 3), the only slicer files the repo holds."""
-    return {path.resolve() for path in map(ws.project_file, parts) if path}
+    return {path.resolve() for part in parts for path in ws.project_files(part)}
 
 
 def scan_repo(known: set[str], allowed: set[Path]) -> dict[str, list[str]]:

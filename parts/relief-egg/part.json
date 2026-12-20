@@ -176,6 +176,10 @@
       }
     }
   ],
+  "project_3mf": [
+    { "plate": "egg", "exports": ["base", "base-ground", "base-mark", "base-mark-accent", "cap"] },
+    { "plate": "pieces", "exports": ["pieces-soma"] }
+  ],
   "stage_export": "egg",
   "stage_items": [
     "base",

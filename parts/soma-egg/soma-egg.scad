@@ -38,6 +38,7 @@ rib_to = 30;           // above this the ribs crowd together toward the tip
 rib_slices = 120;
 
 mode = "assembly";
+piece_colour = "";  // "pieces" mode: only the pieces of this colour, for a plate of one filament
 lift = 0;          // probe: raise one piece of the solved cube
 explode = 22;      // assembly view: cap above the seam
 piece = 0;         // solved_piece: which piece of the solution, 0 to 6
@@ -177,7 +178,7 @@ module cap() {
 }
 
 module pieces_plate() {
-    for (i = [0 : len(pieces) - 1])
+    for (i = [0 : len(pieces) - 1]) if (piece_colour == "" || colours[i] == piece_colour)
         translate([(i % 4) * 4 * u, floor(i / 4) * 3.5 * u, 0]) piece(pieces[i][1]);
 }
 

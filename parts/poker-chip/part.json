@@ -16,8 +16,22 @@
   "kind": "remix",
   "card": "card.jpg",
   "parameters": [
-    { "name": "name", "default": "ÄSS", "label": { "et": "Nimi kuldsel poolel", "en": "The name on the gold face" } },
-    { "name": "title", "default": "ALL IN", "label": { "et": "Kiri mustal poolel", "en": "The words on the black face" } }
+    {
+      "name": "name",
+      "default": "ÄSS",
+      "label": {
+        "et": "Nimi kuldsel poolel",
+        "en": "The name on the gold face"
+      }
+    },
+    {
+      "name": "title",
+      "default": "ALL IN",
+      "label": {
+        "et": "Kiri mustal poolel",
+        "en": "The words on the black face"
+      }
+    }
   ],
   "credit": {
     "et": "Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist Easy 2-Piece Poker Chips. Selle litsents on CC BY-SA 4.0, nii et ka see žetoon on CC BY-SA 4.0.",
@@ -198,10 +212,14 @@
     }
   ],
   "project_3mf": [
-    "black-half",
-    "black-text",
-    "gold-half",
-    "gold-text"
+    {
+      "exports": [
+        "black-half",
+        "black-text",
+        "gold-half",
+        "gold-text"
+      ]
+    }
   ],
   "stage_export": "gold-half",
   "stage_items": [

@@ -55,6 +55,32 @@
    "sha256": "8bd5de9751b9db853c3926534760e53e1b69fb719794a25e2ed7da239d402643"
   },
   {
+   "id": "pieces-red",
+   "file": "soma-egg-pieces-red.stl",
+   "triangles": 208,
+   "size_mm": [
+    109.8,
+    54.8,
+    19.8
+   ],
+   "volume_cm3": 14.3,
+   "nonmanifold_edges": 0,
+   "sha256": "6fe2587c29cb49a320b9812623c5fb1780cbd520494a36bd196358972bd785b3"
+  },
+  {
+   "id": "pieces-white",
+   "file": "soma-egg-pieces-white.stl",
+   "triangles": 144,
+   "size_mm": [
+    109.8,
+    54.8,
+    19.8
+   ],
+   "volume_cm3": 11.5,
+   "nonmanifold_edges": 0,
+   "sha256": "708f71a048ba72d1cb75179ba7b02d3bda947b9ca1d5b3023c40655be3dcc5cf"
+  },
+  {
    "id": "test-base",
    "file": "soma-egg-test-base.stl",
    "triangles": 4718,

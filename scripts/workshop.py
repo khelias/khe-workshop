@@ -558,15 +558,44 @@ SETTINGS = "Metadata/project_settings.config"
 PROJECT_MEMBERS = {"[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels",
                    "Metadata/model_settings.config", SETTINGS, "Metadata/slice_info.config",
                    "Metadata/filament_sequence.json"}
+LAYERS = "Metadata/custom_gcode_per_layer.xml"  # a colour change at a layer
+PROJECT_MEMBERS.add(LAYERS)
 
 
 def project_member(name: str) -> bool:
     return name in PROJECT_MEMBERS or (name.startswith("3D/Objects/") and name.endswith(".model"))
 
 
-def project_file(part: dict) -> Path | None:
-    """A part's 3MF project (ADR-001 point 3), its colour parts in place on the K2's settings, if it has one."""
-    return part["_dir"] / "published" / f"{part['id']}.3mf" if part.get("project_3mf") else None
+def project_entries(part: dict) -> list[tuple[dict, Path]]:
+    """A part's 3MF projects (ADR-001 point 3), one per plate it prints on, each with its file:
+    `<id>.3mf` for an entry that names no `plate`, else `<id>-<plate>.3mf`."""
+    entries = part.get("project_3mf") or []
+    folder = part["_dir"] / "published"
+    return [(entry, folder / (f"{part['id']}-{entry['plate']}.3mf" if entry.get("plate") else f"{part['id']}.3mf"))
+            for entry in entries if isinstance(entry, dict)]
+
+
+def entry_problems(part: dict, triangles: dict[str, int]) -> list[str]:
+    """What is wrong with `project_3mf` itself: each entry lists published exports, and with more than
+    one, each names a different plate of the part's `plates`."""
+    entries = part.get("project_3mf")
+    if not isinstance(entries, list) or not all(
+            isinstance(entry, dict) and isinstance(entry.get("exports"), list) and entry["exports"]
+            and all(name in triangles for name in entry["exports"]) for entry in entries):
+        return ["project_3mf lists 3MF projects, each the published exports it holds"]
+    named = [entry.get("plate") for entry in entries]
+    known = {plate.get("id") for plate in plates(part)} - {None}
+    if len(entries) > 1 and (None in named or len(set(named)) != len(named)):
+        return ["project_3mf names a different plate for each of its 3MF projects"]
+    if any(name is not None and name not in known for name in named):
+        return ["project_3mf names a plate the part does not list"]
+    if any(not isinstance(entry.get("layer_tools", False), bool) for entry in entries):
+        return ["project_3mf's layer_tools is true or false"]
+    return []
+
+
+def project_files(part: dict) -> list[Path]:
+    return [path for _, path in project_entries(part)]
 
 
 def settings_problems(settings) -> list[str]:
@@ -580,33 +609,42 @@ def settings_problems(settings) -> list[str]:
 
 
 def project_problems(part: dict, triangles: dict[str, int]) -> list[str]:
-    """What is wrong with a part's 3MF project: its meshes are the exports named in `project_3mf`,
-    and its settings are there and hold no printer identity."""
-    names, path = part.get("project_3mf"), project_file(part)
-    if path is None:
+    """What is wrong with a part's 3MF projects: each one's meshes are the exports it names, it holds
+    only what an unsliced project does, its layer change when it says it has one, and its settings
+    are there and hold no printer identity."""
+    if not part.get("project_3mf"):
         return []
-    if not (isinstance(names, list) and all(name in triangles for name in names)):
-        return ["project_3mf lists the ids of the exports the 3MF project was made from"]
-    shown = f"published/{path.name}"
-    if not path.exists():
-        return [f"{shown} is missing; run scripts/project3mf.py"]
-    try:
-        with zipfile.ZipFile(path) as archive:
-            members = archive.namelist()
-            meshes = sorted(archive.read(name).count(b"<triangle ") for name in members
-                            if name.startswith("3D/Objects/") and name.endswith(".model"))
-            settings = json.loads(archive.read(SETTINGS)) if SETTINGS in members else None
-    except (zipfile.BadZipFile, OSError, ValueError, KeyError) as error:
-        return [f"{shown} cannot be read: {error}"]
-    extra = [name for name in members if not project_member(name)]
-    wanted = sorted(triangles[name] for name in names)
-    problems = [f"{shown} holds meshes of {meshes} triangles, the exports have {wanted}"] if meshes != wanted else []
-    if extra:
-        problems.append(f"{shown} holds what an unsliced project does not: {', '.join(sorted(extra))}")
-    if settings is None:
-        # Orca refuses a 3MF of its own without them (it crashed on one, 2026-12-20).
-        return problems + [f"{shown} has no settings"]
-    return problems + [f"{shown}: {problem}" for problem in settings_problems(settings)]
+    problems = entry_problems(part, triangles)
+    if problems:
+        return problems
+    for entry, path in project_entries(part):
+        shown = f"published/{path.name}"
+        if not path.exists():
+            problems.append(f"{shown} is missing; run scripts/project3mf.py")
+            continue
+        try:
+            with zipfile.ZipFile(path) as archive:
+                members = archive.namelist()
+                meshes = sorted(archive.read(name).count(b"<triangle ") for name in members
+                                if name.startswith("3D/Objects/") and name.endswith(".model"))
+                settings = json.loads(archive.read(SETTINGS)) if SETTINGS in members else None
+        except (zipfile.BadZipFile, OSError, ValueError, KeyError) as error:
+            problems.append(f"{shown} cannot be read: {error}")
+            continue
+        wanted = sorted(triangles[name] for name in entry["exports"])
+        if meshes != wanted:
+            problems.append(f"{shown} holds meshes of {meshes} triangles, the exports have {wanted}")
+        extra = [name for name in members if not project_member(name) or (name == LAYERS and not entry.get("layer_tools"))]
+        if extra:
+            problems.append(f"{shown} holds what an unsliced project does not: {', '.join(sorted(extra))}")
+        if entry.get("layer_tools") and LAYERS not in members:
+            problems.append(f"{shown} has no layer colour change")
+        if settings is None:
+            # Orca refuses a 3MF of its own without them (it crashed on one, 2026-12-20).
+            problems.append(f"{shown} has no settings")
+        else:
+            problems += [f"{shown}: {problem}" for problem in settings_problems(settings)]
+    return problems
 
 
 def parameter_problems(part: dict) -> list[str]:

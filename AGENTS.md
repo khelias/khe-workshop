@@ -26,10 +26,13 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   G-code into `build/replay/<id>.bin.gz`, or `<id>-<plate>.bin.gz` for one plate of a
   part with `plates` (required there, refused without), within 1.5 MB, from the
   part's or the plate's replay settings. G-code stays out of git.
-- `python3 scripts/project3mf.py <id> <orca project>` - writes `published/<id>.3mf` for a part
-  with `project_3mf`, from the Orca project khe-meta's `k2_slice.py --parts --project` saves
-  from its plate exports: the colour parts in place on the K2 settings, the printer's identity
-  left out (ADR-001 point 3).
+- `python3 scripts/project3mf.py <id> [<plate>] <orca project>` - writes one of a part's
+  `project_3mf` entries, `published/<id>.3mf`, or `<id>-<plate>.3mf` for one that names a plate,
+  from the Orca project khe-meta's `k2_slice.py --project` saves when it slices that plate's
+  exports: the colour parts in place, a layer colour change if any, the K2 settings, the
+  printer's identity left out (ADR-001 point 3). Each entry of `project_3mf` is
+  `{"exports": [...]}`, with the `plate` it is when there are several and `"layer_tools": true`
+  for a colour change at a layer.
 - `python3 scripts/site_build.py <out> [--preview] [--base /workshop/]` - writes the
   room's pages. `--preview` includes unpublished parts that have a replay and
   names the ones it leaves out; without it the build verifies
@@ -113,7 +116,7 @@ packages (ADR-003).
 Everything here is public for good. The family's stamp text, slicer projects,
 G-code and printed files stay in the private working layer, the
 `khe-workshop-data` repo; the one exception is a published part's 3MF
-project (ADR-001 point 3), which holds no printer identity. The check searches
+projects (ADR-001 point 3), which hold no printer identity. The check searches
 every file, the members of a 3MF or zip too, for the private terms
 (`../khe-workshop-data/public-terms.txt`) and, in text files, for the private names
 as whole words (`public-words.txt` beside it), and it says so when a list is

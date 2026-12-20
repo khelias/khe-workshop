@@ -165,9 +165,15 @@ test('the downloads come first: the 3MF project when there is one, else each STL
   assert.match(chipFiles, /Allika mudel: .*SOURCE\.md/);
   assert.doesNotMatch(chipFiles, /class="download__files"/);
   const egg = section(readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8'), 'Laadi alla');
-  assert.doesNotMatch(egg, /3MF/);
-  const rows = egg.slice(egg.indexOf('class="download__files"'), egg.indexOf('</ul>', egg.indexOf('class="download__files"')));
-  assert.equal((rows.match(/ download><span>/g) ?? []).length, 4, 'the egg lists its four STL files as rows');
+  const plates = [...egg.matchAll(/<a class="download__project" href="[^"]+soma-egg-(\w+)\.3mf\?v=[0-9a-f]{10}" download><span><strong>([^<]+)<\/strong>/g)];
+  assert.deepEqual(plates.map((match) => match[1]), ['blue', 'red', 'white'], 'a 3MF per plate, in the plates\' order');
+  assert.equal(plates[0][2], 'Muna ja kork');
+  assert.equal((egg.match(/avab ainult kuju/g) ?? []).length, 1, 'the note once for all the plates');
+  assert.match(egg, /<li>STL: .*soma-egg-pieces-red\.stl/);
+  const bowl = section(readFileSync(join(out, 'yarn-bowl', 'index.html'), 'utf8'), 'Laadi alla');
+  assert.doesNotMatch(bowl, /3MF/);
+  const rows = bowl.slice(bowl.indexOf('class="download__files"'), bowl.indexOf('</ul>', bowl.indexOf('class="download__files"')));
+  assert.equal((rows.match(/ download><span>/g) ?? []).length, 2, 'without a 3MF, each STL is a row');
   assert.doesNotMatch(rows, /test/, 'no fit test among the rows');
   for (const [name, heading, tests] of [[join('soma-egg', 'index.html'), 'Laadi alla', 'Sobivusproovid'], [join('en', 'u6lr-schuko-mount', 'index.html'), 'Download', 'Fit tests']]) {
     const files = section(readFileSync(join(out, name), 'utf8'), heading);
@@ -176,9 +182,9 @@ test('the downloads come first: the 3MF project when there is one, else each STL
     assert.match(files, /<p class="download__terms">/);
   }
   const page = readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8');
-  assert.match(page, /<li>7 terviklikku mudelit, kõik mahuvad printeri 260 mm prindialusele\.<\/li>/);
+  assert.match(page, /<li>9 terviklikku mudelit, kõik mahuvad printeri 260 mm prindialusele\.<\/li>/);
   assert.equal((page.match(/terviklik mudel, mahub/g) ?? []).length, 0);
-  assert.match(section(page, 'Kontroll'), /<details class="proof" open>\n<summary>13 kontrolli läbitud<\/summary>/);
+  assert.match(section(page, 'Kontroll'), /<details class="proof" open>\n<summary>15 kontrolli läbitud<\/summary>/);
   assert.ok(!page.includes('href="#files"'), 'no button to the files');
 });
 

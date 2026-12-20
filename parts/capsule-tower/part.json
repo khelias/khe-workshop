@@ -26,6 +26,10 @@
     { "id": "tower", "file": "capsule-tower.stl", "defines": { "mode": "tower" }, "title": { "et": "Torn", "en": "Tower" } },
     { "id": "base", "file": "capsule-tower-base.stl", "defines": { "mode": "base" }, "title": { "et": "Alus", "en": "Base" } }
   ],
+  "project_3mf": [
+    { "plate": "tower", "exports": ["tower"], "layer_tools": true },
+    { "plate": "base", "exports": ["base"] }
+  ],
   "stage_export": "tower",
   "allowed_nonmanifold_edges": 0,
   "plates": [

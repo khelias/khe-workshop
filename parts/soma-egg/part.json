@@ -27,9 +27,16 @@
     { "id": "base", "file": "soma-egg-base.stl", "defines": { "mode": "base", "steps": 32, "rib_slices": 24 }, "title": { "et": "Alus", "en": "Base" } },
     { "id": "cap", "file": "soma-egg-cap.stl", "defines": { "mode": "cap", "steps": 32, "rib_slices": 24 }, "title": { "et": "Kork", "en": "Cap" } },
     { "id": "pieces", "file": "soma-egg-pieces.stl", "defines": { "mode": "pieces" }, "title": { "et": "Seitse tükki", "en": "Seven pieces" } },
+    { "id": "pieces-red", "file": "soma-egg-pieces-red.stl", "defines": { "mode": "pieces", "piece_colour": "#e23a2e" }, "title": { "et": "Punased tükid", "en": "Red pieces" } },
+    { "id": "pieces-white", "file": "soma-egg-pieces-white.stl", "defines": { "mode": "pieces", "piece_colour": "#f5f3ee" }, "title": { "et": "Valged tükid", "en": "White pieces" } },
     { "id": "test-base", "file": "soma-egg-test-base.stl", "defines": { "mode": "test_base" }, "test": true, "title": { "et": "Alusrõngas", "en": "Base ring" } },
     { "id": "test-cap", "file": "soma-egg-test-cap.stl", "defines": { "mode": "test_cap" }, "test": true, "title": { "et": "Korgirõngas", "en": "Cap ring" } },
     { "id": "test-piece", "file": "soma-egg-test-piece.stl", "defines": { "mode": "test_piece" }, "test": true, "title": { "et": "Üks tükk", "en": "One piece" } }
+  ],
+  "project_3mf": [
+    { "plate": "blue", "exports": ["base", "cap"] },
+    { "plate": "red", "exports": ["pieces-red"] },
+    { "plate": "white", "exports": ["pieces-white"] }
   ],
   "stage_export": "egg",
   "allowed_nonmanifold_edges": 0,
