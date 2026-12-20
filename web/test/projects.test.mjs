@@ -78,9 +78,48 @@ test('a project without a part shows its own STL, else its picture and source', 
   assert.match(toy, /Litsents: Example licence/);
 });
 
+test('a project with its own model shows it in its colours, and its parts move apart', () => {
+  const page = read('made-up-chip', 'index.html');
+  const stage = config(page);
+  assert.deepEqual(stage.assembly.items.map((item) => item.colour), ['#1a1a1a', '#c9a65a']);
+  assert.deepEqual(stage.assembly.items[1].path, [[0, 0, 0, 0], [1, 0, 0, 12]]);
+  assert.deepEqual(stage.stageItems, [0, 1]);
+  assert.equal(stage.colour, '#1a1a1a');
+  assert.match(page, /data-view="parts"[^>]*>Osad</);
+  const file = (url) => join(out, 'made-up-chip', url.split('?')[0]);
+  for (const url of [stage.stl, ...stage.assembly.items.map((item) => item.stl)]) assert.ok(existsSync(file(url)), url);
+  const facets = (url) => readFileSync(file(url)).readUInt32LE(80);
+  assert.equal(facets(stage.stl), stage.assembly.items.reduce((sum, item) => sum + facets(item.stl), 0));
+});
+
+test('a model that names a missing file, an ASCII STL, a bad colour or a file outside the project fails the build, naming the project', () => {
+  const cases = {
+    missing: { file: 'model/none.stl', colour: '#000000' },
+    ascii: { file: 'model/ascii.stl', colour: '#000000' },
+    colour: { file: 'model/lower.stl', colour: 'black' },
+    outside: { file: '../outside.stl', colour: '#000000' },
+  };
+  for (const [name, item] of Object.entries(cases)) {
+    const data = mkdtempSync(join(tmpdir(), 'workshop-bad-model-'));
+    try {
+      const folder = join(data, 'projects', `bad-${name}`);
+      cpSync(join(here, 'fixtures', 'data', 'projects', 'made-up-chip'), folder, { recursive: true });
+      if (name === 'outside') cpSync(join(folder, 'model', 'lower.stl'), join(data, 'projects', 'outside.stl'));
+      if (name === 'ascii') writeFileSync(join(folder, 'model', 'ascii.stl'), 'solid x\nendsolid x\n');
+      const project = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'));
+      project.model.items = [item];
+      writeFileSync(join(folder, 'project.json'), JSON.stringify(project));
+      assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(data, 'out'), '--projects', data], { stdio: 'pipe' }),
+        (error) => String(error.stderr).includes(`FAIL bad-${name}`), name);
+    } finally {
+      rmSync(data, { recursive: true, force: true });
+    }
+  }
+});
+
 test('every page asks not to be indexed and links only files the build wrote', () => {
   const pages = readdirSync(out, { recursive: true }).map(String).filter((file) => file.endsWith('.html'));
-  assert.equal(pages.length, 10);
+  assert.equal(pages.length, 12);
   for (const name of pages) {
     const page = read(name);
     assert.ok(page.includes('<meta name="robots" content="noindex">'), name);

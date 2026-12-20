@@ -1,7 +1,8 @@
 """The private room: every project of a khe-workshop-data checkout, grouped by state.
 
 `site_build.py <out> --projects <dir>` builds it. A project page reuses the public room's stage for
-the model of its public part, or of an STL the project holds, else shows its picture; under it come
+the model of its public part, or the project's own model in colours, or of an STL the project holds,
+else shows its picture; under it come
 the slices that wait for a print, the printer's record of its prints and its latest decisions.
 Nothing here goes into the public build.
 """
@@ -12,6 +13,7 @@ import json
 import math
 import re
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -115,8 +117,11 @@ class ProjectsSite(site_build.Site):
             self.projects.append(project)
 
     def stage_part(self, project: dict, public: dict) -> dict | None:
-        """What the stage draws: the public part, else the project's biggest STL, else nothing."""
+        """What the stage draws: the public part, else the project's own `model` in its colours, else its
+        biggest STL in one colour, else nothing."""
         name = project.get("public_part")
+        if name and "model" in project:
+            raise SystemExit(f"FAIL {project['id']}: model and public_part together; the stage draws the public part")
         if name:
             if name not in public:
                 raise SystemExit(f"FAIL {project['id']}: {name} is not a part of this repo")
@@ -134,19 +139,65 @@ class ProjectsSite(site_build.Site):
             drawn |= {item.get("export") for item in (part.get("assembly") or {}).get("items", [])}
             part["exports"] = [export for export in part["exports"] if export["id"] in drawn]
             return part
+        if "model" in project:
+            return self.model_part(project)
         meshes = sorted(project["_dir"].glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
         if not meshes:
             return None
         return {"id": f"own-{project['id']}", "_dir": project["_dir"], "_stl": meshes[0], "title": project["title"],
                 "stage_export": "model", "stage_colour": STL_COLOUR, "exports": [{"id": "model", "file": "model.stl"}]}
 
+    @staticmethod
+    def model_part(project: dict) -> dict:
+        """A part made of the project's `model`: each item an export in its colour, the Parts view moving
+        them along their paths, and `model.stl`, all of them in one mesh, framing the stage."""
+        model, folder = project["model"], project["_dir"].resolve()
+        items = model.get("items") if isinstance(model, dict) else None
+        if not (isinstance(items, list) and items and all(isinstance(item, dict) for item in items)):
+            raise SystemExit(f"FAIL {project['id']}: model.items is a list of objects")
+        sources = []
+        for item in items:
+            path = (folder / str(item.get("file", ""))).resolve()
+            if not path.is_relative_to(folder) or not path.is_file():
+                raise SystemExit(f"FAIL {project['id']}: model file {item.get('file')!r} is not a file in the project")
+            try:
+                ws.facets(path)
+            except (OSError, ValueError, struct.error):
+                raise SystemExit(f"FAIL {project['id']}: model file {item['file']} is not a binary STL") from None
+            sources.append(path)
+        ids = [str(index) for index in range(len(items))]
+        part = {
+            "id": f"own-{project['id']}", "_dir": project["_dir"], "_items": sources, "title": project["title"],
+            "stage_export": "model", "stage_colour": items[0].get("colour"),
+            "exports": [{"id": "model", "file": "model.stl"}]
+                       + [{"id": name, "file": f"{name}.stl"} for name in ids],
+            "assembly": {"label": model.get("label"), "start": model.get("start"), "items": [
+                {"id": name, "export": name, "colour": item.get("colour"),
+                 **({"path": item["path"]} if "path" in item else {})} for name, item in zip(ids, items)]},
+            "stage_items": ids,
+        }
+        problems = ws.assembly_problems(part)
+        if problems:
+            raise SystemExit(f"FAIL {project['id']}: model: {'; '.join(problems)}")
+        return part
+
     def copy_data(self, part: dict) -> None:
-        if "_stl" not in part:
+        if "_items" not in part and "_stl" not in part:
             super().copy_data(part)
             return
         folder = self.out / "data" / part["id"]
         folder.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(part["_stl"], folder / "model.stl")
+        if "_stl" in part:
+            shutil.copyfile(part["_stl"], folder / "model.stl")
+            return
+        # model.stl is every item's facets under one header, the mesh that frames the stage.
+        count = sum((source.stat().st_size - 84) // 50 for source in part["_items"])
+        with (folder / "model.stl").open("wb") as model:
+            model.write(b"\0" * 80 + struct.pack("<I", count))
+            for index, source in enumerate(part["_items"]):
+                data = source.read_bytes()
+                (folder / f"{index}.stl").write_bytes(data)
+                model.write(data[84:])
 
     def picture(self, project: dict, depth: int) -> str | None:
         return self.link(depth, picture_path(project)) if project.get("picture") else None

@@ -1,0 +1,43 @@
+{
+  "title": {
+    "et": "Näidisžetoon",
+    "en": "Fixture chip"
+  },
+  "kind": "own",
+  "public_part": null,
+  "state": "idea",
+  "files": [
+    "chip_*"
+  ],
+  "model": {
+    "label": {
+      "et": "Osad",
+      "en": "Parts"
+    },
+    "start": 0,
+    "items": [
+      {
+        "file": "model/lower.stl",
+        "colour": "#1a1a1a"
+      },
+      {
+        "file": "model/upper.stl",
+        "colour": "#c9a65a",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            12
+          ]
+        ]
+      }
+    ]
+  }
+}
