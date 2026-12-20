@@ -1,0 +1,197 @@
+{
+ "id": "poland-relief",
+ "title": {
+  "et": "Poola reljeefkaart",
+  "en": "Poland relief map"
+ },
+ "summary": {
+  "et": "Poola maapind seinale, vojevoodkondade piiridega ühes tükis.",
+  "en": "Poland's land for the wall, with the voivodeship borders, in one piece."
+ },
+ "story": {
+  "et": "Maapind on Copernicuse kõrgusmudelist mõõtkavas 1 : 2 900 000. Kõrgused tõusevad ruutjuure järgi, nii et lõuna mägede kõrval paistavad ka põhja künkad ja Visla org. Kõrgeim koht on umbes 12 mm madalaimast maast kõrgemal. Kitsas meri on ainult rannikul, naabrite maa jääb välja ja maismaapiir on sirge lõige. Kaart prinditakse ühes tükis kolme osana: põhi koos mere ja raamiga, maa ning maaga tasa sisse valatud vojevoodkondade piirid. Kaardile saab lisada südame ja nime valitud kohas, samas värvis kui piirid. Tagaküljel on kaks riputusauku.",
+  "en": "The land comes from the Copernicus elevation model at 1 : 2,900,000. Heights rise on a square root, so the northern hills and the Vistula valley read beside the southern mountains. The highest point stands about 12 mm above the lowest land. A narrow sea runs along the coast only; the neighbouring land is left out and the land borders are a straight cut. The map prints in one piece of three parts: the base with the sea and the frame, the land, and the voivodeship borders inlaid flush with it. A heart and a name can go at a place of your choice, in the borders' colour. Two keyholes are cut into the back."
+ },
+ "licence": "CC-BY-4.0",
+ "kind": "own",
+ "credit": {
+  "et": "Kõrgusmudel: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Copernicuse programmi eest seaduse või volituse alusel vastutavad organisatsioonid ei vastuta Copernicus WorldDEM-90 mis tahes kasutamise eest. Riigipiir, naabermaad ja vojevoodkondade piirid: Natural Earth, avalik omand. Kirja font: Familjen Grotesk, SIL Open Font License 1.1.",
+  "en": "Elevation: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90. The state border, the neighbouring land and the voivodeship borders: Natural Earth, public domain. The label's font: Familjen Grotesk, SIL Open Font License 1.1.",
+  "links": [
+   {
+    "label": "Copernicus DEM",
+    "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+   },
+   {
+    "label": "Natural Earth",
+    "url": "https://www.naturalearthdata.com"
+   },
+   {
+    "label": "Familjen Grotesk",
+    "url": "https://github.com/Familjen-Sthlm/Familjen-Grotesk"
+   }
+  ]
+ },
+ "source": "poland-relief.scad",
+ "published": false,
+ "exports": [
+  {
+   "id": "map",
+   "file": "poland-relief.stl",
+   "defines": {
+    "mode": "map",
+    "grid": 1
+   },
+   "title": {
+    "et": "Kaart",
+    "en": "Map"
+   }
+  },
+  {
+   "id": "olsztyn-base",
+   "file": "poland-relief-olsztyn-base.stl",
+   "defines": {
+    "mode": "region",
+    "region": "base",
+    "label": "OLSZTYN",
+    "grid": 1
+   },
+   "title": {
+    "et": "Põhi, meri ja raam",
+    "en": "Base, sea and frame"
+   },
+   "object": "map"
+  },
+  {
+   "id": "olsztyn-land",
+   "file": "poland-relief-olsztyn-land.stl",
+   "defines": {
+    "mode": "region",
+    "region": "land",
+    "label": "OLSZTYN",
+    "grid": 1
+   },
+   "title": {
+    "et": "Maa",
+    "en": "Land"
+   },
+   "object": "map"
+  },
+  {
+   "id": "olsztyn-inlay",
+   "file": "poland-relief-olsztyn-inlay.stl",
+   "defines": {
+    "mode": "region",
+    "region": "inlay",
+    "label": "OLSZTYN",
+    "grid": 1
+   },
+   "title": {
+    "et": "Piirid, süda ja nimi",
+    "en": "Borders, heart and name"
+   },
+   "object": "map"
+  }
+ ],
+ "stage_export": "map",
+ "allowed_nonmanifold_edges": 0,
+ "probes": {
+  "variant_heading": {
+   "et": "Kaart",
+   "en": "Map"
+  },
+  "value_heading": {
+   "et": "Varu prindialuse servani",
+   "en": "Room to the bed's edge"
+  },
+  "each": {
+   "et": "Kontrolliti:",
+   "en": "Tested:"
+  },
+  "variants": [
+   {
+    "id": "map",
+    "label": {
+     "et": "Poola 1 : 2 900 000",
+     "en": "Poland 1 : 2,900,000"
+    },
+    "defines": {
+     "grid": 1
+    }
+   },
+   {
+    "id": "place",
+    "label": {
+     "et": "Süda ja nimi",
+     "en": "Heart and name"
+    },
+    "defines": {
+     "grid": 1,
+     "label": "OLSZTYN"
+    }
+   }
+  ],
+  "checks": [
+   {
+    "id": "label-fits",
+    "label": {
+     "et": "Süda ja nimi jäävad vähemalt 0,8 mm kaugusele rannast ja vojevoodkondade piiridest",
+     "en": "The heart and name keep at least 0.8 mm from the coast and the voivodeship borders"
+    },
+    "defines": {
+     "mode": "label_fits"
+    },
+    "expect": "clear"
+   },
+   {
+    "id": "bed-margin",
+    "label": {
+     "et": "Kaart mahub koos raamiga prindialusele",
+     "en": "The map fits the bed with its frame"
+    },
+    "defines": {
+     "mode": "bed_margin"
+    },
+    "expect": "value",
+    "log_key": "bed_margin",
+    "min": 0
+   },
+   {
+    "id": "overlap",
+    "label": {
+     "et": "Värvilised osad ei kattu",
+     "en": "No two colour parts overlap"
+    },
+    "defines": {
+     "mode": "overlap"
+    },
+    "expect": "clear",
+    "max_mm3": 0.001
+   },
+   {
+    "id": "union-minus-parts",
+    "label": {
+     "et": "Värvilised osad täidavad kaardi tervenisti",
+     "en": "The colour parts fill the map completely"
+    },
+    "defines": {
+     "mode": "union_minus_parts"
+    },
+    "expect": "clear",
+    "max_mm3": 0.001
+   },
+   {
+    "id": "parts-minus-union",
+    "label": {
+     "et": "Ükski värviline osa ei ulatu kaardist välja",
+     "en": "No colour part reaches outside the map"
+    },
+    "defines": {
+     "mode": "parts_minus_union"
+    },
+    "expect": "clear",
+    "max_mm3": 0.001
+   }
+  ]
+ }
+}

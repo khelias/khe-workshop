@@ -1,6 +1,6 @@
 # ADR-003: A part may carry data prepared from open sources
 
-- **Status:** Accepted (2026-11-21)
+- **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale
 - **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -37,11 +37,28 @@ share-alike terms.
    the state border. The part's `credit` names them
    in that form.
 
+   **The Poland relief map's sources** are Copernicus DEM GLO-90 (the 1-degree
+   tiles from its AWS open data registry), free and worldwide, which allows
+   reproduction, distribution and adaptation with its notice ("produced using
+   Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+   2014-2018 provided under COPERNICUS by the European Union and ESA; all rights
+   reserved") and its sentence that the organisations in charge of the Copernicus
+   programme do not incur any liability for any use of it; and Natural Earth's
+   1:10m countries and 1:10m admin-1 (the voivodeship borders), in the public domain.
+   GLO-90 is a surface model, but at 1 : 2 900 000 a cell is 1.45 km, averaged and
+   smoothed, so most forest edges blur. On the map's square-root height curve a 20 m
+   canopy still stands about 0.26 mm over 100 m land and 0.43 mm over 30 m land, two
+   to four 0.12 mm layers, and up to about 1 mm on the lowest coast and the Vistula
+   delta; the operator chose that surface from renders. Poland's bare-ground model
+   (GUGiK NMT) is published as 1 m sheets, and a 100 m grid of it was published in
+   2015; neither was checked for this map, so a bare-ground re-run is left open.
+
 ## Alternatives considered
 
 - **Standard library only.** A GeoTIFF reader and a polygon rasteriser written
   for one part would be the largest and least checked code in the repo.
-- **Copernicus GLO-30 or OpenStreetMap.** Ruled out above.
+- **Copernicus GLO-30 or OpenStreetMap.** Ruled out above for Estonia; its 90 m
+  instance, GLO-90, is used for Poland, where the scale blurs most forest edges.
 
 ## Consequences
 
