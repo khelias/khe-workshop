@@ -1,6 +1,6 @@
 # ADR-001: Published parts carry their proof, in OpenSCAD, with generated data committed
 
-- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg; on 2026-12-20, for the poker chip, point 2 lets a source import a mesh committed beside it, point 3 adds a part's 3MF project and point 4 lets a part remix a downloaded model under that model's terms; on 2026-12-20, for the room's Vitriin design, point 3 adds a part's card picture; on 2026-12-20, for the capsule tower and the Soma and relief eggs, point 3 makes the 3MF project one per plate
+- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg; on 2026-12-20, for the poker chip, point 2 lets a source import a mesh committed beside it, point 3 adds a part's 3MF project and point 4 lets a part remix a downloaded model under that model's terms; on 2026-12-20, for the room's Vitriin design, point 3 adds a part's card picture; on 2026-12-20, for the capsule tower and the Soma and relief eggs, point 3 makes the 3MF project one per plate; on 2026-12-20, for the relief map generator ([ADR-004](004-relief-maps-are-generated-from-a-spec.md)), point 2 lets a part include the relief-map library, which is not a part, and point 4 puts that library and its examples under CC BY-NC 4.0
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -24,7 +24,9 @@ the page, and licences that respect where each shape came from.
    covers every file the source includes or uses, and the page links each
    OpenSCAD file. A source may also `import()` a mesh committed beside it, the
    downloaded model a remix starts from (point 4); the source hash covers it and
-   the page links it beside the OpenSCAD files.
+   the page links it beside the OpenSCAD files. A part may include the relief-map
+   library (`parts/relief-map/relief-map.scad`), which has no `part.json` and is not
+   a part; the included-source hash covers it (ADR-004).
 3. **Generated page data is committed per published part, within 10 MB.** G-code
    cannot be made in CI, because CI has no slicer and the printer's own config
    stays private. The STL files, the replay and the check results are written locally by
@@ -63,7 +65,8 @@ the page, and licences that respect where each shape came from.
    credits its author with a link, and commits the mesh it uses with a
    `SOURCE.md` naming the author, the URL, the licence and how the file was made.
    The poker chip is CC BY-SA 4.0, a remix of OptimalObjects' Thingiverse model
-   6946415.
+   6946415. The relief map library and its examples are CC BY-NC 4.0 too, since prints of
+   them may be sold (ADR-004).
 
 ## Alternatives considered
 

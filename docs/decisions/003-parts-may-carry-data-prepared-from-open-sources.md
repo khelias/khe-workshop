@@ -1,7 +1,7 @@
 # ADR-003: A part may carry data prepared from open sources
 
-- **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale
-- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
+- **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale; on 2026-12-20 points 1 and 3 extended for the relief map generator (`parts/relief-map/`, [ADR-004](004-relief-maps-are-generated-from-a-spec.md)): a shared prep, and the tiers' sources, GLO-30 and OpenStreetMap among them
+- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-004](004-relief-maps-are-generated-from-a-spec.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
 
@@ -22,6 +22,9 @@ share-alike terms.
    open sources.** The script may use third-party packages, pinned by version in
    the command that runs it (`uv run --no-project --python 3.12 --with
    <package>==<version> ...`). It runs by hand, never in `scripts/check.py` or CI.
+   Relief maps share one prep, `parts/relief-map/prep.py`, which a part's map spec
+   drives (amended 2026-12-20, ADR-004); a spec for a place whose data is not ours to
+   commit (OpenStreetMap) builds into `build/`, never into the repo.
 2. **The check and OpenSCAD read only the committed result.** The script records
    what it read (file names, sizes, SHA-256) and the scale it used beside its
    output, and running it again on the same downloads gives the same files byte
@@ -56,12 +59,73 @@ share-alike terms.
    (GUGiK NMT) is published as 1 m sheets, and a 100 m grid of it was published in
    2015; neither was checked for this map, so a bare-ground re-run is left open.
 
+   **The relief map generator's sources** (amended 2026-12-20; each read at its source
+   on that day). The tier decides which are used:
+
+   - *Copernicus GLO-30 and GLO-90*, the same licence document
+     ([COP-DEM-GLO-30 licence](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)):
+     reproduction, distribution and adaptation, free, worldwide, without limit in time; an
+     adapted model carries "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+     © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European
+     Union and ESA; all rights reserved" (article 6b, with 90 for GLO-90) and the sentence
+     that the organisations in charge of the programme do not incur any liability (6c).
+     No ban on commercial use.
+   - *Natural Earth*, 1:10m countries, admin-1, lakes and rivers: public domain, "for
+     personal, educational, and commercial purposes", no credit needed
+     ([terms](https://www.naturalearthdata.com/about/terms-of-use/)). The page notes that the
+     European rivers and lakes came from the EC JRC for a world base map; the blanket
+     public-domain statement covers all its data, and the credit "Natural Earth" is given
+     anyway.
+   - *geoBoundaries gbOpen* ([geoboundaries.org](https://www.geoboundaries.org/)): its
+     homepage says licences "compatible with CC-BY 4.0 or ODbL" and asks the credit
+     "geoBoundaries". The Austria ADM2 record
+     ([API](https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM2/)) says CC BY-SA 2.0,
+     with a Twitter post as its licence source, over a BEV layer. A share-alike licence with
+     an unclear source is not taken for prints that are sold, so **no admin-2 borders are
+     used for Austria**; the spec allows `admin2` and prep refuses a record whose licence is
+     not CC BY, ODbL or public domain.
+   - *OpenStreetMap*, ODbL 1.0 ([text](https://opendatacommons.org/licenses/odbl/1-0/),
+     [Produced Work guideline](https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline),
+     [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)):
+     commercial use is explicitly in the licence rights (3.1). A print is a Produced Work
+     (the guideline lists a map in a physically printed work; a 3D print is the same
+     reading), which needs the notice that the content comes from the database under the
+     ODbL (4.3) and the credit "© OpenStreetMap contributors", with
+     openstreetmap.org/copyright for goods. If a Derivative Database is publicly used, 4.6
+     asks that the method of making it be offered: the public `prep.py` and `examples/` are
+     that method. No file made from OSM data is committed to the public repo. The
+     guideline's gloss that the underlying database is published with a Produced Work is the
+     stricter reading; the method and the credit are our answer, and a map sold in numbers
+     reopens this.
+   - *Where the OpenStreetMap data comes from*: [Geofabrik](https://download.geofabrik.de/)'s
+     country extracts (`.osm.pbf`, the same ODbL data), read with pyosmium and cached with
+     their date and SHA-256, not the public Overpass instances: their
+     [usage policy](https://wiki.openstreetmap.org/wiki/Overpass_API) allows no commercial
+     apps, and a map may be sold (operator's choice, 2026-12-20).
+   - *Maa- ja Ruumiamet's* LoD2 buildings, terrain model and ETAK, all under its
+     [open data licence](https://geoportaal.maaruum.ee/opendata-licence) (2025-01-01): the
+     right to produce derivatives, adapt and combine, and use them "for commercial or
+     non-commercial purposes"; the credit names the licensor, the data and its date ("Map
+     data by Republic of Estonia Land and Spatial Development Board 01.01.2025"), and the
+     licence's address goes with redistributed data. The whole-country LoD2 CityGML is a
+     321 MB download, the 25 m terrain a 343 MB one, the ETAK shapefile 1.2 GB (water
+     bodies 309 MB): the Tallinn run asks before the large ones.
+   - *Tier rules.* Country: GLO-90. Admin-1: GLO-30 where a cell is under 250 m of ground.
+     City: OpenStreetMap, and inside Estonia the Maa- ja Ruumiamet data. A surface model
+     holds forests and buildings, so a city on GLO-30 is smoothed and low in exaggeration.
+
 ## Alternatives considered
 
 - **Standard library only.** A GeoTIFF reader and a polygon rasteriser written
   for one part would be the largest and least checked code in the repo.
-- **Copernicus GLO-30 or OpenStreetMap.** Ruled out above for Estonia; its 90 m
-  instance, GLO-90, is used for Poland, where the scale blurs most forest edges.
+- **The public Overpass API for city data.** The simplest, but its usage policy allows no
+  commercial apps.
+- **Copernicus GLO-30 or OpenStreetMap.** Ruled out above for Estonia, whose terrain
+  model is bare ground and whose shapes have an official source; its 90 m instance,
+  GLO-90, is used for Poland, where the scale blurs most forest edges. Since 2026-12-20
+  both are allowed under the tier rules above, GLO-30 where a cell is small and OSM for
+  streets, water and buildings where no official source exists, with the credits and
+  methods the licences ask for.
 
 ## Consequences
 
