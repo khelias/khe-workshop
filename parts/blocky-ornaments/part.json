@@ -1,0 +1,296 @@
+{
+  "id": "blocky-ornaments",
+  "title": {
+    "et": "Pikslitest kuuseehted",
+    "en": "Blocky tree ornaments"
+  },
+  "summary": {
+    "et": "Kolm lamedat pikslitest ehet kuusele: kuusk, kuul ja jänku.",
+    "en": "Three flat pixel ornaments for the tree: a tree, a bauble and a bunny."
+  },
+  "story": {
+    "et": "Ehted on tehtud 3 mm pikslitest ja on 4,2 mm paksud. Põhivärv täidab kogu paksuse, teised värvid on ainult kolmes pealmises kihis, nii et värv vahetub ainult seal. Iga ehe prinditakse pilt üleval ja riputatakse ülemisest aasast.",
+    "en": "The ornaments are made of 3 mm pixels and are 4.2 mm thick. The base colour fills the whole thickness and the other colours only the top three layers, so the colour changes only there. Each prints picture up and hangs from the loop at its top."
+  },
+  "licence": "CC-BY-4.0",
+  "kind": "own",
+  "source": "blocky-ornaments.scad",
+  "published": false,
+  "exports": [
+    {
+      "id": "tree",
+      "file": "blocky-ornaments-tree.stl",
+      "defines": {
+        "design": "tree"
+      },
+      "title": {
+        "et": "Kuusk",
+        "en": "Tree"
+      }
+    },
+    {
+      "id": "tree-green",
+      "file": "blocky-ornaments-tree-green.stl",
+      "defines": {
+        "design": "tree",
+        "mode": "region",
+        "region": "G"
+      },
+      "title": {
+        "et": "Kuusk: roheline",
+        "en": "Tree: green"
+      },
+      "object": "tree"
+    },
+    {
+      "id": "tree-white",
+      "file": "blocky-ornaments-tree-white.stl",
+      "defines": {
+        "design": "tree",
+        "mode": "region",
+        "region": "W"
+      },
+      "title": {
+        "et": "Kuusk: valge",
+        "en": "Tree: white"
+      },
+      "object": "tree",
+      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_reason": {
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+      }
+    },
+    {
+      "id": "tree-red",
+      "file": "blocky-ornaments-tree-red.stl",
+      "defines": {
+        "design": "tree",
+        "mode": "region",
+        "region": "R"
+      },
+      "title": {
+        "et": "Kuusk: punane",
+        "en": "Tree: red"
+      },
+      "object": "tree"
+    },
+    {
+      "id": "tree-yellow",
+      "file": "blocky-ornaments-tree-yellow.stl",
+      "defines": {
+        "design": "tree",
+        "mode": "region",
+        "region": "Y"
+      },
+      "title": {
+        "et": "Kuusk: kollane",
+        "en": "Tree: yellow"
+      },
+      "object": "tree"
+    },
+    {
+      "id": "bauble",
+      "file": "blocky-ornaments-bauble.stl",
+      "defines": {
+        "design": "bauble"
+      },
+      "title": {
+        "et": "Kaheksakandiga kuul",
+        "en": "Star bauble"
+      }
+    },
+    {
+      "id": "bauble-red",
+      "file": "blocky-ornaments-bauble-red.stl",
+      "defines": {
+        "design": "bauble",
+        "mode": "region",
+        "region": "R"
+      },
+      "title": {
+        "et": "Kaheksakandiga kuul: punane",
+        "en": "Star bauble: red"
+      },
+      "object": "bauble",
+      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_reason": {
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+      }
+    },
+    {
+      "id": "bauble-white",
+      "file": "blocky-ornaments-bauble-white.stl",
+      "defines": {
+        "design": "bauble",
+        "mode": "region",
+        "region": "W"
+      },
+      "title": {
+        "et": "Kaheksakandiga kuul: valge",
+        "en": "Star bauble: white"
+      },
+      "object": "bauble",
+      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_reason": {
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+      }
+    },
+    {
+      "id": "bunny",
+      "file": "blocky-ornaments-bunny.stl",
+      "defines": {
+        "design": "bunny"
+      },
+      "title": {
+        "et": "Jänku jõulumütsiga",
+        "en": "Bunny in a Santa hat"
+      }
+    },
+    {
+      "id": "bunny-white",
+      "file": "blocky-ornaments-bunny-white.stl",
+      "defines": {
+        "design": "bunny",
+        "mode": "region",
+        "region": "W"
+      },
+      "title": {
+        "et": "Jänku jõulumütsiga: valge",
+        "en": "Bunny in a Santa hat: white"
+      },
+      "object": "bunny",
+      "allowed_nonmanifold_edges": 1,
+      "allowed_nonmanifold_reason": {
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+      }
+    },
+    {
+      "id": "bunny-black",
+      "file": "blocky-ornaments-bunny-black.stl",
+      "defines": {
+        "design": "bunny",
+        "mode": "region",
+        "region": "K"
+      },
+      "title": {
+        "et": "Jänku jõulumütsiga: must",
+        "en": "Bunny in a Santa hat: black"
+      },
+      "object": "bunny"
+    },
+    {
+      "id": "bunny-pink",
+      "file": "blocky-ornaments-bunny-pink.stl",
+      "defines": {
+        "design": "bunny",
+        "mode": "region",
+        "region": "P"
+      },
+      "title": {
+        "et": "Jänku jõulumütsiga: roosa",
+        "en": "Bunny in a Santa hat: pink"
+      },
+      "object": "bunny"
+    },
+    {
+      "id": "bunny-red",
+      "file": "blocky-ornaments-bunny-red.stl",
+      "defines": {
+        "design": "bunny",
+        "mode": "region",
+        "region": "R"
+      },
+      "title": {
+        "et": "Jänku jõulumütsiga: punane",
+        "en": "Bunny in a Santa hat: red"
+      },
+      "object": "bunny"
+    }
+  ],
+  "stage_export": "tree",
+  "allowed_nonmanifold_edges": 0,
+  "probes": {
+    "variant_heading": {
+      "et": "Ehe",
+      "en": "Ornament"
+    },
+    "each": {
+      "et": "Kontrolliti:",
+      "en": "Tested:"
+    },
+    "variants": [
+      {
+        "id": "tree",
+        "label": {
+          "et": "Kuusk",
+          "en": "Tree"
+        },
+        "defines": {
+          "design": "tree"
+        }
+      },
+      {
+        "id": "bauble",
+        "label": {
+          "et": "Kaheksakandiga kuul",
+          "en": "Star bauble"
+        },
+        "defines": {
+          "design": "bauble"
+        }
+      },
+      {
+        "id": "bunny",
+        "label": {
+          "et": "Jänku jõulumütsiga",
+          "en": "Bunny in a Santa hat"
+        },
+        "defines": {
+          "design": "bunny"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "overlap",
+        "label": {
+          "et": "Värvilised osad ei kattu",
+          "en": "No two colour parts overlap"
+        },
+        "defines": {
+          "mode": "overlap"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "union-minus-parts",
+        "label": {
+          "et": "Värvilised osad täidavad ehte tervenisti",
+          "en": "The colour parts fill the ornament completely"
+        },
+        "defines": {
+          "mode": "union_minus_parts"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "parts-minus-union",
+        "label": {
+          "et": "Ükski värviline osa ei ulatu ehtest välja",
+          "en": "No colour part reaches outside the ornament"
+        },
+        "defines": {
+          "mode": "parts_minus_union"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      }
+    ]
+  }
+}
