@@ -1,0 +1,23 @@
+{
+  "title": {
+    "et": "Näidistops",
+    "en": "Fixture cup"
+  },
+  "kind": "own",
+  "public_part": null,
+  "state": "waiting",
+  "files": [
+    "cup_*"
+  ],
+  "waiting": [
+    {
+      "file": "cup.gcode.3mf",
+      "note": {
+        "et": "Näidistops üks",
+        "en": "One fixture cup"
+      },
+      "time": "10 min",
+      "grams": 3
+    }
+  ]
+}

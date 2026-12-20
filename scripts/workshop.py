@@ -29,6 +29,7 @@ REPLAYS = BUILD / "replay"
 BED_MM = 260.0
 BRIM_MM = 5.0  # the K2 profile's outer brim, which a plate's copies keep clear of each other
 PUBLISHED_BUDGET = 10 * 1024 * 1024
+CARD_BUDGET = 300 * 1024  # the index's picture of a part, published/card.jpg
 
 _PROBLEM = re.compile(r"^.*\b(?:WARNING|ERROR)\b.*$", re.M)
 
@@ -425,10 +426,6 @@ def plates_or_exit(part: dict) -> list[dict]:
     return plates(part)
 
 
-def stage_plate(part: dict) -> dict | None:
-    return next((plate for plate in plates(part) if plate.get("stage")), None)
-
-
 def plate_problems(part: dict) -> list[str]:
     """What is wrong with the shape of a part's plates."""
     listed = part.get("plates")
@@ -612,12 +609,40 @@ def project_problems(part: dict, triangles: dict[str, int]) -> list[str]:
     return problems + [f"{shown}: {problem}" for problem in settings_problems(settings)]
 
 
+def parameter_problems(part: dict) -> list[str]:
+    """Each of `parameters` is a value the main source assigns at top level, so the Customizer shows it."""
+    parameters = part.get("parameters", [])
+    if not isinstance(parameters, list):
+        return ["parameters is a list"]
+    source = (part["_dir"] / part["source"]).read_text(encoding="utf-8")
+    problems = []
+    for parameter in parameters:
+        name = parameter.get("name") if isinstance(parameter, dict) else None
+        if not (isinstance(name, str) and re.fullmatch(r"[A-Za-z_]\w*", name)
+                and isinstance(parameter.get("default"), str) and _bilingual(parameter.get("label"))):
+            problems.append("a parameter has a name, a default and a label in et and en")
+        elif not re.search(rf"^{name}\s*=\s*{re.escape(json.dumps(parameter['default'], ensure_ascii=False))}\s*;", source, re.M):
+            problems.append(f"parameter {name} is not assigned its default at top level in {part['source']}")
+    return problems
+
+
 def published_problems(part: dict) -> list[str]:
     """What is wrong with a published part's files and proof, read with the standard library only."""
     folder = part["_dir"] / "published"
     problems = plate_problems(part)
     if problems:
         return problems
+    if part.get("kind") not in ("own", "remix"):
+        problems.append("kind is own or remix")
+    credit = part.get("credit")
+    if part.get("kind") == "remix" and not (_bilingual(credit) and credit.get("links")):
+        problems.append("a remix credits its source model in et and en, with links")
+    card = folder / str(part.get("card"))
+    if not part.get("card") or not card.is_file():
+        problems.append('the card picture is missing; set "card": "card.jpg" and run scripts/card.mjs')
+    elif card.stat().st_size > CARD_BUDGET:
+        problems.append(f"published/{card.name} is over {CARD_BUDGET} bytes")
+    problems += parameter_problems(part)
     build = read_published(part, "build.json")
     if build is None:
         return ["published/build.json is missing or unreadable; run scripts/build.py"]

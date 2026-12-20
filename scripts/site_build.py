@@ -29,6 +29,7 @@ PREFIX = {"et": "", "en": "en/"}
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December")
 SOURCE_URL = "https://github.com/khelias/khe-workshop/blob/main/parts"
+REPO_ZIP = "https://github.com/khelias/khe-workshop/archive/refs/heads/main.zip"
 # Rewritten so khe-sites' stamper, which versions only root-relative URLs, reaches every module.
 SPECIFIER = re.compile(r"""(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?/[^'"\s]+)\2""")
 LICENCES = {
@@ -39,13 +40,17 @@ LICENCES = {
 TEXT = {
     "et": {
         "room": "Töökoda",
-        "lead": "Asjad, mille oleme ise kavandanud või teiste vabalt jagatud mudelitest kohandanud. Igaüht saab keerata ja pooleks lõigata ning prinditud asja puhul vaadata, kuidas see kiht kihi haaval valmis.",
-        "other": "English", "back": "Kõik detailid", "views": "Vaade",
+        "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
+        "other": "English", "back": "Kõik asjad", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
-        "why": "Detailist", "proof": "Kontroll", "facts": "Prinditöö",
-        "files": "Failid", "licence": "Litsents", "source": "Lähtekood (OpenSCAD)", "original": "Algne mudel",
-        "project": "Värvidega projekt OrcaSlicerile, K2 seadetega",
-        "size": "Mõõdud", "layers": "Kihte", "layers_one": "kiht", "layers_many": "kihti", "time": "Printimise aeg", "filament": "Filamenti",
+        "why": "Asjast", "proof": "Kontroll", "facts": "Prinditöö",
+        "own": "Oma kavand", "remix": "Kohandus", "licence": "litsents", "source": "Lähtekood", "original": "Allika mudel",
+        "project": "3MF meie K2 seadetega",
+        "project_note": "Creality K2 Plus, meie seadetega. Teise printeri programm avab ainult kuju, värvid on STL-ides.",
+        "parameters": "Tee oma versioon",
+        "parameters_how": "Laadi alla {zip}, ava selles {file} OpenSCADis ja muuda väärtusi Customizeri paneelis.",
+        "zip": "kogu hoidla zip-failina",
+        "size": "Mõõdud", "layers": "Kihte", "time": "Printimise aeg", "filament": "Filamenti",
         "material": "Materjal", "layer_height": "Kihi kõrgus", "infill": "Täide", "walls": "Seinu", "supports": "Toed",
         "yes": "On", "no": "Pole",
         "result": "Tulemus",
@@ -59,7 +64,7 @@ TEXT = {
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
         "plate": "Plaat", "total": "Kokku", "plates_row": "{n} plaati, {time}", "tests": "Sobivusproovid",
-        "draft": "Kavand, veel printimata",
+        "draft": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
                   "print": "{time}, kiht {layer}/{layers}",
@@ -72,13 +77,17 @@ TEXT = {
     },
     "en": {
         "room": "Workshop",
-        "lead": "Things we designed ourselves or adapted from models others share openly. Turn each one, cut it open and, for a printed part, watch how it was built, layer by layer.",
+        "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
         "other": "Eesti", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
-        "why": "About the part", "proof": "Checks", "facts": "The print",
-        "files": "Files", "licence": "Licence", "source": "Source (OpenSCAD)", "original": "Original model",
-        "project": "Project in colours for OrcaSlicer, with K2 settings",
-        "size": "Size", "layers": "Layers", "layers_one": "layer", "layers_many": "layers", "time": "Print time", "filament": "Filament",
+        "why": "About it", "proof": "Checks", "facts": "The print",
+        "own": "Our design", "remix": "Remix", "licence": "licence", "source": "Source", "original": "Source model",
+        "project": "3MF with our K2 settings",
+        "project_note": "Creality K2 Plus, with our settings. Another printer's software opens only the shapes; the colours are in the STL files.",
+        "parameters": "Make your own version",
+        "parameters_how": "Download {zip}, open {file} in it with OpenSCAD and change the values in the Customizer panel.",
+        "zip": "the whole repository as a zip",
+        "size": "Size", "layers": "Layers", "time": "Print time", "filament": "Filament",
         "material": "Material", "layer_height": "Layer height", "infill": "Infill", "walls": "Walls", "supports": "Supports",
         "yes": "Yes", "no": "No",
         "result": "Result",
@@ -92,7 +101,7 @@ TEXT = {
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
         "plate": "Plate", "total": "Total", "plates_row": "{n} plates, {time}", "tests": "Fit tests",
-        "draft": "Draft, not printed yet",
+        "draft": "Draft, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
                   "print": "{time}, layer {layer} of {layers}",
@@ -140,43 +149,6 @@ def replay_meta(path: Path) -> dict:
     return replay_format.read_meta(path)
 
 
-@functools.cache
-def outline(path: Path) -> str:
-    """An SVG path of the real layer with the most outer wall, for the index row."""
-    meta, kinds, xs, ys = replay_format.read_replay(path)
-    wall = replay_format.WALL_KIND
-    ends = [row[1] for row in meta["layers"][1:]] + [meta["records"]]
-    first, last = max(zip((row[1] for row in meta["layers"]), ends), key=lambda span: kinds.count(wall, *span))
-    parts: list[str] = []
-    drawing = False
-    for index in range(first, last):
-        if kinds[index] == wall:
-            if not drawing:
-                start = max(index - 1, 0)
-                parts.append(f"M{xs[start]:.1f} {-ys[start]:.1f}")
-            parts.append(f"L{xs[index]:.1f} {-ys[index]:.1f}")
-        drawing = kinds[index] == wall
-    low_x, low_y, high_x, high_y = meta["walls"]
-    box = f"{low_x:.1f} {-high_y:.1f} {high_x - low_x:.1f} {high_y - low_y:.1f}"
-    return (f'<svg class="row__outline" viewBox="{box}" aria-hidden="true" focusable="false">'
-            f'<path d="{"".join(parts)}"/></svg>')
-
-
-def row_html(href: str, drawing: str, title: str, summary: str, fact: str) -> str:
-    """A row of an index; without a drawing it has no picture column rather than an empty one."""
-    link_class = "row__link" if drawing else "row__link row__link--bare"
-    return f"""<li class="row">
-<a class="{link_class}" href="{href}">
-{drawing}
-<span class="row__text">
-<span class="row__title">{esc(title)}</span>
-<span class="row__summary">{esc(summary)}</span>
-</span>
-<span class="fact row__fact">{esc(fact)}</span>
-</a>
-</li>"""
-
-
 def date_text(value: str, lang: str) -> str:
     day = datetime.date.fromisoformat(value)
     return f"{day.day}.{day.month}.{day.year}" if lang == "et" else f"{day.day} {MONTHS[day.month - 1]} {day.year}"
@@ -201,12 +173,19 @@ def photo_name(part: dict) -> str | None:
     return (part.get("proof") or {}).get("photo") if part.get("published") else None
 
 
+def card_name(part: dict) -> str | None:
+    """The index's picture of a part, published/card.jpg, only for a published part."""
+    return part.get("card") if part.get("published") else None
+
+
 class Site:
     # A page that is only its stage zooms with a plain wheel and comes close; the room's wheel scrolls past it
     # and shows how to zoom.
     close_up = False
     # The folders of web/ copied into the build's assets.
     asset_folders = ("src", "vendor")
+    # A room whose header does not switch language links the page in the other one.
+    language_link = True
 
     def __init__(self, out: Path, preview: bool, base: str | None = None) -> None:
         self.out = out
@@ -275,6 +254,10 @@ class Site:
         photo = photo_name(part)
         if photo:
             shutil.copyfile(part["_dir"] / "published" / photo, folder / photo)
+        # A preview build is what scripts/card.mjs photographs, before the card exists.
+        card = card_name(part)
+        if card and (part["_dir"] / "published" / card).is_file():
+            shutil.copyfile(part["_dir"] / "published" / card, folder / card)
         for export in ws.published_exports(part):
             target = folder / export["file"]
             if part.get("published"):
@@ -297,7 +280,7 @@ class Site:
         t = TEXT[lang]
         other = "en" if lang == "et" else "et"
         alternates = "\n".join(f'<link rel="alternate" hreflang="{code}" href="{esc(self.link(depth, paths[code]))}">' for code in LANGS)
-        switch = "" if self.base else (f'<p class="room__lang"><a href="{esc(self.link(depth, paths[other]))}" '
+        switch = "" if self.base or not self.language_link else (f'<p class="room__lang"><a href="{esc(self.link(depth, paths[other]))}" '
                                        f'lang="{other}">{t["other"]}</a></p>\n')
         return f"""<!doctype html>
 <html lang="{lang}" data-room="workshop">
@@ -322,43 +305,47 @@ class Site:
 </html>
 """
 
+    def card(self, part: dict, lang: str, depth: int, eager: bool) -> str:
+        """A part's card on the index: its picture, kind, title, summary and one line of facts."""
+        t = TEXT[lang]
+        metas = self.plate_metas(part)
+        if not metas:
+            fact = t["draft_short"]
+        elif len(metas) > 1:
+            fact = t["plates_row"].format(n=len(metas), time=duration(totals(metas)[0]))
+        else:
+            fact = duration(metas[0][1]["print_seconds"])
+        colours = [plate.get("colour") or meta["colour"] for plate, meta in metas] \
+            or [item["colour"] for item in (part.get("assembly") or {}).get("items", [])] or [part.get("stage_colour")]
+        swatches = "".join(f'<span class="swatch" style="--swatch: {esc(colour)}" aria-hidden="true"></span>'
+                           for colour in dict.fromkeys(filter(None, colours)))
+        name = LICENCES[part["licence"]][0].removesuffix(" 4.0")
+        kicker = f"{t['remix']}, {name}" if part.get("kind") == "remix" else t["own"]
+        picture = card_name(part) if (self.out / "data" / part["id"] / str(card_name(part))).is_file() else None
+        loading = "" if eager else ' loading="lazy"'
+        image = (f'<img src="{esc(self.data_link(part, depth, picture))}" alt="" width="1120" height="700"{loading}>'
+                 if picture else "")
+        return f"""<li class="card">
+<a class="card__link" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
+<span class="card__picture">{image}</span>
+<span class="label card__kicker">{esc(kicker)}</span>
+<span class="card__title">{esc(part['title'][lang])}</span>
+<span class="card__summary">{esc(part['summary'][lang])}</span>
+<span class="fact card__fact">{swatches}{esc(fact)}</span>
+</a>
+</li>"""
+
     def index(self, lang: str) -> str:
         t = TEXT[lang]
-        prefix = PREFIX[lang]
-        depth = prefix.count("/")
-        rows = []
-        for part in self.parts:
-            metas = self.plate_metas(part)
-            href = self.link(depth, f"{prefix}{part['id']}/")
-            if not metas:
-                facts = t["draft"]
-            elif len(metas) > 1:
-                facts = t["plates_row"].format(n=len(metas), time=duration(totals(metas)[0]))
-            else:
-                meta = metas[0][1]
-                layer_unit = t["layers_one"] if meta["total_layers"] == 1 else t["layers_many"]
-                facts = f"{meta['total_layers']} {layer_unit}, {duration(meta['print_seconds'])}"
-            shown_plate = ws.stage_plate(part) or (metas[0][0] if metas else None)
-            # A draft has no print to draw.
-            drawing = outline(self.replay_file(part, shown_plate)) if shown_plate else ""
-            rows.append(row_html(href, drawing, part["title"][lang], part["summary"][lang], facts))
-        # The hero replays a print, so it shows the first part that has one.
-        shown = next((part for part in self.parts if ws.plates(part)), None)
-        if shown is None:
-            raise SystemExit("FAIL: no part has a replay, so the index has no print to show")
-        shown_href = self.link(depth, f"{prefix}{shown['id']}/")
-        body = f"""<section class="band hero">
-<header class="hero__text">
-<h1>{t['room']}</h1>
-<p class="lead">{t['lead']}</p>
-</header>
-<div class="hero__stage">
-<p class="label"><a href="{shown_href}">{esc(shown['title'][lang])}</a></p>
-{self.stage(shown, lang, depth, self.plate_metas(shown), initial="print")}
-</div>
-</section>
-<ul class="rows">
-{chr(10).join(rows)}
+        depth = PREFIX[lang].count("/")
+        # Newest print first, then drafts; a day's prints by id.
+        parts = sorted(self.parts, key=lambda part: part["id"])
+        parts.sort(key=lambda part: (part.get("proof") or {}).get("printed", ""), reverse=True)
+        cards = "\n".join(self.card(part, lang, depth, eager=number < 2) for number, part in enumerate(parts))
+        body = f"""<h1 class="visually-hidden">{t['room']}</h1>
+<p class="lead room__lead">{t['lead']}</p>
+<ul class="cards">
+{cards}
 </ul>"""
         return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
 
@@ -470,15 +457,19 @@ class Site:
         for export in results["exports"]:
             if export["nonmanifold_edges"]:
                 lines.append(f"<li>{esc(t['open'].format(name=titles[export['id']], reason=reason.get(lang, ''), bed=bed))}</li>")
+        def passed_text(count: int, passed: bool) -> str:
+            return (t["passed_one"] if count == 1 else t["passed"].format(n=count)) if passed else t["failed"]
         table = ""
+        count, passed = len(results["exports"]), True
         if results["probes"]:
             probes = part["probes"]
             rows = []
             for variant in results["probes"]:
                 checks = variant["checks"]
                 value = next((item["value"] for item in checks if item.get("value") is not None), None)
-                passed = all(item["passed"] for item in checks)
-                outcome = (t["passed_one"] if len(checks) == 1 else t["passed"].format(n=len(checks))) if passed else t["failed"]
+                ok = all(item["passed"] for item in checks)
+                count, passed = count + len(checks), passed and ok
+                outcome = passed_text(len(checks), ok)
                 clearance = f"{number(value, lang, 2)} mm" if value is not None else ""
                 rows.append(f'<tr><th scope="row">{esc(variant["label"][lang])}</th><td class="fact">{clearance}</td><td>{esc(outcome)}</td></tr>')
             labels = "".join(f"<li>{esc(item['label'][lang])}</li>" for item in results["probes"][0]["checks"])
@@ -490,10 +481,14 @@ class Site:
 </div>
 <p class="label">{esc(probes['each'][lang])}</p>
 <ul class="checks">{labels}</ul>"""
+        summary = passed_text(count, passed)
         return f"""<section class="block">
 <h2>{t['proof']}</h2>
+<details class="proof" open>
+<summary>{esc(summary)}</summary>
 {table}
 <ul class="checks">{''.join(lines)}</ul>
+</details>
 </section>"""
 
     def plate_table(self, part: dict, metas: list[tuple[dict, dict]], lang: str) -> str:
@@ -516,6 +511,78 @@ class Site:
 </table>
 </div>
 """
+
+    def origin(self, part: dict, lang: str) -> str:
+        """The line under a part's title: a remix's credit and source, else ours, and the licence."""
+        t = TEXT[lang]
+        name, url = LICENCES[part["licence"]]
+        licence = f'{t["licence"]} <a href="{url}">{name}</a>'
+        credit = part.get("credit")
+        sources = ", ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in (credit or {}).get("links", []))
+        if part.get("kind") == "remix":
+            return f'<p class="part__origin">{esc(credit[lang])} {sources}, {licence}.</p>'
+        own = f'{t["own"]}, {licence}.'
+        return f'<p class="part__origin">{own} {esc(credit[lang])} {sources}</p>' if credit else f'<p class="part__origin">{own}</p>'
+
+    def downloads(self, part: dict, lang: str, depth: int) -> str:
+        """The downloads first: the 3MF project when there is one, else each STL; then the sources,
+        the source model's files, the fit tests and the licence's terms."""
+        t = TEXT[lang]
+        mark = ('<svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+                '<path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg>')
+
+        def href(name: str) -> str:
+            return esc(self.data_link(part, depth, name))
+
+        def inline(exports) -> str:
+            return ", ".join(f'<a href="{href(item["file"])}" download>{esc(item["title"][lang])}</a>' for item in exports)
+        exports = ws.published_exports(part)
+        tests = [item for item in exports if item.get("test")]
+        models = [item for item in exports if not item.get("test")]
+        project = ws.project_file(part) if part.get("published") else None
+        rows = []
+        if project:
+            lead = (f'<a class="download__project" href="{href(project.name)}" download>'
+                    f'<span><strong>{t["project"]}</strong><span>{t["project_note"]}</span></span>{mark}</a>')
+            rows.append(f'<li>STL: {inline(models)}</li>')
+        else:
+            lead = '<ul class="download__files">' + "".join(
+                f'<li><a href="{href(item["file"])}" download><span>{esc(item["title"][lang])}</span>'
+                f'<span class="fact">STL</span>{mark}</a></li>' for item in models) + "</ul>"
+        loaded = ws.source_files(part)
+
+        def links(paths) -> str:
+            return ", ".join(f'<a href="{SOURCE_URL}/{esc(path)}">{esc(posixpath.basename(path))}</a>' for path in paths)
+        sources = [path.relative_to(ws.PARTS.resolve()).as_posix() for path in loaded if path.suffix == ".scad"]
+        rows.append(f'<li>{t["source"]}: {links(sources)} <span class="fact">OpenSCAD</span></li>')
+        # A remix's downloaded meshes, with the note on where they came from (ADR-001 point 4).
+        meshes = [path for path in loaded if path.suffix != ".scad"]
+        notes = sorted({path.parent / "SOURCE.md" for path in meshes if (path.parent / "SOURCE.md").exists()})
+        if meshes:
+            rows.append(f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>')
+        if tests:
+            rows.append(f'<li class="download__tests">{t["tests"]}: {inline(tests)}</li>')
+        return f"""<section class="block download" id="files">
+<h2>{t['download']}</h2>
+{lead}
+<ul class="download__rows">{''.join(rows)}</ul>
+<p class="download__terms">{t['terms'][part['licence']]}</p>
+</section>"""
+
+    def parameters(self, part: dict, lang: str) -> str:
+        """The values a reader may change in OpenSCAD's Customizer, with their defaults."""
+        parameters = part.get("parameters")
+        if not parameters:
+            return ""
+        t = TEXT[lang]
+        lines = "\n".join(f'{item["name"]} = "{item["default"]}";  // {item["label"][lang]}' for item in parameters)
+        zip_link = f'<a href="{REPO_ZIP}">{t["zip"]}</a>'
+        how = t["parameters_how"].format(zip=zip_link, file=f'<code>parts/{esc(part["id"])}/{esc(part["source"])}</code>')
+        return f"""<section class="block">
+<h2>{t['parameters']}</h2>
+<pre class="parameters"><code>{esc(lines)}</code></pre>
+<p>{how}</p>
+</section>"""
 
     def part_page(self, part: dict, lang: str) -> str:
         t = TEXT[lang]
@@ -548,67 +615,33 @@ class Site:
         photo_html = f'<figure class="photo">{photo}</figure>' if photo else ""
         note_html = "".join(f'<p class="note">{esc(plate["note"][lang])}</p>' for plate, _ in metas if plate.get("note"))
 
-        def file_items(exports) -> str:
-            return "".join(f'<li><a href="{esc(self.data_link(part, depth, item["file"]))}" download>{esc(item["title"][lang])}</a> <span class="fact">STL</span></li>'
-                           for item in exports)
-        exports = ws.published_exports(part)
-        tests = [item for item in exports if item.get("test")]
-        files = file_items(item for item in exports if not item.get("test"))
-        project = ws.project_file(part) if part.get("published") else None
-        if project:
-            files += f'<li><a href="{esc(self.data_link(part, depth, project.name))}" download>{t["project"]}</a> <span class="fact">3MF</span></li>'
-        loaded = ws.source_files(part)
-        sources = [path.relative_to(ws.PARTS.resolve()).as_posix() for path in loaded if path.suffix == ".scad"]
-
-        def links(paths) -> str:
-            return ", ".join(f'<a href="{SOURCE_URL}/{esc(path)}">{esc(posixpath.basename(path))}</a>' for path in paths)
-        if len(sources) == 1:
-            files += f'<li><a href="{SOURCE_URL}/{esc(sources[0])}">{t["source"]}</a></li>'
-        else:
-            files += f'<li>{t["source"]}: {links(sources)}</li>'
-        # A remix's downloaded meshes, with the note on where they came from (ADR-001 point 4).
-        meshes = [path for path in loaded if path.suffix != ".scad"]
-        notes = sorted({path.parent / "SOURCE.md" for path in meshes if (path.parent / "SOURCE.md").exists()})
-        if meshes:
-            files += f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>'
-        files_html = f'<ul class="files">{files}</ul>'
-        if tests:
-            files_html += f'\n<h3>{t["tests"]}</h3>\n<ul class="files">{file_items(tests)}</ul>'
-        name, url = LICENCES[part["licence"]]
-        draft = f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""
-        credit = part.get("credit")
-        credit_html = ""
-        if credit:
-            links = ", ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in credit["links"])
-            credit_html = f"<p>{esc(credit[lang])} {links}</p>"
         body = f"""<section class="band">
-<header class="room__head">
-<p class="label"><a href="{self.link(depth, prefix)}">{t['back']}</a></p>
-<h1>{esc(part['title'][lang])}{draft}</h1>
-<p class="lead">{esc(part['summary'][lang])}</p>
-<p class="room__action"><a class="button" href="#files">{t['download']}</a></p>
+<header class="room__head part__head">
+<p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
+<h1>{esc(part['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>
+{self.origin(part, lang)}
 </header>
 {self.stage(part, lang, depth, metas)}
 </section>
 {note_html}
-<div class="blocks">
+<div class="part">
+<div class="part__column">
+{self.downloads(part, lang, depth)}
+{self.parameters(part, lang)}
+</div>
+<div class="part__column">
 <section class="block">
 <h2>{t['why']}</h2>
 <p>{esc(part['story'][lang])}</p>
 {use_record(part, lang)}
 {photo_html}
 </section>
-{self.proof(part, lang)}
 <section class="block">
 <h2>{t['facts']}</h2>
 {plate_table}<dl class="facts">{fact_rows}</dl>
 </section>
-<section class="block" id="files">
-<h2>{t['files']}</h2>
-{files_html}
-<p>{t['licence']}: <a href="{url}">{name}</a>. {t['terms'][part['licence']]}</p>
-{credit_html}
-</section>
+{self.proof(part, lang)}
+</div>
 </div>"""
         paths = {code: f"{PREFIX[code]}{part['id']}/" for code in LANGS}
         return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body)

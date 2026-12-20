@@ -13,6 +13,12 @@
     "en": "The chip's two halves click together. An M6 washer between them makes it heavier in the hand. The text on each face is in colour and flush, because the halves print face down. Change the name in OpenSCAD."
   },
   "licence": "CC-BY-SA-4.0",
+  "kind": "remix",
+  "card": "card.jpg",
+  "parameters": [
+    { "name": "name", "default": "ÄSS", "label": { "et": "Nimi kuldsel poolel", "en": "The name on the gold face" } },
+    { "name": "title", "default": "ALL IN", "label": { "et": "Kiri mustal poolel", "en": "The words on the black face" } }
+  ],
   "credit": {
     "et": "Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist Easy 2-Piece Poker Chips. Selle litsents on CC BY-SA 4.0, nii et ka see žetoon on CC BY-SA 4.0.",
     "en": "The halves and their snap fit come from OptimalObjects' Easy 2-Piece Poker Chips, licensed CC BY-SA 4.0, so this chip is CC BY-SA 4.0 too.",

@@ -10,6 +10,8 @@
     "en": "The ball sits in the bowl and the yarn runs out through the guide. The guide starts as a funnel at the rim, runs down and turns up into a hook at the end, so yarn pulled straight up meets the wall. The wall between the guide and the hook joins the bowl only above the hook, so thin ribs hold it up during the print and are snapped off with pliers afterwards. The stamp underneath was printed in a second colour in the bottom three layers."
   },
   "licence": "CC-BY-4.0",
+  "kind": "own",
+  "card": "card.jpg",
   "credit": null,
   "source": "yarn-bowl.scad",
   "published": true,

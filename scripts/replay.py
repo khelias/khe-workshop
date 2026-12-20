@@ -61,33 +61,6 @@ def read_meta(path: Path) -> dict:
         return json.loads(stream.read(size))
 
 
-def unzigzag(value: int) -> int:
-    return (value >> 1) ^ -(value & 1)
-
-
-def read_replay(path: Path) -> tuple[dict, bytes, list[float], list[float]]:
-    """The metadata, record kinds and absolute positions in mm, the reader beside encode()."""
-    body = gzip.decompress(path.read_bytes())
-    if not body.startswith(MAGIC):
-        raise ValueError(f"{path.name} is not replay data")
-    size = struct.unpack_from("<I", body, len(MAGIC))[0]
-    start = len(MAGIC) + 4 + size
-    meta = json.loads(body[len(MAGIC) + 4:start])
-    count = meta["records"]
-    kinds, dx_low, dx_high, dy_low, dy_high = (body[start + count * n:start + count * (n + 1)] for n in range(5))
-    if meta.get("tool_colours"):
-        kinds = bytes(kind & KIND_MASK for kind in kinds)
-    xs: list[float] = []
-    ys: list[float] = []
-    x = y = 0
-    for index in range(count):
-        x += unzigzag(dx_low[index] | dx_high[index] << 8)
-        y += unzigzag(dy_low[index] | dy_high[index] << 8)
-        xs.append(x / meta["scale"])
-        ys.append(y / meta["scale"])
-    return meta, kinds, xs, ys
-
-
 def duration_seconds(text: str) -> float:
     units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
     return float(sum(int(value) * units[unit] for value, unit in re.findall(r"(\d+)([dhms])", text)))

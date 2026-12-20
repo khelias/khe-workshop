@@ -10,6 +10,7 @@
     "en": "The land comes from the Estonian Land Board's elevation model at 1 : 800,000, with heights raised about 28 times, or Suur Munamägi would be two print layers. The sea joins the islands to the mainland, Peipsi is blue up to the state border, and Ruhnu is left out, since it would have been a piece of its own. The colour changes by layer: the sea is blue, the land green and brown above 70 metres. The large map is four tiles glued together behind with butterfly keys; the small one is a single print at half the size. A label of the maker's choice can go along an arc in the Gulf of Finland, like a water name, or beside a dot at a chosen place, cut down so a black layer shows under the blue sea and white land."
   },
   "licence": "CC-BY-4.0",
+  "kind": "own",
   "credit": {
     "et": "Digitaalne maapinnamudel 25 m, maakondade piirid ja ETAK-i tervikseisuveed: Maa- ja Ruumiamet, väljavõte 21.11.2026, avaandmete litsentsiga. Riigipiir Peipsil ja naabermaad: Natural Earth, avalik omand. Kirja font: Familjen Grotesk, SIL Open Font License 1.1.",
     "en": "Digital terrain model 25 m, county boundaries and ETAK whole standing waters: Republic of Estonia Land and Spatial Development Board, extracted 21.11.2026, under its open data licence. The border on Peipsi and the neighbouring land: Natural Earth, public domain. The label's font: Familjen Grotesk, SIL Open Font License 1.1.",

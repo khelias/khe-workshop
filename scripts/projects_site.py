@@ -14,7 +14,9 @@ import math
 import re
 import shutil
 import struct
+import subprocess
 import sys
+import zoneinfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -27,36 +29,48 @@ GROUPS = (("waiting", "test"), ("draft", "idea"), ("printed", "in_use"), ("dropp
 PLA_GRAMS_PER_MM = math.pi * (1.75 / 2) ** 2 * 1.24 / 1000
 SHOWN_PRINTS = 10
 SHOWN_DECISIONS = 3
+SHOWN_QUEUE = 4
+# The printer and the family are in Tallinn; the deploy builds on a runner in UTC.
+ZONE = zoneinfo.ZoneInfo("Europe/Tallinn")
+TIME = re.compile(r"\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*")
 STL_COLOUR = "#9aa3a8"
 TEXT = {
     "et": {
         "lead": "Kõik meie printimisprojektid: mis ootab printimist, mis on veel kavand ja mis on valmis.",
-        "back": "Kõik projektid",
+        "room": "Projektid", "back": "Kõik projektid",
         "groups": ("Ootab printimist", "Kavandid ja ideed", "Valmis", "Loobutud"),
         "states": {"idea": "Idee", "draft": "Kavand", "test": "Katsetamisel", "waiting": "Ootab printimist",
                    "printed": "Prinditud", "in_use": "Kasutusel", "dropped": "Loobutud"},
-        "kinds": {"own": "Oma kavand", "remix": "Kohandatud mudel", "download": "Allalaetud mudel", "gift": "Kingitus"},
-        "waiting": "Ootel prindifailid", "prints": "Printimised", "decisions": "Viimased otsused",
+        "kinds": {"own": "Oma kavand", "remix": "Kohandus", "download": "Allalaetud mudel", "gift": "Kingitus"},
+        "waiting": "Ootel failid", "prints": "Printimised", "decisions": "Viimased otsused",
+        "queue": "Printerile järgmiseks", "queue_all": "Kõik ootel failid ({n})", "more": "veel {n}",
+        "files_one": "1 fail", "files_many": "{n} faili", "no_picture": "Pilt puudub",
+        "public": "Avalikus Töökojas", "draft": "kavand", "total": "{n}, kokku {facts}",
+        "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
         "source": "Allikas", "licence": "Litsents", "picture": "Pilt projektist",
-        "date": "Kuupäev", "time": "Aeg", "filament": "Filament", "file": "Fail", "older": "Varasemad ({n})",
+        "older": "Varasemad ({n})",
         "status": {"completed": "", "cancelled": "katkestatud", "in_progress": "pooleli", "error": "ebaõnnestus"},
         "kept": "G-kood alles",
-        "printed_one": "1 printimine", "printed_many": "{n} printimist", "last": "viimati {date}",
+        "printed_one": "1 printimine", "printed_many": "{n} printimist",
         "waiting_one": "1 fail ootel", "waiting_many": "{n} faili ootel",
     },
     "en": {
         "lead": "Every project we print: what waits for the printer, what is still a draft and what is done.",
-        "back": "All projects",
+        "room": "Projects", "back": "All projects",
         "groups": ("Waiting to print", "Drafts and ideas", "Done", "Dropped"),
         "states": {"idea": "Idea", "draft": "Draft", "test": "Testing", "waiting": "Waiting to print",
                    "printed": "Printed", "in_use": "In use", "dropped": "Dropped"},
         "kinds": {"own": "Our design", "remix": "Remix", "download": "Downloaded model", "gift": "Gift"},
         "waiting": "Slices waiting", "prints": "Prints", "decisions": "Latest decisions",
+        "queue": "Next on the printer", "queue_all": "Every waiting slice ({n})", "more": "{n} more",
+        "files_one": "1 slice", "files_many": "{n} slices", "no_picture": "No picture",
+        "public": "In the public Workshop", "draft": "draft", "total": "{n}, {facts} in all",
+        "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "source": "Source", "licence": "Licence", "picture": "A picture of the project",
-        "date": "Date", "time": "Time", "filament": "Filament", "file": "File", "older": "Earlier ({n})",
+        "older": "Earlier ({n})",
         "status": {"completed": "", "cancelled": "cancelled", "in_progress": "unfinished", "error": "failed"},
         "kept": "G-code kept",
-        "printed_one": "1 print", "printed_many": "{n} prints", "last": "last on {date}",
+        "printed_one": "1 print", "printed_many": "{n} prints",
         "waiting_one": "1 slice waiting", "waiting_many": "{n} slices waiting",
     },
 }
@@ -83,8 +97,37 @@ def grams(millimetres: float) -> float:
     return millimetres * PLA_GRAMS_PER_MM
 
 
-def day(timestamp: int) -> str:
-    return datetime.date.fromtimestamp(timestamp).isoformat()
+def grams_text(value: float, lang: str) -> str:
+    return f"{number(value, lang, 0)} g"
+
+
+def moment(timestamp: int) -> datetime.datetime:
+    return datetime.datetime.fromtimestamp(timestamp, ZONE)
+
+
+def slice_seconds(item: dict) -> int | None:
+    """A waiting slice's print time from its `1 h 16 min` text, or None without one."""
+    match = TIME.fullmatch(item.get("time") or "")
+    if not match or not any(match.groups()):
+        return None
+    return int(match[1] or 0) * 3600 + int(match[2] or 0) * 60
+
+
+def slice_facts(slices: list[dict], lang: str) -> list[str]:
+    """The time and grams of slices together; a slice without one is left out of that sum."""
+    seconds = [value for value in map(slice_seconds, slices) if value is not None]
+    grams = [item["grams"] for item in slices if item.get("grams")]
+    return ([duration(sum(seconds))] if seconds else []) + ([grams_text(math.fsum(grams), lang)] if grams else [])
+
+
+def short_date(date: datetime.date, lang: str, year: int) -> str:
+    """A day without its year when it is `year`: 20.12. or 20 December."""
+    text = f"{date.day}.{date.month}." if lang == "et" else f"{date.day} {site_build.MONTHS[date.month - 1]}"
+    return text if date.year == year else (f"{text}{date.year}" if lang == "et" else f"{text} {date.year}")
+
+
+def files_text(count: int, lang: str) -> str:
+    return TEXT[lang]["files_one"] if count == 1 else TEXT[lang]["files_many"].format(n=count)
 
 
 def picture_path(project: dict) -> str:
@@ -94,6 +137,8 @@ def picture_path(project: dict) -> str:
 
 class ProjectsSite(site_build.Site):
     asset_folders = ("src", "vendor", "private")
+    # The family header switches language (scripts/private_shell.mjs).
+    language_link = False
 
     def __init__(self, out: Path, data: Path, base: str | None = None) -> None:
         self.out, self.base, self.data = out, base, data
@@ -104,6 +149,8 @@ class ProjectsSite(site_build.Site):
         record = data / "record" / "prints.jsonl"
         lines = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines() if line.strip()] \
             if record.exists() else []
+        # A date in the year of the newest print in the record goes without its year.
+        self.year = max((moment(line["start"]).year for line in lines if "start" in line), default=None)
         self.projects = []
         for path in paths:
             project = json.loads(path.read_text(encoding="utf-8"))
@@ -206,7 +253,15 @@ class ProjectsSite(site_build.Site):
         return ('<meta name="robots" content="noindex">\n'
                 f'<link rel="stylesheet" href="{self.link(depth, "assets/private/projects.css")}">\n')
 
-    def row(self, project: dict, lang: str, depth: int, heading: str) -> str:
+    def tile_picture(self, project: dict, depth: int) -> str | None:
+        """The project's picture, else its public part's card picture."""
+        picture = self.picture(project, depth)
+        part = project["_part"]
+        if picture or not (part and site_build.card_name(part)):
+            return picture
+        return self.data_link(part, depth, site_build.card_name(part))
+
+    def tile(self, project: dict, lang: str, depth: int, heading: str) -> str:
         t = TEXT[lang]
         done = [line for line in project["_prints"] if line["status"] == "completed"]
         state = t["states"][project["state"]]
@@ -215,90 +270,141 @@ class ProjectsSite(site_build.Site):
         if project.get("waiting"):
             count = len(project["waiting"])
             facts.append(t["waiting_one"] if count == 1 else t["waiting_many"].format(n=count))
-        if done:
+        elif done:
             count = len(done)
-            facts.append(t["printed_one"] if count == 1 else t["printed_many"].format(n=count))
-        summary = t["kinds"][project["kind"]]
-        if done:
-            summary += f", {t['last'].format(date=date_text(day(done[0]['start']), lang))}"
-        picture = self.picture(project, depth)
-        part = project["_part"]
-        drawing = ""
-        if picture:
-            drawing = f'<img class="row__outline row__picture" src="{esc(picture)}" alt="" loading="lazy">'
-        elif part and ws.plates(part):
-            plate = ws.stage_plate(part) or ws.plates(part)[0]
-            drawing = site_build.outline(self.replay_file(part, plate))
+            last = moment(done[0]["start"]).date()
+            facts += [t["printed_one"] if count == 1 else t["printed_many"].format(n=count), short_date(last, lang, self.year)]
+        picture = self.tile_picture(project, depth)
+        shown = (f'<img src="{esc(picture)}" alt="" loading="lazy">' if picture
+                 else f'<span class="tile__none">{t["no_picture"]}</span>')
         href = self.link(depth, f"{PREFIX[lang]}{project['id']}/")
-        return site_build.row_html(href, drawing, project["title"][lang], summary, " · ".join(facts))
+        return f"""<li class="tile">
+<a class="tile__link" href="{href}">
+<span class="tile__picture">{shown}</span>
+<span class="tile__title">{esc(project['title'][lang])}</span>
+<span class="fact">{esc(", ".join(facts))}</span>
+</a>
+</li>"""
+
+    def ordered(self) -> list[tuple[int, list[dict]]]:
+        """The index's groups in order, by their place in GROUPS, each with its projects in order."""
+        groups = []
+        for index, states in enumerate(GROUPS):
+            members = sorted((p for p in self.projects if p["state"] in states),
+                             key=lambda p: (states.index(p["state"]),
+                                            -(p["_prints"][0]["start"] if p["_prints"] else 0), p["id"]))
+            groups.append((index, members))
+        return groups
+
+    def queue(self, groups: list[tuple[int, list[dict]]], lang: str, depth: int) -> str:
+        """What goes on the printer next: the totals of every waiting slice, the first projects that
+        wait and every slice folded under them."""
+        t = TEXT[lang]
+        waiting = [project for _, members in groups for project in members if project.get("waiting")]
+        if not waiting:
+            return ""
+        slices = [item for project in waiting for item in project["waiting"]]
+        rows = []
+        for project in waiting[:SHOWN_QUEUE]:
+            first, more = project["waiting"][0], len(project["waiting"]) - 1
+            picture = self.tile_picture(project, depth)
+            shown = f'<img src="{esc(picture)}" alt="" loading="lazy">' if picture else ""
+            who = project["title"][lang] + (f", {t['more'].format(n=files_text(more, lang))}" if more else "")
+            rows.append(f'<li><a class="queue__row" href="{self.link(depth, f"{PREFIX[lang]}{project['id']}/")}">'
+                        f'<span class="queue__picture">{shown}</span><span class="queue__text">'
+                        f'<span class="queue__note">{esc(first["note"][lang])}</span><span>{esc(who)}</span>'
+                        f'<span class="fact">{esc(", ".join(slice_facts([first], lang)))}</span></span></a></li>')
+        every = "".join(f'<h3>{esc(project["title"][lang])}</h3>{self.slice_list(project["waiting"], lang)}' for project in waiting)
+        return f"""<section class="queue">
+<div class="queue__head"><h2>{t['queue']}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)))}</p></div>
+<ul class="queue__rows">{''.join(rows)}</ul>
+<details class="queue__all"><summary>{t['queue_all'].format(n=len(slices))}</summary>{every}</details>
+</section>"""
 
     def index(self, lang: str) -> str:
         t = TEXT[lang]
         depth = PREFIX[lang].count("/")
-        groups = []
-        for states, heading in zip(GROUPS, t["groups"]):
-            members = sorted((p for p in self.projects if p["state"] in states),
-                             key=lambda p: (states.index(p["state"]),
-                                            -(p["_prints"][0]["start"] if p["_prints"] else 0), p["id"]))
-            if members:
-                rows = "\n".join(self.row(project, lang, depth, heading) for project in members)
-                groups.append(f'<section class="group">\n<h2>{heading}</h2>\n<ul class="rows">\n{rows}\n</ul>\n</section>')
-        room = site_build.TEXT[lang]["room"]
-        body = f"""<section class="band">
-<header class="room__head room__head--index">
-<h1>{room}</h1>
-<p class="lead">{t['lead']}</p>
-</header>
-</section>
+        ordered, groups = self.ordered(), []
+        for index, members in ordered:
+            if not members:
+                continue
+            heading = t["groups"][index]
+            tiles = "\n".join(self.tile(project, lang, depth, heading) for project in members)
+            title = f'<h2>{heading} <span class="fact">{len(members)}</span></h2>'
+            listing = f'<ul class="tiles">\n{tiles}\n</ul>'
+            if GROUPS[index] == ("dropped",):
+                groups.append(f'<details class="group group--dropped">\n<summary>{title}</summary>\n{listing}\n</details>')
+            else:
+                groups.append(f'<section class="group">\n{title}\n{listing}\n</section>')
+        body = f"""<h1 class="visually-hidden">{t['room']}</h1>
+{self.queue(ordered, lang, depth)}
 {chr(10).join(groups)}"""
-        return self.page(lang, depth, room, t["lead"], PREFIX, body)
+        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
+
+    def slice_list(self, slices: list[dict], lang: str) -> str:
+        items = []
+        for item in slices:
+            where = f' <span class="fact">{esc(item["at"])}</span>' if item.get("at") else ""
+            items.append(f'<li><span class="slice__head"><span class="slice__note">{esc(item["note"][lang])}</span>'
+                         f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span>'
+                         f'<code>{esc(item["file"])}</code>{where}</li>')
+        return f'<ul class="slices">{"".join(items)}</ul>'
 
     def waiting_block(self, project: dict, lang: str) -> str:
         slices = project.get("waiting")
         if not slices:
             return ""
-        items = []
-        for item in slices:
-            facts = [item["time"]] if item.get("time") else []
-            if item.get("grams"):
-                facts.append(f"{number(item['grams'], lang, 0)} g")
-            where = f' <span class="fact">{esc(item["at"])}</span>' if item.get("at") else ""
-            items.append(f'<li><span class="slice__note">{esc(item["note"][lang])}</span>'
-                         f' <span class="fact">{esc(" · ".join(facts))}</span><br><code>{esc(item["file"])}</code>{where}</li>')
+        t = TEXT[lang]
+        total = ", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang))
         return f"""<section class="block">
-<h2>{TEXT[lang]['waiting']}</h2>
-<ul class="slices">{''.join(items)}</ul>
+<div class="block__head"><h2>{t['waiting']}</h2><p class="fact">{esc(total)}</p></div>
+{self.slice_list(slices, lang)}
 </section>"""
 
-    def prints_table(self, lines: list[dict], lang: str) -> str:
+    def prints_days(self, lines: list[dict], lang: str, longest: int, year: int) -> str:
+        """Prints grouped by their day in Tallinn, each with a bar as long as its share of the longest."""
         t = TEXT[lang]
-        rows = []
+        days: dict[datetime.date, list[dict]] = {}
         for line in lines:
-            status = t["status"].get(line["status"], line["status"])
-            notes = [note for note in (status, t["kept"] if line.get("proof") else "") if note]
-            extra = f' <span class="fact">{esc(", ".join(notes))}</span>' if notes else ""
-            name = line["file"].rsplit("/", 1)[-1].removesuffix(".gcode")
-            rows.append(f'<tr><th scope="row">{date_text(day(line["start"]), lang)}</th>'
-                        f'<td class="fact">{duration(line["seconds"])}</td>'
-                        f'<td class="fact">{number(grams(line["filament_mm"]), lang, 0)} g</td>'
-                        f'<td class="prints__file">{esc(name)}{extra}</td></tr>')
-        return f"""<div class="table">
-<table>
-<thead><tr><th scope="col">{t['date']}</th><th scope="col">{t['time']}</th><th scope="col">{t['filament']}</th><th scope="col">{t['file']}</th></tr></thead>
-<tbody>{''.join(rows)}</tbody>
-</table>
-</div>"""
+            days.setdefault(moment(line["start"]).date(), []).append(line)
+        out = []
+        for date, members in days.items():
+            weekday = t["weekdays"][date.weekday()]
+            shown = short_date(date, lang, year)
+            rows = []
+            for line in members:
+                status = t["status"].get(line["status"], line["status"])
+                notes = [note for note in (status, t["kept"] if line.get("proof") else "") if note]
+                name = line["file"].rsplit("/", 1)[-1].removesuffix(".gcode")
+                extra = f'<span class="print__status">, {esc(", ".join(notes))}</span>' if notes else ""
+                share = line["seconds"] / longest if longest else 0
+                bar_class = "print__bar" if line["status"] == "completed" else "print__bar print__bar--stopped"
+                rows.append(f'<li class="print"><span class="fact print__time">{moment(line["start"]):%H:%M}</span>'
+                            f'<span class="print__name"><span>{esc(name)}{extra}</span>'
+                            f'<span class="{bar_class}" style="--share: {share:.3f}"></span></span>'
+                            f'<span class="fact print__facts">{duration(line["seconds"])}<br>'
+                            f'{grams_text(grams(line["filament_mm"]), lang)}</span></li>')
+            out.append(f'<h3>{weekday}, {shown}</h3>\n<ul class="prints">{"".join(rows)}</ul>')
+        return "\n".join(out)
 
     def prints_block(self, project: dict, lang: str) -> str:
         lines = project["_prints"]
         if not lines:
             return ""
         t = TEXT[lang]
-        older = lines[SHOWN_PRINTS:]
-        more = f'<details><summary>{t["older"].format(n=len(older))}</summary>{self.prints_table(older, lang)}</details>' if older else ""
-        return f"""<section class="block block--wide">
-<h2>{t['prints']}</h2>
-{self.prints_table(lines[:SHOWN_PRINTS], lang)}
+        longest = max(line["seconds"] for line in lines)
+        # The fold falls between days, so no day is split.
+        cut = SHOWN_PRINTS
+        while 0 < cut < len(lines) and moment(lines[cut]["start"]).date() == moment(lines[cut - 1]["start"]).date():
+            cut += 1
+        older = lines[cut:]
+        more = (f'<details><summary>{t["older"].format(n=len(older))}</summary>{self.prints_days(older, lang, longest, self.year)}</details>'
+                if older else "")
+        facts = [duration(sum(line["seconds"] for line in lines)),
+                 grams_text(math.fsum(grams(line["filament_mm"]) for line in lines), lang)]
+        return f"""<section class="block">
+<div class="block__head"><h2>{t['prints']}</h2><p class="fact">{esc(t['total'].format(n=len(lines), facts=", ".join(facts)))}</p></div>
+{self.prints_days(lines[:cut], lang, longest, self.year)}
 {more}
 </section>"""
 
@@ -307,10 +413,14 @@ class ProjectsSite(site_build.Site):
         items = decisions(readme.read_text(encoding="utf-8")) if readme.exists() else []
         if not items:
             return ""
-        latest = "".join(f"<li>{inline(item)}</li>" for item in reversed(items[-SHOWN_DECISIONS:]))
+        latest = []
+        for item in reversed(items[-SHOWN_DECISIONS:]):
+            dated = re.match(r"(\d{4}-\d{2}-\d{2}):\s*(.*)", item, re.S)
+            when = f'<span class="fact decision__date">{date_text(dated[1], lang)}</span>' if dated else ""
+            latest.append(f"<li>{when}{inline(dated[2] if dated else item)}</li>")
         return f"""<section class="block">
 <h2>{TEXT[lang]['decisions']}</h2>
-<ul class="decisions" lang="en">{latest}</ul>
+<ul class="decisions" lang="en">{''.join(latest)}</ul>
 </section>"""
 
     def source_block(self, project: dict, lang: str) -> str:
@@ -326,6 +436,19 @@ class ProjectsSite(site_build.Site):
 {licence}
 </section>"""
 
+    def public_row(self, project: dict, lang: str) -> str:
+        """A link to the project's part in the public room, or its name while the part is not there."""
+        part = project["_part"]
+        if not project.get("public_part"):
+            return ""
+        t = TEXT[lang]
+        draft = f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") or not part.get("published") else ""
+        title = esc(part["title"][lang])
+        if part.get("published"):
+            url = f"https://khe.ee/workshop/{PREFIX[lang]}{part['id']}/"
+            title = f'<a href="{url}">{title}</a>'
+        return f'<p class="project__public">{t["public"]}: {title}{draft}</p>'
+
     def project_page(self, project: dict, lang: str) -> str:
         t = TEXT[lang]
         prefix = PREFIX[lang]
@@ -339,21 +462,28 @@ class ProjectsSite(site_build.Site):
         else:
             shown = ""
         title = project["title"][lang]
-        blocks = "\n".join(filter(None, (self.waiting_block(project, lang), self.prints_block(project, lang),
-                                         self.decisions_block(project, lang), self.source_block(project, lang))))
+        origin = [t["kinds"][project["kind"]]]
+        source = project.get("source") or ""
+        if source.startswith("https://"):
+            origin.append(source.split("/")[2].removeprefix("www."))
+        if project.get("licence"):
+            origin.append(project["licence"])
+        blocks = "\n".join(filter(None, (self.public_row(project, lang), self.waiting_block(project, lang),
+                                         self.prints_block(project, lang), self.decisions_block(project, lang),
+                                         self.source_block(project, lang))))
         body = f"""<section class="band">
 <header class="room__head">
 <p class="label"><a href="{self.link(depth, prefix)}">{t['back']}</a></p>
-<h1>{esc(title)} <span class="room__draft">{t['states'][project['state']]}</span></h1>
-<p class="lead">{t['kinds'][project['kind']]}</p>
+<h1>{esc(title)}</h1>
+<p class="project__state"><span class="room__draft">{t['states'][project['state']]}</span> {esc(", ".join(origin))}</p>
 </header>
 {shown}
 </section>
-<div class="blocks">
+<div class="project">
 {blocks}
 </div>"""
         paths = {code: f"{PREFIX[code]}{project['id']}/" for code in LANGS}
-        return self.page(lang, depth, f"{title} | {site_build.TEXT[lang]['room']}", t["lead"], paths, body)
+        return self.page(lang, depth, f"{title} | {t['room']}", t["lead"], paths, body)
 
     def copy_files(self) -> None:
         parts = {project["_part"]["id"]: project["_part"] for project in self.projects if project["_part"]}
@@ -364,6 +494,18 @@ class ProjectsSite(site_build.Site):
                 target = self.out / picture_path(project)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(project["_dir"] / project["picture"], target)
+
+    def build(self) -> None:
+        super().build()
+        node, ui = shutil.which("node"), ws.ROOT / "node_modules" / "@khelias" / "ui"
+        if not node:
+            raise SystemExit("FAIL: the private room's header needs Node, which is not on PATH")
+        if not (ui / "dist" / "site-header.js").is_file():
+            raise SystemExit(f"FAIL: the private room's header needs @khelias/ui; run npm ci in {ws.ROOT}")
+        done = subprocess.run([node, str(ws.ROOT / "scripts" / "private_shell.mjs"), str(self.out), "--ui", str(ui)],
+                              capture_output=True, text=True)
+        if done.returncode:
+            raise SystemExit(f"FAIL: the private room's header: {done.stderr.strip()}")
 
     def pages(self, lang: str):
         for project in self.projects:

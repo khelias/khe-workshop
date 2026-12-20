@@ -1,8 +1,40 @@
 {
-  "title": { "et": "Näidismuna", "en": "Fixture egg" },
+  "title": {
+    "et": "Näidismuna",
+    "en": "Fixture egg"
+  },
   "kind": "own",
   "public_part": "soma-egg",
   "state": "waiting",
-  "files": ["egg_*"],
-  "waiting": [{ "file": "egg_second.gcode.3mf", "note": { "et": "Teine muna", "en": "A second egg" }, "time": "1 h 16 min", "grams": 30.7, "at": "elsewhere" }]
+  "files": [
+    "egg_*"
+  ],
+  "waiting": [
+    {
+      "file": "egg_second.gcode.3mf",
+      "note": {
+        "et": "Teine muna",
+        "en": "A second egg"
+      },
+      "time": "1 h 16 min",
+      "grams": 30.7,
+      "at": "elsewhere"
+    },
+    {
+      "file": "egg_third.gcode.3mf",
+      "note": {
+        "et": "Kolmas muna",
+        "en": "A third egg"
+      },
+      "grams": 5
+    },
+    {
+      "file": "egg_fourth.gcode.3mf",
+      "note": {
+        "et": "Neljas muna",
+        "en": "A fourth egg"
+      },
+      "time": "20 min"
+    }
+  ]
 }

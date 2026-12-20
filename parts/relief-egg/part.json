@@ -13,6 +13,8 @@
     "en": "The kaheksakand is the eight-pointed star of Estonian mittens and woven belts. Here it stands out of the shell, so the shell prints in one colour. Only the mark on the bottom is in others. The egg is smaller than the Soma egg, but its cap too closes only when the pieces inside are packed into a cube."
   },
   "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
   "credit": null,
   "source": "relief-egg.scad",
   "published": true,

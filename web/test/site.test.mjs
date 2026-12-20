@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -126,7 +126,6 @@ test('a part printed on several plates links a versioned replay for each, in pri
   assert.deepEqual(tower.plates.map((plate) => [plate.title, plate.stage]), [['Torn', true], ['Alus', false]]);
   assert.equal(tower.plates[0].top.label, 'valge tempel');
   assert.equal(tower.plates[1].top, undefined);
-  assert.equal(stageConfig('index.html').plates.length, 2, 'the index hero is the tower on its two plates');
 });
 
 function facts(name) {
@@ -151,33 +150,103 @@ test('the facts of a part on several plates have a row per plate and the total, 
   assert.match(bowl, /<dt>Kihte<\/dt>/);
 });
 
-test('fit tests are listed apart under their heading, and closed exports share one proof line', () => {
-  for (const [name, heading] of [[join('soma-egg', 'index.html'), 'Sobivusproovid'], [join('en', 'u6lr-schuko-mount', 'index.html'), 'Fit tests']]) {
-    const page = readFileSync(join(out, name), 'utf8');
-    const files = page.slice(page.indexOf('id="files"'));
-    const [main, tests] = files.split(`<h3>${heading}</h3>`);
-    assert.ok(tests, `${name} has the ${heading} heading`);
-    assert.doesNotMatch(main, /test-|lock-test|plug-test/, `${name} lists no fit test before the heading`);
-    assert.match(tests.slice(0, tests.indexOf('</ul>')), /test/, `${name} lists its fit tests under the heading`);
+function section(page, heading) {
+  const start = page.indexOf(`<h2>${heading}</h2>`);
+  assert.ok(start >= 0, `the page has ${heading}`);
+  return page.slice(start, page.indexOf('</section>', start));
+}
+
+test('the downloads come first: the 3MF project when there is one, else each STL, then sources, fit tests and terms', () => {
+  const chip = readFileSync(join(out, 'poker-chip', 'index.html'), 'utf8');
+  assert.ok(chip.indexOf('<h2>Laadi alla</h2>') < chip.indexOf('<h2>Asjast</h2>'), 'the downloads come before the story');
+  const chipFiles = section(chip, 'Laadi alla');
+  assert.match(chipFiles, /<a class="download__project" href="\/workshop\/data\/poker-chip\/poker-chip\.3mf\?v=[0-9a-f]{10}" download><span><strong>3MF meie K2 seadetega<\/strong>/);
+  assert.match(chipFiles, /<li>STL: <a href="[^"]+poker-chip-black-half\.stl\?v=[0-9a-f]{10}" download>/);
+  assert.match(chipFiles, /Allika mudel: .*SOURCE\.md/);
+  assert.doesNotMatch(chipFiles, /class="download__files"/);
+  const egg = section(readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8'), 'Laadi alla');
+  assert.doesNotMatch(egg, /3MF/);
+  const rows = egg.slice(egg.indexOf('class="download__files"'), egg.indexOf('</ul>', egg.indexOf('class="download__files"')));
+  assert.equal((rows.match(/ download><span>/g) ?? []).length, 4, 'the egg lists its four STL files as rows');
+  assert.doesNotMatch(rows, /test/, 'no fit test among the rows');
+  for (const [name, heading, tests] of [[join('soma-egg', 'index.html'), 'Laadi alla', 'Sobivusproovid'], [join('en', 'u6lr-schuko-mount', 'index.html'), 'Download', 'Fit tests']]) {
+    const files = section(readFileSync(join(out, name), 'utf8'), heading);
+    const line = files.slice(files.indexOf(`<li class="download__tests">${tests}: `));
+    assert.match(line.slice(0, line.indexOf('</li>')), /test[^"]*\.stl\?v=[0-9a-f]{10}" download>/, `${name} lists its fit tests on their line`);
+    assert.match(files, /<p class="download__terms">/);
   }
-  const egg = readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8');
-  assert.match(egg, /<li>7 terviklikku mudelit, kõik mahuvad printeri 260 mm prindialusele\.<\/li>/);
-  assert.equal((egg.match(/terviklik mudel, mahub/g) ?? []).length, 0);
+  const page = readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8');
+  assert.match(page, /<li>7 terviklikku mudelit, kõik mahuvad printeri 260 mm prindialusele\.<\/li>/);
+  assert.equal((page.match(/terviklik mudel, mahub/g) ?? []).length, 0);
+  assert.match(section(page, 'Kontroll'), /<details class="proof" open>\n<summary>13 kontrolli läbitud<\/summary>/);
+  assert.ok(!page.includes('href="#files"'), 'no button to the files');
 });
 
-test('index layer counts use Estonian partitive singular kihti and English layers', () => {
-  const etIndex = readFileSync(join(out, 'index.html'), 'utf8');
-  const enIndex = readFileSync(join(out, 'en', 'index.html'), 'utf8');
-  assert.match(etIndex, /\b\d+ kihti,/);
-  assert.doesNotMatch(etIndex, /\b\d+ kihte\b/);
-  assert.match(enIndex, /\b\d+ layers,/);
-  assert.match(etIndex, />3 plaati, 2 h 18 min</);
-  assert.match(enIndex, />3 plates, 2 h 18 min</);
-  assert.match(etIndex, />2 plaati, 15 h 47 min</);
+test('the band says whose model a remix is and under which licence, and ours as ours', () => {
+  const band = (name) => {
+    const page = readFileSync(join(out, name), 'utf8');
+    return page.slice(page.indexOf('<p class="part__origin">'), page.indexOf('</p>', page.indexOf('<p class="part__origin">')));
+  };
+  const chip = band(join('poker-chip', 'index.html'));
+  assert.match(chip, /^<p class="part__origin">Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist/);
+  assert.match(chip, /<a href="https:\/\/www\.thingiverse\.com\/thing:6946415">OptimalObjects, Thingiverse 6946415<\/a>, litsents <a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/">CC BY-SA 4\.0<\/a>\.$/);
+  assert.match(band(join('u6lr-schuko-mount', 'index.html')), /Peter H, Printables 789473<\/a>, <a [^>]+>magu, Printables 323661<\/a>, litsents <a [^>]+>CC BY-NC 4\.0<\/a>\.$/);
+  assert.equal(band(join('en', 'soma-egg', 'index.html')), '<p class="part__origin">Our design, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.');
+});
+
+test('a part with parameters shows their defaults and where to change them, and no other part does', () => {
+  const chip = section(readFileSync(join(out, 'poker-chip', 'index.html'), 'utf8'), 'Tee oma versioon');
+  assert.match(chip, /<code>name = &quot;ÄSS&quot;;  \/\/ Nimi kuldsel poolel\ntitle = &quot;ALL IN&quot;;  \/\/ Kiri mustal poolel<\/code>/);
+  assert.match(chip, /<a href="https:\/\/github\.com\/khelias\/khe-workshop\/archive\/refs\/heads\/main\.zip">kogu hoidla zip-failina<\/a>, ava selles <code>parts\/poker-chip\/poker-chip\.scad<\/code>/);
+  assert.ok(!readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8').includes('Tee oma versioon'));
+});
+
+test('a parameter the source does not assign its default at top level, a remix without its credit, or a published part without its card or kind, fails the build', () => {
+  const cases = {
+    parameter: (part) => ({ ...part, parameters: [{ name: 'colour', default: 'red', label: { et: 'Värv', en: 'Colour' } }] }),
+    card: ({ card, ...part }) => part,
+    kind: (part) => ({ ...part, kind: 'download' }),
+    credit: (part) => ({ ...part, kind: 'remix', credit: null }),
+    default: (part) => ({ ...part, parameters: [{ name: 'mode', default: 'lid', label: { et: 'Osa', en: 'Part' } }] }),
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const repo = mkdtempSync(join(tmpdir(), 'workshop-bad-part-'));
+    try {
+      for (const folder of ['scripts', 'web', 'fonts']) cpSync(join(copy, folder), join(repo, folder), { recursive: true });
+      cpSync(join(copy, 'parts', 'fixture-draft'), join(repo, 'parts', 'fixture-draft'), { recursive: true });
+      const file = join(repo, 'parts', 'fixture-draft', 'part.json');
+      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
+      assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
+        (error) => String(error.stderr).includes('FAIL fixture-draft'), name);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }
+});
+
+test('the index is a card per part, newest print first and drafts last, with no stage', () => {
+  const index = readFileSync(join(out, 'index.html'), 'utf8');
+  assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
+  assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
+  const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
+  assert.deepEqual(order, ['poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'fixture-draft']);
+  const card = (page, id) => page.slice(page.indexOf(`/${id}/"`), page.indexOf('</li>', page.indexOf(`/${id}/"`)));
+  assert.match(card(index, 'poker-chip'), /<img src="\/workshop\/data\/poker-chip\/card\.jpg\?v=[0-9a-f]{10}" alt="" width="1120" height="700">/);
+  assert.match(card(index, 'poker-chip'), /<span class="label card__kicker">Kohandus, CC BY-SA<\/span>/);
+  assert.match(card(index, 'u6lr-schuko-mount'), /card__kicker">Kohandus, CC BY-NC</);
+  assert.match(card(index, 'yarn-bowl'), /card__kicker">Oma kavand</);
+  assert.match(card(index, 'yarn-bowl'), /loading="lazy"/);
+  assert.match(card(index, 'soma-egg'), /(?:<span class="swatch"[^>]*><\/span>){3}3 plaati, 2 h 18 min</);
+  assert.match(card(index, 'capsule-tower'), />2 plaati, 15 h 47 min</);
+  assert.match(card(index, 'yarn-bowl'), /aria-hidden="true"><\/span>6 h 47 min</);
+  assert.match(card(index, 'fixture-draft'), /<span class="swatch" style="--swatch: #c42d26" aria-hidden="true"><\/span><span class="swatch" style="--swatch: #f2efe8" aria-hidden="true"><\/span>Kavand</);
+  const en = readFileSync(join(out, 'en', 'index.html'), 'utf8');
+  assert.match(card(en, 'poker-chip'), /card__kicker">Remix, CC BY-SA</);
+  assert.match(card(en, 'soma-egg'), />3 plates, 2 h 18 min</);
 });
 
 test('a part has the model and cut views, print with a replay, parts with an assembly and plate with a batch', () => {
-  for (const name of files.filter((file) => /^(?:en\/)?[\w-]+\/index\.html$/.test(file))) {
+  for (const name of files.filter((file) => /^(?:en\/)?[\w-]+\/index\.html$/.test(file) && file !== join('en', 'index.html'))) {
     const page = readFileSync(join(out, name), 'utf8');
     const views = [...page.matchAll(/data-view="(\w+)"/g)].map((match) => match[1]);
     const { assembly, plates, batch } = stageConfig(name);
@@ -187,14 +256,6 @@ test('a part has the model and cut views, print with a replay, parts with an ass
   }
   assert.ok(stageConfig(join('soma-egg', 'index.html')).assembly, 'the Soma egg has its parts view');
   assert.equal(stageConfig(join('yarn-bowl', 'index.html')).assembly, undefined);
-});
-
-test('the index shows one part on its stage, starting in print replay', () => {
-  for (const name of ['index.html', join('en', 'index.html')]) {
-    assert.equal([...readFileSync(join(out, name), 'utf8').matchAll(STAGE_CONFIG)].length, 1, name);
-    assert.equal(stageConfig(name).initial, 'print', name);
-  }
-  assert.equal(stageConfig(join('capsule-tower', 'index.html')).initial, undefined);
 });
 
 test('a draft is labelled beside its title and on its index row, with no print view or print facts', () => {
@@ -210,9 +271,6 @@ test('a draft is labelled beside its title and on its index row, with no print v
   assert.ok(!page.includes('data-view="print"'));
   assert.doesNotMatch(facts(name), /<dt>(?:Kihte|Printimise aeg|Materjal)<\/dt>/);
   assert.doesNotMatch(page, /Prinditud \d/, 'no print date');
-  const index = readFileSync(join(out, 'index.html'), 'utf8');
-  const row = index.slice(index.indexOf('fixture-draft/'), index.indexOf('</li>', index.indexOf('fixture-draft/')));
-  assert.match(row, /<span class="fact row__fact">Kavand, veel printimata<\/span>/);
   for (const source of ['fixture-draft/fixture-draft.scad', 'fixture-draft/shapes.scad']) {
     assert.ok(page.includes(`href="https://github.com/khelias/khe-workshop/blob/main/parts/${source}"`), `the page links ${source}`);
   }

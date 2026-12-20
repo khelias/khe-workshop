@@ -10,6 +10,7 @@
     "en": "The Soma egg's thread on a longer egg. The seam sits a third of the way up, where the white base meets the red cap and the cap's spiral flutes begin, so the thread stays hidden. Inside there is room for a 64 mm flexible animal, which passes the 43 mm opening and rattles loose. The wall is at least 1.6 mm thick everywhere and no inner surface overhangs more than 45 degrees as printed, so the base and the cap print without supports, each in its own colour."
   },
   "licence": "CC-BY-4.0",
+  "kind": "own",
   "credit": null,
   "source": "surprise-egg.scad",
   "published": false,

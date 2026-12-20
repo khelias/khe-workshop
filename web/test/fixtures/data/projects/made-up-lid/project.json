@@ -1,0 +1,23 @@
+{
+  "title": {
+    "et": "Näidiskaas",
+    "en": "Fixture lid"
+  },
+  "kind": "own",
+  "public_part": null,
+  "state": "waiting",
+  "files": [
+    "lid_*"
+  ],
+  "waiting": [
+    {
+      "file": "lid.gcode.3mf",
+      "note": {
+        "et": "Näidiskaas üks",
+        "en": "One fixture lid"
+      },
+      "time": "30 min",
+      "grams": 10
+    }
+  ]
+}

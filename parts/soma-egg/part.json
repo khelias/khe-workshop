@@ -10,6 +10,8 @@
     "en": "Piet Hein invented the Soma cube in 1933: seven pieces, each of three or four small cubes, pack into one 3 x 3 x 3 cube in 240 ways. The pocket in the egg is exactly that cube deep. Packed any other way, a piece stands at least a small cube above the rim and the cap will not go on. The egg, the cap and the pieces print without supports."
   },
   "licence": "CC-BY-4.0",
+  "kind": "own",
+  "card": "card.jpg",
   "credit": null,
   "source": "soma-egg.scad",
   "published": true,

@@ -1,23 +1,85 @@
-/* What only the private room has: its groups, pictures and the record under a project. Loaded after room.css. */
-.room__head--index { margin-block-end: 0; }
+/* What only the private room has: the queue, the project tiles and the record under a project.
+   Loaded after room.css. The tiles are two up on a phone and four from 860px, an exception to the
+   family's grids (khe-workshop AGENTS.md, ADR-035 point 5). */
+.queue, .group, .project { width: var(--column); margin-inline: auto; }
+.queue { margin-block: 32px 48px; }
+.queue__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.queue__head { padding-block-end: 12px; border-block-end: 1px solid var(--rule-strong); }
+.queue h2, .group h2, .block__head h2 { margin: 0; }
+.queue__head .fact, .block__head .fact { margin: 0; }
+.queue__rows { margin: 0; padding: 0; list-style: none; }
+.queue__row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+.queue__picture { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 8px; background: var(--sunken); }
+.queue__picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.queue__text { display: grid; min-width: 0; font-size: 14px; line-height: 1.4; }
+.queue__note { color: var(--ink); font-size: 15px; font-weight: 500; }
+.queue__row:hover .queue__note { text-decoration: underline; }
+.queue__all summary { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.queue__all h3, .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+
 .group { margin-block-end: 48px; }
-.group h2 { width: var(--column); margin-inline: auto; }
-.row__picture { object-fit: contain; border-radius: 8px; background: #ece6dc; }
+.group h2 { margin-block-end: 16px; }
+.group--dropped { border-block: 1px solid var(--rule); }
+.group--dropped summary { display: flex; align-items: center; min-height: 52px; list-style: none; }
+.group--dropped summary h2 { margin: 0; font-size: 17px; }
+.group--dropped .tiles { padding-block-end: 24px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
+.tile__link { display: grid; gap: 2px; color: inherit; text-decoration: none; }
+.tile__picture {
+  display: grid;
+  place-items: center;
+  margin-block-end: 8px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--sunken);
+}
+.tile__picture img { width: 100%; height: 100%; object-fit: cover; }
+.tile__none { color: var(--muted); font: 500 12px/1.4 var(--mono); }
+.tile__title { color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; }
+.tile__link:hover .tile__title { text-decoration: underline; }
+
 .room__picture { width: var(--column); margin: 0 auto; }
 .room__picture img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: #ece6dc; }
-.block--wide { grid-column: 1 / -1; }
-.slices, .decisions { margin: 0; padding-inline-start: 18px; }
-.slices li, .decisions li { margin-block-end: 12px; }
+.project__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; color: var(--obsidian-muted); font-size: 15px; }
+.project__state .room__draft { margin: 0; color: var(--obsidian-ink); }
+.project { display: grid; gap: 40px; margin-block-start: 8px; }
+.project__public { margin: 0; padding-block: 14px; border-block-end: 1px solid var(--rule); }
+.project__public .room__draft { color: var(--muted); }
+.block__head { margin-block-end: 8px; }
+.slices, .decisions, .prints { margin: 0; padding: 0; list-style: none; }
+.slices li, .decisions li { padding-block: 12px; border-block-end: 1px solid var(--rule); }
+.slice__head { display: flex; justify-content: space-between; gap: 12px; }
 .slice__note { color: var(--ink); }
 code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
-.prints__file { overflow-wrap: anywhere; font-size: 14px; }
+.slices code { display: block; margin-block-start: 2px; color: var(--muted); }
+.print {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.print__name { display: grid; gap: 6px; color: var(--ink); font-size: 15px; }
+.print__status { color: var(--muted); }
+.print__bar { display: block; width: max(3px, calc(var(--share) * 100%)); height: 4px; border-radius: 2px; background: var(--workshop); }
+.print__bar--stopped { background: var(--rule-strong); }
+.print__facts { text-align: end; }
+.decision__date { display: block; margin-block-end: 4px; }
 details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
 
-@media (max-width: 520px) {
-  /* A print is two lines, its date and numbers over its file name, so the table fits a phone. */
-  .table table, .table tbody { display: block; }
-  .table thead { display: none; }
-  .table tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--rule); }
-  .table tbody th, .table tbody td { padding: 0; border: 0; }
-  .table tbody td.prints__file { flex-basis: 100%; }
+@media (min-width: 860px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }
+  .project { grid-template-columns: 1fr 1fr; gap: 40px 64px; }
+  .project__public { grid-column: 1 / -1; }
 }

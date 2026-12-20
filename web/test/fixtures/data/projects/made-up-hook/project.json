@@ -1,0 +1,23 @@
+{
+  "title": {
+    "et": "Näidiskonks",
+    "en": "Fixture hook"
+  },
+  "kind": "own",
+  "public_part": null,
+  "state": "waiting",
+  "files": [
+    "hook_*"
+  ],
+  "waiting": [
+    {
+      "file": "hook.gcode.3mf",
+      "note": {
+        "et": "Näidiskonks üks",
+        "en": "One fixture hook"
+      },
+      "time": "1 h",
+      "grams": 5
+    }
+  ]
+}

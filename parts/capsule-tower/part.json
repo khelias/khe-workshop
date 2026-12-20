@@ -10,6 +10,8 @@
     "en": "Capsules drop into a row from the top and come out at the bottom. The foil faces outward, so each row shows its coffee."
   },
   "licence": "CC-BY-4.0",
+  "kind": "own",
+  "card": "card.jpg",
   "credit": null,
   "source": "capsule-tower.scad",
   "published": true,

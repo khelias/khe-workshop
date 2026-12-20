@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { after, test } from 'node:test';
@@ -16,41 +16,80 @@ after(() => [out, copy].forEach((folder) => rmSync(folder, { recursive: true, fo
 // The build runs on a copy of the repo that adds that part, made from the draft fixture, so no real
 // part has to stay unpublished.
 for (const folder of ['scripts', 'web', 'parts', 'fonts']) cpSync(join(root, folder), join(copy, folder), { recursive: true });
+// The header comes from the repo's own @khelias/ui.
+symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'));
 const unpublished = join(copy, 'parts', 'fixture-draft');
 cpSync(join(here, 'fixtures', 'draft-part'), unpublished, { recursive: true });
 rmSync(join(unpublished, 'published'), { recursive: true });
 const { draft, stage_colour: colour, ...part } = JSON.parse(readFileSync(join(unpublished, 'part.json'), 'utf8'));
 writeFileSync(join(unpublished, 'part.json'), JSON.stringify({ ...part, published: false }));
-execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--projects', join(here, 'fixtures', 'data')], { stdio: 'pipe' });
+// In UTC, as on the deploy's runner: the days and times are Tallinn's all the same.
+execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--projects', join(here, 'fixtures', 'data')],
+  { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
 
 const read = (...path) => readFileSync(join(out, ...path), 'utf8');
 const config = (page) => JSON.parse(page.match(/<script type="application\/json" data-stage-config>(.*?)<\/script>/s)[1]);
 
-test('the index groups projects by state, what waits first and what was dropped last', () => {
+test('the index groups projects by state as tiles, what waits first and what was dropped folded last', () => {
   const index = read('index.html');
-  const headings = [...index.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]);
-  assert.deepEqual(headings, ['Ootab printimist', 'Kavandid ja ideed', 'Valmis', 'Loobutud']);
-  const order = ['made-up-egg/', 'made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => index.indexOf(`href="${link}"`));
-  assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `rows follow their groups: ${order}`);
-  assert.match(read('en', 'index.html'), /<h2>Waiting to print<\/h2>/);
+  assert.match(index, /<h1 class="visually-hidden">Projektid<\/h1>/);
+  const headings = [...index.matchAll(/<h2>(.*?) <span class="fact">(\d+)<\/span><\/h2>/g)].map((match) => `${match[1]} ${match[2]}`);
+  assert.deepEqual(headings, ['Ootab printimist 5', 'Kavandid ja ideed 2', 'Valmis 1', 'Loobutud 1']);
+  const order = ['made-up-egg/', 'made-up-cup/', 'made-up-peg/', 'made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => index.lastIndexOf(`<a class="tile__link" href="${link}">`));
+  assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `tiles follow their groups: ${order}`);
+  assert.match(index, /<details class="group group--dropped">\n<summary><h2>Loobutud <span class="fact">1<\/span><\/h2><\/summary>\n<ul class="tiles">[\s\S]*made-up-toy\//);
+  assert.match(read('en', 'index.html'), /<h2>Waiting to print <span class="fact">5<\/span><\/h2>/);
 });
 
-test('a row says its state only where the group heading does not', () => {
+test('a tile says its state only where the group heading does not, and its slices or its prints', () => {
   const index = read('index.html');
-  const row = (id) => index.slice(index.indexOf(`href="${id}/"`), index.indexOf('</li>', index.indexOf(`href="${id}/"`)));
-  assert.match(row('made-up-egg'), /<span class="fact row__fact">1 fail ootel · 1 printimine<\/span>/);
-  assert.match(row('made-up-box'), /<span class="fact row__fact">Kavand<\/span>/);
+  const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
+  assert.match(tile('made-up-egg'), /<span class="fact">3 faili ootel<\/span>/);
+  assert.match(tile('made-up-box'), /<span class="fact">Kavand<\/span>/);
+  assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
 });
 
-test('a project with a public part shows its model, its waiting slice, its prints and its latest decisions', () => {
+test('the tile picture is the project picture, else the card of its public part, else none', () => {
+  const index = read('index.html');
+  const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
+  assert.match(tile('made-up-egg'), /<img src="data\/soma-egg\/card\.jpg" alt="" loading="lazy">/);
+  assert.ok(existsSync(join(out, 'data', 'soma-egg', 'card.jpg')));
+  assert.match(tile('made-up-toy'), /<img src="pictures\/made-up-toy\.png"/);
+  assert.match(tile('made-up-vase'), /<span class="tile__none">Pilt puudub<\/span>/, 'a part that is not published has no card');
+});
+
+test('the queue counts every waiting slice, leaves a missing time or weight out of its sum and shows the first four projects', () => {
+  const index = read('index.html');
+  const queue = index.slice(index.indexOf('<section class="queue">'), index.indexOf('</section>', index.indexOf('<section class="queue">')));
+  assert.match(queue, /<h2>Printerile järgmiseks<\/h2><p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
+  const shown = queue.slice(0, queue.indexOf('<details'));
+  assert.deepEqual([...shown.matchAll(/class="queue__row" href="([\w-]+)\/"/g)].map((match) => match[1]),
+    ['made-up-egg', 'made-up-cup', 'made-up-hook', 'made-up-lid']);
+  assert.match(shown, /<span class="queue__note">Teine muna<\/span><span>Näidismuna, veel 2 faili<\/span><span class="fact">1 h 16 min, 31 g<\/span>/);
+  const every = queue.slice(queue.indexOf('<details'));
+  assert.match(every, /<summary>Kõik ootel failid \(7\)<\/summary>/);
+  assert.match(every, /<h3>Näidisnael<\/h3>/);
+  assert.match(every, /Kolmas muna<\/span><span class="fact">5 g<\/span>/);
+  assert.match(every, /Neljas muna<\/span><span class="fact">20 min<\/span>/);
+});
+
+test('a project with a public part shows its model, the part, its waiting slices, its prints by day and its dated decisions', () => {
   const page = read('made-up-egg', 'index.html');
   assert.match(config(page).stl, /data\/soma-egg\/soma-egg\.stl$/);
   assert.ok(page.includes('data-view="print"') && page.includes('data-view="parts"'));
-  assert.match(page, /Teine muna<\/span> <span class="fact">1 h 16 min · 31 g<\/span><br><code>egg_second\.gcode\.3mf<\/code> <span class="fact">elsewhere<\/span>/);
-  assert.match(page, /<th scope="row">2\.1\.2026<\/th><td class="fact">1 h 30 min<\/td><td class="fact">30 g<\/td><td class="prints__file">egg_first<\/td>/);
-  assert.match(page, /egg_failed <span class="fact">katkestatud<\/span>/);
-  assert.ok(page.indexOf('egg_failed') < page.indexOf('egg_first'), 'the newest print comes first');
+  assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
+  assert.match(read('en', 'made-up-egg', 'index.html'), /href="https:\/\/khe\.ee\/workshop\/en\/soma-egg\/"/);
+  assert.match(page, /<h2>Ootel failid<\/h2><p class="fact">3 faili, 1 h 36 min, 36 g<\/p>/);
+  assert.match(page, /Teine muna<\/span><span class="fact">1 h 16 min, 31 g<\/span><\/span><code>egg_second\.gcode\.3mf<\/code> <span class="fact">elsewhere<\/span>/);
+  assert.match(page, /<h2>Printimised<\/h2><p class="fact">3, kokku 2 h 1 min, 36 g<\/p>/);
+  const days = [...page.matchAll(/<h3>(.*?)<\/h3>/g)].map((match) => match[1]);
+  assert.deepEqual(days, ['Pühapäev, 4.1.', 'Laupäev, 3.1.', 'Reede, 2.1.'], 'Tallinn days, newest first, under UTC');
+  assert.match(page, /<span class="fact print__time">01:30<\/span><span class="print__name"><span>egg_late<\/span><span class="print__bar" style="--share: 0\.333"><\/span>/);
+  assert.match(page, /<span class="fact print__time">12:00<\/span><span class="print__name"><span>egg_first<\/span><span class="print__bar" style="--share: 1\.000"><\/span><\/span><span class="fact print__facts">1 h 30 min<br>30 g<\/span>/);
+  assert.match(page, /<span>egg_failed<span class="print__status">, katkestatud<\/span><\/span><span class="print__bar print__bar--stopped"/);
+  assert.match(read('en', 'made-up-egg', 'index.html'), /<h3>Sunday, 4 January<\/h3>/);
   const decisions = page.slice(page.indexOf('class="decisions"'), page.indexOf('</ul>', page.indexOf('class="decisions"')));
+  assert.match(decisions, /^class="decisions" lang="en"><li><span class="fact decision__date">4\.1\.2026<\/span>the newest decision\.<\/li>/);
   assert.ok(decisions.indexOf('newest') < decisions.indexOf('blue'), 'the newest decision comes first');
   assert.doesNotMatch(decisions, /oldest|not a decision/);
   assert.match(decisions, /<code>blue<\/code>/);
@@ -66,7 +105,8 @@ test('a part that is not published is rendered, with a colour for its stage and 
   // The colour of the first part of its assembly.
   assert.equal(stage.colour, '#c42d26');
   assert.ok(!page.includes('data-view="print"'));
-  assert.match(page, /vase_plate_1 <span class="fact">G-kood alles<\/span>/);
+  assert.match(page, /<span>vase_plate_1<span class="print__status">, G-kood alles<\/span><\/span>/);
+  assert.match(page, /<p class="project__public">Avalikus Töökojas: Näidiskarp <span class="room__draft">kavand<\/span><\/p>/, 'no link to a part the public room does not have');
 });
 
 test('a project without a part shows its own STL, else its picture and source', () => {
@@ -119,10 +159,15 @@ test('a model that names a missing file, an ASCII STL, a bad colour or a file ou
 
 test('every page asks not to be indexed and links only files the build wrote', () => {
   const pages = readdirSync(out, { recursive: true }).map(String).filter((file) => file.endsWith('.html'));
-  assert.equal(pages.length, 12);
+  assert.equal(pages.length, 20);
   for (const name of pages) {
     const page = read(name);
     assert.ok(page.includes('<meta name="robots" content="noindex">'), name);
+    assert.equal((page.match(/<header class="site-header/g) ?? []).length, 1, `${name} has one header`);
+    assert.match(page, name.startsWith('en') ? /site-header__title[^>]*>Projects</ : /site-header__title[^>]*>Projektid</, name);
+    assert.ok(!/<!-- khe:/.test(page) && !page.includes('room__lang'), `${name} has its markers filled and no language link of its own`);
+    // The room's CSP is script-src 'self': an inline script runs only as data.
+    for (const [tag] of page.matchAll(/<script\b[^>]*>/g)) assert.ok(/\bsrc="|type="application\/json"/.test(tag), `${name}: inline ${tag}`);
     for (const [, url] of page.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
       if (/^(?:https:|#)/.test(url)) continue;
       const path = join(out, dirname(name), url.split('?')[0]);
@@ -147,4 +192,9 @@ test('the public build is the same with and without the private room in the repo
   } finally {
     [published, without, bare].forEach((folder) => rmSync(folder, { recursive: true, force: true }));
   }
+});
+
+test('the theme script the room loads as a file is the one the package makes', async () => {
+  const { themeInitScript } = await import('@khelias/ui/theme');
+  assert.equal(readFileSync(join(root, 'web', 'private', 'theme-init.js'), 'utf8'), `${themeInitScript('khe-theme')}\n`);
 });

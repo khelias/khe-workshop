@@ -4,6 +4,8 @@
   "summary": { "et": "Testide väljamõeldud karp.", "en": "A made-up box for the tests." },
   "story": { "et": "Seda karpi pole olemas.", "en": "This box does not exist." },
   "licence": "CC-BY-4.0",
+  "kind": "own",
+  "card": "card.jpg",
   "credit": null,
   "source": "fixture-draft.scad",
   "published": true,

@@ -1,0 +1,23 @@
+{
+  "title": {
+    "et": "Näidisnael",
+    "en": "Fixture peg"
+  },
+  "kind": "own",
+  "public_part": null,
+  "state": "waiting",
+  "files": [
+    "peg_*"
+  ],
+  "waiting": [
+    {
+      "file": "peg.gcode.3mf",
+      "note": {
+        "et": "Näidisnael üks",
+        "en": "One fixture peg"
+      },
+      "time": "5 min",
+      "grams": 1
+    }
+  ]
+}

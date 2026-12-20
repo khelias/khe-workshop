@@ -1,6 +1,13 @@
 {
-  "include": ["web/src/**", "scripts/site_build.py"],
-  "exclude": ["web/vendor/**"],
+  "include": [
+    "web/src/**",
+    "web/private/**",
+    "scripts/site_build.py",
+    "scripts/projects_site.py"
+  ],
+  "exclude": [
+    "web/vendor/**"
+  ],
   "content": [],
   "baseline": "khe-design-lint-baseline.json"
 }
