@@ -89,10 +89,10 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `parts/relief-map/map.py validate|build|sheet` - the relief map generator
   ([ADR-004](docs/decisions/004-relief-maps-are-generated-from-a-spec.md)): a map is a
   spec (`map.json`, schema `spec.schema.json`), and `build <spec> [--out DIR]` prepares its
-  data and writes its entry `.scad` beside it (`--out`, default the spec's folder), and its
-  colour exports, preview, probes and `map-report.json` into `build/maps/<id>/`. Run by
-  hand under the `uv run` line in `prep.py`'s docstring, never in the check or CI;
-  `validate` needs only the standard library.
+  data and writes its entry `.scad` (`--out`, default the part's folder for a part's
+  `map.json`, else `build/maps/<id>/`), and its colour exports, preview, probes and
+  `map-report.json` into `build/maps/<id>/`. Run by hand under the `uv run` line in
+  `prep.py`'s docstring, never in the check or CI; `validate` needs only the standard library.
 
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, with two
 Node exceptions: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which

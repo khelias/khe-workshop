@@ -59,6 +59,9 @@ KEYHOLE_BOX_MM = (16.0, 28.0)  # room a keyhole slot needs, with its head at the
 KEYHOLE_HEAD_MM = 6.0  # the head's centre above the room's lower edge
 NEIGHBOUR_REACH_MM = 100  # pinned neighbours are clipped this far round the land, as Poland's first build did
 INLAYS = ("borders", "rivers", "water")  # flush layers prep draws, the first winning where two meet
+# what a cut leaves is opened at this radius: strips under 0.72 mm go, lines drawn at 0.8 mm and
+# simplified by 0.02 stay, and the result, simplified by 0.01, passes the thin probe's 0.7 mm
+OPEN_MM = 0.36
 
 
 class PrepError(SystemExit):
@@ -295,11 +298,17 @@ def build_vectors(spec: dict, src: Sources) -> tuple[Map, dict]:
         river_lines = unary_union(rivers).intersection(inset) if rivers else LineString()
         drawn = unary_union([ln for ln in lines(river_lines) if ln.length >= 3 * border_mm * MM])
         shapes["rivers"] = drawn.buffer(border_mm / 2 * MM).simplify(0.02 * MM) if not drawn.is_empty else Polygon()
-    # one inlay layer wins where two meet: borders over rivers over water; the marks win over all in OpenSCAD
+    # one inlay layer wins where two meet: borders over rivers over water; the marks win over all in OpenSCAD.
+    # A layer another one cut is opened, so the cut leaves no strip or speck too thin to print.
     order = [k for k in INLAYS if k in shapes]
     for i, key in enumerate(order):
+        whole = shapes[key]
         for above in order[:i]:
             shapes[key] = shapes[key].difference(shapes[above].buffer(0.2 * MM))
+        if whole.area - shapes[key].area > 1e-6 * MM * MM:
+            opened = shapes[key].buffer(-OPEN_MM * MM).buffer(OPEN_MM * MM)
+            kept = [p for p in parts(opened) if p.area >= (border_mm * MM) ** 2 * 4]
+            shapes[key] = unary_union(kept).simplify(0.01 * MM) if kept else Polygon()
     return m, {"shapes": shapes, "raw": raw, "name": name, "regions": len(regions)}
 
 

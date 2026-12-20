@@ -5,8 +5,8 @@
   uv run <prep.py's pinned line> python -I parts/relief-map/map.py build <spec.json> [--out DIR] [--work DIR] [--refresh]
   uv run <same> python -I parts/relief-map/map.py sheet <work dir> --palettes <palettes.json> [--out sheet.jpg]
 
-build writes the map's data and its entry <id>.scad into --out (default: the spec's folder),
-and its colour exports (full grid in stl/, coarse in model/), the preview, the probes and
+build writes the map's data and its entry <id>.scad into --out (default: the part's folder for a
+part's map.json, else the work folder), and its colour exports (full grid in stl/, coarse in model/), the preview, the probes and
 map-report.json into --work (default build/maps/<id>/). It stops on a failed probe or check
 with exit 1. A cached download whose SHA-256 differs from the one in --out's prep.json stops
 the build unless --refresh is given. validate needs only the standard library.
@@ -137,8 +137,11 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
 
     raw = json.loads(spec_path.read_text(encoding="utf-8"))
     spec = specs.resolve(raw)
-    out = (out or spec_path.parent).resolve()
     work = (work or ws.BUILD / "maps" / spec["id"]).resolve()
+    # a part's map.json builds beside itself, any other spec (an example, a client's) into its work folder
+    in_part = spec_path.name == "map.json" and (spec_path.parent / "part.json").exists()
+    out = (out or (spec_path.parent if in_part else work)).resolve()
+    print(f"data and entry: {out}", file=sys.stderr)
     work.mkdir(parents=True, exist_ok=True)
     report: dict = {"spec": spec["id"], "failures": []}
     fail = report["failures"]

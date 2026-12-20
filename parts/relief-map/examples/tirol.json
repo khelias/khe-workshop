@@ -1,0 +1,18 @@
+{
+ "spec_version": 1,
+ "id": "tirol-relief",
+ "title": "Tirol relief map",
+ "notes": "Proof of a region in two pieces (ADR-004): North and East Tyrol do not touch, so the frame is a rectangle.",
+ "area": {"kind": "admin1", "adm0_a3": "AUT", "name": "Tirol"},
+ "size_mm": 248,
+ "frame": {"kind": "rect"},
+ "layers": {"rivers": true, "water": true},
+ "marks": [{"place": [47.2692, 11.4041], "shape": "heart", "label": "INNSBRUCK", "label_side": "upper right"}],
+ "parts": [
+  {"name": "base", "layers": ["base"], "slot": 4},
+  {"name": "land", "layers": ["land"], "slot": 1},
+  {"name": "inlay", "layers": ["marks"], "slot": 4},
+  {"name": "water", "layers": ["water", "rivers"], "slot": 3}
+ ],
+ "colours": {"1": "#eeece6", "3": "#3f7fbf", "4": "#b5373a"}
+}

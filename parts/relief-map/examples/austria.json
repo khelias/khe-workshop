@@ -1,0 +1,17 @@
+{
+ "spec_version": 1,
+ "id": "austria-relief",
+ "title": "Austria relief map",
+ "notes": "Proof of a mountain country (ADR-004): white land, red frame, state borders, heart and name, blue lakes and rivers. Wien cannot carry the heart: it is a state of its own, so a heart there always crosses a border (label_fits).",
+ "area": {"kind": "country", "adm0_a3": "AUT"},
+ "size_mm": 248,
+ "layers": {"borders": "admin1", "water": true, "rivers": true},
+ "marks": [{"place": [47.0707, 15.4395], "shape": "heart", "label": "GRAZ", "label_side": "upper left"}],
+ "parts": [
+  {"name": "base", "layers": ["base"], "slot": 4},
+  {"name": "land", "layers": ["land"], "slot": 1},
+  {"name": "inlay", "layers": ["borders", "marks"], "slot": 4},
+  {"name": "water", "layers": ["water", "rivers"], "slot": 3}
+ ],
+ "colours": {"1": "#eeece6", "3": "#3f7fbf", "4": "#b5373a"}
+}
