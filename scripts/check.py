@@ -305,6 +305,14 @@ def main() -> int:
     for problem in problems.get("repo", []):
         print(f"FAIL repo: {problem}")
         failed = True
+    # the scripts' own tests, scripts/test_*.py (the relief map specs among them), standard library only
+    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(Path(__file__).parent),
+                            "-p", "test_*.py"], capture_output=True, text=True)
+    if tests.returncode:
+        print("FAIL scripts' tests:\n" + tests.stderr[-3000:])
+        failed = True
+    else:
+        print("ok   scripts' tests")
     for part in parts:
         failures: list[str] = list(problems.get(part["_dir"].name, []))
         if part["id"] != part["_dir"].name:

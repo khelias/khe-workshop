@@ -10,7 +10,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 
 ## Commands
 
-- `python3 scripts/check.py` - renders every export, checks the mesh, the bed, that
+- `python3 scripts/check.py` - runs the scripts' own tests (`scripts/test_*.py`, the
+  relief map specs among them), renders every export, checks the mesh, the bed, that
   nothing starts printing in the air, and the probes, verifies published parts and
   searches the repo for private terms.
   Exit 0 on a pass, 1 on a failure naming the part, 2 when OpenSCAD is missing.
@@ -85,6 +86,13 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `parts/<id>/data/prep.py` - prepares a part's data from open sources, by hand, with
   the pinned `uv run` command in its docstring; never part of the check or CI
   ([ADR-003](docs/decisions/003-parts-may-carry-data-prepared-from-open-sources.md)).
+- `parts/relief-map/map.py validate|build|sheet` - the relief map generator
+  ([ADR-004](docs/decisions/004-relief-maps-are-generated-from-a-spec.md)): a map is a
+  spec (`map.json`, schema `spec.schema.json`), and `build <spec> [--out DIR]` prepares its
+  data and writes its entry `.scad` beside it (`--out`, default the spec's folder), and its
+  colour exports, preview, probes and `map-report.json` into `build/maps/<id>/`. Run by
+  hand under the `uv run` line in `prep.py`'s docstring, never in the check or CI;
+  `validate` needs only the standard library.
 
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, with two
 Node exceptions: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
@@ -99,7 +107,10 @@ packages (ADR-003).
   `library` (ADR-001 point 2). The source hash in `build.json` covers every included or used
   file, fonts too, and the page links each OpenSCAD file.
 - `parts/<id>/data/` - a part's prepared data and the script that makes it, committed
-  (ADR-003); downloads go to `build/`
+  (ADR-003); downloads go to `build/`. A generated relief map's part (`poland-relief`) has
+  its `map.json` and the entry `.scad` map.py writes instead of a script of its own.
+- `parts/relief-map/` - the relief map generator and its library, not a part (no
+  `part.json`; ADR-004)
 - `parts/<id>/published/` - generated, only for a published part
 - `scripts/` - the check and the builders; `workshop.py` holds what they share
 - `fonts/` - fonts a part loads by path (`use <...ttf>`), so every platform renders the same text:

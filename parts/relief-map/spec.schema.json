@@ -1,0 +1,428 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Relief map spec",
+ "description": "One relief map: the area, its size, the layers, the marks and the colour parts (ADR-004). spec.py validates a spec against this file with the standard library, so it uses only type, enum, const, required, properties, additionalProperties, items, minItems, maxItems, minimum, maximum, maxLength, pattern, oneOf (by kind) and local $ref.",
+ "type": "object",
+ "required": [
+  "spec_version",
+  "id",
+  "area",
+  "parts",
+  "colours"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "spec_version": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$"
+  },
+  "title": {
+   "type": "string"
+  },
+  "notes": {
+   "type": "string"
+  },
+  "area": {
+   "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "kind",
+      "adm0_a3"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "country"
+      },
+      "adm0_a3": {
+       "type": "string",
+       "pattern": "^[A-Z0-9]{3}$"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "required": [
+      "kind",
+      "adm0_a3",
+      "name"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "admin1"
+      },
+      "adm0_a3": {
+       "type": "string",
+       "pattern": "^[A-Z0-9]{3}$"
+      },
+      "name": {
+       "type": "string"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "required": [
+      "kind",
+      "centre"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "city"
+      },
+      "centre": {
+       "$ref": "#/$defs/latlon"
+      },
+      "size_km": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": 0.2,
+        "maximum": 60
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "radius_km": {
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 30
+      }
+     }
+    }
+   ]
+  },
+  "land": {
+   "enum": [
+    "largest",
+    "all"
+   ]
+  },
+  "min_piece_mm2": {
+   "type": "number",
+   "minimum": 0
+  },
+  "size_mm": {
+   "type": "number",
+   "minimum": 40,
+   "maximum": 249.8
+  },
+  "scale": {
+   "type": "integer",
+   "minimum": 500,
+   "maximum": 50000000
+  },
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "outline",
+      "rect"
+     ]
+    },
+    "width_mm": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 20
+    },
+    "height_mm": {
+     "type": "number",
+     "minimum": 0.4,
+     "maximum": 10
+    },
+    "grow_mm": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 20
+    },
+    "join_mm": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 20
+    }
+   }
+  },
+  "grid": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "cell_mm": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 2
+    },
+    "coarse": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4
+    },
+    "pad_mm": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 20
+    },
+    "base_mm": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 10
+    },
+    "coast_mm": {
+     "type": "number",
+     "minimum": 0.2,
+     "maximum": 5
+    }
+   }
+  },
+  "relief": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "curve": {
+     "enum": [
+      "sqrt",
+      "linear"
+     ]
+    },
+    "top_mm": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 40
+    },
+    "smooth_cells": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    }
+   }
+  },
+  "keyholes": {
+   "type": "boolean"
+  },
+  "keyhole_top": {
+   "type": "number",
+   "minimum": 0.2,
+   "maximum": 1
+  },
+  "layers": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "borders": {
+     "enum": [
+      "admin1",
+      "admin2",
+      "none"
+     ]
+    },
+    "border_mm": {
+     "type": "number",
+     "minimum": 0.8,
+     "maximum": 3
+    },
+    "water": {
+     "type": "boolean"
+    },
+    "rivers": {
+     "type": "boolean"
+    },
+    "streets": {
+     "type": "boolean"
+    },
+    "buildings": {
+     "type": "boolean"
+    },
+    "exaggeration": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 10
+    },
+    "back_text": {
+     "type": "boolean"
+    }
+   }
+  },
+  "marks": {
+   "type": "array",
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "required": [
+     "place"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "place": {
+      "$ref": "#/$defs/latlon"
+     },
+     "shape": {
+      "enum": [
+       "heart",
+       "dot",
+       "none"
+      ]
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 24
+     },
+     "label_side": {
+      "enum": [
+       "right",
+       "left",
+       "upper right",
+       "upper left",
+       "lower right",
+       "lower left"
+      ]
+     }
+    }
+   }
+  },
+  "parts": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "layers",
+     "slot"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "base",
+        "land",
+        "water",
+        "borders",
+        "rivers",
+        "streets",
+        "buildings",
+        "marks"
+       ]
+      }
+     },
+     "slot": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+     }
+    }
+   }
+  },
+  "colours": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "1": {
+     "$ref": "#/$defs/colour"
+    },
+    "2": {
+     "$ref": "#/$defs/colour"
+    },
+    "3": {
+     "$ref": "#/$defs/colour"
+    },
+    "4": {
+     "$ref": "#/$defs/colour"
+    }
+   }
+  },
+  "projection": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "crs": {
+     "type": "string"
+    },
+    "lat0": {
+     "type": "number"
+    },
+    "lon0": {
+     "type": "number"
+    },
+    "k0": {
+     "type": "number",
+     "minimum": 0.9,
+     "maximum": 1.1
+    },
+    "x0": {
+     "type": "number"
+    },
+    "y0": {
+     "type": "number"
+    }
+   }
+  },
+  "cache": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$"
+  },
+  "pins": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Only to rebuild a past map exactly (Poland's): an order page never fills these.",
+   "properties": {
+    "neighbours": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Natural Earth ADMIN names whose land keeps the ledge off"
+    },
+    "dem_bounds": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "minItems": 4,
+     "maxItems": 4,
+     "description": "[lon0, lat0, lon1, lat1] of the elevation tiles read"
+    },
+    "control_points": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/latlon"
+     },
+     "minItems": 1,
+     "maxItems": 10
+    }
+   }
+  }
+ },
+ "$defs": {
+  "latlon": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": -180,
+    "maximum": 180
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "colour": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  }
+ }
+}

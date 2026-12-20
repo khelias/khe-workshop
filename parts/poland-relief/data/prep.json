@@ -1,6 +1,13 @@
 {
+ "spec": "poland-relief",
+ "area": {
+  "kind": "country",
+  "adm0_a3": "POL"
+ },
+ "name": "Poland",
  "scale": "1:2900000",
  "crs": "EPSG:2180",
+ "dem": "glo90",
  "cell_mm": 0.5,
  "cell_m": 1450.0,
  "smooth_cells": 1.2,
@@ -17,7 +24,7 @@
  "base_mm": 3.0,
  "coast_mm": 0.6,
  "top_mm": 12.0,
- "curve": "sqrt(h / h_max)",
+ "curve": "sqrt",
  "h_max_m": 1921.7,
  "z_unit_mm": 0.01,
  "z_max_mm": 15.6,
@@ -29,20 +36,24 @@
   "p99": 730.6,
   "p100": 1921.7
  },
- "land_share_at_or_above_m": {
-  "100": 0.7754,
-  "200": 0.2647,
-  "300": 0.0915,
-  "500": 0.0358,
-  "1000": 0.0014
+ "frame": {
+  "kind": "outline",
+  "width_mm": 5.0,
+  "height_mm": 1.2,
+  "grow_mm": 0.4,
+  "join_mm": 2.0
  },
- "grow_mm": 0.4,
- "frame_mm": 5.0,
  "border_mm": 0.8,
+ "inlay_layers": [
+  "borders"
+ ],
  "framed_size_mm": [
   247.9,
   232.1
  ],
+ "land_pieces": 1,
+ "base_pieces": 1,
+ "regions": 16,
  "land_area_cm2": 372.5,
  "keyholes": [
   [

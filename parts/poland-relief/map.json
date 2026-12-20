@@ -1,0 +1,14 @@
+{
+ "spec_version": 1,
+ "id": "poland-relief",
+ "title": "Poland relief map",
+ "notes": "The first generated part: its constants are the hand-built map's of 2026-12-20, and its pins (neighbours, elevation tiles, control points) are that build's, so its data rebuilds byte for byte (ADR-004).",
+ "area": {"kind": "country", "adm0_a3": "POL"},
+ "scale": 2900000,
+ "marks": [{"place": [53.7784, 20.4801], "shape": "heart", "label": "", "label_side": "right"}],
+ "parts": [{"name": "base", "layers": ["base"], "slot": 4}, {"name": "land", "layers": ["land"], "slot": 1}, {"name": "inlay", "layers": ["borders", "marks"], "slot": 4}],
+ "colours": {"1": "#eeece6", "4": "#b5373a"},
+ "projection": {"crs": "EPSG:2180", "lat0": 0, "lon0": 19, "k0": 0.9993, "x0": 500000, "y0": -5300000},
+ "cache": "poland-relief",
+ "pins": {"neighbours": ["Germany", "Czechia", "Slovakia", "Ukraine", "Belarus", "Lithuania", "Russia"], "dem_bounds": [14, 49, 24.99, 54.99], "control_points": [[52.2297, 21.0122], [53.4285, 14.5528], [54.35, 18.65], [49.18, 20.09], [50.06, 23.6]]}
+}
