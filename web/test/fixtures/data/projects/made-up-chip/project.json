@@ -4,7 +4,7 @@
     "en": "Fixture chip"
   },
   "kind": "own",
-  "public_part": null,
+  "public_part": "soma-egg",
   "state": "idea",
   "files": [
     "chip_*"

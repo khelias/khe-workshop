@@ -118,8 +118,9 @@ test('a project without a part shows its own STL, else its picture and source', 
   assert.match(toy, /Litsents: Example licence/);
 });
 
-test('a project with its own model shows it in its colours, and its parts move apart', () => {
+test('a project with its own model shows it in its colours, in place of its public part, and its parts move apart', () => {
   const page = read('made-up-chip', 'index.html');
+  assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   const stage = config(page);
   assert.deepEqual(stage.assembly.items.map((item) => item.colour), ['#1a1a1a', '#c9a65a']);
   assert.deepEqual(stage.assembly.items[1].path, [[0, 0, 0, 0], [1, 0, 0, 12]]);

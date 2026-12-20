@@ -164,14 +164,16 @@ class ProjectsSite(site_build.Site):
             self.projects.append(project)
 
     def stage_part(self, project: dict, public: dict) -> dict | None:
-        """What the stage draws: the public part, else the project's own `model` in its colours, else its
+        """What the stage draws: the project's own `model` in its colours, else its public part, else its
         biggest STL in one colour, else nothing."""
         name = project.get("public_part")
-        if name and "model" in project:
-            raise SystemExit(f"FAIL {project['id']}: model and public_part together; the stage draws the public part")
+        if name and name not in public:
+            raise SystemExit(f"FAIL {project['id']}: {name} is not a part of this repo")
+        project["_public"] = public.get(name)
+        # A project's own model is what it prints, the public part only what it is made from.
+        if "model" in project:
+            return self.model_part(project)
         if name:
-            if name not in public:
-                raise SystemExit(f"FAIL {project['id']}: {name} is not a part of this repo")
             part = dict(public[name])
             # A part that is not published has a print view only where its replay was made on this machine.
             if not part.get("published") and not ws.has_local_replays(part):
@@ -186,8 +188,6 @@ class ProjectsSite(site_build.Site):
             drawn |= {item.get("export") for item in (part.get("assembly") or {}).get("items", [])}
             part["exports"] = [export for export in part["exports"] if export["id"] in drawn]
             return part
-        if "model" in project:
-            return self.model_part(project)
         meshes = sorted(project["_dir"].glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
         if not meshes:
             return None
@@ -254,7 +254,7 @@ class ProjectsSite(site_build.Site):
                 f'<link rel="stylesheet" href="{self.link(depth, "assets/private/projects.css")}">\n')
 
     def tile_picture(self, project: dict, depth: int) -> str | None:
-        """The project's picture, else its public part's card picture."""
+        """The project's picture, else the card of the published part its stage draws."""
         picture = self.picture(project, depth)
         part = project["_part"]
         if picture or not (part and site_build.card_name(part)):
@@ -438,8 +438,8 @@ class ProjectsSite(site_build.Site):
 
     def public_row(self, project: dict, lang: str) -> str:
         """A link to the project's part in the public room, or its name while the part is not there."""
-        part = project["_part"]
-        if not project.get("public_part"):
+        part = project["_public"]
+        if not part:
             return ""
         t = TEXT[lang]
         draft = f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") or not part.get("published") else ""

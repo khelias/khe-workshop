@@ -44,7 +44,7 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   the family shell.
 - `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
   private room instead: every project there grouped by state, each with its model
-  (its public part, else its own `model` in colours with a Parts view, else its biggest
+  (its own `model` in colours with a Parts view, else its public part, else its biggest
   STL) or picture, its waiting slices, its prints from
   the printer's record and its latest decisions (`projects_site.py`, styles in
   `web/private/`). An unpublished part is rendered with OpenSCAD. The public build
