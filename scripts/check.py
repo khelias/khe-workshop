@@ -77,8 +77,9 @@ def render_failures(what: str, done: ws.Render, out: Path) -> list[str]:
 def check_exports(part: dict, tmp: Path, pool: ThreadPoolExecutor, failures: list[str]) -> list[dict]:
     source = part["_dir"] / part["source"]
     allowed = part.get("allowed_nonmanifold_edges", 0)
-    if allowed and not part.get("allowed_nonmanifold_reason"):
-        failures.append("allowed_nonmanifold_edges needs an allowed_nonmanifold_reason")
+    for owner in [part, *part["exports"]]:
+        if owner.get("allowed_nonmanifold_edges") and not owner.get("allowed_nonmanifold_reason"):
+            failures.append(f"{owner['id']}: allowed_nonmanifold_edges needs an allowed_nonmanifold_reason")
     renders = [(export, render_path(tmp, part, export["file"])) for export in part["exports"]]
     jobs = [pool.submit(ws.render, source, out, export["defines"]) for export, out in renders]
     results = []
@@ -88,8 +89,10 @@ def check_exports(part: dict, tmp: Path, pool: ThreadPoolExecutor, failures: lis
             failures.extend(failed)
             continue
         mesh = ws.read_mesh(out)
-        if mesh.nonmanifold_edges > allowed:
-            failures.append(f"{export['id']}: {mesh.nonmanifold_edges} open or non-manifold edges, {allowed} allowed")
+        # an export may allow its own edges, so one region's do not loosen the whole part
+        limit = export.get("allowed_nonmanifold_edges", allowed)
+        if mesh.nonmanifold_edges > limit:
+            failures.append(f"{export['id']}: {mesh.nonmanifold_edges} open or non-manifold edges, {limit} allowed")
         if max(mesh.size) > ws.BED_MM:
             failures.append(f"{export['id']}: {max(mesh.size)} mm does not fit the {ws.BED_MM:.0f} mm bed")
         # A colour region prints inside its object, so it is checked there, on the object's bed.

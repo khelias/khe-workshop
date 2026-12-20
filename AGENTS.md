@@ -135,7 +135,9 @@ A probe is a render whose result is declared in `part.json`: `clear` (nothing
 collides), `contact` (something does) or `value` (an `echo` of `log_key` is at
 least `min`). A `clear` probe with `max_mm3` also passes when the render encloses at
 most that volume: regions cut from one solid touch, and their faces in common leave
-sheets that enclose nothing. A part with non-manifold edges declares how many and why.
+sheets that enclose nothing. A part with non-manifold edges declares how many and why
+(`allowed_nonmanifold_edges` and `allowed_nonmanifold_reason`), or one export does in its
+own entry, so the allowance does not reach the part's other exports.
 
 A part printed in several colours at once exports each colour region apart. Such an
 export names `"object": "<export id>"`, the export of the whole half it prints in: the

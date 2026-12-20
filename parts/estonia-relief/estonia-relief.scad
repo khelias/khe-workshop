@@ -6,7 +6,8 @@
 include <data/outline.scad>
 use <../../fonts/FamiljenGrotesk-SemiBold.ttf>
 
-mode = "tile";  // tile | small | key | coupon | seams | key_fit | key_snug | bed_margin | label_fits | label_long
+mode = "tile";  // tile | small | small_region | key | coupon | seams | key_fit | key_snug | bed_margin
+                // | label_fits | label_long | overlap | union_minus_parts | parts_minus_union
 tile = 0;       // 0 north-west, 1 north-east, 2 south-west, 3 south-east
 grid = cell_mm; // the print's grid; the exports take cell_mm * coarse, every second cell, for their budget
 assert(grid == cell_mm || grid == cell_mm * coarse, "grid is cell_mm or cell_mm * coarse");
@@ -22,7 +23,13 @@ label_font = "Familjen Grotesk:style=SemiBold";
 label_depth = 0.8;             // the label's floor under the sea's top
 coast_cap = [8.8, 14];         // smallest and largest capital height on the large map; half on the small
 place_cap = 10.8;
-dot_d = 4.6;
+dot_d = 4.6;                   // the dot's width on the large map, half on the small; a heart is about 0.7 of it
+mark = "dot";                  // dot | heart
+label_finish = "cut";          // cut: down to the bottom layer | inlay: flush, in its own colour, small map only
+inlay_depth = 0.6;
+frame_w = 0;                   // a flat band this wide round the small map, in the bottom colour; 0 for none
+frame_h = 1.2;
+small_keyhole_drop = 0;        // moves the small map's keyholes down, clear of a long label
 
 key_long = 30;       // across the seam
 key_wide = 14;       // at its ends
@@ -110,6 +117,8 @@ function coast_size(t) = min(coast_cap[1] / cap_ratio, coast_usable / max(coast_
 coast_text = upper(label);
 long_sample = upper("Tallinn 21.11.2026");  // the longest label the checks try
 assert(label_style == "coast" || label_style == "place", "label_style is coast or place");
+assert(label_finish == "cut" || label_finish == "inlay", "label_finish is cut or inlay");
+assert(mark == "dot" || mark == "heart", "mark is dot or heart");
 coast_cap_mm = coast_size(coast_text) * cap_ratio;
 assert(!labelled || label_style != "coast" || coast_cap_mm >= coast_cap[0] - 1e-6,
        str("the label is too long for the coast: capitals of ", coast_cap_mm, " mm"));
@@ -126,6 +135,11 @@ module coast_label(t = coast_text) {
             text(t[i], size = size, font = label_font, halign = "center");
 }
 
+// a heart in the dot's place: two circles on a square turned 45 degrees, about 0.7 w wide
+module heart(w) { r = w / (2 + 2 * sqrt(2)); translate([0, -0.1 * w]) rotate(45) {
+    square(2 * r, center = true);
+    translate([0, r]) circle(r); translate([r, 0]) circle(r); } }
+
 module place_label() {
     p = map_mm(place[0], place[1]);
     size = place_cap / cap_ratio;
@@ -134,7 +148,7 @@ module place_label() {
     lower = label_side == "lower right" || label_side == "lower left";
     assert(left || lower || label_side == "upper right", "label_side is upper or lower, right or left");
     translate(p) {
-        circle(d = dot_d);
+        if (mark == "heart") heart(dot_d); else circle(d = dot_d);
         translate([left ? -gap : gap, lower ? -0.3 * place_cap : 0.3 * place_cap])
             text(label, size = size, font = label_font, halign = left ? "right" : "left",
                  valign = lower ? "top" : "baseline");
@@ -153,16 +167,41 @@ module tile_body(i) intersection() {
 }
 module tile_piece(i) difference() { tile_body(i); back_cuts(); label_cut(base_mm - label_depth) label_2d(); }
 
-module small_keyhole_cuts() keyholes(small_keyholes, 2.4, 1.2);  // a lighter piece on a thinner base
+// a lighter piece on a thinner base
+module small_keyhole_cuts() keyholes([for (k = small_keyholes) [k[0], k[1] - small_keyhole_drop]], 2.4, 1.2);
+
+inlay = label_finish == "inlay";
 
 // the small map in its own frame: half the large map's cell centres, less a quarter cell
 module small_piece() difference() {
-    intersection() {
-        relief("small");
-        linear_extrude(60) in_small_frame() polygon(shape);
+    union() {
+        intersection() {
+            relief("small");
+            linear_extrude(60) in_small_frame() polygon(shape);
+        }
+        // a whole plate under the map, so the band has no inner edge to meet the relief's walls
+        if (frame_w > 0) linear_extrude(frame_h) offset(r = frame_w) in_small_frame() polygon(shape);
     }
     small_keyhole_cuts();
-    label_cut(small_base_mm - label_depth) in_small_frame() label_2d();
+    if (!inlay) label_cut(small_base_mm - label_depth) in_small_frame() label_2d();
+}
+
+// The small map's colour regions, for a print in parts: the inlaid label within the relief's top
+// inlay_depth, and the rest cut where the colours change: bottom, sea from label_depth under the
+// sea's top, land above it. With a cut label the inlay is empty and the regions are the layer colours.
+module small_inlay() if (inlay) difference() {
+    intersection() { relief("small"); linear_extrude(60) in_small_frame() label_2d(); }
+    translate([0, 0, -inlay_depth]) relief("small");
+}
+// the land starts a hair above the sea's top, where land at sea level would meet it in lines;
+// the slicer cuts each layer at its middle, so the print is the same
+small_bands = [0, small_base_mm - label_depth, small_base_mm + 0.001, 100];
+assert(frame_w == 0 || frame_h <= small_bands[1], "the frame stays in the bottom colour");
+small_regions = ["base", "sea", "land", "inlay"];  // the bands from the bottom, then the inlay
+region = "base";                                   // which one mode="small_region" renders
+module small_region(i) if (i == 3) small_inlay(); else intersection() {
+    difference() { small_piece(); small_inlay(); }
+    translate([-100, -100, small_bands[i]]) cube([1000, 1000, small_bands[i + 1] - small_bands[i]]);
 }
 
 // two blocks that meet at x = 0 with a recess across the seam and a keyhole in one
@@ -206,8 +245,17 @@ module under(axis, a, b, at) difference() {
 }
 module seam_pair(axis, a, b, at) { over(axis, a, b, at); under(axis, a, b, at); }
 
-if (mode == "tile") translate([-tiles[tile][0], -tiles[tile][1], 0]) tile_piece(tile);
+if (mode == "tile") { assert(!inlay, "an inlaid label is for the small map only");
+    translate([-tiles[tile][0], -tiles[tile][1], 0]) tile_piece(tile); }
 else if (mode == "small") small_piece();
+else if (mode == "small_region") let (i = search([region], small_regions)[0]) {
+    assert(is_num(i), "region is base, sea, land or inlay");
+    small_region(i);
+}
+// Probes: no two colour regions overlap, and together they are the small map exactly.
+else if (mode == "overlap") for (i = [0 : 2], j = [i + 1 : 3]) intersection() { small_region(i); small_region(j); }
+else if (mode == "union_minus_parts") difference() { small_piece(); for (i = [0 : 3]) small_region(i); }
+else if (mode == "parts_minus_union") difference() { for (i = [0 : 3]) small_region(i); small_piece(); }
 else if (mode == "key") key();
 else if (mode == "coupon") { translate([-3, 0, 0]) coupon_half(-1); translate([3, 0, 0]) coupon_half(1); }
 else if (mode == "seams") {
@@ -224,7 +272,7 @@ else if (mode == "key_snug") intersection() {
 else if (mode == "bed_margin") {
     xs = [for (p = shape) p[0]];
     ys = [for (p = shape) p[1]];
-    small = max(max(xs) - min(xs), max(ys) - min(ys)) / small_factor;
+    small = max(max(xs) - min(xs), max(ys) - min(ys)) / small_factor + 2 * frame_w;
     sizes = concat([for (t = tiles) max(t[2] - t[0], t[3] - t[1])], [small]);
     echo(bed_margin = bed - 2 * bed_edge - max(sizes));
 }

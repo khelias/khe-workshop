@@ -455,9 +455,10 @@ class Site:
             lines.append(f"<li>{esc(t['closed_many'].format(n=len(closed), bed=bed))}</li>")
         elif closed:
             lines.append(f"<li>{esc(t['closed'].format(name=titles[closed[0]['id']], bed=bed))}</li>")
+        reasons = {item["id"]: item.get("allowed_nonmanifold_reason") or reason for item in part["exports"]}
         for export in results["exports"]:
             if export["nonmanifold_edges"]:
-                lines.append(f"<li>{esc(t['open'].format(name=titles[export['id']], reason=reason.get(lang, ''), bed=bed))}</li>")
+                lines.append(f"<li>{esc(t['open'].format(name=titles[export['id']], reason=reasons[export['id']].get(lang, ''), bed=bed))}</li>")
         def passed_text(count: int, passed: bool) -> str:
             return (t["passed_one"] if count == 1 else t["passed"].format(n=count)) if passed else t["failed"]
         table = ""
