@@ -5,10 +5,10 @@
 The things we 3D print, designed here or adapted from openly licensed models, as
 source code, and
 **Töökoda**, the room at [khe.ee/workshop](https://khe.ee/workshop/) that lets
-a visitor turn each published part, cut it open and scrub through its real
-print layer by layer.
+a visitor turn each published part, cut it open, scrub through its real
+print layer by layer and download it.
 
-[![Töökoda at khe.ee/workshop, a part's print played back layer by layer](docs/screenshot.png)](https://khe.ee/workshop/)
+[![Töökoda at khe.ee/workshop, a picture card for each printed part](docs/screenshot.png)](https://khe.ee/workshop/)
 
 ## How it works
 

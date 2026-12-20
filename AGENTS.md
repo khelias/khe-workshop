@@ -45,7 +45,17 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   STL) or picture, its waiting slices, its prints from
   the printer's record and its latest decisions (`projects_site.py`, styles in
   `web/private/`). An unpublished part is rendered with OpenSCAD. The public build
-  never reads that repo.
+  never reads that repo. The build then fills the four `khe:` markers with the family
+  header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
+  own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails
+  naming what is missing. Its index opens with the waiting slices and shows the
+  projects as square tiles, two up on a phone and four from 860px: an exception to the
+  family's grids of two columns and one below 760px (estate ADR-035 point 5).
+- `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
+  writes a published part's card picture, `published/card.jpg`, the index's picture
+  of it: its stage at 1120 x 700 in the Model view unless `--view` names another
+  (ADR-001 point 3). By hand only, never in the check or CI; retake it in the commit
+  that changes the part's stage export or its colours.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -60,13 +70,16 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   view's paths, the camera fit, the pinch zoom, a `--base` build of the published parts
   (plus a made-up draft part in `web/test/fixtures/draft-part/`), the private room of
   made-up projects in `web/test/fixtures/data/` and a preview of an external part.
-- `npm run -s lint` - the family design check, against an empty baseline.
+- `npm run -s lint` - the family design check over both rooms (`web/src/`, `web/private/` and
+  their builders), against an empty baseline.
 - `parts/<id>/data/prep.py` - prepares a part's data from open sources, by hand, with
   the pinned `uv run` command in its docstring; never part of the check or CI
   ([ADR-003](docs/decisions/003-parts-may-carry-data-prepared-from-open-sources.md)).
 
-The scripts in `scripts/` use the Python standard library and OpenSCAD only; a part's
-`data/prep.py` may use pinned third-party packages (ADR-003).
+The scripts in `scripts/` use the Python standard library and OpenSCAD only, with two
+Node exceptions: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
+every `--projects` build runs. A part's `data/prep.py` may use pinned third-party
+packages (ADR-003).
 
 ## Layout
 
@@ -85,7 +98,12 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only; a p
   `BarlowCondensed-OFL.txt`, from `github.com/google/fonts` `ofl/barlowcondensed` at `89f5431f`, SHA-256
   `e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
-- `web/private/` - the private room's extra styles, copied only into that build
+- `web/private/` - the private room's extra styles and its family shell, copied only
+  into that build: `shell.css` (the header's tokens and `--khe-header-*` values, from
+  khe-sites `src/shared/site-header.css` at `7de43cb`), `theme-init.js` (the package's
+  `themeInitScript`, a file since the room's CSP allows no inline script; a test holds
+  them equal), `shell.js` and `fonts/`: Familjen Grotesk's variable latin and latin-ext
+  woff2 files and `OFL.txt`, from khe-sites `src/shared/fonts/` at `23c415c`
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` has its
   import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews
@@ -167,11 +185,17 @@ published as a draft only on the operator's word
 for its model. Its page has no Print view and carries the draft label; it leaves
 draft when the proof and replay are added and `draft` and `stage_colour` removed.
 
+A published part names its `kind`, `own` or `remix` (a part whose shape comes from
+another model, with its `credit`), and its `card`, `card.jpg` (`scripts/card.mjs`). It
+may list `parameters`, each a `name` its main `.scad` assigns at top level, that
+value's `default` and a `label` in et and en: its page then shows them with the
+OpenSCAD Customizer and the repository's zip.
+
 To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the
 replay, run `scripts/build.py` and, for a part with `project_3mf`, `scripts/project3mf.py`,
-then run the check again.
+write its card picture, then run the check again.
 
 ## CI and automated writers
 

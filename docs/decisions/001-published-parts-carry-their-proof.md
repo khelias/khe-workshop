@@ -1,6 +1,6 @@
 # ADR-001: Published parts carry their proof, in OpenSCAD, with generated data committed
 
-- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg; on 2026-12-20, for the poker chip, point 2 lets a source import a mesh committed beside it, point 3 adds a part's 3MF project and point 4 lets a part remix a downloaded model under that model's terms
+- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg; on 2026-12-20, for the poker chip, point 2 lets a source import a mesh committed beside it, point 3 adds a part's 3MF project and point 4 lets a part remix a downloaded model under that model's terms; on 2026-12-20, for the room's Vitriin design, point 3 adds a part's card picture
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -46,7 +46,12 @@ the page, and licences that respect where each shape came from.
    settings because Orca crashes on its own 3MF without them; another printer's
    owner opens it as geometry only, or takes the colour STLs. The check
    proves its meshes match the exports and searches inside it, within the same
-   budget.
+   budget. Every published part also commits its card picture, `published/card.jpg`
+   (1120 x 700, at most 300 KB), the room's index picture of it: the Model view of
+   its own stage, or another of its views, taken by hand with `scripts/card.mjs` and
+   Playwright, never in the check or CI, which only requires the file and its size.
+   It is retaken in the commit that changes the part's stage export or its colours
+   (amended 2026-12-20).
 4. **Licences are per part.** The tools are MIT and our own models CC BY 4.0. The
    U6-LR holder is CC BY-NC 4.0 with credit, because its twist-lock was measured
    from Printables model 789473 by Peter H, which is CC BY-NC. A model whose
