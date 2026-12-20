@@ -44,21 +44,25 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   the family shell.
 - `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
   private room instead: every project there grouped by state, each with its model
-  (its own `model` in colours with a Parts view, else its public part, else its biggest
-  STL) or picture, its waiting slices, its prints from
+  (its own `model` in colours with a Parts view, else its public part, else the biggest
+  STL in its `model/`) or its card, its waiting slices, its prints from
   the printer's record and its latest decisions (`projects_site.py`, styles in
   `web/private/`). An unpublished part is rendered with OpenSCAD. The public build
   never reads that repo. The build then fills the four `khe:` markers with the family
   header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
   own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails
   naming what is missing. Its index opens with the waiting slices and shows the
-  projects as square tiles, two up on a phone and four from 860px: an exception to the
+  projects with a `card.jpg` as square tiles, the rest as plain rows under them, two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
 - `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
   writes a published part's card picture, `published/card.jpg`, the index's picture
   of it: its stage at 1120 x 700 in the Model view unless `--view` names another
   (ADR-001 point 3). By hand only, never in the check or CI; retake it in the commit
-  that changes the part's stage export or its colours.
+  that changes the part's stage export or its colours. With `--projects
+  <khe-workshop-data> <project id>` it writes that project's `card.jpg`, the private
+  room's tile, at 800 x 800 from a build of that one project, optionally from
+  `--stl <file>[:#rrggbb]` meshes and turned by `--drag dx,dy`
+  (khe-workshop-data `AGENTS.md` "The card").
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional

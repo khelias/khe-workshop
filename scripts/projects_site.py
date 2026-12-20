@@ -1,8 +1,8 @@
 """The private room: every project of a khe-workshop-data checkout, grouped by state.
 
 `site_build.py <out> --projects <dir>` builds it. A project page reuses the public room's stage for
-the model of its public part, or the project's own model in colours, or of an STL the project holds,
-else shows its picture; under it come
+the model of its public part, or the project's own model in colours, or of an STL in its `model/`,
+else shows its card; under it come
 the slices that wait for a print, the printer's record of its prints and its latest decisions.
 Nothing here goes into the public build.
 """
@@ -44,7 +44,7 @@ TEXT = {
         "kinds": {"own": "Oma kavand", "remix": "Kohandus", "download": "Allalaetud mudel", "gift": "Kingitus"},
         "waiting": "Ootel failid", "prints": "Printimised", "decisions": "Viimased otsused",
         "queue": "Printerile järgmiseks", "queue_all": "Kõik ootel failid ({n})", "more": "veel {n}",
-        "files_one": "1 fail", "files_many": "{n} faili", "no_picture": "Pilt puudub",
+        "files_one": "1 fail", "files_many": "{n} faili",
         "public": "Avalikus Töökojas", "draft": "kavand", "total": "{n}, kokku {facts}",
         "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
         "source": "Allikas", "licence": "Litsents", "picture": "Pilt projektist",
@@ -63,7 +63,7 @@ TEXT = {
         "kinds": {"own": "Our design", "remix": "Remix", "download": "Downloaded model", "gift": "Gift"},
         "waiting": "Slices waiting", "prints": "Prints", "decisions": "Latest decisions",
         "queue": "Next on the printer", "queue_all": "Every waiting slice ({n})", "more": "{n} more",
-        "files_one": "1 slice", "files_many": "{n} slices", "no_picture": "No picture",
+        "files_one": "1 slice", "files_many": "{n} slices",
         "public": "In the public Workshop", "draft": "draft", "total": "{n}, {facts} in all",
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "source": "Source", "licence": "Licence", "picture": "A picture of the project",
@@ -130,9 +130,9 @@ def files_text(count: int, lang: str) -> str:
     return TEXT[lang]["files_one"] if count == 1 else TEXT[lang]["files_many"].format(n=count)
 
 
-def picture_path(project: dict) -> str:
-    """Where the build puts a project's picture, below the room's root."""
-    return f"pictures/{project['id']}{Path(project['picture']).suffix}"
+def card_path(project: dict) -> str | None:
+    """Where the build puts a project's card, its `card.jpg` (scripts/card.mjs --projects), or None without one."""
+    return f"cards/{project['id']}.jpg" if project["_card"] else None
 
 
 class ProjectsSite(site_build.Site):
@@ -161,11 +161,12 @@ class ProjectsSite(site_build.Site):
             project["_prints"] = sorted((line for line in lines if line.get("project") == project["id"]),
                                         key=lambda line: line["start"], reverse=True)
             project["_part"] = self.stage_part(project, public)
+            project["_card"] = (path.parent / "card.jpg").is_file()
             self.projects.append(project)
 
     def stage_part(self, project: dict, public: dict) -> dict | None:
         """What the stage draws: the project's own `model` in its colours, else its public part, else its
-        biggest STL in one colour, else nothing."""
+        biggest STL in its `model/` in one colour, else nothing."""
         name = project.get("public_part")
         if name and name not in public:
             raise SystemExit(f"FAIL {project['id']}: {name} is not a part of this repo")
@@ -188,7 +189,7 @@ class ProjectsSite(site_build.Site):
             drawn |= {item.get("export") for item in (part.get("assembly") or {}).get("items", [])}
             part["exports"] = [export for export in part["exports"] if export["id"] in drawn]
             return part
-        meshes = sorted(project["_dir"].glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
+        meshes = sorted((project["_dir"] / "model").glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
         if not meshes:
             return None
         return {"id": f"own-{project['id']}", "_dir": project["_dir"], "_stl": meshes[0], "title": project["title"],
@@ -246,22 +247,15 @@ class ProjectsSite(site_build.Site):
                 (folder / f"{index}.stl").write_bytes(data)
                 model.write(data[84:])
 
-    def picture(self, project: dict, depth: int) -> str | None:
-        return self.link(depth, picture_path(project)) if project.get("picture") else None
+    def card(self, project: dict, depth: int) -> str | None:
+        card = card_path(project)
+        return self.link(depth, card) if card else None
 
     def head_extra(self, depth: int) -> str:
         return ('<meta name="robots" content="noindex">\n'
                 f'<link rel="stylesheet" href="{self.link(depth, "assets/private/projects.css")}">\n')
 
-    def tile_picture(self, project: dict, depth: int) -> str | None:
-        """The project's picture, else the card of the published part its stage draws."""
-        picture = self.picture(project, depth)
-        part = project["_part"]
-        if picture or not (part and site_build.card_name(part)):
-            return picture
-        return self.data_link(part, depth, site_build.card_name(part))
-
-    def tile(self, project: dict, lang: str, depth: int, heading: str) -> str:
+    def facts(self, project: dict, lang: str, heading: str) -> list[str]:
         t = TEXT[lang]
         done = [line for line in project["_prints"] if line["status"] == "completed"]
         state = t["states"][project["state"]]
@@ -274,17 +268,40 @@ class ProjectsSite(site_build.Site):
             count = len(done)
             last = moment(done[0]["start"]).date()
             facts += [t["printed_one"] if count == 1 else t["printed_many"].format(n=count), short_date(last, lang, self.year)]
-        picture = self.tile_picture(project, depth)
-        shown = (f'<img src="{esc(picture)}" alt="" loading="lazy">' if picture
-                 else f'<span class="tile__none">{t["no_picture"]}</span>')
-        href = self.link(depth, f"{PREFIX[lang]}{project['id']}/")
+        return facts
+
+    def href(self, project: dict, lang: str, depth: int) -> str:
+        return self.link(depth, f"{PREFIX[lang]}{project['id']}/")
+
+    def tile(self, project: dict, lang: str, depth: int, heading: str) -> str:
         return f"""<li class="tile">
-<a class="tile__link" href="{href}">
-<span class="tile__picture">{shown}</span>
+<a class="tile__link" href="{self.href(project, lang, depth)}">
+<span class="tile__picture"><img src="{esc(self.card(project, depth))}" alt="" loading="lazy"></span>
 <span class="tile__title">{esc(project['title'][lang])}</span>
-<span class="fact">{esc(", ".join(facts))}</span>
+<span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}</span>
 </a>
 </li>"""
+
+    def listing(self, members: list[dict], lang: str, depth: int, heading: str) -> str:
+        """A group's projects with a card as tiles, then those without one, such as the catch-alls of
+        downloads and tests, as plain rows."""
+        tiles, rows = [], []
+        for project in members:
+            if project["_card"]:
+                tiles.append(self.tile(project, lang, depth, heading))
+            else:
+                rows.append(self.row(project, lang, depth, heading))
+        parts = []
+        if tiles:
+            parts.append('<ul class="tiles">\n' + "\n".join(tiles) + "\n</ul>")
+        if rows:
+            parts.append(f'<ul class="rows">{"".join(rows)}</ul>')
+        return "\n".join(parts)
+
+    def row(self, project: dict, lang: str, depth: int, heading: str) -> str:
+        return (f'<li><a class="row__link" href="{self.href(project, lang, depth)}">'
+                f'<span class="row__title">{esc(project["title"][lang])}</span>'
+                f'<span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}</span></a></li>')
 
     def ordered(self) -> list[tuple[int, list[dict]]]:
         """The index's groups in order, by their place in GROUPS, each with its projects in order."""
@@ -307,10 +324,10 @@ class ProjectsSite(site_build.Site):
         rows = []
         for project in waiting[:SHOWN_QUEUE]:
             first, more = project["waiting"][0], len(project["waiting"]) - 1
-            picture = self.tile_picture(project, depth)
-            shown = f'<img src="{esc(picture)}" alt="" loading="lazy">' if picture else ""
+            card = self.card(project, depth)
+            shown = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
             who = project["title"][lang] + (f", {t['more'].format(n=files_text(more, lang))}" if more else "")
-            rows.append(f'<li><a class="queue__row" href="{self.link(depth, f"{PREFIX[lang]}{project['id']}/")}">'
+            rows.append(f'<li><a class="queue__row" href="{self.href(project, lang, depth)}">'
                         f'<span class="queue__picture">{shown}</span><span class="queue__text">'
                         f'<span class="queue__note">{esc(first["note"][lang])}</span><span>{esc(who)}</span>'
                         f'<span class="fact">{esc(", ".join(slice_facts([first], lang)))}</span></span></a></li>')
@@ -329,9 +346,8 @@ class ProjectsSite(site_build.Site):
             if not members:
                 continue
             heading = t["groups"][index]
-            tiles = "\n".join(self.tile(project, lang, depth, heading) for project in members)
             title = f'<h2>{heading} <span class="fact">{len(members)}</span></h2>'
-            listing = f'<ul class="tiles">\n{tiles}\n</ul>'
+            listing = self.listing(members, lang, depth, heading)
             if GROUPS[index] == ("dropped",):
                 groups.append(f'<details class="group group--dropped">\n<summary>{title}</summary>\n{listing}\n</details>')
             else:
@@ -454,11 +470,11 @@ class ProjectsSite(site_build.Site):
         prefix = PREFIX[lang]
         depth = 1 + prefix.count("/")
         part = project["_part"]
-        picture = self.picture(project, depth)
+        card = self.card(project, depth)
         if part:
             shown = self.stage(part, lang, depth, self.plate_metas(part))
-        elif picture:
-            shown = f'<figure class="room__picture"><img src="{esc(picture)}" alt="{t["picture"]}"></figure>'
+        elif card:
+            shown = f'<figure class="room__picture"><img src="{esc(card)}" alt="{t["picture"]}"></figure>'
         else:
             shown = ""
         title = project["title"][lang]
@@ -490,10 +506,11 @@ class ProjectsSite(site_build.Site):
         for part in parts.values():
             self.copy_data(part)
         for project in self.projects:
-            if project.get("picture"):
-                target = self.out / picture_path(project)
+            card = card_path(project)
+            if card:
+                target = self.out / card
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(project["_dir"] / project["picture"], target)
+                shutil.copyfile(project["_dir"] / "card.jpg", target)
 
     def build(self) -> None:
         super().build()

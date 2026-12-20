@@ -30,18 +30,18 @@ execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--project
 const read = (...path) => readFileSync(join(out, ...path), 'utf8');
 const config = (page) => JSON.parse(page.match(/<script type="application\/json" data-stage-config>(.*?)<\/script>/s)[1]);
 
-test('the index groups projects by state as tiles, what waits first and what was dropped folded last', () => {
+test('the index groups projects by state, what waits first and what was dropped folded last', () => {
   const index = read('index.html');
   assert.match(index, /<h1 class="visually-hidden">Projektid<\/h1>/);
   const headings = [...index.matchAll(/<h2>(.*?) <span class="fact">(\d+)<\/span><\/h2>/g)].map((match) => `${match[1]} ${match[2]}`);
   assert.deepEqual(headings, ['Ootab printimist 5', 'Kavandid ja ideed 2', 'Valmis 1', 'Loobutud 1']);
-  const order = ['made-up-egg/', 'made-up-cup/', 'made-up-peg/', 'made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => index.lastIndexOf(`<a class="tile__link" href="${link}">`));
-  assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `tiles follow their groups: ${order}`);
+  const order = ['made-up-egg/', 'made-up-cup/', 'made-up-peg/', 'made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => index.lastIndexOf(` href="${link}">`));
+  assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `projects follow their groups: ${order}`);
   assert.match(index, /<details class="group group--dropped">\n<summary><h2>Loobutud <span class="fact">1<\/span><\/h2><\/summary>\n<ul class="tiles">[\s\S]*made-up-toy\//);
   assert.match(read('en', 'index.html'), /<h2>Waiting to print <span class="fact">5<\/span><\/h2>/);
 });
 
-test('a tile says its state only where the group heading does not, and its slices or its prints', () => {
+test('a project says its state only where the group heading does not, and its slices or its prints', () => {
   const index = read('index.html');
   const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
   assert.match(tile('made-up-egg'), /<span class="fact">3 faili ootel<\/span>/);
@@ -49,13 +49,17 @@ test('a tile says its state only where the group heading does not, and its slice
   assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
 });
 
-test('the tile picture is the project picture, else the card of its public part, else none', () => {
+test('a project with a card is a tile with that picture; one without is a plain row under the tiles', () => {
   const index = read('index.html');
   const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
-  assert.match(tile('made-up-egg'), /<img src="data\/soma-egg\/card\.jpg" alt="" loading="lazy">/);
-  assert.ok(existsSync(join(out, 'data', 'soma-egg', 'card.jpg')));
-  assert.match(tile('made-up-toy'), /<img src="pictures\/made-up-toy\.png"/);
-  assert.match(tile('made-up-vase'), /<span class="tile__none">Pilt puudub<\/span>/, 'a part that is not published has no card');
+  assert.match(index, /<a class="tile__link" href="made-up-egg\/">\n<span class="tile__picture"><img src="cards\/made-up-egg\.jpg" alt="" loading="lazy"><\/span>/);
+  assert.ok(existsSync(join(out, 'cards', 'made-up-egg.jpg')));
+  assert.match(index, /<a class="tile__link" href="made-up-toy\/">/);
+  assert.match(index, /<a class="row__link" href="made-up-vase\/"><span class="row__title">Näidisvaas<\/span>/, 'no card, no tile');
+  assert.doesNotMatch(index, /Pilt puudub|pictures\//);
+  const done = index.slice(index.indexOf('<h2>Valmis'), index.indexOf('</section>', index.indexOf('<h2>Valmis')));
+  assert.match(done, /<ul class="rows">/);
+  assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
 });
 
 test('the queue counts every waiting slice, leaves a missing time or weight out of its sum and shows the first four projects', () => {
@@ -109,11 +113,11 @@ test('a part that is not published is rendered, with a colour for its stage and 
   assert.match(page, /<p class="project__public">Avalikus Töökojas: Näidiskarp <span class="room__draft">kavand<\/span><\/p>/, 'no link to a part the public room does not have');
 });
 
-test('a project without a part shows its own STL, else its picture and source', () => {
+test('a project without a part shows the biggest STL in its model folder, else its card and source', () => {
   assert.match(config(read('made-up-box', 'index.html')).stl, /data\/own-made-up-box\/model\.stl$/);
   const toy = read('made-up-toy', 'index.html');
   assert.ok(!toy.includes('data-stage-config'));
-  assert.match(toy, /<img src="\.\.\/pictures\/made-up-toy\.png" alt="Pilt projektist">/);
+  assert.match(toy, /<img src="\.\.\/cards\/made-up-toy\.jpg" alt="Pilt projektist">/);
   assert.match(toy, /<a href="https:\/\/example\.com\/model">/);
   assert.match(toy, /Litsents: Example licence/);
 });
