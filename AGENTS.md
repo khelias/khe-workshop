@@ -200,6 +200,11 @@ may list `parameters`, each a `name` its main `.scad` assigns at top level, that
 value's `default` and a `label` in et and en: its page then shows them with the
 OpenSCAD Customizer and the repository's zip.
 
+A printed part's replay comes from the G-code of its real print or, once it has been
+printed, from a slice of its published exports with the K2 settings, its `note` saying
+so when the printed copy differed
+([ADR-005](docs/decisions/005-the-replay-may-be-the-slice-of-the-published-version.md)).
+
 To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the

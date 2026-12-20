@@ -11,6 +11,7 @@
   },
   "licence": "CC-BY-4.0",
   "kind": "own",
+  "card": "card.jpg",
   "credit": {
     "et": "Digitaalne maapinnamudel 25 m, maakondade piirid ja ETAK-i tervikseisuveed: Maa- ja Ruumiamet, väljavõte 21.11.2026, avaandmete litsentsiga. Riigipiir Peipsil ja naabermaad: Natural Earth, avalik omand. Kirja font: Familjen Grotesk, SIL Open Font License 1.1.",
     "en": "Digital terrain model 25 m, county boundaries and ETAK whole standing waters: Republic of Estonia Land and Spatial Development Board, extracted 21.11.2026, under its open data licence. The border on Peipsi and the neighbouring land: Natural Earth, public domain. The label's font: Familjen Grotesk, SIL Open Font License 1.1.",
@@ -21,22 +22,114 @@
     ]
   },
   "source": "estonia-relief.scad",
-  "published": false,
+  "published": true,
   "exports": [
-    { "id": "tile-0", "file": "estonia-relief-tile-0.stl", "defines": { "mode": "tile", "tile": 0, "grid": 1 }, "title": { "et": "Loodetahvel", "en": "North-west tile" } },
-    { "id": "tile-1", "file": "estonia-relief-tile-1.stl", "defines": { "mode": "tile", "tile": 1, "grid": 1 }, "title": { "et": "Kirdetahvel", "en": "North-east tile" } },
-    { "id": "tile-2", "file": "estonia-relief-tile-2.stl", "defines": { "mode": "tile", "tile": 2, "grid": 1 }, "title": { "et": "Edelatahvel", "en": "South-west tile" } },
-    { "id": "tile-3", "file": "estonia-relief-tile-3.stl", "defines": { "mode": "tile", "tile": 3, "grid": 1 }, "title": { "et": "Kagutahvel", "en": "South-east tile" } },
-    { "id": "small", "file": "estonia-relief-small.stl", "defines": { "mode": "small", "grid": 1 }, "title": { "et": "Väike kaart", "en": "Small map" } },
-    { "id": "key", "file": "estonia-relief-key.stl", "defines": { "mode": "key" }, "title": { "et": "Liblikakiil", "en": "Butterfly key" } },
-    { "id": "coupon", "file": "estonia-relief-coupon.stl", "defines": { "mode": "coupon" }, "title": { "et": "Liitekatse", "en": "Joint coupon" } },
+    { "id": "tile-0", "file": "estonia-relief-tile-0.stl", "defines": { "mode": "tile", "tile": 0, "grid": 1 }, "title": { "et": "Loodetahvel", "en": "North-west tile" }, "check_only": true },
+    { "id": "tile-1", "file": "estonia-relief-tile-1.stl", "defines": { "mode": "tile", "tile": 1, "grid": 1 }, "title": { "et": "Kirdetahvel", "en": "North-east tile" }, "check_only": true },
+    { "id": "tile-2", "file": "estonia-relief-tile-2.stl", "defines": { "mode": "tile", "tile": 2, "grid": 1 }, "title": { "et": "Edelatahvel", "en": "South-west tile" }, "check_only": true },
+    { "id": "tile-3", "file": "estonia-relief-tile-3.stl", "defines": { "mode": "tile", "tile": 3, "grid": 1 }, "title": { "et": "Kagutahvel", "en": "South-east tile" }, "check_only": true },
+    { "id": "small", "file": "estonia-relief-small.stl", "defines": { "mode": "small", "grid": 1 }, "title": { "et": "Väike kaart", "en": "Small map" }, "check_only": true },
+    { "id": "key", "file": "estonia-relief-key.stl", "defines": { "mode": "key" }, "title": { "et": "Liblikakiil", "en": "Butterfly key" }, "check_only": true },
+    { "id": "coupon", "file": "estonia-relief-coupon.stl", "defines": { "mode": "coupon" }, "title": { "et": "Liitekatse", "en": "Joint coupon" }, "check_only": true },
     { "id": "small-heart", "file": "estonia-relief-small-heart.stl", "defines": { "mode": "small", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Väike kaart südame ja raamiga", "en": "Small map with a heart and a frame" }, "check_only": true },
     { "id": "small-heart-base", "file": "estonia-relief-small-heart-base.stl", "defines": { "mode": "small_region", "region": "base", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Põhi ja raam", "en": "Base and frame" }, "object": "small-heart" },
     { "id": "small-heart-sea", "file": "estonia-relief-small-heart-sea.stl", "defines": { "mode": "small_region", "region": "sea", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Meri", "en": "Sea" }, "object": "small-heart" },
     { "id": "small-heart-land", "file": "estonia-relief-small-heart-land.stl", "defines": { "mode": "small_region", "region": "land", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Maa", "en": "Land" }, "object": "small-heart", "allowed_nonmanifold_edges": 2, "allowed_nonmanifold_reason": { "et": "Kaks serva, kus pinnaga tasa kirja süvend lõikab kõrgusvõrgu joont, puutuvad kokku piki üht joont. Viilutaja ühendab need.", "en": "Two edges, where the flush label's recess crosses a line of the height grid, touch along a line. The slicer joins them." } },
     { "id": "small-heart-label", "file": "estonia-relief-small-heart-label.stl", "defines": { "mode": "small_region", "region": "inlay", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Süda ja kiri", "en": "Heart and label" }, "object": "small-heart" }
   ],
-  "stage_export": "small",
+  "stage_export": "small-heart-base",
+  "stage_items": [
+    "small-heart-base",
+    "small-heart-sea",
+    "small-heart-land",
+    "small-heart-label"
+  ],
+  "proof": {
+    "printed": "2026-12-20",
+    "use": {
+      "et": "Kuus sellist kaarti läksid jõulukingiks kogu perele, igaühel süda meie kodutalu kohal.",
+      "en": "Six maps like this went to the whole family for Christmas, each with the heart on the farm we grew up on."
+    }
+  },
+  "assembly": {
+    "label": {
+      "et": "Värvid",
+      "en": "Colours"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "small-heart-base",
+        "export": "small-heart-base",
+        "colour": "#f2efe8"
+      },
+      {
+        "id": "small-heart-sea",
+        "export": "small-heart-sea",
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            4
+          ]
+        ]
+      },
+      {
+        "id": "small-heart-land",
+        "export": "small-heart-land",
+        "colour": "#1c1c1e",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            8
+          ]
+        ]
+      },
+      {
+        "id": "small-heart-label",
+        "export": "small-heart-label",
+        "colour": "#f2efe8",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            14
+          ]
+        ]
+      }
+    ]
+  },
+  "replay": {
+    "rotate_deg": 0,
+    "note": {
+      "et": "Siin on viilutus, mille järgi kaart prinditakse. Meie oma kaartidel oli süda ja kiri teises kohas.",
+      "en": "This is the slice the map is printed from. Ours had the heart and the label in another place."
+    },
+    "last_layer": 41
+  },
   "allowed_nonmanifold_edges": 0,
   "probes": {
     "variant_heading": { "et": "Kaart", "en": "Map" },

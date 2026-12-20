@@ -1,6 +1,6 @@
 # ADR-002: The real print and its use are the proof, a photo is optional
 
-- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg
+- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 

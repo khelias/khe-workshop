@@ -11,6 +11,14 @@ parts/capsule-tower
   https://creativecommons.org/licenses/by/4.0/
   Copyright (c) 2026 Kaido Henrik Elias
 
+parts/estonia-relief
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  Its height data is from the Estonian Land and Spatial Development Board's open
+  data and its borders from Natural Earth (public domain), credited in part.json.
+  Its font, Familjen Grotesk, is under the SIL Open Font License in fonts/OFL.txt.
+
 parts/poker-chip
   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
   https://creativecommons.org/licenses/by-sa/4.0/

@@ -1,0 +1,421 @@
+{
+ "id": "estonia-relief",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "small-heart-base",
+   "file": "estonia-relief-small-heart-base.stl",
+   "triangles": 9474,
+   "size_mm": [
+    243.571,
+    163.293,
+    2.2
+   ],
+   "volume_cm3": 52.8,
+   "nonmanifold_edges": 0,
+   "sha256": "5b48247ba79aa75f507bb24db411d44b7c050d2567a73a03749bf39debbaa941"
+  },
+  {
+   "id": "small-heart-sea",
+   "file": "estonia-relief-small-heart-sea.stl",
+   "triangles": 34176,
+   "size_mm": [
+    233.571,
+    153.306,
+    0.801
+   ],
+   "volume_cm3": 17.6,
+   "nonmanifold_edges": 0,
+   "sha256": "93e87c95aa69c784289d7629623e3cb114c013e3048df60f35936c479f1c61bf"
+  },
+  {
+   "id": "small-heart-land",
+   "file": "estonia-relief-small-heart-land.stl",
+   "triangles": 87474,
+   "size_mm": [
+    229.842,
+    149.657,
+    5.219
+   ],
+   "volume_cm3": 25.5,
+   "nonmanifold_edges": 2,
+   "sha256": "0f8a380a63b722c175643bfb2ad08b9a8da0d6e32e2fe35fbd71c2b488224128"
+  },
+  {
+   "id": "small-heart-label",
+   "file": "estonia-relief-small-heart-label.stl",
+   "triangles": 4156,
+   "size_mm": [
+    27.901,
+    10.094,
+    1.315
+   ],
+   "volume_cm3": 0.0,
+   "nonmanifold_edges": 0,
+   "sha256": "274203993fc2e676f30e571ad7ade2952f7d6a2c4567c4dc61c15bc0ad7bff61"
+  }
+ ],
+ "probes": [
+  {
+   "id": "map",
+   "label": {
+    "et": "Eesti 1 : 800 000",
+    "en": "Estonia 1 : 800,000"
+   },
+   "checks": [
+    {
+     "id": "seams",
+     "label": {
+      "et": "Naabertahvlid on liitekohal sama kõrged, vahe alla 0,01 mm",
+      "en": "Neighbouring tiles meet at one height, within 0.01 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-fit",
+     "label": {
+      "et": "Kiil mahub süvendisse",
+      "en": "The key fits its recess"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-snug",
+     "label": {
+      "et": "Kiilu ümber on kuni 0,2 mm vahe",
+      "en": "The gap round the key is at most 0.2 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-fits",
+     "label": {
+      "et": "Rannikukiri jääb merele ka 18 märgiga, koha nimi ja täpp maale, mõlemad jäävad riputusaukudest eemale",
+      "en": "A coast label stays on the sea at 18 characters too, a place name and its dot on land, both clear of the keyholes"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bed-margin",
+     "label": {
+      "et": "Iga tükk mahub koos äärise ja vahega prindialusele",
+      "en": "Every piece fits the bed with its brim and gap"
+     },
+     "passed": true,
+     "value": 15.8
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad väikese kaardi tervenisti",
+      "en": "The colour parts fill the small map completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu kaardist välja",
+      "en": "No colour part reaches outside the map"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-long",
+     "label": {
+      "et": "18 märgi pikkuse kirja suurtähed on väikesel kaardil vähemalt 4,4 mm kõrged",
+      "en": "Capitals of an 18-character label on the small map are at least 4.4 mm tall"
+     },
+     "passed": true,
+     "value": 4.5425
+    }
+   ]
+  },
+  {
+   "id": "coast",
+   "label": {
+    "et": "Kiri ranniku ääres",
+    "en": "Label along the coast"
+   },
+   "checks": [
+    {
+     "id": "seams",
+     "label": {
+      "et": "Naabertahvlid on liitekohal sama kõrged, vahe alla 0,01 mm",
+      "en": "Neighbouring tiles meet at one height, within 0.01 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-fit",
+     "label": {
+      "et": "Kiil mahub süvendisse",
+      "en": "The key fits its recess"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-snug",
+     "label": {
+      "et": "Kiilu ümber on kuni 0,2 mm vahe",
+      "en": "The gap round the key is at most 0.2 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-fits",
+     "label": {
+      "et": "Rannikukiri jääb merele ka 18 märgiga, koha nimi ja täpp maale, mõlemad jäävad riputusaukudest eemale",
+      "en": "A coast label stays on the sea at 18 characters too, a place name and its dot on land, both clear of the keyholes"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bed-margin",
+     "label": {
+      "et": "Iga tükk mahub koos äärise ja vahega prindialusele",
+      "en": "Every piece fits the bed with its brim and gap"
+     },
+     "passed": true,
+     "value": 15.8
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad väikese kaardi tervenisti",
+      "en": "The colour parts fill the small map completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu kaardist välja",
+      "en": "No colour part reaches outside the map"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-long",
+     "label": {
+      "et": "18 märgi pikkuse kirja suurtähed on väikesel kaardil vähemalt 4,4 mm kõrged",
+      "en": "Capitals of an 18-character label on the small map are at least 4.4 mm tall"
+     },
+     "passed": true,
+     "value": 4.5425
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "label": {
+    "et": "Koht ja nimi",
+    "en": "Place and name"
+   },
+   "checks": [
+    {
+     "id": "seams",
+     "label": {
+      "et": "Naabertahvlid on liitekohal sama kõrged, vahe alla 0,01 mm",
+      "en": "Neighbouring tiles meet at one height, within 0.01 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-fit",
+     "label": {
+      "et": "Kiil mahub süvendisse",
+      "en": "The key fits its recess"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-snug",
+     "label": {
+      "et": "Kiilu ümber on kuni 0,2 mm vahe",
+      "en": "The gap round the key is at most 0.2 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-fits",
+     "label": {
+      "et": "Rannikukiri jääb merele ka 18 märgiga, koha nimi ja täpp maale, mõlemad jäävad riputusaukudest eemale",
+      "en": "A coast label stays on the sea at 18 characters too, a place name and its dot on land, both clear of the keyholes"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bed-margin",
+     "label": {
+      "et": "Iga tükk mahub koos äärise ja vahega prindialusele",
+      "en": "Every piece fits the bed with its brim and gap"
+     },
+     "passed": true,
+     "value": 15.8
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad väikese kaardi tervenisti",
+      "en": "The colour parts fill the small map completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu kaardist välja",
+      "en": "No colour part reaches outside the map"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-long",
+     "label": {
+      "et": "18 märgi pikkuse kirja suurtähed on väikesel kaardil vähemalt 4,4 mm kõrged",
+      "en": "Capitals of an 18-character label on the small map are at least 4.4 mm tall"
+     },
+     "passed": true,
+     "value": 4.5425
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "label": {
+    "et": "Süda, raam ja pinnaga tasa kiri",
+    "en": "Heart, frame and a flush label"
+   },
+   "checks": [
+    {
+     "id": "seams",
+     "label": {
+      "et": "Naabertahvlid on liitekohal sama kõrged, vahe alla 0,01 mm",
+      "en": "Neighbouring tiles meet at one height, within 0.01 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-fit",
+     "label": {
+      "et": "Kiil mahub süvendisse",
+      "en": "The key fits its recess"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "key-snug",
+     "label": {
+      "et": "Kiilu ümber on kuni 0,2 mm vahe",
+      "en": "The gap round the key is at most 0.2 mm"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-fits",
+     "label": {
+      "et": "Rannikukiri jääb merele ka 18 märgiga, koha nimi ja täpp maale, mõlemad jäävad riputusaukudest eemale",
+      "en": "A coast label stays on the sea at 18 characters too, a place name and its dot on land, both clear of the keyholes"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bed-margin",
+     "label": {
+      "et": "Iga tükk mahub koos äärise ja vahega prindialusele",
+      "en": "Every piece fits the bed with its brim and gap"
+     },
+     "passed": true,
+     "value": 6.2285
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad väikese kaardi tervenisti",
+      "en": "The colour parts fill the small map completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu kaardist välja",
+      "en": "No colour part reaches outside the map"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "label-long",
+     "label": {
+      "et": "18 märgi pikkuse kirja suurtähed on väikesel kaardil vähemalt 4,4 mm kõrged",
+      "en": "Capitals of an 18-character label on the small map are at least 4.4 mm tall"
+     },
+     "passed": true,
+     "value": 4.5425
+    }
+   ]
+  }
+ ],
+ "assembly": []
+}
