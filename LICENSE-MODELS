@@ -11,6 +11,15 @@ parts/capsule-tower
   https://creativecommons.org/licenses/by/4.0/
   Copyright (c) 2026 Kaido Henrik Elias
 
+parts/poker-chip
+  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  The halves in source/ are from Thingiverse model 6946415 by OptimalObjects,
+  https://www.thingiverse.com/thing:6946415, licensed CC BY-SA 4.0, so this
+  part is under the same licence. Its font, Barlow Condensed, is under the
+  SIL Open Font License in fonts/BarlowCondensed-OFL.txt.
+
 parts/relief-egg
   Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
   https://creativecommons.org/licenses/by-nc/4.0/

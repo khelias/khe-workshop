@@ -7,12 +7,14 @@ Exit 0 on a pass, 1 on a failure naming the part, 2 when OpenSCAD is missing.
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -221,25 +223,51 @@ def terms_path() -> Path:
     return path if path.exists() else ws.ROOT.parent / "khe-meta" / "house" / "parts" / "public-terms.txt"
 
 
-def readable(file: Path) -> bytes:
+def words_path() -> Path:
+    return Path(os.environ.get("KHE_PUBLIC_WORDS") or terms_path().parent / "public-words.txt")
+
+
+def read_list(path: Path) -> list[str]:
+    return [line.strip().casefold() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def readable(file: Path) -> list[bytes]:
+    """The file as its words are stored: gzip unpacked, a zip (a 3MF) as its members, else as it is."""
     data = file.read_bytes()
     if file.suffix == ".gz":
         try:
-            return gzip.decompress(data)
+            return [gzip.decompress(data)]
         except (OSError, EOFError):
-            return data
-    return data
+            return [data]
+    if file.suffix.casefold() in (".3mf", ".zip"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                return [archive.read(name) for name in archive.namelist()]
+        except Exception:  # a broken, encrypted or odd archive is searched as its raw bytes
+            return [data]
+    return [data]
 
 
-def scan_repo(known: set[str]) -> dict[str, list[str]]:
+def published_projects(parts: list[dict]) -> set[Path]:
+    """The 3MF projects parts publish (ADR-001 point 3), the only slicer files the repo holds."""
+    return {path.resolve() for path in map(ws.project_file, parts) if path}
+
+
+def scan_repo(known: set[str], allowed: set[Path]) -> dict[str, list[str]]:
     """Problems with what the repo holds, by owning part. A private term itself is never printed."""
-    path = terms_path()
-    terms = []
+    path, terms = terms_path(), []
     if path.exists():
-        terms = [line.strip().casefold() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        terms = read_list(path)
         print(f"private terms: searching for {len(terms)} spellings listed in {path.parent.name}/{path.name}")
     else:
         print("note: the private terms file is not beside this checkout, so the terms search did not run")
+    path, words = words_path(), None
+    if path.exists():
+        names = read_list(path)
+        words = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b") if names else None
+        print(f"private words: searching for {len(names)} names listed in {path.parent.name}/{path.name}")
+    else:
+        print("note: the private words file is not beside this checkout, so the words search did not run")
     found: dict[str, list[str]] = {}
     for file in repo_files():
         if not file.is_file():
@@ -248,14 +276,18 @@ def scan_repo(known: set[str]) -> dict[str, list[str]]:
         folder = relative.parts[1] if relative.parts[0] == "parts" and len(relative.parts) > 2 else "repo"
         owner = folder if folder in known else "repo"
         name = str(relative).casefold()
-        if any(term in name for term in terms):
-            found.setdefault(owner, []).append("a file name holds a private term")
+        if any(term in name for term in terms) or (words and words.search(name)):
+            found.setdefault(owner, []).append("a file name holds a private term or name")
             continue
-        if file.suffix.casefold() in PRIVATE_SUFFIXES:
+        if file.suffix.casefold() in PRIVATE_SUFFIXES and file.resolve() not in allowed:
             found.setdefault(owner, []).append(f"{relative} is a slicer file or archive, which stays private")
-        text = readable(file).decode("utf-8", "ignore").casefold()
-        if any(term in text for term in terms):
+        texts = [(b"\0" in member, member.decode("utf-8", "ignore").casefold()) for member in readable(file)]
+        if any(term in text for _, text in texts for term in terms):
             found.setdefault(owner, []).append(f"{relative} holds a private term")
+        # Binary data (meshes, replays, thumbnails) would match short names by chance, so names are
+        # searched in text only, each member of an archive on its own.
+        elif words and any(not binary and words.search(text) for binary, text in texts):
+            found.setdefault(owner, []).append(f"{relative} holds a private name")
     return found
 
 
@@ -265,7 +297,7 @@ def main() -> int:
     version = ws.openscad_version()
     ws.CHECK_RESULTS.mkdir(parents=True, exist_ok=True)
     parts = ws.load_parts()
-    problems = scan_repo({part["_dir"].name for part in parts})
+    problems = scan_repo({part["_dir"].name for part in parts}, published_projects(parts))
     failed = False
     for problem in problems.get("repo", []):
         print(f"FAIL repo: {problem}")
@@ -291,6 +323,9 @@ def main() -> int:
                 results_file.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             if part.get("published") and not plate_problems:
                 check_published(part, result, tmp, failures)
+            elif not part.get("published"):
+                # A committed 3MF is public whether or not its part is (published_problems covers the rest).
+                failures.extend(ws.project_problems(part, {entry["id"]: entry["triangles"] for entry in result["exports"]}))
         for failure in failures:
             print(f"FAIL {part['id']}: {failure}")
         failed = failed or bool(failures)

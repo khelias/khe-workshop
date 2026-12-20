@@ -26,6 +26,10 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   G-code into `build/replay/<id>.bin.gz`, or `<id>-<plate>.bin.gz` for one plate of a
   part with `plates` (required there, refused without), within 1.5 MB, from the
   part's or the plate's replay settings. G-code stays out of git.
+- `python3 scripts/project3mf.py <id> <orca project>` - writes `published/<id>.3mf` for a part
+  with `project_3mf`, from the Orca project khe-meta's `k2_slice.py --parts --project` saves
+  from its plate exports: the colour parts in place on the K2 settings, the printer's identity
+  left out (ADR-001 point 3).
 - `python3 scripts/site_build.py <out> [--preview] [--base /workshop/]` - writes the
   room's pages. `--preview` includes unpublished parts that have a replay and
   names the ones it leaves out; without it the build verifies
@@ -77,7 +81,9 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only; a p
 - `scripts/` - the check and the builders; `workshop.py` holds what they share
 - `fonts/` - fonts a part loads by path (`use <...ttf>`), so every platform renders the same text:
   Familjen Grotesk SemiBold under its `OFL.txt`, from
-  `github.com/Familjen-Sthlm/Familjen-Grotesk` at `de7dfe09`, SHA-256 `f24fba62882e8f0d19b53b5fd554ac1b01b14ede25a2a8a95de64fe56a156d8e`
+  `github.com/Familjen-Sthlm/Familjen-Grotesk` at `de7dfe09`, SHA-256 `f24fba62882e8f0d19b53b5fd554ac1b01b14ede25a2a8a95de64fe56a156d8e`; Barlow Condensed Bold under its
+  `BarlowCondensed-OFL.txt`, from `github.com/google/fonts` `ofl/barlowcondensed` at `89f5431f`, SHA-256
+  `e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
 - `web/private/` - the private room's extra styles, copied only into that build
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` has its
@@ -88,15 +94,19 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only; a p
 
 Everything here is public for good. The family's stamp text, slicer projects,
 G-code and printed files stay in the private working layer, the
-`khe-workshop-data` repo. The check searches every file for the private terms
-when that repo is beside the checkout (`../khe-workshop-data/public-terms.txt`),
-and it says so when the list is missing. Before any push, search the history too:
+`khe-workshop-data` repo; the one exception is a published part's 3MF
+project (ADR-001 point 3), which holds no printer identity. The check searches
+every file, the members of a 3MF or zip too, for the private terms
+(`../khe-workshop-data/public-terms.txt`) and, in text files, for the private names
+as whole words (`public-words.txt` beside it), and it says so when a list is
+missing. Before any push, search the history too:
 
 ```bash
 git log -p --all | grep -i -c -f ../khe-workshop-data/public-terms.txt
+git log -p --all | grep -i -w -c -f ../khe-workshop-data/public-words.txt
 ```
 
-It must print 0. A failure message never repeats a term.
+Each must print 0. A failure message never repeats a term or a name.
 
 ## Adding or publishing a part
 
@@ -160,7 +170,8 @@ draft when the proof and replay are added and `draft` and `stage_colour` removed
 To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the
-replay, run `scripts/build.py`, then run the check again.
+replay, run `scripts/build.py` and, for a part with `project_3mf`, `scripts/project3mf.py`,
+then run the check again.
 
 ## CI and automated writers
 

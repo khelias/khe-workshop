@@ -14,6 +14,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zipfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -83,10 +84,12 @@ def sha256(path: Path) -> str:
 
 
 _INCLUDE = re.compile(r"^\s*(?:include|use)\s*<([^>]+)>", re.M)
+_IMPORT = re.compile(r"\bimport\s*\(\s*\"([^\"]+)\"")
 
 
 def loaded_files(part: dict) -> list[Path]:
-    """The part's source and every file it includes or uses, fonts too, in the order first met."""
+    """The part's source and every file it includes, uses or imports, fonts and meshes too, in the order
+    first met."""
     found: list[Path] = []
     todo = [part["_dir"] / part["source"]]
     while todo:
@@ -97,13 +100,15 @@ def loaded_files(part: dict) -> list[Path]:
             raise SystemExit(f"FAIL {part['id']}: {path.name} is not a file in this repo; a part loads only files beside it")
         found.append(path)
         if path.suffix == ".scad":
-            todo += [path.parent / name for name in _INCLUDE.findall(path.read_text(encoding="utf-8"))]
+            text = path.read_text(encoding="utf-8")
+            todo += [path.parent / name for name in _INCLUDE.findall(text) + _IMPORT.findall(text)]
     return found
 
 
 def source_files(part: dict) -> list[Path]:
-    """The OpenSCAD files of a part's source, its own first."""
-    return [path for path in loaded_files(part) if path.suffix == ".scad"]
+    """The files of a part's source a page links: its OpenSCAD files, its own first, and what they
+    import (ADR-001 point 2), without the fonts."""
+    return [path for path in loaded_files(part) if path.suffix.casefold() not in (".ttf", ".otf")]
 
 
 def source_sha256(part: dict) -> str:
@@ -545,6 +550,68 @@ def read_published(part: dict, name: str) -> dict | None:
     return value if isinstance(value, dict) else None
 
 
+# A slicer project's settings name the printer's preset, never the printer: its host and keys stay
+# private (estate ADR-043 point 2).
+IDENTITY_KEY = re.compile(r"host|serial|access_code|api_?key|device|user_id|password|token")
+OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
+# Not a version such as V7.0.1.42: no letter, digit or dot on either side.
+ADDRESS = re.compile(rf"(?<![\w.]){OCTET}(?:\.{OCTET}){{3}}(?![\w.])")
+SETTINGS = "Metadata/project_settings.config"
+# What an Orca project holds before slicing; G-code, thumbnails and slice results are never published.
+PROJECT_MEMBERS = {"[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels",
+                   "Metadata/model_settings.config", SETTINGS, "Metadata/slice_info.config",
+                   "Metadata/filament_sequence.json"}
+
+
+def project_member(name: str) -> bool:
+    return name in PROJECT_MEMBERS or (name.startswith("3D/Objects/") and name.endswith(".model"))
+
+
+def project_file(part: dict) -> Path | None:
+    """A part's 3MF project (ADR-001 point 3), its colour parts in place on the K2's settings, if it has one."""
+    return part["_dir"] / "published" / f"{part['id']}.3mf" if part.get("project_3mf") else None
+
+
+def settings_problems(settings) -> list[str]:
+    if not isinstance(settings, dict):
+        return ["settings are not a JSON object"]
+    keys = sorted(key for key in settings if IDENTITY_KEY.search(key))
+    addresses = sorted(key for key, value in settings.items()
+                       if key != "version" and ADDRESS.search(json.dumps(value)))
+    return ([f"settings name the printer: {', '.join(keys)}"] if keys else []) + \
+           ([f"settings hold an address: {', '.join(addresses)}"] if addresses else [])
+
+
+def project_problems(part: dict, triangles: dict[str, int]) -> list[str]:
+    """What is wrong with a part's 3MF project: its meshes are the exports named in `project_3mf`,
+    and its settings are there and hold no printer identity."""
+    names, path = part.get("project_3mf"), project_file(part)
+    if path is None:
+        return []
+    if not (isinstance(names, list) and all(name in triangles for name in names)):
+        return ["project_3mf lists the ids of the exports the 3MF project was made from"]
+    shown = f"published/{path.name}"
+    if not path.exists():
+        return [f"{shown} is missing; run scripts/project3mf.py"]
+    try:
+        with zipfile.ZipFile(path) as archive:
+            members = archive.namelist()
+            meshes = sorted(archive.read(name).count(b"<triangle ") for name in members
+                            if name.startswith("3D/Objects/") and name.endswith(".model"))
+            settings = json.loads(archive.read(SETTINGS)) if SETTINGS in members else None
+    except (zipfile.BadZipFile, OSError, ValueError, KeyError) as error:
+        return [f"{shown} cannot be read: {error}"]
+    extra = [name for name in members if not project_member(name)]
+    wanted = sorted(triangles[name] for name in names)
+    problems = [f"{shown} holds meshes of {meshes} triangles, the exports have {wanted}"] if meshes != wanted else []
+    if extra:
+        problems.append(f"{shown} holds what an unsliced project does not: {', '.join(sorted(extra))}")
+    if settings is None:
+        # Orca refuses a 3MF of its own without them (it crashed on one, 2026-12-20).
+        return problems + [f"{shown} has no settings"]
+    return problems + [f"{shown}: {problem}" for problem in settings_problems(settings)]
+
+
 def published_problems(part: dict) -> list[str]:
     """What is wrong with a published part's files and proof, read with the standard library only."""
     folder = part["_dir"] / "published"
@@ -566,6 +633,9 @@ def published_problems(part: dict) -> list[str]:
             problems.append(f"published/{name} is missing")
         elif check is not None and sha256(folder / name) != named.get(name):
             problems.append(f"published/{name} is not the file published/check.json names")
+    if check is not None:
+        problems += project_problems(part, {entry.get("id"): entry.get("triangles") for entry in check.get("exports", [])
+                                            if isinstance(entry, dict)})
     if part.get("draft"):
         return problems
     if not plates(part):

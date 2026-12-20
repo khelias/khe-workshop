@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/khelias/khe-workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/khelias/khe-workshop/actions/workflows/ci.yml)
 
-The parts we design and 3D print for our own household, as source code, and
+The things we 3D print, designed here or adapted from openly licensed models, as
+source code, and
 **Töökoda**, the room at [khe.ee/workshop](https://khe.ee/workshop/) that lets
 a visitor turn each published part, cut it open and scrub through its real
 print layer by layer.
@@ -40,4 +41,5 @@ failure that names the part and 2 when OpenSCAD is missing.
 The tools are under the [MIT licence](LICENSE). Each model has its own licence,
 listed in [LICENSE-MODELS](LICENSE-MODELS). The U6-LR holder is non-commercial,
 because its twist-lock is measured from another maker's model, and so are the star
-egg and the relief egg, whose prints we sell.
+egg and the relief egg, whose prints we sell. The poker chip is CC BY-SA, as the
+model it adapts is.

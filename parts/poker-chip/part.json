@@ -1,0 +1,388 @@
+{
+  "id": "poker-chip",
+  "title": {
+    "et": "Pokkerižetoon",
+    "en": "Poker chip"
+  },
+  "summary": {
+    "et": "Kahest poolest žetoon, seib sees ja nimi kuldsel küljel.",
+    "en": "A chip of two halves, with a washer inside and a name on the gold face."
+  },
+  "story": {
+    "et": "Žetooni kaks poolt klõpsavad kokku. Nende vahel on M6 seib, et žetoon oleks käes raskem. Mõlema külje kiri on värviline ja pinnaga tasa, sest pooled prinditakse näoga alusele. Nime saab OpenSCADis ise muuta.",
+    "en": "The chip's two halves click together. An M6 washer between them makes it heavier in the hand. The text on each face is in colour and flush, because the halves print face down. Change the name in OpenSCAD."
+  },
+  "licence": "CC-BY-SA-4.0",
+  "credit": {
+    "et": "Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist Easy 2-Piece Poker Chips. Selle litsents on CC BY-SA 4.0, nii et ka see žetoon on CC BY-SA 4.0.",
+    "en": "The halves and their snap fit come from OptimalObjects' Easy 2-Piece Poker Chips, licensed CC BY-SA 4.0, so this chip is CC BY-SA 4.0 too.",
+    "links": [
+      {
+        "label": "OptimalObjects, Thingiverse 6946415",
+        "url": "https://www.thingiverse.com/thing:6946415"
+      }
+    ]
+  },
+  "source": "poker-chip.scad",
+  "published": true,
+  "proof": {
+    "printed": "2026-12-20",
+    "use": {
+      "et": "Kaheksateist sellist žetooni lähevad jõulukingiks sõpradele, kellega pokkerit mängime.",
+      "en": "Eighteen chips like it are Christmas presents for the friends we play poker with."
+    }
+  },
+  "plates": [
+    {
+      "id": "black",
+      "title": {
+        "et": "Must pool",
+        "en": "Black half"
+      },
+      "colour": "#1a1a1a",
+      "first_layer": 5,
+      "last_layer": 16,
+      "rotate_deg": 0,
+      "note": {
+        "et": "Päris prinditöö alates 5. kihist. Neljas esimeses kihis oli meie seltskonna nimi või selle jälg, need jäid välja.",
+        "en": "The real print from layer 5. The first four layers held our group's name or its trace, so they are left out."
+      }
+    },
+    {
+      "id": "gold",
+      "title": {
+        "et": "Kuldne pool",
+        "en": "Gold half"
+      },
+      "colour": "#c9a65a",
+      "stage": true,
+      "first_layer": 4,
+      "last_layer": 16,
+      "rotate_deg": 0,
+      "before_label": {
+        "et": "nimega nägu",
+        "en": "the face with its name"
+      },
+      "note": {
+        "et": "Päris prinditöö alates 4. kihist. Kolmes esimeses kihis oli sõbra nimi või selle jälg, need jäid välja.",
+        "en": "The real print from layer 4. The first three layers held a friend's name or its trace, so they are left out."
+      }
+    }
+  ],
+  "exports": [
+    {
+      "id": "black-half",
+      "file": "poker-chip-black-half.stl",
+      "defines": {
+        "part": "black-half"
+      },
+      "title": {
+        "et": "Must pool",
+        "en": "Black half"
+      },
+      "object": "black-object"
+    },
+    {
+      "id": "black-text",
+      "file": "poker-chip-black-text.stl",
+      "defines": {
+        "part": "black-text"
+      },
+      "title": {
+        "et": "Musta poole kiri",
+        "en": "Black half's text"
+      },
+      "object": "black-object"
+    },
+    {
+      "id": "black-object",
+      "file": "poker-chip-black-object.stl",
+      "defines": {
+        "part": "black-object"
+      },
+      "title": {
+        "et": "Must pool tervikuna",
+        "en": "The whole black half"
+      },
+      "check_only": true
+    },
+    {
+      "id": "gold-half",
+      "file": "poker-chip-gold-half.stl",
+      "defines": {
+        "part": "gold-half"
+      },
+      "title": {
+        "et": "Kuldne pool",
+        "en": "Gold half"
+      },
+      "object": "gold-object"
+    },
+    {
+      "id": "gold-text",
+      "file": "poker-chip-gold-text.stl",
+      "defines": {
+        "part": "gold-text"
+      },
+      "title": {
+        "et": "Kuldse poole nimi",
+        "en": "Gold half's name"
+      },
+      "object": "gold-object"
+    },
+    {
+      "id": "gold-object",
+      "file": "poker-chip-gold-object.stl",
+      "defines": {
+        "part": "gold-object"
+      },
+      "title": {
+        "et": "Kuldne pool tervikuna",
+        "en": "The whole gold half"
+      },
+      "check_only": true
+    },
+    {
+      "id": "plate-black-half",
+      "file": "poker-chip-plate-black-half.stl",
+      "defines": {
+        "part": "plate-black-half"
+      },
+      "title": {
+        "et": "Plaadil: must pool",
+        "en": "On the plate: black half"
+      },
+      "check_only": true
+    },
+    {
+      "id": "plate-black-text",
+      "file": "poker-chip-plate-black-text.stl",
+      "defines": {
+        "part": "plate-black-text"
+      },
+      "title": {
+        "et": "Plaadil: musta poole kiri",
+        "en": "On the plate: black half's text"
+      },
+      "check_only": true
+    },
+    {
+      "id": "plate-gold-half",
+      "file": "poker-chip-plate-gold-half.stl",
+      "defines": {
+        "part": "plate-gold-half"
+      },
+      "title": {
+        "et": "Plaadil: kuldne pool",
+        "en": "On the plate: gold half"
+      },
+      "check_only": true
+    },
+    {
+      "id": "plate-gold-text",
+      "file": "poker-chip-plate-gold-text.stl",
+      "defines": {
+        "part": "plate-gold-text"
+      },
+      "title": {
+        "et": "Plaadil: kuldse poole nimi",
+        "en": "On the plate: gold half's name"
+      },
+      "check_only": true
+    }
+  ],
+  "project_3mf": [
+    "black-half",
+    "black-text",
+    "gold-half",
+    "gold-text"
+  ],
+  "stage_export": "gold-half",
+  "stage_items": [
+    "gold-half",
+    "gold-text",
+    "black-up",
+    "black-text-up"
+  ],
+  "assembly": {
+    "label": {
+      "et": "Osad",
+      "en": "Parts"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "gold-half",
+        "export": "gold-half",
+        "colour": "#c9a65a"
+      },
+      {
+        "id": "gold-text",
+        "export": "gold-text",
+        "colour": "#1a1a1a"
+      },
+      {
+        "id": "washer",
+        "defines": {
+          "part": "washer"
+        },
+        "colour": "#9aa3a8",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6
+          ]
+        ]
+      },
+      {
+        "id": "black-up",
+        "defines": {
+          "part": "black-up"
+        },
+        "colour": "#1a1a1a",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            14
+          ]
+        ]
+      },
+      {
+        "id": "black-text-up",
+        "defines": {
+          "part": "black-text-up"
+        },
+        "colour": "#c9a65a",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            14
+          ]
+        ]
+      }
+    ]
+  },
+  "allowed_nonmanifold_edges": 0,
+  "probes": {
+    "variant_heading": {
+      "et": "Nimi",
+      "en": "Name"
+    },
+    "value_heading": {
+      "et": "Nime kõrgus",
+      "en": "Name height"
+    },
+    "each": {
+      "et": "Iga nimega kontrolliti:",
+      "en": "Checked with each name:"
+    },
+    "variants": [
+      {
+        "id": "short",
+        "label": {
+          "et": "Lühike, ÄSS",
+          "en": "Short, ÄSS"
+        },
+        "defines": {
+          "name": "ÄSS"
+        }
+      },
+      {
+        "id": "long",
+        "label": {
+          "et": "Pikk, KRISTJAN",
+          "en": "Long, KRISTJAN"
+        },
+        "defines": {
+          "name": "KRISTJAN"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "closed",
+        "label": {
+          "et": "Pooled lähevad kokku ilma kattumata",
+          "en": "The halves close without overlapping"
+        },
+        "defines": {
+          "part": "closed"
+        },
+        "expect": "clear"
+      },
+      {
+        "id": "washer",
+        "label": {
+          "et": "Seib mahub pooltevahelisse taskusse",
+          "en": "The washer fits the pocket between the halves"
+        },
+        "defines": {
+          "part": "washer-fits"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "overlap",
+        "label": {
+          "et": "Kiri ja pool ei kattu",
+          "en": "The text and its half do not overlap"
+        },
+        "defines": {
+          "part": "overlap"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "fill",
+        "label": {
+          "et": "Kiri ja pool täidavad poole tervenisti",
+          "en": "The text and its half fill the half completely"
+        },
+        "defines": {
+          "part": "union-minus-parts"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "name-size",
+        "label": {
+          "et": "Nimi on vähemalt 3,5 mm kõrge",
+          "en": "The name is at least 3.5 mm tall"
+        },
+        "defines": {
+          "part": "sizes"
+        },
+        "expect": "value",
+        "log_key": "name_cap",
+        "min": 3.5
+      }
+    ]
+  }
+}

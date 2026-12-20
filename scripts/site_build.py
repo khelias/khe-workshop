@@ -34,15 +34,17 @@ SPECIFIER = re.compile(r"""(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?/[^'"\s]+)\2"
 LICENCES = {
     "CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"),
     "CC-BY-NC-4.0": ("CC BY-NC 4.0", "https://creativecommons.org/licenses/by-nc/4.0/"),
+    "CC-BY-SA-4.0": ("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
 }
 TEXT = {
     "et": {
         "room": "Töökoda",
-        "lead": "Detailid, mille oleme oma kodu jaoks ise kavandanud. Igaüht saab keerata ja pooleks lõigata ning prinditud detaili puhul vaadata, kuidas see kiht kihi haaval valmis.",
+        "lead": "Asjad, mille oleme ise kavandanud või teiste vabalt jagatud mudelitest kohandanud. Igaüht saab keerata ja pooleks lõigata ning prinditud asja puhul vaadata, kuidas see kiht kihi haaval valmis.",
         "other": "English", "back": "Kõik detailid", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
         "why": "Detailist", "proof": "Kontroll", "facts": "Prinditöö",
-        "files": "Failid", "licence": "Litsents", "source": "Lähtekood (OpenSCAD)",
+        "files": "Failid", "licence": "Litsents", "source": "Lähtekood (OpenSCAD)", "original": "Algne mudel",
+        "project": "Värvidega projekt OrcaSlicerile, K2 seadetega",
         "size": "Mõõdud", "layers": "Kihte", "layers_one": "kiht", "layers_many": "kihti", "time": "Printimise aeg", "filament": "Filamenti",
         "material": "Materjal", "layer_height": "Kihi kõrgus", "infill": "Täide", "walls": "Seinu", "supports": "Toed",
         "yes": "On", "no": "Pole",
@@ -54,7 +56,8 @@ TEXT = {
         "nowebgl": "3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.",
         "photo": "Foto prinditud detailist", "download": "Laadi alla", "printed": "Prinditud {date}.",
         "terms": {"CC-BY-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autori.",
-                  "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil."},
+                  "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
+                  "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
         "plate": "Plaat", "total": "Kokku", "plates_row": "{n} plaati, {time}", "tests": "Sobivusproovid",
         "draft": "Kavand, veel printimata",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
@@ -69,11 +72,12 @@ TEXT = {
     },
     "en": {
         "room": "Workshop",
-        "lead": "Parts we designed for our own home. Turn each one, cut it open and, for a printed part, watch how it was built, layer by layer.",
+        "lead": "Things we designed ourselves or adapted from models others share openly. Turn each one, cut it open and, for a printed part, watch how it was built, layer by layer.",
         "other": "Eesti", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
         "why": "About the part", "proof": "Checks", "facts": "The print",
-        "files": "Files", "licence": "Licence", "source": "Source (OpenSCAD)",
+        "files": "Files", "licence": "Licence", "source": "Source (OpenSCAD)", "original": "Original model",
+        "project": "Project in colours for OrcaSlicer, with K2 settings",
         "size": "Size", "layers": "Layers", "layers_one": "layer", "layers_many": "layers", "time": "Print time", "filament": "Filament",
         "material": "Material", "layer_height": "Layer height", "infill": "Infill", "walls": "Walls", "supports": "Supports",
         "yes": "Yes", "no": "No",
@@ -85,7 +89,8 @@ TEXT = {
         "nowebgl": "The 3D view needs JavaScript and WebGL, which this browser does not offer.",
         "photo": "A photo of the printed part", "download": "Download", "printed": "Printed {date}.",
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
-                  "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially."},
+                  "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
+                  "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
         "plate": "Plate", "total": "Total", "plates_row": "{n} plates, {time}", "tests": "Fit tests",
         "draft": "Draft, not printed yet",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
@@ -264,6 +269,9 @@ class Site:
         folder.mkdir(parents=True, exist_ok=True)
         for plate in ws.plates(part):
             shutil.copyfile(self.replay_file(part, plate), folder / ws.published_replay(part, plate).name)
+        project = ws.project_file(part) if part.get("published") else None
+        if project:
+            shutil.copyfile(project, folder / project.name)
         photo = photo_name(part)
         if photo:
             shutil.copyfile(part["_dir"] / "published" / photo, folder / photo)
@@ -546,12 +554,23 @@ class Site:
         exports = ws.published_exports(part)
         tests = [item for item in exports if item.get("test")]
         files = file_items(item for item in exports if not item.get("test"))
-        sources = [path.relative_to(ws.PARTS.resolve()).as_posix() for path in ws.source_files(part)]
+        project = ws.project_file(part) if part.get("published") else None
+        if project:
+            files += f'<li><a href="{esc(self.data_link(part, depth, project.name))}" download>{t["project"]}</a> <span class="fact">3MF</span></li>'
+        loaded = ws.source_files(part)
+        sources = [path.relative_to(ws.PARTS.resolve()).as_posix() for path in loaded if path.suffix == ".scad"]
+
+        def links(paths) -> str:
+            return ", ".join(f'<a href="{SOURCE_URL}/{esc(path)}">{esc(posixpath.basename(path))}</a>' for path in paths)
         if len(sources) == 1:
             files += f'<li><a href="{SOURCE_URL}/{esc(sources[0])}">{t["source"]}</a></li>'
         else:
-            links = ", ".join(f'<a href="{SOURCE_URL}/{esc(source)}">{esc(posixpath.basename(source))}</a>' for source in sources)
-            files += f'<li>{t["source"]}: {links}</li>'
+            files += f'<li>{t["source"]}: {links(sources)}</li>'
+        # A remix's downloaded meshes, with the note on where they came from (ADR-001 point 4).
+        meshes = [path for path in loaded if path.suffix != ".scad"]
+        notes = sorted({path.parent / "SOURCE.md" for path in meshes if (path.parent / "SOURCE.md").exists()})
+        if meshes:
+            files += f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>'
         files_html = f'<ul class="files">{files}</ul>'
         if tests:
             files_html += f'\n<h3>{t["tests"]}</h3>\n<ul class="files">{file_items(tests)}</ul>'

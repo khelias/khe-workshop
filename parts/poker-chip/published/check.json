@@ -1,0 +1,203 @@
+{
+ "id": "poker-chip",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "black-half",
+   "file": "poker-chip-black-half.stl",
+   "triangles": 32020,
+   "size_mm": [
+    37.645,
+    39.0,
+    3.3
+   ],
+   "volume_cm3": 1.6,
+   "nonmanifold_edges": 0,
+   "sha256": "a8f3a3129b8430c3d681669a816eabb19b7b27cdd382de69f3a993c86370084a"
+  },
+  {
+   "id": "black-text",
+   "file": "poker-chip-black-text.stl",
+   "triangles": 14742,
+   "size_mm": [
+    19.805,
+    14.833,
+    0.6
+   ],
+   "volume_cm3": 0.0,
+   "nonmanifold_edges": 0,
+   "sha256": "d70653f54d09a3e503f253e69c9fbc70a196bd8e5950a85f538a43154ff1dcd8"
+  },
+  {
+   "id": "gold-half",
+   "file": "poker-chip-gold-half.stl",
+   "triangles": 32854,
+   "size_mm": [
+    39.0,
+    37.645,
+    3.3
+   ],
+   "volume_cm3": 1.6,
+   "nonmanifold_edges": 0,
+   "sha256": "8b30c48922f4cc5aeb2e14dbc9ec17a356eea57c715ac8cf0bcd4249b4e5c478"
+  },
+  {
+   "id": "gold-text",
+   "file": "poker-chip-gold-text.stl",
+   "triangles": 15916,
+   "size_mm": [
+    11.314,
+    7.35,
+    0.4
+   ],
+   "volume_cm3": 0.0,
+   "nonmanifold_edges": 0,
+   "sha256": "6db7f97643b11492801d1eb765d6b22257c2946e639be19e3b88b4e99ac07aef"
+  }
+ ],
+ "probes": [
+  {
+   "id": "short",
+   "label": {
+    "et": "Lühike, ÄSS",
+    "en": "Short, ÄSS"
+   },
+   "checks": [
+    {
+     "id": "closed",
+     "label": {
+      "et": "Pooled lähevad kokku ilma kattumata",
+      "en": "The halves close without overlapping"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "washer",
+     "label": {
+      "et": "Seib mahub pooltevahelisse taskusse",
+      "en": "The washer fits the pocket between the halves"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Kiri ja pool ei kattu",
+      "en": "The text and its half do not overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "fill",
+     "label": {
+      "et": "Kiri ja pool täidavad poole tervenisti",
+      "en": "The text and its half fill the half completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "name-size",
+     "label": {
+      "et": "Nimi on vähemalt 3,5 mm kõrge",
+      "en": "The name is at least 3.5 mm tall"
+     },
+     "passed": true,
+     "value": 5.0
+    }
+   ]
+  },
+  {
+   "id": "long",
+   "label": {
+    "et": "Pikk, KRISTJAN",
+    "en": "Long, KRISTJAN"
+   },
+   "checks": [
+    {
+     "id": "closed",
+     "label": {
+      "et": "Pooled lähevad kokku ilma kattumata",
+      "en": "The halves close without overlapping"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "washer",
+     "label": {
+      "et": "Seib mahub pooltevahelisse taskusse",
+      "en": "The washer fits the pocket between the halves"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Kiri ja pool ei kattu",
+      "en": "The text and its half do not overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "fill",
+     "label": {
+      "et": "Kiri ja pool täidavad poole tervenisti",
+      "en": "The text and its half fill the half completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "name-size",
+     "label": {
+      "et": "Nimi on vähemalt 3,5 mm kõrge",
+      "en": "The name is at least 3.5 mm tall"
+     },
+     "passed": true,
+     "value": 3.69278
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "washer",
+   "file": "assembly-washer.stl",
+   "triangles": 2048,
+   "size_mm": [
+    18.0,
+    18.0,
+    1.6
+   ],
+   "sha256": "5844ca87275f76df7f5ae691f7024e3c0018d997d66012cf118e22f273ff41f7"
+  },
+  {
+   "id": "black-up",
+   "file": "assembly-black-up.stl",
+   "triangles": 32020,
+   "size_mm": [
+    37.645,
+    39.0,
+    3.3
+   ],
+   "sha256": "9b8d0864503754fb60488d9f5d057be7dbec4251409757b8aa3f8e4ad7964a72"
+  },
+  {
+   "id": "black-text-up",
+   "file": "assembly-black-text-up.stl",
+   "triangles": 14742,
+   "size_mm": [
+    19.805,
+    14.833,
+    0.6
+   ],
+   "sha256": "22373ecd3ffb6b66d496ddbf182daeb547ff5ef4cc64861c0a757183b409cb36"
+  }
+ ]
+}

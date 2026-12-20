@@ -1,11 +1,12 @@
 # ADR-001: Published parts carry their proof, in OpenSCAD, with generated data committed
 
-- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg
+- **Status:** Accepted (2026-12-02); point 1 superseded by [ADR-002](002-the-print-and-its-use-are-the-proof.md); point 3's budget raised from 5 to 10 MB on 2026-11-19, for the yarn bowl, before anything depended on the number; point 3 extended to assembly renders on 2026-11-24, for the Soma egg, and to one replay per plate on 2026-11-24, for a part printed on several plates; on 2026-11-24, for the star egg, point 2 lets a part include another part's source, point 3 adds a part's plate figures, recorded by hand, and point 4 adds the star egg's licence; on 2026-12-02 point 4 names the rule for a model whose prints are sold, for the relief egg; on 2026-12-20, for the poker chip, point 2 lets a source import a mesh committed beside it, point 3 adds a part's 3MF project and point 4 lets a part remix a downloaded model under that model's terms
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
 
-This repo holds parts we design and print ourselves, and a room that shows them.
+This repo holds parts we print ourselves, designed here or remixed from openly
+licensed models, and a room that shows them.
 A model on a page claims that the part works, so the page needs something behind
 that claim. The parts also need one source language, a way to get print data to
 the page, and licences that respect where each shape came from.
@@ -21,10 +22,12 @@ the page, and licences that respect where each shape came from.
    as the Soma egg's curve, thread and pieces exists once; the included file draws
    nothing of its own behind a `library` flag, the source hash in `build.json`
    covers every file the source includes or uses, and the page links each
-   OpenSCAD file.
+   OpenSCAD file. A source may also `import()` a mesh committed beside it, the
+   downloaded model a remix starts from (point 4); the source hash covers it and
+   the page links it beside the OpenSCAD files.
 3. **Generated page data is committed per published part, within 10 MB.** G-code
-   cannot be made in CI, because the printer's slicer profile stays out of public
-   repos. The STL files, the replay and the check results are written locally by
+   cannot be made in CI, because CI has no slicer and the printer's own config
+   stays private. The STL files, the replay and the check results are written locally by
    `scripts/build.py`, and the check proves they match the source. A part printed
    on several plates declares `plates` in `part.json` and commits one replay per
    plate, `published/replay-<plate>.bin.gz`, each within the replay's 1.5 MB, the
@@ -35,21 +38,37 @@ the page, and licences that respect where each shape came from.
    The budget is there because every rebuild adds a full copy to the history and
    the page loads the part's STL when it opens. A part's `batch` plates may carry
    `sliced` figures, time and colour changes, copied by hand from the sliced file,
-   since the slicer profile stays private; no check stands behind them.
+   since CI cannot slice; no check stands behind them. A part with
+   `project_3mf` also commits a 3MF project, `<id>.3mf`, made locally from the
+   slicer's project as the replay is from G-code: its objects with their colour
+   parts in place, our process and filament settings and the slicer's stock K2
+   preset, never the printer's identity (host, keys, serial, address). It carries the
+   settings because Orca crashes on its own 3MF without them; another printer's
+   owner opens it as geometry only, or takes the colour STLs. The check
+   proves its meshes match the exports and searches inside it, within the same
+   budget.
 4. **Licences are per part.** The tools are MIT and our own models CC BY 4.0. The
    U6-LR holder is CC BY-NC 4.0 with credit, because its twist-lock was measured
    from Printables model 789473 by Peter H, which is CC BY-NC. A model whose
    prints are sold is CC BY-NC 4.0 too, so NC keeps selling them the household's:
-   the star egg and the relief egg.
+   the star egg and the relief egg. A part may remix a downloaded model when the
+   model's licence allows adapting and sharing it: never one marked ND or carrying
+   no licence. The part then keeps the model's terms (SA stays SA, NC stays NC),
+   credits its author with a link, and commits the mesh it uses with a
+   `SOURCE.md` naming the author, the URL, the licence and how the file was made.
+   The poker chip is CC BY-SA 4.0, a remix of OptimalObjects' Thingiverse model
+   6946415.
 
 ## Alternatives considered
 
 - **build123d as the source language.** It has good agent tooling, but both parts
   already exist in OpenSCAD and were printed from that source.
-- **Generating page data in CI.** That would need the slicer profile in a public
-  place, or a runner holding it.
+- **Generating page data in CI.** That would need the slicer and its profiles on
+  the runner.
 - **One licence for everything.** A single permissive licence would misstate the
   holder's terms.
+- **No remixes in the public repo.** It kept out downloaded files whose licence
+  invites sharing, and the U6-LR holder already rests on another author's work.
 
 ## Consequences
 
