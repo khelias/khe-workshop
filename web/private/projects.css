@@ -1,7 +1,7 @@
 /* What only the private room has: the queue, the project tiles and the record under a project.
    Loaded after room.css. The tiles are two up on a phone and four from 860px, an exception to the
    family's grids (khe-workshop AGENTS.md, ADR-035 point 5). */
-.queue, .group, .project { width: var(--column); margin-inline: auto; }
+.queue, .group, .project, .total { width: var(--column); margin-inline: auto; }
 .queue { margin-block: 32px 48px; }
 .queue__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .queue__head { padding-block-end: 12px; border-block-end: 1px solid var(--rule-strong); }
@@ -26,6 +26,7 @@
 .queue__all h3, .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
 .group { margin-block-end: 48px; }
+.total { margin-block: -16px 48px; }
 .group h2 { margin-block-end: 16px; }
 .group--dropped { border-block: 1px solid var(--rule); }
 .group--dropped summary { display: flex; align-items: center; min-height: 52px; list-style: none; }

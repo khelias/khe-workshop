@@ -49,6 +49,7 @@ TEXT = {
         "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
         "source": "Allikas", "licence": "Litsents", "picture": "Pilt projektist",
         "older": "Varasemad ({n})",
+        "cost": "umbes {eur} €", "all_prints": "Kõik printimised: {n}, kokku {facts}",
         "status": {"completed": "", "cancelled": "katkestatud", "in_progress": "pooleli", "error": "ebaõnnestus"},
         "kept": "G-kood alles",
         "printed_one": "1 printimine", "printed_many": "{n} printimist",
@@ -68,6 +69,7 @@ TEXT = {
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "source": "Source", "licence": "Licence", "picture": "A picture of the project",
         "older": "Earlier ({n})",
+        "cost": "about €{eur}", "all_prints": "Every print: {n}, {facts} in all",
         "status": {"completed": "", "cancelled": "cancelled", "in_progress": "unfinished", "error": "failed"},
         "kept": "G-code kept",
         "printed_one": "1 print", "printed_many": "{n} prints",
@@ -95,6 +97,22 @@ def inline(text: str) -> str:
 
 def grams(millimetres: float) -> float:
     return millimetres * PLA_GRAMS_PER_MM
+
+
+def positive(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < math.inf
+
+
+def cost(lines: list[dict], costs: dict, per_kg: float | None = None) -> float:
+    """What jobs cost in euros: their filament at `per_kg` (else the default price) plus the printer's
+    electricity at its estimated watts. A failed job counts, since its filament was used."""
+    price = per_kg if per_kg is not None else costs["filament_eur_per_kg"]
+    kwh = costs["printer_watts"] / 1000 * costs["eur_per_kwh"]
+    return math.fsum(grams(line["filament_mm"]) / 1000 * price + line["seconds"] / 3600 * kwh for line in lines)
+
+
+def cost_text(value: float, lang: str) -> str:
+    return TEXT[lang]["cost"].format(eur=number(value, lang, 2))
 
 
 def grams_text(value: float, lang: str) -> str:
@@ -151,10 +169,20 @@ class ProjectsSite(site_build.Site):
             if record.exists() else []
         # A date in the year of the newest print in the record goes without its year.
         self.year = max((moment(line["start"]).year for line in lines if "start" in line), default=None)
+        # Without prices the room shows no euro figure (khe-workshop-data `costs.json`).
+        prices = data / "costs.json"
+        self.costs = json.loads(prices.read_text(encoding="utf-8")) if prices.exists() else None
+        if self.costs is not None and not (isinstance(self.costs, dict) and all(
+                positive(self.costs.get(key)) for key in ("filament_eur_per_kg", "printer_watts", "eur_per_kwh"))):
+            raise SystemExit("FAIL costs.json: filament_eur_per_kg, printer_watts and eur_per_kwh are positive numbers")
+        # Every job counts for the index's total, those of no project too, but not an ignored one.
+        self.jobs = [line for line in lines if not line.get("ignored")]
         self.projects = []
         for path in paths:
             project = json.loads(path.read_text(encoding="utf-8"))
             project["id"], project["_dir"] = path.parent.name, path.parent
+            if "filament_eur_per_kg" in project and not positive(project["filament_eur_per_kg"]):
+                raise SystemExit(f"FAIL {project['id']}: filament_eur_per_kg is a positive number")
             for key, known in (("state", TEXT["et"]["states"]), ("kind", TEXT["et"]["kinds"])):
                 if project.get(key) not in known:
                     raise SystemExit(f"FAIL {project['id']}: {key} {project.get(key)!r} is not one the room knows")
@@ -338,6 +366,18 @@ class ProjectsSite(site_build.Site):
 <details class="queue__all"><summary>{t['queue_all'].format(n=len(slices))}</summary>{every}</details>
 </section>"""
 
+    def total_line(self, lang: str) -> str:
+        """One line under the groups: every print in the record, its time, filament and cost."""
+        if self.costs is None or not self.jobs:
+            return ""
+        t = TEXT[lang]
+        by_id = {project["id"]: project.get("filament_eur_per_kg") for project in self.projects}
+        euros = math.fsum(cost([line], self.costs, by_id.get(line.get("project"))) for line in self.jobs)
+        facts = [duration(sum(line["seconds"] for line in self.jobs)),
+                 f"{number(math.fsum(grams(line['filament_mm']) for line in self.jobs) / 1000, lang)} kg",
+                 cost_text(euros, lang)]
+        return f'<p class="fact total">{esc(t["all_prints"].format(n=len(self.jobs), facts=", ".join(facts)))}</p>'
+
     def index(self, lang: str) -> str:
         t = TEXT[lang]
         depth = PREFIX[lang].count("/")
@@ -354,7 +394,8 @@ class ProjectsSite(site_build.Site):
                 groups.append(f'<section class="group">\n{title}\n{listing}\n</section>')
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
 {self.queue(ordered, lang, depth)}
-{chr(10).join(groups)}"""
+{chr(10).join(groups)}
+{self.total_line(lang)}"""
         return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
 
     def slice_list(self, slices: list[dict], lang: str) -> str:
@@ -418,6 +459,8 @@ class ProjectsSite(site_build.Site):
                 if older else "")
         facts = [duration(sum(line["seconds"] for line in lines)),
                  grams_text(math.fsum(grams(line["filament_mm"]) for line in lines), lang)]
+        if self.costs is not None:
+            facts.append(cost_text(cost(lines, self.costs, project.get("filament_eur_per_kg")), lang))
         return f"""<section class="block">
 <div class="block__head"><h2>{t['prints']}</h2><p class="fact">{esc(t['total'].format(n=len(lines), facts=", ".join(facts)))}</p></div>
 {self.prints_days(lines[:cut], lang, longest, self.year)}

@@ -137,6 +137,51 @@ test('a project with its own model shows it in its colours, in place of its publ
   assert.equal(facets(stage.stl), stage.assembly.items.reduce((sum, item) => sum + facets(item.stl), 0));
 });
 
+test('without costs.json the room shows no euro figure and no total line', () => {
+  for (const page of [read('made-up-egg', 'index.html'), read('en', 'made-up-egg', 'index.html'), read('index.html'), read('en', 'index.html')]) {
+    assert.doesNotMatch(page, /€|class="fact total"/);
+  }
+});
+
+test('with costs.json each project and the index show what the prints cost, the filament price of a project overriding the default', () => {
+  const data = mkdtempSync(join(tmpdir(), 'workshop-costs-'));
+  try {
+    cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
+    writeFileSync(join(data, 'costs.json'), JSON.stringify({ filament_eur_per_kg: 10, printer_watts: 200, eur_per_kwh: 0.23 }));
+    const egg = join(data, 'projects', 'made-up-egg', 'project.json');
+    writeFileSync(egg, JSON.stringify({ ...JSON.parse(readFileSync(egg, 'utf8')), filament_eur_per_kg: 20 }));
+    // A job of no project: 400 m of filament and 10 h, at the default price.
+    const record = join(data, 'record', 'prints.jsonl');
+    writeFileSync(record, readFileSync(record, 'utf8')
+      + '{"filament_mm": 400000, "file": "loose.gcode", "id": "000006", "project": null, "seconds": 36000, "start": 1767700000, "status": "completed"}\n');
+    const built = join(data, 'out');
+    execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), built, '--projects', data], { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
+    const page = (...path) => readFileSync(join(built, ...path), 'utf8');
+    // Hand sums: filament g = mm x PI x 0.875^2 x 1.24 / 1000, euros = g / 1000 x price + h x 0.2 kW x 0.23.
+    // The egg's three jobs at 20 EUR/kg come to 0.81, the vase's one at 10 to 0.02, all five jobs to 13.23.
+    assert.match(page('made-up-egg', 'index.html'), /<p class="fact">3, kokku 2 h 1 min, 36 g, umbes 0,81 €<\/p>/);
+    assert.match(page('en', 'made-up-egg', 'index.html'), /<p class="fact">3, 2 h 1 min, 36 g, about €0\.81 in all<\/p>/);
+    assert.match(page('made-up-vase', 'index.html'), /umbes 0,02 €/);
+    assert.match(page('index.html'), /<p class="fact total">Kõik printimised: 5, kokku 12 h 11 min, 1,2 kg, umbes 13,23 €<\/p>/);
+    assert.match(page('en', 'index.html'), /<p class="fact total">Every print: 5, 12 h 11 min, 1\.2 kg, about €13\.23 in all<\/p>/);
+  } finally {
+    rmSync(data, { recursive: true, force: true });
+  }
+});
+
+test('a project price that is not a positive number fails the build, naming the project', () => {
+  const data = mkdtempSync(join(tmpdir(), 'workshop-bad-price-'));
+  try {
+    cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
+    const egg = join(data, 'projects', 'made-up-egg', 'project.json');
+    writeFileSync(egg, JSON.stringify({ ...JSON.parse(readFileSync(egg, 'utf8')), filament_eur_per_kg: '13' }));
+    assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(data, 'out'), '--projects', data], { stdio: 'pipe' }),
+      (error) => String(error.stderr).includes('FAIL made-up-egg: filament_eur_per_kg'));
+  } finally {
+    rmSync(data, { recursive: true, force: true });
+  }
+});
+
 test('a model that names a missing file, an ASCII STL, a bad colour or a file outside the project fails the build, naming the project', () => {
   const cases = {
     missing: { file: 'model/none.stl', colour: '#000000' },
