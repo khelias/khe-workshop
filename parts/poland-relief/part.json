@@ -45,7 +45,8 @@
    "title": {
     "et": "Kaart",
     "en": "Map"
-   }
+   },
+   "check_only": true
   },
   {
    "id": "olsztyn-base",

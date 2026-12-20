@@ -38,8 +38,11 @@ share-alike terms.
    in that form.
 
    **The Poland relief map's sources** are Copernicus DEM GLO-90 (the 1-degree
-   tiles from its AWS open data registry), free and worldwide, which allows
-   reproduction, distribution and adaptation with its notice ("produced using
+   tiles from its AWS open data registry), under
+   [its licence](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)
+   (read for GLO-30, whose text GLO-90's follows), free, worldwide and limited to
+   no purpose, so prints made from it may be sold, which allows reproduction,
+   distribution and adaptation with its notice ("produced using
    Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
    2014-2018 provided under COPERNICUS by the European Union and ESA; all rights
    reserved") and its sentence that the organisations in charge of the Copernicus
