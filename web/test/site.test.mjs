@@ -215,6 +215,13 @@ test('the page ends with the licence, what it allows, and whose model or data th
   assert.match(rights('en', 'soma-egg'), /<p>Our design, licence <a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/">CC BY 4\.0<\/a>\. You may use[^<]*<\/p>/);
 });
 
+test('a card shows each colour a part is printed in', () => {
+  const index = readFileSync(join(out, 'index.html'), 'utf8');
+  const swatches = (title) => index.split('<li class="card">').find((card) => card.includes(`>${title}<`)).match(/--swatch: #\w+/g).length;
+  assert.equal(swatches('Eesti reljeefkaart'), 3, 'one plate in three colours');
+  assert.equal(swatches('Reljeefmuna'), 1, 'two plates in one colour');
+});
+
 test('the page marks a flat part by the same limit as the camera', () => {
   const marked = files.filter((name) => name.endsWith('index.html')).filter((name) => {
     const html = readFileSync(join(out, name), 'utf8');

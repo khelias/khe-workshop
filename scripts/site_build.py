@@ -322,8 +322,11 @@ class Site:
         t = TEXT[lang]
         metas = self.plate_metas(part)
         fact = print_time(metas, lang) if metas else t["draft_short"]
-        colours = [plate.get("colour") or meta["colour"] for plate, meta in metas] \
-            or [item["colour"] for item in (part.get("assembly") or {}).get("items", [])] or [part.get("stage_colour")]
+        # One plate has one colour in its settings, so a part printed on it in several names them by its colour parts.
+        items = (part.get("assembly") or {}).get("items", [])
+        colours = [item["colour"] for item in items if len(metas) < 2 and item["id"] in part.get("stage_items", [])] \
+            or [plate.get("colour") or meta["colour"] for plate, meta in metas] \
+            or [item["colour"] for item in items] or [part.get("stage_colour")]
         swatches = "".join(f'<span class="swatch" style="--swatch: {esc(colour)}" aria-hidden="true"></span>'
                            for colour in dict.fromkeys(filter(None, colours)))
         name = LICENCES[part["licence"]][0].removesuffix(" 4.0")
