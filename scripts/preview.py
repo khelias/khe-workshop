@@ -140,10 +140,10 @@ def load(spec_path: Path) -> tuple[dict, dict[str, bytes], tuple[dict, dict] | N
     plate = None
     if spec.get("gcode"):
         text = read_gcode(folder / spec["gcode"])
-        total = replay_format._TOTAL_LAYERS.search(text)
-        if not total:
-            raise Refused(f"{spec['gcode']} does not say how many layers it has")
-        meta, records = replay_format.parse(text, int(total.group(1)), tool_colours=True)
+        try:
+            meta, records = replay_format.parse_whole(text)
+        except ValueError as error:
+            raise Refused(f"{spec['gcode']} {error}") from None
         plate = ({"id": None, "stage": True, "rotate_deg": 0}, meta)
         files[REPLAY] = replay_format.encode(meta, records)
     spec["size"] = ws.box_size(boxes)

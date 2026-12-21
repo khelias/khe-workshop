@@ -1,32 +1,15 @@
-/* What only the private room has: the queue, the project tiles and the record under a project.
+/* What only the private room has: the project tiles, the plates beside a project's stage and the record under a project.
    Loaded after room.css. The tiles are two up on a phone and four from 860px, an exception to the
    family's grids (khe-workshop AGENTS.md, ADR-035 point 5). */
-.queue, .group, .project, .overview { width: var(--column); margin-inline: auto; }
-.queue { margin-block: 32px 48px; }
-.queue__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.queue__head { padding-block-end: 12px; border-block-end: 1px solid var(--rule-strong); }
-.queue h2, .group h2, .block__head h2 { margin: 0; }
-.queue__head .fact, .block__head .fact { margin: 0; }
-.queue__rows { margin: 0; padding: 0; list-style: none; }
-.queue__row {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding-block: 12px;
-  border-block-end: 1px solid var(--rule);
-  color: inherit;
-  text-decoration: none;
-}
-.queue__picture { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 8px; background: var(--sunken); }
-.queue__picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.queue__text { display: grid; min-width: 0; font-size: 14px; line-height: 1.4; }
-.queue__price { display: grid; flex: none; justify-items: end; margin-inline-start: auto; }
-.queue__note { color: var(--ink); font-size: 15px; font-weight: 500; }
-.queue__row:hover .queue__note { text-decoration: underline; }
+.group, .project, .overview { width: var(--column); margin-inline: auto; }
+.group__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.group__head { margin-block-end: 16px; }
+.group h2, .block__head h2 { margin: 0; }
+.group__head .fact, .block__head .fact { margin: 0; }
 .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
-.group { margin-block-end: 48px; }
-.group h2 { margin-block-end: 16px; }
+.group { margin-block: 32px 48px; }
+.group > h2 { margin-block-end: 16px; }
 .group--dropped { border-block: 1px solid var(--rule); }
 .group--dropped summary { display: flex; align-items: center; min-height: 52px; list-style: none; }
 .group--dropped summary h2 { margin: 0; font-size: 17px; }
@@ -34,6 +17,7 @@
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .tile__link { display: grid; gap: 2px; color: inherit; text-decoration: none; }
 .tile__picture {
+  position: relative;
   display: grid;
   place-items: center;
   margin-block-end: 8px;
@@ -41,10 +25,26 @@
   aspect-ratio: 1;
   border: 1px solid var(--rule);
   border-radius: 10px;
-  background: var(--sunken);
+  background: var(--picture);
 }
 .tile__picture img { width: 100%; height: 100%; object-fit: cover; }
+/* How many plates wait for the printer. */
+.tile__waiting {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #bdd05e;
+  color: #111315;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* A plate sliced without its colours carries the slicer's own, which nobody printed. */
+.is-grey { filter: grayscale(1); }
 .tile__title { color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; }
+.tile__link .money + .fact { margin-inline-start: 4px; }
 .tile__link:hover .tile__title { text-decoration: underline; }
 .tiles + .rows { margin-block-start: 24px; }
 .rows { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--rule); }
@@ -60,12 +60,9 @@
 .project__public { margin: 0; padding-block: 14px; border-block-end: 1px solid var(--rule); }
 .project__public .room__draft { color: var(--muted); }
 .block__head { margin-block-end: 8px; }
-.slices, .decisions, .prints { margin: 0; padding: 0; list-style: none; }
-.slices li, .decisions li { padding-block: 12px; border-block-end: 1px solid var(--rule); }
-.slice__head { display: flex; justify-content: space-between; gap: 12px; }
-.slice__note { color: var(--ink); }
+.decisions, .prints { margin: 0; padding: 0; list-style: none; }
+.decisions li { padding-block: 12px; border-block-end: 1px solid var(--rule); }
 code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
-.slices code { display: block; margin-block-start: 2px; color: var(--muted); }
 .print {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
@@ -79,7 +76,6 @@ code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
 .print__bar { display: block; width: max(3px, calc(var(--share) * 100%)); height: 4px; border-radius: 2px; background: var(--workshop); }
 .print__bar--stopped { background: var(--rule-strong); }
 .print__facts { text-align: end; }
-.slice__facts { flex: none; text-align: end; }
 .block__note { margin: 0 0 8px; }
 .block__note, .spend__basis, .overview__note { color: var(--muted); font-size: 14px; }
 .block__note a { color: var(--ink-2); }
@@ -103,12 +99,37 @@ code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
 .decision__date { display: block; margin-block-end: 4px; }
 details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
 
+/* A project without a model shows its picture until a plate is picked. */
+.stage__cover { position: absolute; inset: 0; background: var(--picture); }
+.stage__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stage:not([data-stage=""], [data-stage="cover"]) .stage__cover, .stage[data-stage="cover"] .stage__controls { display: none; }
+.stage[data-nowebgl] .stage__cover { position: static; max-width: 640px; }
+
+/* A project's plates, larger pictures than the public room's swatches. */
+.stage__plates { margin-block-start: 28px; }
+.stage__plates h2, .stage__plates summary { color: var(--obsidian-ink); }
+.stage__plates .fact { color: var(--obsidian-muted); }
+.stage__plates .money { flex: none; color: var(--obsidian-ink); }
+.stage--beside .plate__picture { width: 64px; height: 64px; }
+.stage--beside .plates { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 520px) {
+  .stage--beside:not([data-nowebgl]) .stage__view { height: auto; aspect-ratio: 1; }
+}
+
 @media (min-width: 760px) {
   .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 }
 
 @media (min-width: 860px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }
+  /* The plates stand beside the stage, which keeps its controls under it. */
+  .stage--beside { display: grid; grid-template: "view plates" auto "controls plates" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; width: var(--column); margin-inline: auto; }
+  .stage--beside > * { width: auto; margin-inline: 0; }
+  .stage--beside .stage__view { grid-area: view; height: auto; aspect-ratio: 1.1; }
+  .stage--beside .stage__controls { grid-area: controls; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .stage--beside .stage__foot { min-width: 0; justify-content: space-between; }
+  .stage--beside .stage__plates { grid-area: plates; margin-block-start: 0; }
   .project { grid-template-columns: 1fr 1fr; gap: 40px 64px; }
   .project__public { grid-column: 1 / -1; }
 }

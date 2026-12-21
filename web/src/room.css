@@ -17,6 +17,8 @@
   --band-edge: transparent;
   --sans: 'Familjen Grotesk', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Behind a plate's own picture, which is transparent. */
+  --picture: #d3cdc1;
   --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   /* The family header's row (khe-sites --khe-header-max-width, 1080px, less its 1rem gutters), so the room's left edge is the header's. */
   --column: min(calc(1080px - 2rem), 100% - 2 * var(--gutter));
@@ -154,6 +156,8 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   position: relative;
   height: min(72vh, 680px);
   min-height: 340px;
+  /* A picked plate scrolls the view in, clear of the family's sticky header. */
+  scroll-margin-block: 96px 16px;
   overflow: hidden;
   border: 1px solid var(--band-edge);
   border-radius: 10px;
@@ -237,6 +241,41 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .stage__notes p { margin: 0 0 4px; max-width: 42rem; }
 .stage__readout { font: 500 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 
+/* The plates of a print, each pressed to show it alone on the stage; without the script the rows are text. */
+.stage__plates { width: var(--column); margin-inline: auto; }
+.plates { display: grid; gap: 4px; margin: 0 -10px; padding: 0; list-style: none; }
+.plate {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--obsidian-muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.plate:disabled { cursor: default; }
+.plate:active:enabled, .plate[aria-pressed="true"]:enabled { background: var(--obsidian-2); }
+@media (hover: hover) and (pointer: fine) {
+  .plate:hover:enabled { background: var(--obsidian-2); }
+}
+.plate__picture { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 8px; background: var(--picture); }
+.plate[aria-pressed="true"]:enabled .plate__picture { outline: 2px solid #bdd05e; outline-offset: 2px; }
+.plate__picture img, .plate__swatch { display: block; width: 100%; height: 100%; object-fit: cover; }
+.plate__swatch { border: 1px solid rgb(255 255 255 / 0.18); border-radius: inherit; background: var(--swatch); }
+.plate__text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.plate__title { overflow-wrap: anywhere; color: var(--obsidian-ink); font-size: 15px; font-weight: 500; line-height: 1.35; }
+.plate .fact { color: var(--obsidian-muted); }
+
 /* A part's page: the downloads first, then the story and the print, the licence and the sources last. */
 .part { display: grid; gap: 48px; margin-block-start: 40px; }
 .part__column { display: grid; gap: 48px; align-content: start; min-width: 0; }
@@ -286,6 +325,7 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 
 @media (min-width: 761px) {
+  .plates { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -300,7 +340,6 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   .stage .stage__tab { flex: 0 0 auto; }
   .stage .stage__foot { min-width: 300px; justify-content: flex-end; }
 }
-
 
 /* The stage takes every touch, so on a touch screen it leaves room around it to scroll the page. */
 @media (max-width: 520px), (any-pointer: coarse) {

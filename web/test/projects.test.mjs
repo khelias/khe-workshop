@@ -12,7 +12,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const out = mkdtempSync(join(tmpdir(), 'workshop-private-'));
 const copy = mkdtempSync(join(tmpdir(), 'workshop-repo-'));
-after(() => [out, copy].forEach((folder) => rmSync(folder, { recursive: true, force: true })));
+const data = mkdtempSync(join(tmpdir(), 'workshop-data-'));
+after(() => [out, copy, data].forEach((folder) => rmSync(folder, { recursive: true, force: true })));
 // The build runs on a copy of the repo that adds that part, made from the draft fixture, so no real
 // part has to stay unpublished.
 for (const folder of ['scripts', 'web', 'parts', 'fonts']) cpSync(join(root, folder), join(copy, folder), { recursive: true });
@@ -23,66 +24,152 @@ cpSync(join(here, 'fixtures', 'draft-part'), unpublished, { recursive: true });
 rmSync(join(unpublished, 'published'), { recursive: true });
 const { draft, stage_colour: colour, ...part } = JSON.parse(readFileSync(join(unpublished, 'part.json'), 'utf8'));
 writeFileSync(join(unpublished, 'part.json'), JSON.stringify({ ...part, published: false }));
+// The plates of made-up slices, written as plate_data.py writes a real one's: 2 min and 1.5 g each, in the
+// slicer's default colour when `grey`, without a weight when `weightless`.
+const PLATES = `
+import json, sys, tempfile, zipfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import plate_data
+GCODE = """; total layer number: 2
+;LAYER_CHANGE
+;Z:0.2
+G1 X10 Y10
+;TYPE:Outer wall
+G1 X20 Y10 E1
+;LAYER_CHANGE
+;Z:0.4
+G1 X20 Y20 E1
+; filament_colour = %s
+; estimated printing time (normal mode) = 2m 0s
+"""
+for project, name, *kind in json.loads(sys.argv[3]):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / f"{name}.gcode.3mf"
+        with zipfile.ZipFile(path, "w") as archive:
+            gcode = GCODE % ("#F2754E" if kind == ["grey"] else "#1f5fe0")
+            archive.writestr("Metadata/plate_1.gcode", gcode + ("" if kind == ["weightless"] else "; filament used [g] = 1.50\\n"))
+            archive.writestr("Metadata/plate_1.png", b"made up")
+        plate_data.write(path, Path(sys.argv[2]) / "projects" / project)
+`;
+const writePlates = (folder, plates) => execFileSync('python3', ['-c', PLATES, join(copy, 'scripts'), folder, JSON.stringify(plates)], { stdio: 'pipe' });
+cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
+writePlates(data, [
+  ['made-up-egg', 'egg_second'], ['made-up-egg', 'egg_third'], ['made-up-egg', 'egg_fourth'], ['made-up-egg', 'egg_first', 'grey'],
+  ['made-up-cup', 'cup'], ['made-up-hook', 'hook'], ['made-up-lid', 'lid'], ['made-up-peg', 'peg'], ['made-up-toy', 'toy_kept'],
+]);
 // In UTC, as on the deploy's runner: the days and times are Tallinn's all the same.
-execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--projects', join(here, 'fixtures', 'data')],
+execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--projects', data],
   { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
 
 const read = (...path) => readFileSync(join(out, ...path), 'utf8');
+const tileOf = (index, id) => index.slice(index.indexOf(`href="${id}/"`), index.indexOf('</li>', index.indexOf(`href="${id}/"`)));
+const rowsOf = (page) => [...page.matchAll(/<button type="button" class="plate" data-pick="(\d*)" aria-pressed="(true|false)" disabled>(.*?)<\/button>/g)]
+  .map(([, pick, pressed, html]) => ({ pick, pressed, html, text: html.replace(/<[^>]+>/g, '|').split('|').filter(Boolean) }));
 const config = (page) => JSON.parse(page.match(/<script type="application\/json" data-stage-config>(.*?)<\/script>/s)[1]);
 
-test('the index lists what waits first, then the other projects by state, what was dropped folded last', () => {
+test('the index lists what is in progress first, what waits for the printer at its head, then what is done, what was dropped folded last', () => {
   const index = read('index.html');
   assert.match(index, /<h1 class="visually-hidden">Projektid<\/h1>/);
   const headings = [...index.matchAll(/<h2>(.*?) <span class="fact">(\d+)<\/span><\/h2>/g)].map((match) => `${match[1]} ${match[2]}`);
-  assert.deepEqual(headings, ['Kavandid ja ideed 2', 'Valmis 1', 'Loobutud 1'], 'what waits is in the queue, not again as a group');
-  assert.doesNotMatch(index, /class="(tile|row)__link" href="made-up-(egg|cup|hook|lid|peg)\//);
-  const groups = index.slice(index.indexOf('</section>', index.indexOf('<section class="queue">')));
-  const order = ['made-up-box/', 'made-up-vase/', 'made-up-toy/'].map((link) => groups.lastIndexOf(` href="${link}">`));
-  assert.ok(order.every((at, number) => at > (order[number - 1] ?? 0)), `projects follow their groups: ${order}`);
+  assert.deepEqual(headings, ['Töös 7', 'Valmis 1', 'Loobutud 1']);
+  const order = ['cup', 'egg', 'hook', 'lid', 'peg', 'box', 'chip', 'vase', 'toy'].map((id) => index.indexOf(`href="made-up-${id}/"`));
+  assert.ok(order[0] > 0, 'the first is there');
+  // What has a picture comes before the plain rows, so the order holds among the waiting ones and between the groups.
+  assert.ok(Math.max(...order.slice(0, 5)) < Math.min(...order.slice(5)), 'what waits comes before the drafts and ideas');
+  assert.ok(Math.max(...order.slice(0, 7)) < order[7] && order[7] < order[8]);
+  for (const id of ['cup', 'egg', 'chip', 'toy']) assert.equal(index.split(`href="made-up-${id}/"`).length, 2, `${id} is there once`);
   assert.match(index, /<details class="group group--dropped">\n<summary><h2>Loobutud <span class="fact">1<\/span><\/h2><\/summary>\n<ul class="tiles">[\s\S]*made-up-toy\//);
-  assert.match(read('en', 'index.html'), /<h2>Waiting to print<\/h2>/);
+  assert.match(read('en', 'index.html'), /<h2>In progress /);
 });
 
-test('a project says its state only where the group heading does not, and its prints', () => {
-  const index = read('index.html');
-  const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
-  assert.match(tile('made-up-box'), /<span class="fact">Kavand<\/span>/);
-  assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
+test('the list says once how many plates wait and how long they take', () => {
+  assert.match(read('index.html'), /<div class="group__head"><h2>Töös <span class="fact">7<\/span><\/h2><p class="fact">7 plaati ootel, 3 h 23 min<\/p><\/div>/);
+  assert.match(read('en', 'index.html'), /<p class="fact">7 plates waiting, 3 h 23 min<\/p>/);
+  assert.equal(read('index.html').match(/ootel/g).length, 1);
 });
 
-test('a project with a card is a tile with that picture; one without is a plain row under the tiles', () => {
+test('a project with waiting plates says how many on its picture and what they take, another its state and its prints', () => {
   const index = read('index.html');
-  const tile = (id) => index.slice(index.lastIndexOf(`href="${id}/"`), index.indexOf('</li>', index.lastIndexOf(`href="${id}/"`)));
-  assert.match(index, /<a class="tile__link" href="made-up-toy\/">\n<span class="tile__picture"><img src="cards\/made-up-toy\.jpg" alt="" loading="lazy"><\/span>/);
+  assert.match(tileOf(index, 'made-up-egg'), /<span class="tile__waiting">3 plaati<\/span>.*<span class="fact">1 h 38 min, 37 g<\/span>/s);
+  assert.match(tileOf(index, 'made-up-hook'), /<span class="tile__waiting">1 plaat<\/span>/);
+  assert.match(read('en', 'index.html'), /<span class="tile__waiting">3 plates<\/span>/);
+  assert.match(tileOf(index, 'made-up-box'), /<span class="fact">Kavand<\/span>/);
+  assert.match(tileOf(index, 'made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
+  for (const id of ['made-up-toy', 'made-up-vase', 'made-up-box']) assert.doesNotMatch(tileOf(index, id), /tile__waiting/, id);
+});
+
+test('a tile shows the card, else the first plate; a project with neither is a plain row under the tiles', () => {
+  const index = read('index.html');
+  assert.match(tileOf(index, 'made-up-egg'), /<img src="cards\/made-up-egg\.jpg" alt="" loading="lazy">/, 'a card wins over a plate');
+  assert.match(tileOf(index, 'made-up-hook'), /<img src="data\/plates\/made-up-hook\/hook\.png" alt="" loading="lazy">/);
   assert.ok(existsSync(join(out, 'cards', 'made-up-toy.jpg')));
-  assert.match(index, /<a class="row__link" href="made-up-vase\/"><span class="row__title">Näidisvaas<\/span>/, 'no card, no tile');
-  assert.doesNotMatch(index, /Pilt puudub|pictures\//);
-  const done = index.slice(index.indexOf('<h2>Valmis'), index.indexOf('</section>', index.indexOf('<h2>Valmis')));
-  assert.match(done, /<ul class="rows">/);
-  assert.match(tile('made-up-vase'), /<span class="fact">Prinditud, 1 printimine, 5\.1\.<\/span>/);
+  assert.match(index, /<a class="row__link" href="made-up-vase\/"><span class="row__title">Näidisvaas<\/span>/, 'no picture, no tile');
 });
 
-test('the queue lists every waiting slice on its own row with its project card, and sums what it knows', () => {
-  const index = read('index.html');
-  const queue = index.slice(index.indexOf('<section class="queue">'), index.indexOf('</section>', index.indexOf('<section class="queue">')));
-  assert.match(queue, /<h2>Ootab printimist<\/h2><p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
-  assert.deepEqual([...queue.matchAll(/class="queue__row" href="([\w-]+)\/"/g)].map((match) => match[1]),
-    ['made-up-egg', 'made-up-egg', 'made-up-egg', 'made-up-cup', 'made-up-hook', 'made-up-lid', 'made-up-peg']);
-  assert.match(queue, /<span class="queue__picture"><img src="cards\/made-up-egg\.jpg" alt="" loading="lazy"><\/span>/);
-  assert.match(queue, /<span class="queue__note">Teine muna<\/span><span>Näidismuna<\/span><span class="fact">1 h 16 min, 31 g<\/span>/);
-  assert.match(queue, /Kolmas muna<\/span><span>Näidismuna<\/span><span class="fact">5 g<\/span>/);
-  assert.match(queue, /Neljas muna<\/span><span>Näidismuna<\/span><span class="fact">20 min<\/span>/);
-  assert.doesNotMatch(queue, /<details|veel \d/);
+test('a project page has a row for the whole and each waiting plate, and folds the plates kept from before', () => {
+  const page = read('made-up-egg', 'index.html');
+  assert.match(page, /<h2>Plaadid<\/h2><p class="fact">3 plaati, 1 h 38 min, 37 g<\/p>/);
+  const rows = rowsOf(page);
+  assert.deepEqual(rows.map((row) => [row.pick, row.pressed, ...row.text]), [
+    ['', 'true', 'Tervik'],
+    ['0', 'false', 'Teine muna', '1 h 16 min, 31 g'],
+    // What the entry does not say comes from the slice.
+    ['1', 'false', 'Kolmas muna', '2 min, 5 g'],
+    ['2', 'false', 'Neljas muna', '20 min, 2 g'],
+    ['3', 'false', 'egg_first', '2 min, 2 g'],
+  ]);
+  const folded = page.slice(page.indexOf('<details><summary>Varasemad plaadid (1)</summary>'));
+  assert.equal(rowsOf(folded.slice(0, folded.indexOf('</details>'))).length, 1);
+  assert.deepEqual(config(page).slices.map(({ replay }) => replay), ['egg_second', 'egg_third', 'egg_fourth', 'egg_first'].map((name) => `../data/plates/made-up-egg/${name}.bin.gz`));
+  assert.match(rows[1].html, /<img src="\.\.\/data\/plates\/made-up-egg\/egg_second\.png"/);
+  assert.match(rows[4].html, /<img class="is-grey" src/, 'a plate sliced without its colours is grey');
+  assert.doesNotMatch(page, /gcode\.3mf|elsewhere/, 'no file paths');
+  assert.deepEqual(rowsOf(read('en', 'made-up-egg', 'index.html'))[0].text, ['The whole']);
 });
 
-test('a project with a public part shows its model, the part, its waiting slices, its prints by day and its dated decisions', () => {
+test("the public part's plates stay under its Print tab, and a project without slices has no rows", () => {
+  const egg = read('made-up-egg', 'index.html');
+  assert.equal(config(egg).plates.length, 3);
+  assert.ok(egg.includes('data-view="print"'));
+  const chip = read('made-up-chip', 'index.html');
+  assert.equal(rowsOf(chip).length, 0);
+  assert.equal(config(chip).slices, undefined);
+  assert.doesNotMatch(chip, /stage--beside|<h2>Plaadid/);
+});
+
+test('a project without a model opens on its picture, with no view but its plates', () => {
+  const toy = read('made-up-toy', 'index.html');
+  assert.equal(config(toy).stl, undefined);
+  assert.deepEqual(config(toy).plates, []);
+  assert.doesNotMatch(toy, /data-view=/);
+  assert.match(toy, /<div class="stage__cover"><img src="\.\.\/cards\/made-up-toy\.jpg"/);
+  assert.deepEqual(rowsOf(toy).map((row) => row.text[0]), ['Tervik', 'toy_kept']);
+  assert.match(toy, /<h2>Plaadid<\/h2><\/div>/, 'nothing waits, so there is no sum');
+  assert.match(read('made-up-hook', 'index.html'), /<div class="stage__cover"><img src="\.\.\/data\/plates\/made-up-hook\/hook\.png"/, 'without a card, its first plate');
+  assert.doesNotMatch(read('made-up-egg', 'index.html'), /stage__cover/);
+});
+
+test('a waiting slice without its plate data, or a plate without its picture, fails the build, naming the project', () => {
+  for (const file of ['hook.bin.gz', 'hook.png']) {
+    const folder = mkdtempSync(join(tmpdir(), 'workshop-no-plate-'));
+    try {
+      cpSync(data, folder, { recursive: true });
+      rmSync(join(folder, 'projects', 'made-up-hook', 'plates', file));
+      assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(folder, 'out'), '--projects', folder], { stdio: 'pipe' }),
+        (error) => String(error.stderr).includes('FAIL made-up-hook: plates/hook'), file);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a project with a public part shows its model, the part, its prints by day and its dated decisions', () => {
   const page = read('made-up-egg', 'index.html');
   assert.match(config(page).stl, /data\/soma-egg\/soma-egg\.stl$/);
   assert.ok(page.includes('data-view="print"') && page.includes('data-view="parts"'));
   assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   assert.match(read('en', 'made-up-egg', 'index.html'), /href="https:\/\/khe\.ee\/workshop\/en\/soma-egg\/"/);
-  assert.match(page, /<h2>Ootel failid<\/h2><p class="fact">3 faili, 1 h 36 min, 36 g<\/p>/);
-  assert.match(page, /Teine muna<\/span><span class="fact slice__facts">1 h 16 min, 31 g<\/span><\/span><code>egg_second\.gcode\.3mf<\/code> <span class="fact">elsewhere<\/span>/);
   assert.match(page, /<h2>Printimised<\/h2><p class="fact">3, kokku 2 h 1 min, 36 g<\/p>/);
   const days = [...page.matchAll(/<h3>(.*?)<\/h3>/g)].map((match) => match[1]);
   assert.deepEqual(days, ['Pühapäev, 4.1.', 'Laupäev, 3.1.', 'Reede, 2.1.'], 'Tallinn days, newest first, under UTC');
@@ -111,11 +198,9 @@ test('a part that is not published is rendered, with a colour for its stage and 
   assert.match(page, /<p class="project__public">Avalikus Töökojas: Näidiskarp <span class="room__draft">kavand<\/span><\/p>/, 'no link to a part the public room does not have');
 });
 
-test('a project without a part shows the biggest STL in its model folder, else its card and source', () => {
+test('a project without a part shows the biggest STL in its model folder, and its source', () => {
   assert.match(config(read('made-up-box', 'index.html')).stl, /data\/own-made-up-box\/model\.stl$/);
   const toy = read('made-up-toy', 'index.html');
-  assert.ok(!toy.includes('data-stage-config'));
-  assert.match(toy, /<img src="\.\.\/cards\/made-up-toy\.jpg" alt="Pilt projektist">/);
   assert.match(toy, /<a href="https:\/\/example\.com\/model">/);
   assert.match(toy, /Litsents: Example licence/);
 });
@@ -162,40 +247,41 @@ const extraJobs = [
 ];
 
 function costRoom(costs, change = () => {}) {
-  const data = mkdtempSync(join(tmpdir(), 'workshop-costs-'));
-  cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
-  writeFileSync(join(data, 'costs.json'), JSON.stringify(costs));
+  const folder = mkdtempSync(join(tmpdir(), 'workshop-costs-'));
+  cpSync(data, folder, { recursive: true });
+  writeFileSync(join(folder, 'costs.json'), JSON.stringify(costs));
   const project = (id, extra) => {
-    const file = join(data, 'projects', id, 'project.json');
+    const file = join(folder, 'projects', id, 'project.json');
     writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...extra }));
   };
   project('made-up-egg', { filament_eur_per_kg: 20, filament_name: { et: 'siid', en: 'silk' } });
   project('made-up-vase', { filament_eur_per_kg: 15 });
-  const record = join(data, 'record', 'prints.jsonl');
+  const record = join(folder, 'record', 'prints.jsonl');
   writeFileSync(record, readFileSync(record, 'utf8') + extraJobs.map((job) => `${JSON.stringify(job)}\n`).join(''));
-  change(data);
-  const built = join(data, 'out');
+  change(folder);
+  const built = join(folder, 'out');
   try {
-    execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), built, '--projects', data], { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
+    execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), built, '--projects', folder], { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
   } catch (error) {
-    rmSync(data, { recursive: true, force: true });
+    rmSync(folder, { recursive: true, force: true });
     throw error;
   }
-  return { data, page: (...path) => readFileSync(join(built, ...path), 'utf8') };
+  return { data: folder, page: (...path) => readFileSync(join(built, ...path), 'utf8') };
 }
 
-test('with costs.json every row shows its euros, waiting slices what they are expected to cost, and the index ends with the overview', () => {
-  const { data, page } = costRoom({ ...prices, estimated: ['printer_watts'] });
+test('with costs.json every row shows its euros, waiting plates what they are expected to cost, and the index ends with the overview', () => {
+  const { data: folder, page } = costRoom({ ...prices, estimated: ['printer_watts'] });
   try {
     const index = page('index.html');
     const en = page('en', 'index.html');
-    // Expected: the egg's first slice at 20 EUR/kg, 30.7 g and 1 h 16 min, is 61 + 15 cents; its slices without
-    // grams or time get none, so neither the queue nor the egg's waiting block shows a sum of only some.
-    const queue = index.slice(index.indexOf('<section class="queue">'), index.indexOf('</section>', index.indexOf('<section class="queue">')));
-    assert.match(queue, /<p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
-    assert.match(queue, /<span class="queue__price"><span class="fact money">0,76 €<\/span><span class="fact">eeldatav<\/span><\/span>/);
-    assert.equal(queue.match(/class="queue__price"/g).length, 5, 'the two slices without both time and grams have no price');
-    assert.match(en, /<span class="queue__price"><span class="fact money">€0\.76<\/span><span class="fact">expected<\/span><\/span>/);
+    // Expected at 20 EUR/kg: the egg's plates are 30.7 g and 1 h 16 min, 61 + 15 cents, 5 g and 2 min, 10, and 1.5 g
+    // and 20 min, 3 + 4. The cup, hook, lid and peg at 12 EUR/kg are 6 + 18 + 18 + 2 cents.
+    assert.match(index, /<p class="fact">7 plaati ootel, 3 h 23 min, 1,37 €<\/p>/);
+    assert.match(en, /<p class="fact">7 plates waiting, 3 h 23 min, €1\.37<\/p>/);
+    assert.match(tileOf(index, 'made-up-egg'), /<span class="fact money">0,93 €<\/span> <span class="fact">eeldatav<\/span>/);
+    assert.match(en, /<span class="fact money">€0\.93<\/span> <span class="fact">expected<\/span>/);
+    const expected = [...index.matchAll(/<span class="fact money">(\d+),(\d\d) €<\/span> <span class="fact">eeldatav/g)].map((match) => Number(match[1] + match[2]));
+    assert.equal(expected.reduce((sum, value) => sum + value, 0), 137, 'the head is the sum of the tiles');
     assert.match(en, /class="row__link" href="[^"]*made-up-vase\/">.*?, <span class="money">€0\.77<\/span><\/span><\/a>/s);
     assert.match(en, /href="[^"]*made-up-toy\/">.*?<span class="fact money">€0\.06<\/span>/s);
     // Spent: the vase's row (4 + 8 + 15 + 39 + 11 cents at 15 EUR/kg) and the dropped toy's tile.
@@ -223,30 +309,46 @@ test('with costs.json every row shows its euros, waiting slices what they are ex
       const row = egg.slice(egg.indexOf(`>${name}<`), egg.indexOf('</li>', egg.indexOf(`>${name}<`)));
       assert.doesNotMatch(row, /€/, name);
     }
-    assert.match(egg, /<h2>Ootel failid<\/h2><p class="fact">3 faili, 1 h 36 min, 36 g<\/p>/);
-    // A waiting block whose every slice has a price shows the sum: the hook's one slice, 6 + 12 cents.
-    assert.match(page('made-up-hook', 'index.html'), /<h2>Ootel failid<\/h2><p class="fact">1 fail, 1 h 0 min, 5 g, eeldatavalt 0,18 €<\/p>/);
-    assert.match(page('en', 'made-up-hook', 'index.html'), /<p class="fact">1 slice, 1 h 0 min, 5 g, expected €0\.18<\/p>/);
-    assert.match(egg, /<br><span class="money">0,76 €<\/span> eeldatav<\/span>/);
+    assert.match(egg, /<h2>Plaadid<\/h2><p class="fact">3 plaati, 1 h 38 min, 37 g, eeldatavalt 0,93 €<\/p>/);
+    assert.match(page('en', 'made-up-hook', 'index.html'), /<p class="fact">1 plate, 1 h 0 min, 5 g, expected €0\.18<\/p>/);
+    assert.deepEqual(rowsOf(egg).map((row) => row.text[2]), [undefined, '0,76 €', '0,10 €', '0,07 €', undefined], 'a plate kept from before has no price');
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    rmSync(folder, { recursive: true, force: true });
   }
 });
 
-test('without estimated the wattage is no estimate, and a queue whose every slice has a price shows their sum', () => {
-  // The egg keeps only its first slice, so every waiting slice has a price: 76 + 6 + 18 + 18 + 2 cents.
-  const { data, page } = costRoom(prices, (folder) => {
-    const file = join(folder, 'projects', 'made-up-egg', 'project.json');
-    const project = JSON.parse(readFileSync(file, 'utf8'));
-    writeFileSync(file, JSON.stringify({ ...project, waiting: project.waiting.slice(0, 1) }));
+test('without estimated the wattage is no estimate, and a plate without a weight leaves its sums without a price', () => {
+  const { data: folder, page } = costRoom(prices, (room) => {
+    writePlates(room, [['made-up-egg', 'egg_fourth', 'weightless']]);
   });
   try {
-    assert.match(page('index.html'), /<div class="queue__head"><h2>Ootab printimist<\/h2><p class="fact">5 faili, [^<]*, eeldatavalt 1,20 €<\/p>/);
-    assert.match(page('en', 'index.html'), /<p class="fact">5 slices, [^<]*, expected €1\.20<\/p>/);
-    assert.match(page('index.html'), /300 W × 0,4 €\/kWh\.<\/span>/);
-    assert.doesNotMatch(page('index.html'), /Võimsus on hinnang/);
+    const index = page('index.html');
+    assert.match(index, /<p class="fact">7 plaati ootel, 3 h 23 min<\/p>/);
+    assert.doesNotMatch(tileOf(index, 'made-up-egg'), /€/);
+    assert.match(tileOf(index, 'made-up-hook'), /0,18 €/);
+    assert.match(page('made-up-egg', 'index.html'), /<p class="fact">3 plaati, 1 h 38 min, 36 g<\/p>/);
+    assert.match(index, /300 W × 0,4 €\/kWh\.<\/span>/);
+    assert.doesNotMatch(index, /Võimsus on hinnang/);
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('a project with only a public part on several plates keeps its Print tab and has no rows', () => {
+  const { data: folder, page } = costRoom(prices, (room) => {
+    const egg = join(room, 'projects', 'made-up-egg');
+    const { waiting, ...project } = JSON.parse(readFileSync(join(egg, 'project.json'), 'utf8'));
+    writeFileSync(join(egg, 'project.json'), JSON.stringify({ ...project, state: 'in_use' }));
+    rmSync(join(egg, 'plates'), { recursive: true });
+  });
+  try {
+    const egg = page('made-up-egg', 'index.html');
+    assert.equal(config(egg).plates.length, 3);
+    assert.ok(egg.includes('data-view="print"'));
+    assert.equal(rowsOf(egg).length, 0);
+    assert.equal(config(egg).slices, undefined);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 });
 
@@ -262,15 +364,15 @@ test('a malformed project price, filament_name or estimated fails the build, nam
     [(data) => writeFileSync(join(data, 'costs.json'), JSON.stringify({ ...prices, estimated: ['eur_per_kwh'] })), 'FAIL costs.json: estimated'],
   ];
   for (const [spoil, message] of cases) {
-    const data = mkdtempSync(join(tmpdir(), 'workshop-bad-cost-key-'));
+    const room = mkdtempSync(join(tmpdir(), 'workshop-bad-cost-key-'));
     try {
-      cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
-      writeFileSync(join(data, 'costs.json'), JSON.stringify(prices));
-      spoil(data);
-      assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(data, 'out'), '--projects', data], { stdio: 'pipe' }),
+      cpSync(data, room, { recursive: true });
+      writeFileSync(join(room, 'costs.json'), JSON.stringify(prices));
+      spoil(room);
+      assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(room, 'out'), '--projects', room], { stdio: 'pipe' }),
         (error) => String(error.stderr).includes(message), message);
     } finally {
-      rmSync(data, { recursive: true, force: true });
+      rmSync(room, { recursive: true, force: true });
     }
   }
 });

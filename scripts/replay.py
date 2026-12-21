@@ -292,6 +292,17 @@ def parse(text: str, last_layer: int, first_layer: int = 1, tolerance: float = T
     return meta, records
 
 
+def parse_whole(text: str) -> tuple[dict, Records]:
+    """Every layer of a sliced file, each tool in its colour; a ValueError says why it cannot be read."""
+    total = _TOTAL_LAYERS.search(text)
+    if not total:
+        raise ValueError("does not say how many layers it has")
+    try:
+        return parse(text, int(total.group(1)), tool_colours=True)
+    except SystemExit as error:
+        raise ValueError(str(error).removeprefix("FAIL: ")) from None
+
+
 def zigzag(value: int) -> int:
     return (value << 1) ^ (value >> 31)
 

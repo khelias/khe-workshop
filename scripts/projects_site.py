@@ -2,8 +2,9 @@
 
 `site_build.py <out> --projects <dir>` builds it. A project page reuses the public room's stage for
 the model of its public part, or the project's own model in colours, or of an STL in its `model/`,
-else shows its card; under it come
-the slices that wait for a print, the printer's record of its prints and its latest decisions.
+else shows its card. Beside it are the project's plates, those that wait for the printer first, each shown on
+the stage when pressed, from its `plates/` data (scripts/plate_data.py). Under it come
+the printer's record of its prints and its latest decisions.
 Nothing here goes into the public build.
 """
 from __future__ import annotations
@@ -25,8 +26,8 @@ import site_build  # noqa: E402
 import workshop as ws  # noqa: E402
 from site_build import LANGS, PREFIX, date_text, duration, esc, number  # noqa: E402
 
-# The order of the index: what asks for a printer first, what was given up last.
-GROUPS = (("waiting", "test"), ("draft", "idea"), ("printed", "in_use"), ("dropped",))
+# The order of the index, and of the states in a group: what waits for the printer first, what was given up last.
+GROUPS = (("waiting", "test", "draft", "idea"), ("printed", "in_use"), ("dropped",))
 PLA_GRAMS_PER_MM = math.pi * (1.75 / 2) ** 2 * 1.24 / 1000
 SHOWN_PRINTS = 10
 SHOWN_DECISIONS = 3
@@ -35,17 +36,17 @@ PRICES = ("filament_eur_per_kg", "printer_watts", "eur_per_kwh")
 # The printer and the family are in Tallinn; the deploy builds on a runner in UTC.
 ZONE = zoneinfo.ZoneInfo("Europe/Tallinn")
 TIME = re.compile(r"\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*")
-STL_COLOUR = "#9aa3a8"
 TEXT = {
     "et": {
         "lead": "Kõik meie printimisprojektid: mis ootab printimist, mis on veel kavand ja mis on valmis.",
         "room": "Projektid", "back": "Kõik projektid",
-        "groups": ("Ootab printimist", "Kavandid ja ideed", "Valmis", "Loobutud"),
+        "groups": ("Töös", "Valmis", "Loobutud"),
         "states": {"idea": "Idee", "draft": "Kavand", "test": "Katsetamisel", "waiting": "Ootab printimist",
                    "printed": "Prinditud", "in_use": "Kasutusel", "dropped": "Loobutud"},
         "kinds": {"own": "Oma kavand", "remix": "Kohandus", "download": "Allalaetud mudel", "gift": "Kingitus"},
-        "waiting": "Ootel failid", "prints": "Printimised", "decisions": "Viimased otsused",
-        "files_one": "1 fail", "files_many": "{n} faili",
+        "plates": "Plaadid", "prints": "Printimised", "decisions": "Viimased otsused",
+        "plates_one": "1 plaat", "plates_many": "{n} plaati", "queued": "{plates} ootel",
+        "older_plates": "Varasemad plaadid ({n})",
         "public": "Avalikus Töökojas", "draft": "kavand", "total": "{n}, kokku {facts}",
         "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
         "source": "Allikas", "licence": "Litsents", "picture": "Pilt projektist",
@@ -64,12 +65,13 @@ TEXT = {
     "en": {
         "lead": "Every project we print: what waits for the printer, what is still a draft and what is done.",
         "room": "Projects", "back": "All projects",
-        "groups": ("Waiting to print", "Drafts and ideas", "Done", "Dropped"),
+        "groups": ("In progress", "Done", "Dropped"),
         "states": {"idea": "Idea", "draft": "Draft", "test": "Testing", "waiting": "Waiting to print",
                    "printed": "Printed", "in_use": "In use", "dropped": "Dropped"},
         "kinds": {"own": "Our design", "remix": "Remix", "download": "Downloaded model", "gift": "Gift"},
-        "waiting": "Slices waiting", "prints": "Prints", "decisions": "Latest decisions",
-        "files_one": "1 slice", "files_many": "{n} slices",
+        "plates": "Plates", "prints": "Prints", "decisions": "Latest decisions",
+        "plates_one": "1 plate", "plates_many": "{n} plates", "queued": "{plates} waiting",
+        "older_plates": "Earlier plates ({n})",
         "public": "In the public Workshop", "draft": "draft", "total": "{n}, {facts} in all",
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "source": "Source", "licence": "Licence", "picture": "A picture of the project",
@@ -169,11 +171,10 @@ def slice_seconds(item: dict) -> int | None:
     return int(match[1] or 0) * 3600 + int(match[2] or 0) * 60
 
 
-def slice_facts(slices: list[dict], lang: str) -> list[str]:
-    """The time and grams of slices together; a slice without one is left out of that sum."""
-    seconds = [value for value in map(slice_seconds, slices) if value is not None]
-    grams = [item["grams"] for item in slices if item.get("grams")]
-    return ([duration(sum(seconds))] if seconds else []) + ([grams_text(math.fsum(grams), lang)] if grams else [])
+def slice_facts(slices: list[dict], lang: str, weight: bool = True) -> list[str]:
+    """The time and, unless `weight` is off, the grams of slices together; one without a weight is left out of that sum."""
+    grams = [item["grams"] for item in slices if item["grams"] and weight]
+    return [duration(sum(item["seconds"] for item in slices))] + ([grams_text(math.fsum(grams), lang)] if grams else [])
 
 
 def short_date(date: datetime.date, lang: str, year: int) -> str:
@@ -182,8 +183,8 @@ def short_date(date: datetime.date, lang: str, year: int) -> str:
     return text if date.year == year else (f"{text}{date.year}" if lang == "et" else f"{text} {date.year}")
 
 
-def files_text(count: int, lang: str) -> str:
-    return TEXT[lang]["files_one"] if count == 1 else TEXT[lang]["files_many"].format(n=count)
+def plates_text(count: int, lang: str) -> str:
+    return TEXT[lang]["plates_one"] if count == 1 else TEXT[lang]["plates_many"].format(n=count)
 
 
 def card_path(project: dict) -> str | None:
@@ -235,8 +236,29 @@ class ProjectsSite(site_build.Site):
                                         key=lambda line: line["start"], reverse=True)
             project["_part"] = self.stage_part(project, public)
             project["_card"] = (path.parent / "card.jpg").is_file()
+            project["_plates"] = self.plates(project)
+            project["_waiting"] = [item for item in project["_plates"] if item["waiting"]]
             self.projects.append(project)
         self.by_id = {project["id"]: project for project in self.projects}
+
+    @staticmethod
+    def plates(project: dict) -> list[dict]:
+        """The project's plates, those that wait for the printer first, then those kept from before, each with the
+        name of its files in `plates/`, its title, and its time and grams as written, else as sliced."""
+        folder = project["_dir"] / "plates"
+        waiting = {item["file"].rsplit("/", 1)[-1].removesuffix(ws.SLICE): item for item in project.get("waiting", [])}
+        kept = sorted({path.name.removesuffix(".bin.gz") for path in folder.glob("*.bin.gz")} - waiting.keys())
+        plates = []
+        for name, item in (waiting | dict.fromkeys(kept, {})).items():
+            data, picture = folder / f"{name}.bin.gz", folder / f"{name}.png"
+            if not (data.is_file() and picture.is_file()):
+                raise SystemExit(f"FAIL {project['id']}: plates/{name} has no .bin.gz or .png, run scripts/plate_data.py")
+            meta = site_build.replay_meta(data)
+            seconds = slice_seconds(item)
+            plates.append({"name": name, "waiting": name in waiting, "title": item.get("note") or dict.fromkeys(LANGS, name), "grey": meta.get("grey", False),
+                           "seconds": meta["print_seconds"] if seconds is None else seconds,
+                           "grams": item.get("grams") or meta.get("filament_g")})
+        return plates
 
     def job_cents(self, line: dict) -> tuple[int, int]:
         """A job's filament and electricity cents, at its project's price; none without prices."""
@@ -246,11 +268,10 @@ class ProjectsSite(site_build.Site):
         return cents(grams(line["filament_mm"]), line["seconds"], self.costs, project.get("filament_eur_per_kg"))
 
     def slice_cents(self, item: dict, project: dict) -> int | None:
-        """What a waiting slice is expected to cost, from its sliced time and grams; None without both."""
-        seconds = slice_seconds(item)
-        if self.costs is None or seconds is None or not item.get("grams"):
+        """What a waiting plate is expected to cost, from its time and grams; None without a weight."""
+        if self.costs is None or not item["grams"]:
             return None
-        return sum(cents(item["grams"], seconds, self.costs, project.get("filament_eur_per_kg")))
+        return sum(cents(item["grams"], item["seconds"], self.costs, project.get("filament_eur_per_kg")))
 
     def spent(self, project: dict) -> int | None:
         """The cents a project's prints cost, or None without prices or prints."""
@@ -258,13 +279,11 @@ class ProjectsSite(site_build.Site):
             return None
         return sum(sum(self.job_cents(line)) for line in project["_prints"])
 
-    @staticmethod
-    def expected_text(values: list[int | None], lang: str) -> list[str]:
-        """The expected cost of the slices as a last fact, only when every one of them has one: a sum of some
-        would read as the cost of all."""
-        if not values or None in values:
-            return []
-        return [TEXT[lang]["expected_sum"].format(eur=eur(sum(values), lang))]
+    def expected(self, project: dict) -> int | None:
+        """What a project's waiting plates are expected to cost together, only when every one of them has a cost:
+        a sum of some would read as the cost of all."""
+        values = [self.slice_cents(item, project) for item in project["_waiting"]]
+        return None if None in values else sum(values)
 
     def stage_part(self, project: dict, public: dict) -> dict | None:
         """What the stage draws: the project's own `model` in its colours, else its public part, else its
@@ -285,7 +304,7 @@ class ProjectsSite(site_build.Site):
             # Without a print to take it from, the stage still needs a colour for the model.
             if not ws.plates(part) and not part.get("stage_colour"):
                 items = (part.get("assembly") or {}).get("items") or [{}]
-                part["stage_colour"] = items[0].get("colour", STL_COLOUR)
+                part["stage_colour"] = items[0].get("colour", ws.STL_COLOUR)
             # The page offers no downloads, so only what the stage draws is copied or rendered.
             drawn = {part["stage_export"], part.get("stage_inlay")}
             drawn |= {item.get("export") for item in (part.get("assembly") or {}).get("items", [])}
@@ -295,7 +314,7 @@ class ProjectsSite(site_build.Site):
         if not meshes:
             return None
         return {"id": f"own-{project['id']}", "_dir": project["_dir"], "_stl": meshes[0], "title": project["title"],
-                "stage_export": "model", "stage_colour": STL_COLOUR, "exports": [{"id": "model", "file": "model.stl"}]}
+                "stage_export": "model", "stage_colour": ws.STL_COLOUR, "exports": [{"id": "model", "file": "model.stl"}]}
 
     @staticmethod
     def model_part(project: dict) -> dict:
@@ -349,9 +368,20 @@ class ProjectsSite(site_build.Site):
                 (folder / f"{index}.stl").write_bytes(data)
                 model.write(data[84:])
 
-    def card(self, project: dict, depth: int) -> str | None:
+    def plate_url(self, project: dict, item: dict, depth: int, suffix: str) -> str:
+        return self.link(depth, f"data/plates/{project['id']}/{item['name']}{suffix}")
+
+    def plate_picture(self, project: dict, item: dict, depth: int) -> str:
+        """The slicer's picture of a plate, without its colours when they are not the filament's."""
+        grey = ' class="is-grey"' if item["grey"] else ""
+        return f'<img{grey} src="{esc(self.plate_url(project, item, depth, ".png"))}" alt="" loading="lazy">'
+
+    def picture(self, project: dict, depth: int) -> str:
+        """What a project looks like: its card, else its first plate, else nothing."""
         card = card_path(project)
-        return self.link(depth, card) if card else None
+        if card:
+            return f'<img src="{esc(self.link(depth, card))}" alt="" loading="lazy">'
+        return self.plate_picture(project, project["_plates"][0], depth) if project["_plates"] else ""
 
     def head_extra(self, depth: int) -> str:
         return ('<meta name="robots" content="noindex">\n'
@@ -373,21 +403,28 @@ class ProjectsSite(site_build.Site):
         return self.link(depth, f"{PREFIX[lang]}{project['id']}/")
 
     def tile(self, project: dict, lang: str, depth: int, heading: str) -> str:
+        """A project's picture and what matters about it: its waiting plates and what they take, else its state and prints."""
+        waiting = project["_waiting"]
+        badge, value, after = "", self.spent(project), ""
+        facts = self.facts(project, lang, heading)
+        if waiting:
+            badge = f'<span class="tile__waiting">{plates_text(len(waiting), lang)}</span>'
+            facts, value, after = slice_facts(waiting, lang), self.expected(project), f' <span class="fact">{TEXT[lang]["expected"]}</span>'
         return f"""<li class="tile">
 <a class="tile__link" href="{self.href(project, lang, depth)}">
-<span class="tile__picture"><img src="{esc(self.card(project, depth))}" alt="" loading="lazy"></span>
+<span class="tile__picture">{self.picture(project, depth)}{badge}</span>
 <span class="tile__title">{esc(project['title'][lang])}</span>
-<span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}</span>
-{money(spent, lang, alone=True) if (spent := self.spent(project)) else ""}
+<span class="fact">{esc(", ".join(facts))}</span>
+{f"<span>{money(value, lang, alone=True)}{after}</span>" if value else ""}
 </a>
 </li>"""
 
     def listing(self, members: list[dict], lang: str, depth: int, heading: str) -> str:
-        """A group's projects with a card as tiles, then those without one, such as the catch-alls of
+        """A group's projects with a picture as tiles, then those without one, such as the catch-alls of
         downloads and tests, as plain rows."""
         tiles, rows = [], []
         for project in members:
-            if project["_card"]:
+            if project["_card"] or project["_plates"]:
                 tiles.append(self.tile(project, lang, depth, heading))
             else:
                 rows.append(self.row(project, lang, depth, heading))
@@ -414,33 +451,16 @@ class ProjectsSite(site_build.Site):
             groups.append((index, members))
         return groups
 
-    def queue(self, members: list[dict], lang: str, depth: int) -> str:
-        """The first group, what waits for the printer: every waiting slice on its own row, with its
-        project's card, and the total of their times and weights; a project of the group without a
-        slice (a test between prints) under them."""
-        t = TEXT[lang]
-        if not members:
+    def queued(self, lang: str) -> str:
+        """How many plates wait for the printer, their time and their expected cost, or nothing without any."""
+        waiting = [project for project in self.projects if project["_waiting"]]
+        if not waiting:
             return ""
-        waiting = [project for project in members if project.get("waiting")]
-        slices = [item for project in waiting for item in project["waiting"]]
-        rows, values = [], []
-        for project in waiting:
-            card = self.card(project, depth)
-            shown = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
-            for item in project["waiting"]:
-                value = self.slice_cents(item, project)
-                values.append(value)
-                price = (f'<span class="queue__price">{money(value, lang, alone=True)}<span class="fact">{t["expected"]}</span></span>'
-                         if value else "")
-                rows.append(f'<li><a class="queue__row" href="{self.href(project, lang, depth)}">'
-                            f'<span class="queue__picture">{shown}</span><span class="queue__text">'
-                            f'<span class="queue__note">{esc(item["note"][lang])}</span><span>{esc(project["title"][lang])}</span>'
-                            f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span>{price}</a></li>')
-        return f"""<section class="queue">
-<div class="queue__head"><h2>{t['groups'][0]}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang) + self.expected_text(values, lang)))}</p></div>
-<ul class="queue__rows">{''.join(rows)}</ul>
-{self.listing([project for project in members if not project.get("waiting")], lang, depth, t['groups'][0])}
-</section>"""
+        slices = [item for project in waiting for item in project["_waiting"]]
+        values = [self.expected(project) for project in waiting]
+        price = [TEXT[lang]["eur"].format(eur=eur(sum(values), lang))] if None not in values else []
+        count = TEXT[lang]["queued"].format(plates=plates_text(len(slices), lang))
+        return f'<p class="fact">{esc(", ".join([count, *slice_facts(slices, lang, weight=False), *price]))}</p>'
 
     def overview(self, lang: str) -> str:
         """The end of the index: what every print in the record cost, month by month, and the filament and
@@ -499,45 +519,44 @@ class ProjectsSite(site_build.Site):
     def index(self, lang: str) -> str:
         t = TEXT[lang]
         depth = PREFIX[lang].count("/")
-        ordered, groups = self.ordered(), []
-        for index, members in ordered[1:]:
+        groups = []
+        for index, members in self.ordered():
             if not members:
                 continue
             heading = t["groups"][index]
             title = f'<h2>{heading} <span class="fact">{len(members)}</span></h2>'
+            if index == 0:
+                title = f'<div class="group__head">{title}{self.queued(lang)}</div>'
             listing = self.listing(members, lang, depth, heading)
             if GROUPS[index] == ("dropped",):
                 groups.append(f'<details class="group group--dropped">\n<summary>{title}</summary>\n{listing}\n</details>')
             else:
                 groups.append(f'<section class="group">\n{title}\n{listing}\n</section>')
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
-{self.queue(ordered[0][1], lang, depth)}
 {chr(10).join(groups)}
 {self.overview(lang)}"""
         return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
 
-    def slice_list(self, slices: list[dict], lang: str, project: dict) -> str:
-        items = []
-        for item in slices:
-            where = f' <span class="fact">{esc(item["at"])}</span>' if item.get("at") else ""
-            value = self.slice_cents(item, project)
-            price = f'<br>{money(value, lang)} {TEXT[lang]["expected"]}' if value else ""
-            items.append(f'<li><span class="slice__head"><span class="slice__note">{esc(item["note"][lang])}</span>'
-                         f'<span class="fact slice__facts">{esc(", ".join(slice_facts([item], lang)))}{price}</span></span>'
-                         f'<code>{esc(item["file"])}</code>{where}</li>')
-        return f'<ul class="slices">{"".join(items)}</ul>'
-
-    def waiting_block(self, project: dict, lang: str) -> str:
-        slices = project.get("waiting")
-        if not slices:
-            return ""
+    def slice_rows(self, project: dict, lang: str, depth: int) -> str:
+        """The whole and each plate of a project, waiting ones first and the kept ones folded."""
         t = TEXT[lang]
-        total = ", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)
-                          + self.expected_text([self.slice_cents(item, project) for item in slices], lang))
-        return f"""<section class="block">
-<div class="block__head"><h2>{t['waiting']}</h2><p class="fact">{esc(total)}</p></div>
-{self.slice_list(slices, lang, project)}
-</section>"""
+        waiting = project["_waiting"]
+        if not project["_plates"]:
+            return ""
+        shown, folded = [self.pick_row("", self.picture(project, depth), site_build.TEXT[lang]["whole"])], []
+        for index, item in enumerate(project["_plates"]):
+            value = self.slice_cents(item, project) if item["waiting"] else None
+            (shown if item["waiting"] else folded).append(self.pick_row(index, self.plate_picture(project, item, depth), item["title"][lang],
+                                      ", ".join(slice_facts([item], lang)), money(value, lang, alone=True) if value else ""))
+        total = ""
+        if waiting:
+            value = self.expected(project)
+            price = [t["expected_sum"].format(eur=eur(value, lang))] if value is not None else []
+            total = f'<p class="fact">{esc(", ".join([plates_text(len(waiting), lang), *slice_facts(waiting, lang), *price]))}</p>'
+        older = (f'\n<details><summary>{t["older_plates"].format(n=len(folded))}</summary><ul class="plates">{"".join(folded)}</ul></details>'
+                 if folded else "")
+        return f"""<div class="block__head"><h2>{t['plates']}</h2>{total}</div>
+<ul class="plates">{"".join(shown)}</ul>{older}"""
 
     def prints_days(self, lines: list[dict], lang: str, longest: int, year: int) -> str:
         """Prints grouped by their day in Tallinn, each with a bar as long as its share of the longest."""
@@ -643,11 +662,15 @@ class ProjectsSite(site_build.Site):
         prefix = PREFIX[lang]
         depth = 1 + prefix.count("/")
         part = project["_part"]
-        card = self.card(project, depth)
-        if part:
-            shown = self.stage(part, lang, depth, self.plate_metas(part))
+        slices = [self.plate_url(project, item, depth, ".bin.gz") for item in project["_plates"]]
+        card = card_path(project)
+        if part or slices:
+            # Without a model the stage opens on the project's picture, and draws only its plates.
+            cover = "" if part else self.picture(project, depth)
+            shown = self.stage(part or {"id": project["id"], "title": project["title"]}, lang, depth, self.plate_metas(part) if part else [],
+                               slices=slices, rows=self.slice_rows(project, lang, depth), cover=cover)
         elif card:
-            shown = f'<figure class="room__picture"><img src="{esc(card)}" alt="{t["picture"]}"></figure>'
+            shown = f'<figure class="room__picture"><img src="{esc(self.link(depth, card))}" alt="{t["picture"]}"></figure>'
         else:
             shown = ""
         title = project["title"][lang]
@@ -657,7 +680,7 @@ class ProjectsSite(site_build.Site):
             origin.append(source.split("/")[2].removeprefix("www."))
         if project.get("licence"):
             origin.append(project["licence"])
-        blocks = "\n".join(filter(None, (self.public_row(project, lang), self.waiting_block(project, lang),
+        blocks = "\n".join(filter(None, (self.public_row(project, lang),
                                          self.prints_block(project, lang, depth), self.decisions_block(project, lang),
                                          self.source_block(project, lang))))
         body = f"""<section class="band">
@@ -684,6 +707,11 @@ class ProjectsSite(site_build.Site):
                 target = self.out / card
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(project["_dir"] / "card.jpg", target)
+            for item in project["_plates"]:
+                folder = self.out / "data" / "plates" / project["id"]
+                folder.mkdir(parents=True, exist_ok=True)
+                for suffix in (".bin.gz", ".png"):
+                    shutil.copyfile(project["_dir"] / "plates" / f"{item['name']}{suffix}", folder / f"{item['name']}{suffix}")
 
     def build(self) -> None:
         super().build()

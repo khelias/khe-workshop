@@ -20,6 +20,7 @@ import shutil
 import struct
 import sys
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,7 +59,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autori.",
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
-        "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
+        "whole": "Tervik", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
         "draft": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
@@ -88,7 +89,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
-        "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
+        "whole": "The whole", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
         "draft": "Draft, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
@@ -101,15 +102,6 @@ TEXT = {
                              "plate": "Eggs on the plate"}},
     },
 }
-
-
-def stage_text(lang: str, plates: int) -> dict:
-    """The stage's strings, with the readout for one plate or for several as `print`."""
-    text = dict(TEXT[lang]["stage"])
-    plates_text = text.pop("print_plates")
-    if plates > 1:
-        text["print"] = plates_text
-    return text
 
 
 def totals(metas: list[tuple[dict, dict]]) -> tuple[float, float | None]:
@@ -317,6 +309,11 @@ class Site:
 </html>
 """
 
+    def card_link(self, part: dict, depth: int) -> str | None:
+        """The URL of a part's card, or None before scripts/card.mjs has made it."""
+        name = card_name(part)
+        return self.data_link(part, depth, name) if name and (self.out / "data" / part["id"] / name).is_file() else None
+
     def card(self, part: dict, lang: str, depth: int, eager: bool) -> str:
         """A part's card on the index: its picture, kind, title, summary and one line of facts."""
         t = TEXT[lang]
@@ -331,9 +328,9 @@ class Site:
                            for colour in dict.fromkeys(filter(None, colours)))
         name = LICENCES[part["licence"]][0].removesuffix(" 4.0")
         kicker = f"{t['remix']}, {name}" if part.get("kind") == "remix" else t["own"]
-        picture = card_name(part) if (self.out / "data" / part["id"] / str(card_name(part))).is_file() else None
+        picture = self.card_link(part, depth)
         loading = "" if eager else ' loading="lazy"'
-        image = (f'<img src="{esc(self.data_link(part, depth, picture))}" alt="" width="1120" height="700"{loading}>'
+        image = (f'<img src="{esc(picture)}" alt="" width="1120" height="700"{loading}>'
                  if picture else "")
         return f"""<li class="card">
 <a class="card__link" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
@@ -389,9 +386,33 @@ class Site:
             extra["inlay"] = {"stl": self.data_link(part, depth, inlay), "colour": printed_below["colour"]}
         return extra
 
-    def stage(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]], initial: str = "model") -> str:
+    @staticmethod
+    def pick_row(pick: int | str, picture: str, title: str, facts: str = "", price: str = "") -> str:
+        """A row that shows one plate on the stage, or with an empty `pick` the whole; the script makes it pressable."""
+        return (f'<li><button type="button" class="plate" data-pick="{pick}" aria-pressed="{str(pick == "").lower()}" disabled>'
+                f'<span class="plate__picture">{picture}</span><span class="plate__text"><span class="plate__title">{esc(title)}</span>'
+                f'{f"""<span class="fact">{esc(facts)}</span>""" if facts else ""}</span>{price}</button></li>')
+
+    def plate_rows(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]]) -> str:
+        """The rows of a part printed on several plates: the whole, then each plate in its colour with its time."""
+        if len(metas) < 2:
+            return ""
         t = TEXT[lang]
-        files = {item["id"]: item["file"] for item in part["exports"]}
+        card = self.card_link(part, depth)
+        picture = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
+        rows = [self.pick_row("", picture, t["whole"])]
+        for index, (plate, meta) in enumerate(metas):
+            swatch = f'<span class="plate__swatch" style="--swatch: {esc(plate.get("colour") or meta["colour"])}"></span>'
+            rows.append(self.pick_row(index, swatch, plate["title"][lang], duration(meta["print_seconds"])))
+        return f'<ul class="plates" aria-label="{t["plates"]}">{"".join(rows)}</ul>'
+
+    def stage(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]], initial: str = "model",
+              rows: str = "", slices: Sequence[str] = (), cover: str = "") -> str:
+        """The part's stage and the `rows` that pick its plates. The rows pick the part's own, or in the private room
+        the project's `slices`, URLs of their replays. A part without a `stage_export` shows its `cover` picture."""
+        t = TEXT[lang]
+        has_model = "stage_export" in part
+        files = {item["id"]: item["file"] for item in part.get("exports", [])}
         plates = []
         for plate, meta in metas:
             entry = {"replay": self.data_link(part, depth, ws.published_replay(part, plate).name),
@@ -402,17 +423,20 @@ class Site:
                 entry.update(self.stage_plate_config(part, plate, meta, lang, depth))
             plates.append(entry)
         config = {
-            "lang": lang, "stl": self.data_link(part, depth, files[part["stage_export"]]),
-            "plates": plates, "bed": ws.BED_MM, "size": self.stage_size(part),
-            "text": stage_text(lang, len(plates)),
+            "lang": lang, "plates": plates, "bed": ws.BED_MM,
+            "text": t["stage"],
         }
+        if has_model:
+            config |= {"stl": self.data_link(part, depth, files[part["stage_export"]]), "size": self.stage_size(part)}
+        if slices:
+            config["slices"] = [{"replay": url, "rotate": 0, "first": 1} for url in slices]
         if part.get("stage_colour"):
             config["colour"] = part["stage_colour"]
         if self.close_up:
             config["closeUp"] = True
         if initial != "model":
             config["initial"] = initial
-        views = [(view, t[view]) for view in (("model", "cut", "print") if plates else ("model", "cut"))]
+        views = [(view, t[view]) for view in ("model", "cut", *(["print"] if plates else []))] if has_model else []
         assembly = part.get("assembly")
         if assembly:
             config["assembly"] = {"start": assembly["start"], "items": [
@@ -431,15 +455,16 @@ class Site:
         tabs = "".join(f'<button type="button" class="stage__tab" data-view="{view}" aria-pressed="{str(view == initial).lower()}">{esc(label)}</button>'
                        for view, label in views)
         data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
-        notes = "".join(f"<p>{esc(plate['note'][lang])}</p>" for plate, _ in metas if plate.get("note"))
+        notes = "".join(f"<p data-plate=\"{index}\">{esc(plate['note'][lang])}</p>" for index, (plate, _) in enumerate(metas) if plate.get("note"))
         notes_html = f'\n<div class="stage__notes" data-stage-notes hidden>{notes}</div>' if notes else ""
         # The same limit as `isFlat` in frame.js: written here, so the page does not move when the script starts.
-        width, depth, height = config["size"]
-        flat = " data-flat" if height < 0.25 * min(width, depth) else ""
-        return f"""<section class="stage" data-stage{flat} aria-label="{esc(part['title'][lang])}">
+        x, y, z = config.get("size", (1, 1, 1))
+        flat = " data-flat" if z < 0.25 * min(x, y) else ""
+        cover_html = f'\n<div class="stage__cover">{cover}</div>' if cover else ""
+        return f"""<section class="stage{" stage--beside" if slices else ""}" data-stage{flat} aria-label="{esc(part['title'][lang])}">
 <script type="application/json" data-stage-config>{data}</script>
 <div class="stage__view">
-<canvas class="stage__canvas"></canvas>
+<canvas class="stage__canvas"></canvas>{cover_html}
 <div class="stage__fallback">{self.photo(part, lang, depth)}<p>{t['nowebgl']}</p></div>
 <noscript><p class="stage__noscript">{t['nowebgl']}</p></noscript>
 <p class="stage__status" data-stage-status role="status" hidden></p>
@@ -456,6 +481,7 @@ class Site:
 <button type="button" class="stage__play" data-stage-play hidden>{t['stage']['play']}</button>
 </div>{notes_html}
 </div>
+{rows and f'<div class="stage__plates">{rows}</div>'}
 </section>"""
 
     def rights(self, part: dict, lang: str) -> str:
@@ -564,7 +590,7 @@ class Site:
 <h1>{esc(part['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>
 <p class="part__summary">{esc(part['summary'][lang])}</p>
 </header>
-{self.stage(part, lang, depth, metas)}
+{self.stage(part, lang, depth, metas, rows=self.plate_rows(part, lang, depth, metas))}
 </section>
 <div class="part">
 <div class="part__column">

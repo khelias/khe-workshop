@@ -30,6 +30,10 @@ BED_MM = 260.0
 BRIM_MM = 5.0  # the K2 profile's outer brim, which a plate's copies keep clear of each other
 PUBLISHED_BUDGET = 10 * 1024 * 1024
 CARD_BUDGET = 300 * 1024  # the index's picture of a part, published/card.jpg
+# A model or a plate whose own colour nobody recorded.
+STL_COLOUR = "#9aa3a8"
+# The name of a sliced file of one plate; what the room draws of it has the same name before this.
+SLICE = ".gcode.3mf"
 
 _PROBLEM = re.compile(r"^.*\b(?:WARNING|ERROR)\b.*$", re.M)
 

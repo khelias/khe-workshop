@@ -156,8 +156,7 @@ class Stage {
     this.config = JSON.parse(root.querySelector('[data-stage-config]').textContent);
     this.text = this.config.text;
     this.plates = this.config.plates;
-    this.stageIndex = this.plates.findIndex((plate) => plate.stage);
-    this.stagePlate = this.plates[this.stageIndex];
+    this.stagePlate = this.plates.find((plate) => plate.stage);
     this.canvas = root.querySelector('canvas');
     this.slider = root.querySelector('[data-stage-slider]');
     this.readout = root.querySelector('[data-stage-readout]');
@@ -168,9 +167,15 @@ class Stage {
     this.home = root.querySelector('[data-stage-home]');
     this.timeline = root.querySelector('.stage__timeline');
     this.tabs = [...root.querySelectorAll('[data-view]')];
+    this.rows = [...root.querySelectorAll('[data-pick]')];
     this.view = 'model';
-    this.values = { model: 0, cut: SLIDER_MAX / 2, print: SLIDER_MAX, parts: (this.config.assembly?.start ?? 0) * SLIDER_MAX, plate: SLIDER_MAX };
+    // The plate picked from the rows, while the view is `pick`.
+    this.picked = null;
+    this.values = { model: 0, cut: SLIDER_MAX / 2, print: SLIDER_MAX, parts: (this.config.assembly?.start ?? 0) * SLIDER_MAX, plate: SLIDER_MAX, pick: SLIDER_MAX };
     this.loads = {};
+    // Counts the views opened, so what loads for one opened earlier is not shown in a later one.
+    this.opened = 0;
+    this.marks = [];
     this.visible = true;
     this.frame = 0;
     this.playing = 0;
@@ -179,23 +184,39 @@ class Stage {
     this.still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // The plates shown one after another, or the picked one alone; none while they load.
+  get showing() {
+    if (this.view === 'print') return this.row ?? [];
+    if (this.view !== 'pick') return [];
+    if (this.config.slices) return this.slice?.plates ?? [];
+    return this.row ? [this.row[this.picked]] : [];
+  }
+
+  get isPrint() {
+    return this.view === 'print' || this.view === 'pick';
+  }
+
   async start() {
     const inlay = this.stagePlate?.inlay ? loadBytes(this.stagePlate.inlay.stl) : null;
     inlay?.catch(() => {});
     // A part printed in several colours at once shows its colour parts; without them it shows one body.
     const coloured = this.config.stageItems ? this.itemMeshes().catch(() => null) : null;
-    this.buildScene(parseStl(await loadBytes(this.config.stl)));
+    // A project known by its plates only has no model: its cover shows until a plate is picked.
+    const model = this.config.stl ? parseStl(await loadBytes(this.config.stl)) : null;
+    this.buildScene();
+    if (model) this.buildModel(model);
     this.bindControls();
     this.root.dataset.ready = 'true';
+    this.rows.forEach((row) => { row.disabled = false; });
     const { initial: asked } = this.config;
     const initial = asked === 'cut' || (asked === 'print' && this.plates.length) ? asked : 'model';
-    this.setView(initial);
+    this.setView(model ? initial : 'cover');
     // The colour parts take the body's place once loaded; until then, or without them, the body shows.
     coloured?.then((meshes) => {
       if (!meshes) return;
       this.addColourParts(meshes);
       this.configureView();
-      this.invalidate(true);
+      this.apply();
     });
     // The inlay is a detail: the stage works without it, so a failed load leaves no error.
     inlay?.then((bytes) => this.addInlay(parseStl(bytes))).catch(() => {});
@@ -234,7 +255,7 @@ class Stage {
     return mesh;
   }
 
-  buildScene(mesh) {
+  buildScene() {
     // The canvas is transparent: the paper behind the part is the view's background in the room's CSS.
     const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, stencil: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -286,17 +307,24 @@ class Stage {
     this.stageGroup = new THREE.Group();
     this.turntable.add(this.stageGroup);
 
+    this.materials = [];
+    // A part in several colour parts is as large as they are together, which its one stage mesh is not.
+    this.size = this.config.size ?? [1, 1, 1].map(() => this.config.bed / 2);
+    this.head = new THREE.Mesh(new THREE.SphereGeometry(Math.max(this.size[2] / 110, 1.1), 16, 12), new THREE.MeshBasicMaterial({ color: CAP, toneMapped: false }));
+    this.turntable.add(this.head);
+    this.buildCamera();
+  }
+
+  buildModel(mesh) {
     const top = this.stagePlate?.top;
     const placed = placeOnBed(mesh, top ? top.above : null);
-    // A part in several colour parts is as large as they are together, which its one stage mesh is not.
-    this.size = this.config.size;
     this.shift = placed.shift;
     this.clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
     this.clipped = [this.clip];
     // A draft, not printed yet, has no plate to take the colour from.
     const colour = (this.stagePlate ?? this.plates[0])?.colour ?? this.config.colour;
     const bodyGeometry = geometryOf(placed.body);
-    this.materials = [solidMaterial(isDark(hexToRgb(colour)) ? DARK_FILAMENT : colour)];
+    this.materials.push(solidMaterial(isDark(hexToRgb(colour)) ? DARK_FILAMENT : colour));
     this.body = solidMesh(bodyGeometry, this.materials[0]);
     this.turntable.add(this.body);
 
@@ -319,10 +347,9 @@ class Stage {
       this.ghost = new THREE.Mesh(bodyGeometry, new THREE.MeshBasicMaterial({ color: '#9fb4bd', transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
       this.stageGroup.add(this.ghost);
     }
+  }
 
-    this.head = new THREE.Mesh(new THREE.SphereGeometry(Math.max(this.size[2] / 110, 1.1), 16, 12), new THREE.MeshBasicMaterial({ color: CAP, toneMapped: false }));
-    this.turntable.add(this.head);
-
+  buildCamera() {
     // A frame is what a view shows: its middle and size, the angles the camera starts from and, when it
     // is fitted by them, its points. A row of plates starts from other angles in a tall view.
     this.partFrame = { centre: new THREE.Vector3(0, this.size[2] / 2, 0), radius: Math.hypot(...this.size) / 2, start: startAngles(this.size) };
@@ -384,7 +411,7 @@ class Stage {
         if (event.isTrusted) event.stopPropagation();
         return;
       }
-      if (this.config.closeUp || event.ctrlKey || event.metaKey) return;
+      if (this.config.closeUp || this.view === 'cover' || event.ctrlKey || event.metaKey) return;
       event.stopPropagation();
       if (!event.deltaY) return;
       this.hint.dataset.shown = 'true';
@@ -455,6 +482,11 @@ class Stage {
 
   bindControls() {
     this.tabs.forEach((tab) => tab.addEventListener('click', () => this.setView(tab.dataset.view)));
+    this.rows.forEach((row) => row.addEventListener('click', () => {
+      this.pick(row.dataset.pick === '' ? null : Number(row.dataset.pick));
+      // The rows can reach far below the stage.
+      this.canvas.parentElement.scrollIntoView({ block: 'nearest', behavior: this.still ? 'auto' : 'smooth' });
+    }));
     this.slider.addEventListener('input', () => {
       this.stopPlaying();
       this.values[this.view] = Number(this.slider.value);
@@ -498,55 +530,122 @@ class Stage {
     return this.view === 'cut' ? [1.15, this.size[2] < 80 ? 0.55 : 0.2] : this.firstAim();
   }
 
-  async setView(view) {
+  setView(view) {
+    this.picked = null;
+    this.tab = view;
+    return this.open(view);
+  }
+
+  // One plate alone, finished; null goes back to the view the tabs were on.
+  pick(index) {
+    if (index === null) return this.setView(this.tab);
+    this.picked = index;
+    this.values.pick = SLIDER_MAX;
+    return this.open('pick');
+  }
+
+  async open(view) {
     this.stopPlaying();
     this.view = view;
+    this.opened += 1;
+    const { opened } = this;
+    this.root.dataset.stage = view;
     this.tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.view === view)));
-    this.slider.value = this.values[view];
-    this.slider.setAttribute('aria-label', this.text.slider[view]);
-    this.play.hidden = true;
+    this.rows.forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.pick === String(this.picked ?? ''))));
     this.showStatus('');
-    const reframe = () => {
-      const frame = { print: this.printFrame, parts: this.spreadFrame, plate: this.batchFrame }[view] ?? this.partFrame;
-      if (this.framing === frame && !this.cutAngle) return;
-      this.cutAngle = false;
-      this.frameOn(frame);
-      this.aim(...this.firstAim());
-    };
-    if (view !== 'parts' && view !== 'plate') reframe();
-    if (view === 'cut') {
-      this.aim(...this.startAim());
-      // The cut's own angle, which the view after it does not keep.
-      this.cutAngle = true;
+    this.play.hidden = true;
+    if (view === 'cover') {
+      this.home.hidden = true;
+      return;
     }
-    // The print, parts and plate views load their data when first opened.
-    const loader = { print: !this.printPlates && 'loadPaths', parts: !this.items && 'loadItems', plate: !this.batch && 'loadBatch' }[view];
-    if (loader) {
+    this.slider.value = this.values[view];
+    this.slider.setAttribute('aria-label', this.text.slider[this.isPrint ? 'print' : view]);
+    const loading = this.loadFor(view);
+    // The print, its plates, the parts and the plate view load their data when first opened.
+    if (loading) {
       this.configureView();
       this.invalidate(true);
-      this.showStatus(view === 'print' ? this.text.loading : this.text.loading_parts);
-      this.loads[loader] ??= this[loader]();
+      this.showStatus(this.isPrint ? this.text.loading : this.text.loading_parts);
       try {
-        await this.loads[loader];
+        await loading;
       } catch {
-        this.loads[loader] = null;
-        this.showStatus(this.text.error);
+        if (opened === this.opened) this.showStatus(this.text.error);
         return;
       }
-      if (this.view !== view) return;
+      if (opened !== this.opened) return;
       this.showStatus('');
     }
-    if (view === 'parts' || view === 'print' || view === 'plate') reframe();
-    this.play.hidden = view !== 'print' || this.still;
+    this.reframe();
+    this.play.hidden = !this.isPrint || this.still;
     this.configureView();
     this.apply();
   }
 
-  async loadPaths() {
+  reframe() {
+    if (this.view === 'cut') {
+      this.frameOn(this.partFrame);
+      this.aim(...this.startAim());
+      // The cut's own angle, which the view after it does not keep.
+      this.cutAngle = true;
+      return;
+    }
+    const frame = { print: this.printFrame, pick: this.showing[0]?.frame, parts: this.spreadFrame, plate: this.batchFrame }[this.view] ?? this.partFrame;
+    if (this.framing === frame && !this.cutAngle) return;
+    this.cutAngle = false;
+    this.frameOn(frame);
+    this.aim(...this.firstAim());
+  }
+
+  // What a view still has to load, or null.
+  loadFor(view) {
+    if (view === 'pick' && this.config.slices) return this.slice?.index === this.picked ? null : this.loadSlice(this.picked);
+    if (this.isPrint) return this.row ? null : this.loadOnce('row', () => this.loadRow());
+    if (view === 'parts') return this.items ? null : this.loadOnce('items', () => this.loadItems());
+    if (view === 'plate') return this.batch ? null : this.loadOnce('batch', () => this.loadBatch());
+    return null;
+  }
+
+  // A load that failed is forgotten, so opening its view again tries again.
+  loadOnce(name, load) {
+    this.loads[name] ??= load().catch((error) => {
+      this.loads[name] = null;
+      throw error;
+    });
+    return this.loads[name];
+  }
+
+  // Every plate of the part's print, in one row from the start: no plate moves, so the camera need not either.
+  async loadRow() {
     const replays = await Promise.all(this.plates.map(async (plate) => decodeReplay(await loadBytes(plate.replay))));
-    const isPrint = this.view === 'print';
+    const row = this.buildPlates(replays, this.plates);
+    this.printFrame = row.length > 1 ? this.framePlates(row, this.rowStart()) : this.partFrame;
+    this.row = row;
+  }
+
+  // One slice of a project, a print of its own. The one before it goes first: a phone has no room for them all.
+  async loadSlice(index) {
+    for (const { group, bed } of this.slice?.plates ?? []) this.discard(group, bed);
+    this.slice = null;
+    const slice = this.config.slices[index];
+    const replay = await decodeReplay(await loadBytes(slice.replay));
+    if (this.picked !== index || this.slice) return;
+    this.slice = { index, plates: this.buildPlates([replay], [slice], true) };
+  }
+
+  discard(...objects) {
+    for (const object of objects) {
+      object.removeFromParent();
+      object.traverse((child) => {
+        child.geometry?.dispose();
+        if (child.material !== this.bedMaterial) child.material?.dispose();
+      });
+    }
+  }
+
+  // The lines of each plate, its place in the row and, for a plate among several or on its own, its bed.
+  buildPlates(replays, plates, ownBed = plates.length > 1) {
     const built = replays.map((replay, index) => {
-      const plate = this.plates[index];
+      const plate = plates[index];
       const palettes = new Map();
       const paletteOf = (colour) => {
         if (!palettes.has(colour)) palettes.set(colour, pathPalette(hexToRgb(colour)));
@@ -557,69 +656,59 @@ class Stage {
     // One choice for the whole print, by what this device draws of it once it is finished.
     const drawn = built.reduce((sum, { all, surfaces }) => sum + (this.lite ? surfaces : all).positions.length / 6, 0);
     const wide = drawn <= WIDE_LINES;
-    this.printPlates = replays.map((replay, index) => {
+    const boxes = replays.map(({ meta }, index) => turnedBox(meta.walls, plates[index].rotate));
+    const pads = boxes.map((box) => Math.max(...box) + 2 * PAD_MARGIN);
+    const { offsets } = rowLayout(pads.map((pad) => [pad, pad]), PAD_GAP);
+    return replays.map(({ meta }, index) => {
       const { all, surfaces: surfacePaths } = built[index];
-      const group = index === this.stageIndex ? this.stageGroup : new THREE.Group();
+      const isStage = Boolean(plates[index].stage);
+      const group = isStage ? this.stageGroup : new THREE.Group();
+      // Hidden until configureView() shows it: another view may be open by now.
       const full = lineObject(all, wide);
-      full.visible = isPrint;
+      full.visible = false;
       group.add(full);
       let surfaces = null;
       if (this.lite) {
         surfaces = lineObject(surfacePaths, wide);
-        surfaces.visible = isPrint;
+        surfaces.visible = false;
         group.add(surfaces);
       }
-      if (group !== this.stageGroup) this.turntable.add(group);
-      const { meta } = replay;
-      return {
-        meta, group, full, surfaces, points: all.positions, layerVertex: all.layerVertex, surfaceVertex: surfacePaths.layerVertex,
-        span: [meta.start_seconds ?? 0, meta.seconds], box: turnedBox(meta.walls, this.plates[index].rotate), height: meta.layers.at(-1)[0],
+      if (!isStage) this.turntable.add(group);
+      // Every plate's bed is there from the start, so the plates still to come show as empty beds.
+      const bed = ownBed ? this.bedSurface(pads[index], offsets[index]) : null;
+      if (bed) {
+        bed.visible = false;
+        this.scene.add(bed);
+      }
+      const height = meta.layers.at(-1)[0];
+      const plate = {
+        meta, group, full, surfaces, isStage, bed, points: all.positions, layerVertex: all.layerVertex, surfaceVertex: surfacePaths.layerVertex,
+        first: plates[index].first, span: [meta.start_seconds ?? 0, meta.seconds], pad: pads[index], offset: offsets[index],
+        // The stage plate reaches up to its model's top.
+        top: isStage ? this.size[2] : height, size: [...boxes[index], height],
       };
+      plate.frame = this.framePlates([plate], { start: startAngles(plate.size) });
+      return plate;
     });
-    this.spans = this.printPlates.map((plate) => plate.span);
-    // The readout counts each earlier plate's whole print, cut layers included.
-    let before = 0;
-    for (const plate of this.printPlates) {
-      plate.before = before;
-      before += plate.meta.print_seconds;
-    }
-    this.totalSeconds = before;
-    for (const plate of this.printPlates) plate.pad = Math.max(...plate.box) + 2 * PAD_MARGIN;
-    const row = rowLayout(this.printPlates.map((plate) => [plate.pad, plate.pad]), PAD_GAP);
-    row.offsets.forEach((offset, index) => { this.printPlates[index].offset = offset; });
-    this.printFrame = this.partFrame;
-    if (this.plates.length > 1) {
-      this.printFrame = this.rowFrame(row);
-      this.buildPads();
-    }
-    this.buildMarks();
   }
 
-  // The whole row from the start: no plate moves, so the camera need not either.
-  rowFrame({ low, high }) {
-    const height = Math.max(this.size[2], ...this.printPlates.map((plate) => plate.height));
-    const centre = new THREE.Vector3((low + high) / 2, height / 2, 0);
-    // Each plate's bed up to the height printed on it, the stage plate's to its model's top.
-    const points = this.printPlates.flatMap((plate, index) => {
-      const top = index === this.stageIndex ? this.size[2] : plate.height;
-      const x = plate.offset - centre.x;
-      return corners([x - plate.pad / 2, -centre.y, -plate.pad / 2], [x + plate.pad / 2, top - centre.y, plate.pad / 2]);
+  // Each plate's bed up to the height printed on it. A plate alone is seen by its own shape, a row by the part's.
+  framePlates(plates, angles) {
+    const [first, last] = [plates[0], plates.at(-1)];
+    const low = first.offset - first.pad / 2;
+    const high = last.offset + last.pad / 2;
+    const centre = new THREE.Vector3((low + high) / 2, Math.max(...plates.map((plate) => plate.top)) / 2, 0);
+    const points = plates.flatMap(({ offset, pad, top }) => {
+      const x = offset - centre.x;
+      return corners([x - pad / 2, -centre.y, -pad / 2], [x + pad / 2, top - centre.y, pad / 2]);
     });
-    return { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points, ...this.rowStart() };
+    return { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points, ...angles };
   }
 
   // A row is seen as the part is, or in a tall view along itself, never lower than the part.
   rowStart() {
     const start = startAngles(this.size);
     return { start, tallStart: [ALONG_ROW_AIM[0], Math.max(ALONG_ROW_AIM[1], start[1])] };
-  }
-
-  // Every plate's bed is there from the start, so the plates still to come show as empty beds.
-  buildPads() {
-    this.pads = new THREE.Group();
-    for (const plate of this.printPlates) this.pads.add(this.bedSurface(plate.pad, plate.offset));
-    this.pads.visible = this.view === 'print';
-    this.scene.add(this.pads);
   }
 
   bedSurface(size, x) {
@@ -637,38 +726,42 @@ class Stage {
   }
 
   // A mark where each later plate starts, and one at each colour change inside a plate's replay.
-  buildMarks() {
-    const { before, total } = timeline(this.spans);
+  showMarks() {
+    this.marks.forEach((mark) => mark.remove());
+    const { showing } = this;
+    const { before, total } = timeline(showing.map((plate) => plate.span));
     const at = [];
-    this.printPlates.forEach((plate, index) => {
+    showing.forEach(({ meta, first, span }, index) => {
       if (index) at.push([before[index], this.text.plate_mark]);
-      const { first } = this.plates[index];
-      const last = first + plate.meta.layers.length - 1;
-      for (const change of plate.meta.colour_changes) {
-        if (change.layer >= first && change.layer <= last) at.push([before[index] + change.seconds - plate.span[0], this.text.colour_change]);
+      const last = first + meta.layers.length - 1;
+      for (const change of meta.colour_changes) {
+        if (change.layer >= first && change.layer <= last) at.push([before[index] + change.seconds - span[0], this.text.colour_change]);
       }
     });
     this.marks = at.map(([seconds, title]) => {
       const mark = document.createElement('span');
       mark.className = 'stage__mark';
       mark.title = title;
-      mark.hidden = this.view !== 'print';
       mark.style.insetInlineStart = `${Math.min(Math.max(seconds / total, 0), 1) * 100}%`;
       this.timeline.append(mark);
       return mark;
     });
   }
 
+  // Under the print every plate's note, under a picked plate its own.
+  showNotes() {
+    if (!this.notes) return;
+    const notes = [...this.notes.children];
+    for (const note of notes) note.hidden = this.view === 'pick' && !this.showing.includes(this.row?.[note.dataset.plate]);
+    this.notes.hidden = !this.isPrint || notes.every((note) => note.hidden);
+  }
+
   // The assembly's items as printed, each with one geometry the parts and plate views share.
   itemMeshes() {
-    this.loads.meshes ??= Promise.all(this.config.assembly.items.map(async (item) => {
+    return this.loadOnce('meshes', () => Promise.all(this.config.assembly.items.map(async (item) => {
       const mesh = parseStl(await loadBytes(item.stl));
       return { ...bounds(mesh.positions), geometry: geometryOf(mesh) };
-    })).catch((error) => {
-      this.loads.meshes = null;
-      throw error;
-    });
-    return this.loads.meshes;
+    })));
   }
 
   itemMaterial(colour) {
@@ -729,9 +822,7 @@ class Stage {
       return { instances, count: plate.positions.length, sliced: plate.sliced };
     });
     this.batchCount = Math.max(...this.batch.map((plate) => plate.count));
-    const centre = new THREE.Vector3((row.low + row.high) / 2, height / 2, 0);
-    const points = row.offsets.flatMap((offset) => corners([offset - centre.x - bed / 2, -centre.y, -bed / 2], [offset - centre.x + bed / 2, height - centre.y, bed / 2]));
-    this.batchFrame = { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points, ...this.rowStart() };
+    this.batchFrame = this.framePlates(row.offsets.map((offset) => ({ offset, pad: bed, top: height })), this.rowStart());
     this.batchPads = pads;
     this.batchCopies = copies;
     pads.visible = copies.visible = this.view === 'plate';
@@ -742,16 +833,18 @@ class Stage {
   // What depends on the view only, set once when the view opens.
   configureView() {
     const isCut = this.view === 'cut';
-    const isPrint = this.view === 'print';
+    const { isPrint, showing } = this;
     const isParts = this.view === 'parts';
     const isPlate = this.view === 'plate';
     this.controls.maxPolarAngle = this.view === 'model' ? BELOW_MODEL : BELOW_OTHERS;
     // Leaving the model view from below brings the camera back up within the other views' limit.
     this.controls.update();
     this.materials.forEach((material) => { material.clippingPlanes = isCut ? this.clipped : NO_CLIP; });
-    this.cutMasks.visible = isCut;
-    this.cap.visible = isCut;
-    this.body.visible = !isPrint && !isParts && !isPlate && !this.colourParts;
+    if (this.body) {
+      this.cutMasks.visible = isCut;
+      this.cap.visible = isCut;
+      this.body.visible = !isPrint && !isParts && !isPlate && !this.colourParts;
+    }
     if (this.colourParts) this.colourParts.visible = !isPrint && !isParts && !isPlate;
     if (this.base) this.base.visible = isPrint;
     if (this.ghost) this.ghost.visible = isPrint;
@@ -763,15 +856,18 @@ class Stage {
     }
     if (this.inlay) this.inlay.visible = !isParts && !isPlate;
     if (this.items) this.items.visible = isParts;
-    if (!isPrint) this.stageGroup.visible = true;
-    for (const plate of this.printPlates ?? []) {
+    for (const plate of [...this.row ?? [], ...this.slice?.plates ?? []]) {
+      const isShown = showing.includes(plate);
       plate.group.position.x = isPrint ? plate.offset : 0;
-      plate.full.visible = isPrint;
-      if (plate.surfaces) plate.surfaces.visible = isPrint;
+      plate.group.visible = isShown;
+      plate.full.visible = isShown;
+      if (plate.surfaces) plate.surfaces.visible = isShown;
+      if (plate.bed) plate.bed.visible = isShown;
     }
-    for (const mark of this.marks ?? []) mark.hidden = !isPrint;
-    if (this.notes) this.notes.hidden = !isPrint;
-    if (this.pads) this.pads.visible = isPrint;
+    // Outside the print it holds what the model has beside its body; while a print loads, its base shows already.
+    this.stageGroup.visible = !isPrint || this.view === 'print' || showing.some((plate) => plate.isStage);
+    this.showMarks();
+    this.showNotes();
     if (this.batchPads) this.batchPads.visible = this.batchCopies.visible = isPlate;
     this.showFloor();
     if (this.view !== 'model') this.turntable.rotation.z = 0;
@@ -781,7 +877,7 @@ class Stage {
   showFloor() {
     const below = this.controls.getPolarAngle() > BELOW_OTHERS;
     this.ground.visible = !below;
-    this.bed.visible = !below && this.view !== 'plate' && !(this.view === 'print' && this.pads);
+    this.bed.visible = !below && this.view !== 'plate' && !this.showing.some((plate) => plate.bed);
   }
 
   apply() {
@@ -795,7 +891,7 @@ class Stage {
       if (this.items) this.applyParts(value);
     } else if (this.view === 'plate') {
       if (this.batch) this.applyPlate(value);
-    } else if (this.printPlates) {
+    } else if (this.showing.length) {
       this.applyPrint(value);
     }
     this.invalidate(true);
@@ -833,9 +929,10 @@ class Stage {
   }
 
   applyPrint(value) {
-    const { plate: current, seconds } = plateAt(this.spans, value, SLIDER_MAX);
+    const { showing } = this;
+    const { plate: current, seconds } = plateAt(showing.map((plate) => plate.span), value, SLIDER_MAX);
     const finished = value >= SLIDER_MAX;
-    this.printPlates.forEach((plate, index) => {
+    showing.forEach((plate, index) => {
       plate.group.visible = index <= current;
       if (index < current) {
         // A phone draws a finished plate's surfaces only, to keep its line count low.
@@ -844,7 +941,7 @@ class Stage {
         if (plate.surfaces) drawLines(plate.surfaces, 0, plate.surfaceVertex.at(-1));
       }
     });
-    const plate = this.printPlates[current];
+    const plate = showing[current];
     const { meta } = plate;
     const position = layerAt(meta.layers, meta.seconds, seconds);
     const printed = verticesAt(plate.layerVertex, position);
@@ -856,23 +953,25 @@ class Stage {
     } else {
       drawLines(plate.full, 0, printed);
     }
-    const stageDone = this.stageIndex >= 0 && (this.stageIndex < current || (this.stageIndex === current && finished));
-    if (this.top) this.top.visible = stageDone;
-    if (this.ghost) this.ghost.visible = this.stageIndex === current;
+    const stageIndex = showing.findIndex((shown) => shown.isStage);
+    if (this.top) this.top.visible = stageIndex >= 0 && (stageIndex < current || (stageIndex === current && finished));
+    if (this.ghost) this.ghost.visible = plate.isStage;
     const { points } = plate;
     const last = printed - 1;
     this.head.visible = !finished && last >= 0;
     if (last >= 0) this.head.position.set(points[last * 3] + plate.offset, points[last * 3 + 1], points[last * 3 + 2]);
-    let text = this.text.print
-      .replace('{time}', formatDuration(plate.before + seconds))
-      .replace('{total}', formatDuration(this.totalSeconds))
-      .replace('{plates}', this.plates.length)
+    // The readout counts each earlier plate's whole print, cut layers included.
+    const before = showing.slice(0, current).reduce((sum, { meta: { print_seconds: whole } }) => sum + whole, 0);
+    let text = (showing.length > 1 ? this.text.print_plates : this.text.print)
+      .replace('{time}', formatDuration(before + seconds))
+      .replace('{total}', formatDuration(showing.reduce((sum, { meta: { print_seconds: whole } }) => sum + whole, 0)))
+      .replace('{plates}', showing.length)
       .replace('{plate}', current + 1)
       .replace('{layers}', meta.total_layers)
-      .replace('{layer}', position.index + this.plates[current].first);
+      .replace('{layer}', position.index + plate.first);
     const stage = this.stagePlate;
-    if (finished && stage?.top) text += `, ${stage.top.label}`;
-    if (this.stageIndex === current && seconds <= plate.span[0] && stage.below) text += `, ${stage.below.label}`;
+    if (finished && stageIndex >= 0 && stage.top) text += `, ${stage.top.label}`;
+    if (plate.isStage && seconds <= plate.span[0] && stage.below) text += `, ${stage.below.label}`;
     this.setReadout(text);
   }
 
@@ -888,14 +987,14 @@ class Stage {
   }
 
   startPlaying() {
-    if (this.values.print >= SLIDER_MAX) this.values.print = 0;
+    if (this.values[this.view] >= SLIDER_MAX) this.values[this.view] = 0;
     const started = performance.now();
-    const from = this.values.print;
+    const from = this.values[this.view];
     this.play.textContent = this.text.pause;
     const step = (now) => {
       if (!this.playing) return;
       const value = Math.min(from + ((now - started) / PLAY_MS) * SLIDER_MAX, SLIDER_MAX);
-      this.values.print = value;
+      this.values[this.view] = value;
       this.slider.value = value;
       this.apply();
       if (value >= SLIDER_MAX) this.stopPlaying();

@@ -44,22 +44,23 @@ if (data) {
   mkdirSync(join(data, 'record'), { recursive: true });
   // Only what the room reads; a project drawn from --stl leaves its own model out.
   mkdirSync(folder, { recursive: true });
-  for (const name of ['project.json', 'README.md']) if (existsSync(join(source, name))) copyFileSync(join(source, name), join(folder, name));
+  // Its plates stay out: the card is of the model, and without rows beside it the stage fills the window.
+  const project = JSON.parse(readFileSync(join(source, 'project.json'), 'utf8'));
+  delete project.waiting;
   if (!values.stl.length && existsSync(join(source, 'model'))) cpSync(join(source, 'model'), join(folder, 'model'), { recursive: true });
   const record = join(values.projects, 'record', 'prints.jsonl');
   if (existsSync(record)) copyFileSync(record, join(data, 'record', 'prints.jsonl'));
   if (values.stl.length) {
-    const project = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'));
     mkdirSync(join(folder, 'model'), { recursive: true });
     const items = values.stl.map((spec, index) => {
-      // Without a colour, the room's grey (STL_COLOUR in projects_site.py).
+      // Without a colour, the room's grey (STL_COLOUR in workshop.py).
       const [file, colour = '#9aa3a8'] = spec.split(/:(?=#)/);
       copyFileSync(file, join(folder, 'model', `card-${index}.stl`));
       return { file: `model/card-${index}.stl`, colour };
     });
     project.model = { label: { et: 'Osad', en: 'Parts' }, start: 0, items };
-    writeFileSync(join(folder, 'project.json'), JSON.stringify(project));
   }
+  writeFileSync(join(folder, 'project.json'), JSON.stringify(project));
   target = join(source, 'card.jpg');
 }
 const server = createServer(async (request, response) => {

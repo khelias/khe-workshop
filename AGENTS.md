@@ -27,6 +27,9 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   G-code into `build/replay/<id>.bin.gz`, or `<id>-<plate>.bin.gz` for one plate of a
   part with `plates` (required there, refused without), within 1.5 MB, from the
   part's or the plate's replay settings. G-code stays out of git.
+- `python3 scripts/plate_data.py <slice.gcode.3mf> <project folder>` - writes what the private
+  room shows of a sliced plate into khe-workshop-data, `plates/<slice>.bin.gz` and `.png`; a
+  slice without its filaments' colours is drawn grey.
 - `python3 scripts/project3mf.py <id> [<plate>] <orca project>` - writes one of a part's
   `project_3mf` entries, `published/<id>.3mf`, or `<id>-<plate>.3mf` for one that names a plate,
   from the Orca project khe-meta's `k2_slice.py --project` saves when it slices that plate's
@@ -46,21 +49,25 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
   private room instead: every project there grouped by state, each with its model
   (its own `model` in colours with a Parts view, else its public part, else the biggest
-  STL in its `model/`) or its card, its waiting slices, its prints from
+  STL in its `model/`) or its card, beside it its plates as rows, its prints from
   the printer's record and its latest decisions (`projects_site.py`, styles in
-  `web/private/`). With `costs.json` in the data folder the room shows euros: each job and
-  each waiting slice with a sliced `time` and `grams` costs its filament (at `filament_eur_per_kg`,
+  `web/private/`). A row shows that slice on the stage from the project's `plates/`
+  data (`plate_data.py`), those that wait for the printer first and the others folded;
+  the build fails on a waiting slice without it. With `costs.json` in the data folder the room shows euros: each job and
+  each waiting slice, by its `time` and `grams` or else those in its plate data, costs its filament (at `filament_eur_per_kg`,
   or the project's own, named by its `filament_name`) plus electricity (at `printer_watts` and
   `eur_per_kwh`), each rounded to whole cents once, so every sum adds up. Tiles, rows and print
-  rows show what was spent, the queue and a project's waiting slices what is expected
-  ("eeldatav", summed in a head only when every slice has a price), and the index ends with the Kulu overview (`#kulu`): the total of every job not
+  rows show what was spent, a tile or a project with waiting slices what is expected
+  ("eeldatav", summed only when every slice has a price), and the index ends with the Kulu overview (`#kulu`): the total of every job not
   ignored, month by month, and its filament and electricity with their prices, the wattage called
   an estimate while `costs.json` lists it in `estimated`. Without the file there is no euro text. An unpublished part is rendered with OpenSCAD. The public build
   never reads that repo. The build then fills the four `khe:` markers with the family
   header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
   own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails
-  naming what is missing. Its index opens with the waiting slices and shows the
-  projects with a `card.jpg` as square tiles, the rest as plain rows under them, two up on a phone and four from 860px: an exception to the
+  naming what is missing. Its index is "Töös" (waiting, test, drafts and ideas), "Valmis" and
+  "Loobutud", with how many plates wait at its head and on each tile. A project is a
+  square tile of its `card.jpg`, else of its first plate; one with neither is a plain row under the
+  tiles, which are two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
 - `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
   writes a published part's card picture, `published/card.jpg`, the index's picture
@@ -147,7 +154,7 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - The downloads are the 3MF per plate, the STL of a part with one model, `<id>-stl.zip` with every
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
-- A plate's `note` shows under the stage in the Print view only.
+- A plate's `note` shows under the stage in the Print view and while that plate is picked.
 - `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
   part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.
 - The Print view draws lines as wide as the extrusion, or hairlines when the finished print would
@@ -205,7 +212,8 @@ filament colours are often unset). At most one plate has `stage: true`, the one 
 prints `stage_export` alone; only it carries `before_label`, `after_label` and the
 part's `stage_inlay`, and the stage draws the ghost and the model's top and base
 with it. The Print view plays the plates one after another, each printed in its own
-place in one row, and the page's facts sum them. An export with `"test": true` goes into
+place in one row, and the page's facts sum them. Under the stage the page lists the whole
+and each plate; a pressed plate is the Print view of that one alone (`pick` in `stage.js`). An export with `"test": true` goes into
 the zip's `test/` folder.
 
 A part made of several pieces may declare an `assembly`: a tab `label` in et and en,

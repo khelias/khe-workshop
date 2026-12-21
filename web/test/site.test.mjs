@@ -129,6 +129,20 @@ test('a part printed on several plates links a versioned replay for each, in pri
   assert.equal(tower.plates[1].top, undefined);
 });
 
+test('a part printed on several plates has a row for the whole and each of them, beside its Print tab; one on a single plate has none', () => {
+  const rows = (name) => [...readFileSync(join(out, name), 'utf8').matchAll(/<button type="button" class="plate" data-pick="(\d*)" aria-pressed="(\w+)" disabled>(.*?)<\/button>/g)];
+  const text = ([, pick, pressed, html]) => [pick, pressed, ...html.replace(/<[^>]+>/g, '|').split('|').filter(Boolean)];
+  assert.deepEqual(rows(join('soma-egg', 'index.html')).map(text), [['', 'true', 'Tervik'], ['0', 'false', 'Muna ja kork', '1 h 33 min'],
+    ['1', 'false', 'Neli punast tükki', '24 min'], ['2', 'false', 'Kolm valget tükki', '20 min']]);
+  assert.match(rows(join('soma-egg', 'index.html'))[2][3], /class="plate__swatch" style="--swatch: #e23a2e"/);
+  for (const name of files.filter((file) => /^(?:en\/)?[\w-]+\/index\.html$/.test(file) && file !== join('en', 'index.html'))) {
+    const { plates, slices } = stageConfig(name);
+    assert.equal(rows(name).length, plates.length > 1 ? plates.length + 1 : 0, name);
+    assert.equal(slices, undefined, `${name} has no slices of its own`);
+  }
+  assert.deepEqual(rows(join('en', 'poker-chip', 'index.html')).map((row) => text(row)[2]), ['The whole', 'Black half', 'Gold half']);
+});
+
 // The print's one line under the story, its no-break spaces made plain.
 function facts(name) {
   const page = readFileSync(join(out, name), 'utf8');
@@ -236,7 +250,7 @@ test('the page marks a flat part by the same limit as the camera', () => {
 test('the stage knows the size of its colour parts together, and carries the notes for the print view', () => {
   assert.deepEqual(stageConfig(join('estonia-relief', 'index.html')).size, [243.571, 163.293, 8.22]);
   const chip = readFileSync(join(out, 'poker-chip', 'index.html'), 'utf8');
-  assert.match(chip, /<div class="stage__notes" data-stage-notes hidden><p>Must pool: [^<]+<\/p><p>Kuldne pool: [^<]+<\/p><\/div>/);
+  assert.match(chip, /<div class="stage__notes" data-stage-notes hidden><p data-plate="0">Must pool: [^<]+<\/p><p data-plate="1">Kuldne pool: [^<]+<\/p><\/div>/);
   assert.ok(!readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8').includes('data-stage-notes'), 'no notes, no block');
 });
 
