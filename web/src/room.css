@@ -17,8 +17,6 @@
   --band-edge: transparent;
   --sans: 'Familjen Grotesk', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Behind a plate's own picture, which is transparent. */
-  --picture: #d3cdc1;
   --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   /* The family header's row (khe-sites --khe-header-max-width, 1080px, less its 1rem gutters), so the room's left edge is the header's. */
   --column: min(calc(1080px - 2rem), 100% - 2 * var(--gutter));
@@ -59,6 +57,8 @@
 * { box-sizing: border-box; }
 
 body {
+  /* The bed's colour, behind a plate's own picture, which is transparent. */
+  --picture: #d3cdc1;
   margin: 0;
   background: var(--paper);
   color: var(--ink-2);
