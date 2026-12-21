@@ -1,6 +1,6 @@
 # ADR-004: Relief maps are generated from a spec
 
-- **Status:** Accepted (2026-12-20)
+- **Status:** Accepted (2026-12-20); on 2026-12-21 point 4 says the `marks` probe checks the marks' inlay and the back text stays out of the room's models and the probes, point 7 how the sheet is made, and the Notes are filled in
 - **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-003](003-parts-may-carry-data-prepared-from-open-sources.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -46,13 +46,16 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
    map leaves lumps where a city's thousands of faces coincide, though the parts tile exactly
    in any small box; it misses a part reaching out of the map by exactly as much as another
    leaves a hole, which Poland's part check still catches), bed margin, label fits, `thin`
-   (no drawn layer piece an opening at 0.7 mm takes over 0.5 mm²) and `marks`; `pieces`,
+   (no drawn layer piece an opening at 0.7 mm takes over 0.5 mm²; the marks, whose letters
+   print at the label's cap height, and the buildings, which prep joins and drops below
+   1 mm, left out) and `marks` (the marks leave an inlay); `pieces`,
    `colours` (at most four slots), `roofs` and `label_glyphs` (the back text too) in `map.py`.
    Streets, rivers and borders are at least 0.8 mm wide or dropped by class; a layer cut by
    another, and the streets, are opened so no strip under 0.72 mm stays; buildings within
    0.5 mm are joined, then a block under 1 mm is dropped; an `outline` frame whose land stays
    in several pieces stops with "use rect". A room's model over 10 MB or a render over 10
-   minutes fails the build: a city's model grid is every fourth cell, and a city on a slope
+   minutes fails the build (the room's models and the probes leave out the back text, which
+   only the print carries): a city's model grid is every fourth cell, and a city on a slope
    may need a coarser `grid.cell_mm` (Innsbruck's 0.6).
 5. **Estonia stays hand-built.** Its terrain model, projection, keys and layer colours are
    printed and in use; a later Estonia map for a client is a spec.
@@ -88,7 +91,9 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
 
 ## Notes from the build
 
-Natural Earth names Austria `AUT` and Tirol an admin-1 of it, `Tirol`. Each proof map is
+Natural Earth names Austria `AUT` and Tirol an admin-1 of it, `Tirol`; `POL` is the record
+named Poland. France (`FRA`) and Norway (`NOR`) have no `ISO_A3` (-99), so a spec names
+`ADM0_A3`. Each proof map is
 248 mm on its longer side, prepared from the cache in the seconds below, and sliced on
 2026-12-21 in its spec's colours with `k2_slice.py --parts --layout <one position at 0, 0>
 --no-brim --filaments 4` (OrcaSlicer 2.5.1), not printed. Grams are land, buildings, frame
@@ -100,8 +105,8 @@ and inlays, water.
 | Tirol | 246 x 140 | 1.6 | 5 h 22 min | 52.4, -, 60.7, 0.1 | 49 | 28.3 |
 | Tallinn, streets | 241 x 241 | 12.3 | 5 h 5 min | 46.9, -, 86.6, 7.7 | 19 | 10.6 |
 | Tallinn, buildings | 241 x 241 | 33.6 | 8 h 2 min | 48.0, 17.4, 85.0, 7.7 | 29 | 15.5 |
-| Innsbruck, streets | 241 x 241 | 55.5 | 6 h 46 min | 71.7, -, 80.9, 1.5 | 49 | 26.7 |
-| Innsbruck, buildings | 241 x 241 | 90.0 | 10 h 35 min | 73.4, 17.6, 79.1, 1.5 | 88 | 46.6 |
+| Innsbruck, streets | 241 x 241 | 55.5 | 6 h 52 min | 71.7, -, 81.1, 1.5 | 49 | 26.7 |
+| Innsbruck, buildings | 241 x 241 | 90.0 | 10 h 41 min | 73.4, 17.6, 79.3, 1.5 | 88 | 46.6 |
 
 Small water costs most in a country: Austria's lakes and rivers weigh 0.3 g and bring 46 of
 its 95 changes and about 26 g of the flush, so a gift map may leave water off or print it in

@@ -1,6 +1,6 @@
 # ADR-003: A part may carry data prepared from open sources
 
-- **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale; on 2026-12-20 points 1 and 3 extended for the relief map generator (`parts/relief-map/`, [ADR-004](004-relief-maps-are-generated-from-a-spec.md)): a shared prep, and the tiers' sources, GLO-30 and OpenStreetMap among them
+- **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale; on 2026-12-20 points 1 and 3 extended for the relief map generator (`parts/relief-map/`, [ADR-004](004-relief-maps-are-generated-from-a-spec.md)): a shared prep, and the tiers' sources, GLO-30 and OpenStreetMap among them; on 2026-12-21 the Context names the generator's use of OpenStreetMap and point 3 says prep refuses admin-2 until a source has a clear licence
 - **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-004](004-relief-maps-are-generated-from-a-spec.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
 ## Context
@@ -14,7 +14,8 @@ have, while the check and CI run on the standard library and OpenSCAD only.
 The sources have to allow a public derivative. Copernicus GLO-30 is a surface
 model, so forests would read as hills at the map's height exaggeration, and a
 raster made from OpenStreetMap is likely a derived database under the ODbL's
-share-alike terms.
+share-alike terms. The relief map generator (ADR-004) reads OpenStreetMap for cities, so
+its data builds into `build/` and only the print, a Produced Work, leaves it (point 3).
 
 ## Decision
 
@@ -82,8 +83,8 @@ share-alike terms.
      ([API](https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM2/)) says CC BY-SA 2.0,
      with a Twitter post as its licence source, over a BEV layer. A share-alike licence with
      an unclear source is not taken for prints that are sold, so **no admin-2 borders are
-     used for Austria**; the spec allows `admin2` and prep refuses a record whose licence is
-     not CC BY, ODbL or public domain.
+     used for Austria**; the spec allows `admin2` and prep refuses it until a source with a
+     clear CC BY, ODbL or public-domain licence is added.
    - *OpenStreetMap*, ODbL 1.0 ([text](https://opendatacommons.org/licenses/odbl/1-0/),
      [Produced Work guideline](https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline),
      [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)):

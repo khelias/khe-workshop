@@ -55,9 +55,11 @@ DEM = {  # one-degree tiles from the AWS open data registry; a tile missing ther
     "glo90": ("https://copernicus-dem-90m.s3.amazonaws.com/{0}/{0}.tif", "Copernicus_DSM_COG_30_{1}_00_{2}_00_DEM"),
     "glo30": ("https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif", "Copernicus_DSM_COG_10_{1}_00_{2}_00_DEM"),
 }
-NOTICE = {  # article 6b of the Copernicus DEM licence, which a model made from it carries (ADR-003)
+NOTICE = {  # articles 6b and 6c of the Copernicus DEM licence, which a model made from it carries (ADR-003)
     dem: f"produced using Copernicus WorldDEM-{dem[3:]} © DLR e.V. 2010-2014 and © Airbus Defence and Space "
-         "GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+         "GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The "
+         "organisations in charge of the Copernicus programme by law or by delegation do not incur any "
+         f"liability for any use of the Copernicus WorldDEM-{dem[3:]}"
     for dem in DEM
 }
 METHOD = "github.com/khelias/khe-workshop, parts/relief-map"  # where the method of a map's data is offered

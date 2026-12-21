@@ -27,6 +27,7 @@ slot_long = 14;      // head centre to slot end
 keyhole_depth = 2.4; // into the back, under the base's top
 keyhole_lip = 1.2;   // material under the head, from the back
 
+back = true;         // the back text; map.py's room models and probes leave it out, it is only on the print
 back_cap = 2.5;      // the back text's capital height: the sources' credits and the method
 back_depth = 0.4;    // debossed this far into the back
 back_lead = 1.6;     // line to line, in capital heights
@@ -143,7 +144,7 @@ module keyholes() for (k = keyholes) translate([k[0], k[1], 0]) keyhole();
 
 // The back text, mirrored so it reads with the map turned over, centred near the lower edge, far
 // below the keyholes.
-module back_text() if (len(back_lines) > 0) {
+module back_text() if (back && len(back_lines) > 0) {
     xs = [for (p = outline_points) p[0]];
     ys = [for (p = outline_points) p[1]];
     size = back_cap / cap_ratio;
@@ -221,5 +222,9 @@ else if (mode == "thin") linear_extrude(1) difference() {
     drawn2d();
     offset(r = thin_mm / 2 - 0.05) offset(r = -(thin_mm / 2 - 0.05)) drawn2d();
 }
-// the marks alone, 1 mm high: empty when a mark that should be there is not
-else if (mode == "marks") linear_extrude(1) mark_label2d();
+// the marks' inlay for all marks together: empty only when the relief leaves them none, as off
+// the map; a mark off the land fails label_fits first
+else if (mode == "marks") intersection() {
+    relief();
+    difference() { linear_extrude(60) mark_label2d(); translate([0, 0, -inlay_depth]) relief(); }
+}

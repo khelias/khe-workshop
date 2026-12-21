@@ -135,7 +135,7 @@ def render(entry: Path, out: Path, defines: dict) -> tuple[ws.Render, float]:
 # sign, a few inside out), tiling (the map's volume, which the parts' models add up to within
 # TILING_MAX_MM3, used where a boolean of the parts against the map leaves lumps over a city's
 # coinciding faces; it misses a part reaching out of the map by as much as another leaves a hole), thin (the
-# area an opening takes, in mm2, at most THIN_MAX_MM2) and marks (present exactly when a label is set)
+# area an opening takes, in mm2, at most THIN_MAX_MM2) and marks (the marks' inlay is printed at all)
 PROBES = [
     {"id": "overlap", "expect": "overlap", "max_mm3": 0.001},
     {"id": "tiling", "expect": "tiling", "mode": "map"},
@@ -155,6 +155,9 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
     # a part's map.json builds beside itself, any other spec (an example, a client's) into its work folder
     in_part = spec_path.name == "map.json" and (spec_path.parent / "part.json").exists()
     out = (out or (spec_path.parent if in_part else work)).resolve()
+    if spec["area"]["kind"] == "city" and out.is_relative_to(ws.ROOT) and not out.is_relative_to(ws.BUILD):
+        print(f"FAIL a city's data comes from OpenStreetMap and stays out of the repo (ADR-003): --out {out} is in it")
+        return 1
     print(f"data and entry: {out}", file=sys.stderr)
     work.mkdir(parents=True, exist_ok=True)
     (work / "spec.json").unlink(missing_ok=True)  # written again only when the build passes, for sheet
@@ -202,10 +205,11 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
     probes = [p for p in PROBES if labels or not p.get("labelled")]
     jobs = [("export", p["name"], work / "stl" / f"{spec['id']}-{p['name']}.stl",
              {"mode": "region", "region": p["name"], "grid": full}) for p in spec["parts"]]
-    jobs += [("probe", p["id"], work / "probes" / f"{p['id']}.stl", {"mode": p.get("mode", p["id"]), "grid": coarse})
+    lean = {"grid": coarse, "back": False}  # the back text is only on the print, and would take a city's model over budget
+    jobs += [("probe", p["id"], work / "probes" / f"{p['id']}.stl", {**lean, "mode": p.get("mode", p["id"])})
              for p in probes]
     jobs += [("model", p["name"], work / "model" / f"{p['name']}.stl",
-              {"mode": "region", "region": p["name"], "grid": coarse}) for p in spec["parts"]]
+              {**lean, "mode": "region", "region": p["name"]}) for p in spec["parts"]]
     with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
         results = [(kind, name, path, pool.submit(render, entry, path, defines)) for kind, name, path, defines in jobs]
         done = {(kind, name): (path, job.result()) for kind, name, path, job in results}
