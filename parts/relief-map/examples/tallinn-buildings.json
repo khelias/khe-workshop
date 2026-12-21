@@ -2,7 +2,7 @@
  "spec_version": 1,
  "id": "tallinn-buildings",
  "title": "Tallinn with its buildings",
- "notes": "Proof of a city with buildings (ADR-004): the old town and Kalamaja with Maa- ja Ruumiamet's LoD2 buildings standing on its terrain, the streets, the sea and the harbour basins.",
+ "notes": "Proof of a city with buildings (ADR-004): the old town and Kalamaja with Maa- ja Ruumiamet's LoD2 buildings standing on its terrain, the streets, the sea and the harbour basins. Sliced 2026-12-21, not printed: 8 h 2 min, 48.0 g white, 17.4 g brown, 85.0 g dark grey, 7.7 g blue, 29 tool changes, 15.5 g flush.",
  "area": {
   "kind": "city",
   "centre": [

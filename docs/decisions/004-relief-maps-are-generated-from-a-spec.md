@@ -16,16 +16,16 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
 1. **One generator, `parts/relief-map/`; a map is a spec.** The folder holds the OpenSCAD
    library (`relief-map.scad`), the prep (`prep.py`), the spec's schema and standard-library
    validator (`spec.schema.json`, `spec.py`), the command (`map.py`: `validate`, `build`,
-   `sheet`), the renderer for the sheets (`render.py`) and `examples/*.json`. It has no
-   `part.json`, so the check does not treat it as a part. `map.py` runs by hand under the
-   same pinned `uv run` line as every prep (ADR-003 point 1), never in the check, so
-   `scripts/` stays standard library and OpenSCAD only. Poland stays the one public part
-   built from a spec (`parts/poland-relief/map.json`, its data committed); the proof maps
-   are example specs built into `build/maps/<id>/`, so no OpenStreetMap-derived data enters
-   the public repo and the check's time stays. A client's map is a spec in its
-   khe-workshop-data project, built with `--out` into it. ADR-001 point 2 now lets a part
-   include the relief-map library, which is not a part, and point 4 puts the library and
-   examples under CC BY-NC 4.0, since prints of them may be sold.
+   `sheet`), the sheet (`sheet.py`, with its Blender script `render.py`) and
+   `examples/*.json`. It has no `part.json`, so the check does not treat it as a part.
+   `map.py` runs by hand under the same pinned `uv run` line as every prep (ADR-003 point
+   1), never in the check, so `scripts/` stays standard library and OpenSCAD only. Poland
+   stays the one public part built from a spec (`parts/poland-relief/map.json`, its data
+   committed); the proof maps are example specs built into `build/maps/<id>/`, so no
+   OpenStreetMap-derived data enters the public repo and the check's time stays. A client's
+   map is a spec in its khe-workshop-data project, built with `--out` into it. ADR-001 point
+   2 now lets a part include the relief-map library, which is not a part, and point 4 puts
+   the library and examples under CC BY-NC 4.0, since prints of them may be sold.
 2. **The spec is the contract an order page fills** (`spec_version: 1`): the area (country
    by Natural Earth `ADM0_A3`, admin-1 by name, or a city by centre and size), the size, the
    frame, the grid and relief, the layers, the marks (hearts and names), the colour parts
@@ -60,6 +60,9 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
    massing meshes; the map needs footprints and heights. It streams the CityGML with
    `iterparse` as khe-makett does.
 7. **The sheet is part of the generator** (`map.py sheet`), so a choice is made from pictures.
+   Blender renders each build's colour parts as they are printed (`stl/`), each in its slot's
+   colour in every palette, so the picture shows the print's geometry, not a copy of it.
+   Blender runs by hand beside the `uv run` line and is not pinned: a picture, not a check.
 8. **Sources and licences** are ADR-003's: a city's OpenStreetMap data is read from the
    smallest Geofabrik extract holding the area, a dated first-of-month file (`pins.osm_date`
    holds one), never a public Overpass instance. Inside Estonia the buildings are Maa- ja
@@ -85,5 +88,21 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
 
 ## Notes from the build
 
-Filled in by the run: the ISO and ADM0 codes read from Natural Earth, the proof maps'
-sizes and times, and the slicer figures.
+Natural Earth names Austria `AUT` and Tirol an admin-1 of it, `Tirol`. Each proof map is
+248 mm on its longer side, prepared from the cache in the seconds below, and sliced on
+2026-12-21 in its spec's colours with `k2_slice.py --parts --layout <one position at 0, 0>
+--no-brim --filaments 4` (OrcaSlicer 2.5.1), not printed. Grams are land, buildings, frame
+and inlays, water.
+
+| Map | Framed, mm | Prep, s | Print | Grams | Changes | Flush, g |
+|---|---|---|---|---|---|---|
+| Austria | 239 x 127 | 2.8 | 5 h 29 min | 40.0, -, 23.4, 0.3 | 95 | 54.7 |
+| Tirol | 246 x 140 | 1.6 | 5 h 22 min | 52.4, -, 60.7, 0.1 | 49 | 28.3 |
+| Tallinn, streets | 241 x 241 | 12.3 | 5 h 5 min | 46.9, -, 86.6, 7.7 | 19 | 10.6 |
+| Tallinn, buildings | 241 x 241 | 33.6 | 8 h 2 min | 48.0, 17.4, 85.0, 7.7 | 29 | 15.5 |
+| Innsbruck, streets | 241 x 241 | 55.5 | 6 h 46 min | 71.7, -, 80.9, 1.5 | 49 | 26.7 |
+| Innsbruck, buildings | 241 x 241 | 90.0 | 10 h 35 min | 73.4, 17.6, 79.1, 1.5 | 88 | 46.6 |
+
+Small water costs most in a country: Austria's lakes and rivers weigh 0.3 g and bring 46 of
+its 95 changes and about 26 g of the flush, so a gift map may leave water off or print it in
+the frame's colour.

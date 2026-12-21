@@ -3,13 +3,16 @@
 
   python3 parts/relief-map/map.py validate <spec.json>...
   uv run <prep.py's pinned line> python -I parts/relief-map/map.py build <spec.json> [--out DIR] [--work DIR] [--refresh]
-  uv run <same> python -I parts/relief-map/map.py sheet <work dir> --palettes <palettes.json> [--out sheet.jpg]
+  uv run <same> python -I parts/relief-map/map.py sheet <work dir>... --palettes <palettes.json> [--out sheet.jpg]
 
 build writes the map's data and its entry <id>.scad into --out (default: the part's folder for a
 part's map.json, else the work folder), and its colour exports (full grid in stl/, coarse in model/), the preview, the probes and
 map-report.json into --work (default build/maps/<id>/). It stops on a failed probe or check
 with exit 1. A cached download whose SHA-256 differs from the one in --out's prep.json stops
-the build unless --refresh is given. validate needs only the standard library.
+the build unless --refresh is given. sheet renders each build (a row) in each palette (a column,
+{"name", "colours": {slot: "#rrggbb"}}) with Blender and tiles them into one picture; it reads
+the spec.json a passing build leaves in its work folder.
+validate needs only the standard library.
 """
 from __future__ import annotations
 
@@ -154,6 +157,7 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
     out = (out or (spec_path.parent if in_part else work)).resolve()
     print(f"data and entry: {out}", file=sys.stderr)
     work.mkdir(parents=True, exist_ok=True)
+    (work / "spec.json").unlink(missing_ok=True)  # written again only when the build passes, for sheet
     report: dict = {"spec": spec["id"], "failures": []}
     fail = report["failures"]
 
@@ -244,19 +248,25 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
             fail.append(f"probe {name}: {value}")
 
     (work / "map-report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not fail:
+        (work / "spec.json").write_text(json.dumps(spec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for problem in fail:
         print(f"FAIL {problem}")
     print(json.dumps({k: report[k] for k in ("prep", "probes", "label_glyphs", "colours", "pieces")}, ensure_ascii=False))
     return 1 if fail else 0
 
 
-def sheet(work: Path, palettes: Path, out: Path | None) -> int:
+def sheet(works: list[Path], palettes: Path, out: Path | None) -> int:
     try:
-        import sheet as sheets
+        import sheet as sheets  # pillow: only sheet needs it
     except ImportError:
-        print("FAIL the sheet is not in this version of the generator")
+        print("FAIL sheet needs pillow: run it under the uv run line in prep.py's docstring")
         return 1
-    return sheets.make(work, json.loads(palettes.read_text(encoding="utf-8")), out or work / "sheet.jpg")
+    try:
+        return sheets.make(works, json.loads(palettes.read_text(encoding="utf-8")), out or works[0] / "sheet.jpg", FONT)
+    except specs.SpecError as error:
+        print(f"FAIL {error}")
+        return 1
 
 
 def main(argv: list[str]) -> int:
@@ -270,21 +280,21 @@ def main(argv: list[str]) -> int:
     b.add_argument("--work", type=Path)
     b.add_argument("--refresh", action="store_true")
     s = sub.add_parser("sheet")
-    s.add_argument("work", type=Path)
+    s.add_argument("works", nargs="+", type=Path)
     s.add_argument("--palettes", type=Path, required=True)
     s.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     if args.command == "validate":
         return specs.main(["validate", *map(str, args.specs)])
-    if not ws.require_openscad():
-        return 2
     if args.command == "build":
+        if not ws.require_openscad():
+            return 2
         try:
             return build(args.spec, args.out, args.work, args.refresh)
         except specs.SpecError as error:
             print(f"FAIL {error}")
             return 1
-    return sheet(args.work, args.palettes, args.out)
+    return sheet(args.works, args.palettes, args.out)
 
 
 if __name__ == "__main__":

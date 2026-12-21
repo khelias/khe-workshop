@@ -91,8 +91,10 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   spec (`map.json`, schema `spec.schema.json`), and `build <spec> [--out DIR]` prepares its
   data and writes its entry `.scad` (`--out`, default the part's folder for a part's
   `map.json`, else `build/maps/<id>/`), and its colour exports, preview, probes and
-  `map-report.json` into `build/maps/<id>/`. Run by hand under the `uv run` line in
-  `prep.py`'s docstring, never in the check or CI; `validate` needs only the standard library.
+  `map-report.json` into `build/maps/<id>/`. `sheet <work dir>... --palettes <file>`
+  renders each passing build's colour parts in each palette with Blender (4.2 or newer,
+  not pinned) into one picture. Run by hand under the `uv run` line in `prep.py`'s
+  docstring, never in the check or CI; `validate` needs only the standard library.
 
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, with two
 Node exceptions: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
