@@ -1,0 +1,260 @@
+{
+ "id": "blocky-ornaments",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "set",
+   "file": "blocky-ornaments-one-colour.stl",
+   "triangles": 644,
+   "size_mm": [
+    168.0,
+    84.0,
+    4.2
+   ],
+   "volume_cm3": 22.5,
+   "nonmanifold_edges": 0,
+   "sha256": "59d5e0be6280fe6a0829b42fb1a98a739374071a4872d535f8019761ed54a2dc"
+  },
+  {
+   "id": "tree-green",
+   "file": "blocky-ornaments-tree-green.stl",
+   "triangles": 562,
+   "size_mm": [
+    51.0,
+    84.0,
+    4.2
+   ],
+   "volume_cm3": 6.7,
+   "nonmanifold_edges": 0,
+   "sha256": "acddc78c6b31d3479d6466eb05d1534ae821adcf4b4e11e303027904b107810b"
+  },
+  {
+   "id": "tree-white",
+   "file": "blocky-ornaments-tree-white.stl",
+   "triangles": 252,
+   "size_mm": [
+    51.0,
+    45.0,
+    0.6
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 12,
+   "sha256": "4ac81bccd6f679b42ffcb21c697cd4ab859d1984546db55bef55df0ee80bf550"
+  },
+  {
+   "id": "tree-red",
+   "file": "blocky-ornaments-tree-red.stl",
+   "triangles": 124,
+   "size_mm": [
+    27.0,
+    48.0,
+    0.6
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 0,
+   "sha256": "049a350f3e3d1d142f2c2c78809a780cbc020d82e3364c408890e0f1fb168591"
+  },
+  {
+   "id": "tree-yellow",
+   "file": "blocky-ornaments-tree-yellow.stl",
+   "triangles": 112,
+   "size_mm": [
+    15.0,
+    27.0,
+    0.6
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 0,
+   "sha256": "fb4dfe1fa82c2e5097d6cb7160966f71fb4634363f101d3c1025f8d07f64316d"
+  },
+  {
+   "id": "bauble-red",
+   "file": "blocky-ornaments-bauble-red.stl",
+   "triangles": 514,
+   "size_mm": [
+    45.0,
+    57.0,
+    4.2
+   ],
+   "volume_cm3": 7.8,
+   "nonmanifold_edges": 12,
+   "sha256": "273e8ba163dc243177fc84e9d1c2d7a1a8808d595e953e2c458c3945d307bc3e"
+  },
+  {
+   "id": "bauble-white",
+   "file": "blocky-ornaments-bauble-white.stl",
+   "triangles": 304,
+   "size_mm": [
+    33.0,
+    33.0,
+    0.6
+   ],
+   "volume_cm3": 0.3,
+   "nonmanifold_edges": 12,
+   "sha256": "48ef0d97a02fe71403aaf42fda8d628d419de8180727eaca22071de6f8fadcc5"
+  },
+  {
+   "id": "bunny-white",
+   "file": "blocky-ornaments-bunny-white.stl",
+   "triangles": 318,
+   "size_mm": [
+    48.0,
+    63.0,
+    4.2
+   ],
+   "volume_cm3": 7.0,
+   "nonmanifold_edges": 1,
+   "sha256": "fd1dd04de3343bb1e006518c86da4f3782fabc1093c617c98c0d110a527c1c9d"
+  },
+  {
+   "id": "bunny-black",
+   "file": "blocky-ornaments-bunny-black.stl",
+   "triangles": 24,
+   "size_mm": [
+    18.0,
+    6.0,
+    0.6
+   ],
+   "volume_cm3": 0.0,
+   "nonmanifold_edges": 0,
+   "sha256": "d0e398b79adfaef6cd8bd1ee291f02d5d2d33c86934b0dd4a28b3400bb7df0b1"
+  },
+  {
+   "id": "bunny-pink",
+   "file": "blocky-ornaments-bunny-pink.stl",
+   "triangles": 48,
+   "size_mm": [
+    24.0,
+    54.0,
+    0.6
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 0,
+   "sha256": "cdb5b37f718abbf2f91e562333c1d3cb89106c4b183dfcd7b92640642a2ec27e"
+  },
+  {
+   "id": "bunny-red",
+   "file": "blocky-ornaments-bunny-red.stl",
+   "triangles": 84,
+   "size_mm": [
+    42.0,
+    18.0,
+    0.6
+   ],
+   "volume_cm3": 0.3,
+   "nonmanifold_edges": 0,
+   "sha256": "2687ee7e11362374cb6fd9fcff79d33752434b29c93da6a839a66bdba60a1422"
+  }
+ ],
+ "probes": [
+  {
+   "id": "tree",
+   "label": {
+    "et": "Kuusk",
+    "en": "Tree"
+   },
+   "checks": [
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad ehte tervenisti",
+      "en": "The colour parts fill the ornament completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu ehtest välja",
+      "en": "No colour part reaches outside the ornament"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  },
+  {
+   "id": "bauble",
+   "label": {
+    "et": "Kaheksakandiga kuul",
+    "en": "Star bauble"
+   },
+   "checks": [
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad ehte tervenisti",
+      "en": "The colour parts fill the ornament completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu ehtest välja",
+      "en": "No colour part reaches outside the ornament"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  },
+  {
+   "id": "bunny",
+   "label": {
+    "et": "Jänku jõulumütsiga",
+    "en": "Bunny in a Santa hat"
+   },
+   "checks": [
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvilised osad ei kattu",
+      "en": "No two colour parts overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "union-minus-parts",
+     "label": {
+      "et": "Värvilised osad täidavad ehte tervenisti",
+      "en": "The colour parts fill the ornament completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "parts-minus-union",
+     "label": {
+      "et": "Ükski värviline osa ei ulatu ehtest välja",
+      "en": "No colour part reaches outside the ornament"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": []
+}

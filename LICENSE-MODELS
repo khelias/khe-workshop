@@ -6,6 +6,11 @@ the vendored libraries in web/vendor/, which keep their own licences.
 Each part's licence is named in its parts/<id>/part.json and covers the part's
 OpenSCAD source and the files made from it.
 
+parts/blocky-ornaments
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+
 parts/capsule-tower
   Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/

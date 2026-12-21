@@ -1,15 +1,18 @@
 // Blocky tree ornaments: three flat pixel pictures, a tree, a bauble with the knitted
 // eight-point star and a bunny in a Santa hat. The base colour fills the whole thickness and
 // every other colour only the top `inlay`, so a plate changes colour a few times, not on
-// every layer. Each ornament prints face up and hangs from the loop at its top.
+// every layer, as long as each ornament prints on its own plate: their base colours differ.
+// Each prints face up and hangs from the loop at its top. They stand side by side, as the page
+// shows them.
 
 design = "tree";   // tree | bauble | bunny
-mode = "whole";    // whole | region | overlap | union_minus_parts | parts_minus_union
+mode = "whole";    // whole | set | region | overlap | union_minus_parts | parts_minus_union
 region = "G";      // a colour letter of the design, for mode "region"
 
 px = 3;            // pixel size
 thick = 4.2;
 inlay = 0.6;       // three 0.2 mm layers of colour on top
+gap = 12;          // between the ornaments, side by side
 
 // One row a string, top row first. G green, R red, W white, Y yellow, K black, P pink.
 tree = [
@@ -89,22 +92,26 @@ bunny = [
     ".....WWWWWWWWWW."
 ];
 
-// Each design's colours, its base colour first.
-designs = [["tree", tree, "GWRY"], ["bauble", bauble, "RW"], ["bunny", bunny, "WKPR"]];
+// Each design's colours, its base colour first, in their order from left to right.
+designs = [["bunny", bunny, "WKPR"], ["bauble", bauble, "RW"], ["tree", tree, "GWRY"]];
+// The left edge of design n: the widths and gaps before it, the row centred on 0.
+function row_before(n) = n == 0 ? 0 : row_before(n - 1) + len(designs[n - 1][1][0]) * px + gap;
+function left(n) = row_before(n) - (row_before(len(designs)) - gap) / 2;
 found = search([design], designs)[0];
 assert(found != [], str("no design ", design));
-entry = designs[found];
-rows = entry[1];
-colours = entry[2];
+colours = designs[found][2];
 base = colours[0];
 
-// Pixels of one letter between z0 and z1; "*" is every pixel.
-module pixels(letter, z0, z1)
-    for (r = [0 : len(rows) - 1], c = [0 : len(rows[r]) - 1])
-        if (rows[r][c] != "." && (letter == "*" || rows[r][c] == letter))
-            translate([c * px, (len(rows) - 1 - r) * px, z0]) cube([px, px, z1 - z0]);
+// A design's pixels of one letter between z0 and z1, in its place; "*" is every pixel.
+module pixels(letter, z0, z1, n = found) {
+    grid = designs[n][1];
+    translate([left(n), 0, z0]) linear_extrude(z1 - z0)
+        for (r = [0 : len(grid) - 1], c = [0 : len(grid[r]) - 1])
+            if (grid[r][c] != "." && (letter == "*" || grid[r][c] == letter))
+                translate([c, len(grid) / 2 - 1 - r] * px) square(px);
+}
 
-module whole() pixels("*", 0, thick);
+module whole(n = found) pixels("*", 0, thick, n);
 
 // The base colour is the slab under everything and its own pixels on top; another colour is
 // only its pixels' top layers.
@@ -116,6 +123,7 @@ module colour_region(letter) {
 module all_regions() for (i = [0 : len(colours) - 1]) colour_region(colours[i]);
 
 if (mode == "whole") whole();
+else if (mode == "set") for (n = [0 : len(designs) - 1]) whole(n);
 else if (mode == "region") {
     assert(len(region) == 1 && search(region, colours) != [], str("no colour ", region, " in ", design));
     colour_region(region);

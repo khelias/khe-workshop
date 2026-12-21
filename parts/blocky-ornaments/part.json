@@ -9,14 +9,29 @@
     "en": "Three flat pixel ornaments for the tree: a tree, a bauble and a bunny."
   },
   "story": {
-    "et": "Ehted on tehtud 3 mm pikslitest ja on 4,2 mm paksud. Põhivärv täidab kogu paksuse, teised värvid on ainult kolmes pealmises kihis, nii et värv vahetub ainult seal. Iga ehe prinditakse pilt üleval ja riputatakse ülemisest aasast.",
-    "en": "The ornaments are made of 3 mm pixels and are 4.2 mm thick. The base colour fills the whole thickness and the other colours only the top three layers, so the colour changes only there. Each prints picture up and hangs from the loop at its top."
+    "et": "Ehted on 57 kuni 84 mm kõrged ja 4,2 mm paksud, üks piksel on 3 mm. Põhivärv täidab kogu paksuse, teised värvid on ainult kolmes pealmises kihis, nii et värv vahetub ainult seal. Prindi iga ehe eraldi plaadil, pilt üleval.",
+    "en": "The ornaments are 57 to 84 mm tall and 4.2 mm thick, and one pixel is 3 mm. The base colour fills the whole thickness and the other colours only the top three layers, so the colour changes only there. Print each on a plate of its own, picture up."
   },
   "licence": "CC-BY-4.0",
   "kind": "own",
+  "card": "card.jpg",
   "source": "blocky-ornaments.scad",
-  "published": false,
+  "published": true,
+  "draft": true,
+  "stage_colour": "#3fae6b",
   "exports": [
+    {
+      "id": "set",
+      "file": "blocky-ornaments-one-colour.stl",
+      "defines": {
+        "mode": "set"
+      },
+      "title": {
+        "et": "Kõik kolm ühes värvis, ilma pildita",
+        "en": "All three in one colour, without the picture"
+      },
+      "link": true
+    },
     {
       "id": "tree",
       "file": "blocky-ornaments-tree.stl",
@@ -24,9 +39,10 @@
         "design": "tree"
       },
       "title": {
-        "et": "Kuusk",
-        "en": "Tree"
-      }
+        "et": "Kuusk tervikuna",
+        "en": "The whole tree"
+      },
+      "check_only": true
     },
     {
       "id": "tree-green",
@@ -96,9 +112,10 @@
         "design": "bauble"
       },
       "title": {
-        "et": "Kaheksakandiga kuul",
-        "en": "Star bauble"
-      }
+        "et": "Kaheksakandiga kuul tervikuna",
+        "en": "The whole star bauble"
+      },
+      "check_only": true
     },
     {
       "id": "bauble-red",
@@ -145,9 +162,10 @@
         "design": "bunny"
       },
       "title": {
-        "et": "Jänku jõulumütsiga",
-        "en": "Bunny in a Santa hat"
-      }
+        "et": "Jänku tervikuna",
+        "en": "The whole bunny"
+      },
+      "check_only": true
     },
     {
       "id": "bunny-white",
@@ -211,8 +229,86 @@
       "object": "bunny"
     }
   ],
-  "stage_export": "tree",
+  "stage_export": "set",
+  "stage_items": [
+    "bunny-white",
+    "bunny-black",
+    "bunny-pink",
+    "bunny-red",
+    "bauble-red",
+    "bauble-white",
+    "tree-green",
+    "tree-white",
+    "tree-red",
+    "tree-yellow"
+  ],
   "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": {
+      "et": "Värvid",
+      "en": "Colours"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "bunny-white",
+        "export": "bunny-white",
+        "colour": "#f2f0eb"
+      },
+      {
+        "id": "bunny-black",
+        "export": "bunny-black",
+        "colour": "#2b2b2b",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "bunny-pink",
+        "export": "bunny-pink",
+        "colour": "#fc9da9",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "bunny-red",
+        "export": "bunny-red",
+        "colour": "#e8302a",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "bauble-red",
+        "export": "bauble-red",
+        "colour": "#e8302a"
+      },
+      {
+        "id": "bauble-white",
+        "export": "bauble-white",
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "tree-green",
+        "export": "tree-green",
+        "colour": "#3fae6b"
+      },
+      {
+        "id": "tree-white",
+        "export": "tree-white",
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "tree-red",
+        "export": "tree-red",
+        "colour": "#e8302a",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      },
+      {
+        "id": "tree-yellow",
+        "export": "tree-yellow",
+        "colour": "#f5c400",
+        "path": [[0, 0, 0, 0], [1, 0, 0, 12]]
+      }
+    ]
+  },
   "probes": {
     "variant_heading": {
       "et": "Ehe",
