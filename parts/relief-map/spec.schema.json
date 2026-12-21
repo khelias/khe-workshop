@@ -387,6 +387,11 @@
      },
      "description": "Natural Earth ADMIN names whose land keeps the ledge off"
     },
+    "osm_date": {
+     "type": "string",
+     "pattern": "^[0-9]{4}01$",
+     "description": "The Geofabrik extract's date, YYMM01: a city rebuilt from the same monthly file"
+    },
     "dem_bounds": {
      "type": "array",
      "items": {

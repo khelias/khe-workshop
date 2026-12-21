@@ -32,27 +32,41 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
    with their filament slots, the projection and the cache folder. `spec.py` validates it
    and stops naming the field. Changing the generator never needs a change to an order page.
 3. **OpenSCAD stays the modeller** (ADR-001), fed by prep's polygons. Buildings are banded by
-   their roof's absolute height (0.3 mm bands), the building part starts at the ground, and
-   streets are cut from the land only, clear of buildings: a building wins over a street.
+   their roof's absolute height (0.3 mm bands, over the highest ground cell they touch or
+   border); each band is the roofs at that height, apart from every other band's, extruded
+   from the base, and the building part keeps what stands above the relief, so it starts at
+   the ground. A ledge narrower than 0.72 mm beside a higher roof goes down to the roof below,
+   and a roof that a block joined across a slope would put under the ground is left out.
+   Streets are cut from the land only, clear of buildings: a building wins over a street.
    The entry file prep writes defines the data's own modules before it includes the library,
    so relative paths resolve beside the data wherever it lives.
-4. **Printability is checked** (probes in the library, checks in `map.py`): no overlap,
-   union minus parts, parts minus union, bed margin, label fits, and a `min_feature` of
-   0.8 mm; `pieces`, `colours` (at most four slots), `roofs` and `label_glyphs` in `map.py`.
-   Streets, rivers and borders are at least 0.8 mm wide or dropped by class; buildings
-   within 0.5 mm are joined, then a block under 1 mm is dropped; an `outline` frame whose land
-   stays in several pieces stops with "use rect". An export over 10 MB or one taking over 10
-   minutes fails the build.
+4. **Printability is checked** (probes in the library, checks in `map.py`): no overlap (by
+   signed volume, since coinciding faces leave sheets of either sign), the
+   parts' volumes adding up to the map's (`tiling`, since a boolean of the parts against the
+   map leaves lumps where a city's thousands of faces coincide, though the parts tile exactly
+   in any small box; it misses a part reaching out of the map by exactly as much as another
+   leaves a hole, which Poland's part check still catches), bed margin, label fits, `thin`
+   (no drawn layer piece an opening at 0.7 mm takes over 0.5 mm²) and `marks`; `pieces`,
+   `colours` (at most four slots), `roofs` and `label_glyphs` (the back text too) in `map.py`.
+   Streets, rivers and borders are at least 0.8 mm wide or dropped by class; a layer cut by
+   another, and the streets, are opened so no strip under 0.72 mm stays; buildings within
+   0.5 mm are joined, then a block under 1 mm is dropped; an `outline` frame whose land stays
+   in several pieces stops with "use rect". A room's model over 10 MB or a render over 10
+   minutes fails the build: a city's model grid is every fourth cell, and a city on a slope
+   may need a coarser `grid.cell_mm` (Innsbruck's 0.6).
 5. **Estonia stays hand-built.** Its terrain model, projection, keys and layer colours are
    printed and in use; a later Estonia map for a client is a spec.
 6. **The LoD2 reading is copied, not imported**: khe-makett is private and its tiles are
    massing meshes; the map needs footprints and heights. It streams the CityGML with
    `iterparse` as khe-makett does.
 7. **The sheet is part of the generator** (`map.py sheet`), so a choice is made from pictures.
-8. **Sources and licences** are ADR-003's: a city's OpenStreetMap data is read from
-   Geofabrik's country extracts, never a public Overpass instance; OSM maps carry "©
-   OpenStreetMap contributors" and openstreetmap.org/copyright debossed into the back
-   (`back_text`) and name this repo as the method.
+8. **Sources and licences** are ADR-003's: a city's OpenStreetMap data is read from the
+   smallest Geofabrik extract holding the area, a dated first-of-month file (`pins.osm_date`
+   holds one), never a public Overpass instance. Inside Estonia the buildings are Maa- ja
+   Ruumiamet's LoD2 file of each municipality the area meets (OSM's `admin_level=7`) and the
+   terrain its 5 m model by 1:10 000 map sheet, so no national archive is downloaded. OSM
+   maps carry "© OpenStreetMap contributors" and openstreetmap.org/copyright debossed into
+   the back (`back_text`), with the terrain's credit, and name this repo as the method.
 
 ## Alternatives considered
 

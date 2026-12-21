@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import struct
+import textwrap
 import sys
 import urllib.error
 import urllib.request
@@ -54,11 +55,18 @@ DEM = {  # one-degree tiles from the AWS open data registry; a tile missing ther
     "glo90": ("https://copernicus-dem-90m.s3.amazonaws.com/{0}/{0}.tif", "Copernicus_DSM_COG_30_{1}_00_{2}_00_DEM"),
     "glo30": ("https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif", "Copernicus_DSM_COG_10_{1}_00_{2}_00_DEM"),
 }
+NOTICE = {  # article 6b of the Copernicus DEM licence, which a model made from it carries (ADR-003)
+    dem: f"produced using Copernicus WorldDEM-{dem[3:]} © DLR e.V. 2010-2014 and © Airbus Defence and Space "
+         "GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+    for dem in DEM
+}
+METHOD = "github.com/khelias/khe-workshop, parts/relief-map"  # where the method of a map's data is offered
+BACK_CHAR_MM = 2.0  # a character's mean advance at the library's back_cap
 GLO30_BELOW_M = 250  # a grid cell under this much ground takes GLO-30 instead of GLO-90 (ADR-003)
 KEYHOLE_BOX_MM = (16.0, 28.0)  # room a keyhole slot needs, with its head at the bottom
 KEYHOLE_HEAD_MM = 6.0  # the head's centre above the room's lower edge
 NEIGHBOUR_REACH_MM = 100  # pinned neighbours are clipped this far round the land, as Poland's first build did
-INLAYS = ("borders", "rivers", "water")  # flush layers prep draws, the first winning where two meet
+INLAYS = ("borders", "streets", "rivers", "water")  # flush layers prep draws, the first winning where two meet
 # what a cut leaves is opened at this radius: strips under 0.72 mm go, lines drawn at 0.8 mm and
 # simplified by 0.02 stay, and the result, simplified by 0.01, passes the thin probe's 0.7 mm
 OPEN_MM = 0.36
@@ -70,19 +78,23 @@ class PrepError(SystemExit):
 
 # ---------------------------------------------------------------- downloads
 
-def download(url: str, path: Path) -> bool:
+def request(url: str) -> urllib.request.Request:
+    return urllib.request.Request(url, headers={"User-Agent": "khe-workshop relief-map prep"})
+
+
+def download(url: str, path: Path, accept=None) -> bool:
     """Fetch url to path unless path is there; False when the server has no such file, which is
-    remembered beside it, so an open-sea tile is asked for once."""
+    remembered beside it, so an open-sea tile is asked for once. accept(head) judges a server that
+    answers a missing file with a page: True keeps it, False marks it missing, None stops."""
     missing = path.with_name(path.name + ".missing")
     if path.exists():
         return True
     if missing.exists():
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers={"User-Agent": "khe-workshop relief-map prep"})
     partial = path.with_name(path.name + ".part")
     try:
-        with urllib.request.urlopen(request, timeout=600) as response, partial.open("wb") as out:
+        with urllib.request.urlopen(request(url), timeout=600) as response, partial.open("wb") as out:
             while chunk := response.read(1 << 20):
                 out.write(chunk)
     except urllib.error.HTTPError as error:
@@ -91,6 +103,16 @@ def download(url: str, path: Path) -> bool:
             missing.touch()
             return False
         raise
+    if accept:
+        with partial.open("rb") as f:
+            head = f.read(400)
+        verdict = accept(head)
+        if verdict is not True:
+            partial.unlink()
+            if verdict is None:
+                raise PrepError(f"{path.name}: the server answered {head[:200]!r}")
+            missing.touch()
+            return False
     partial.replace(path)
     return True
 
@@ -102,9 +124,9 @@ class Sources:
         self.cache = cache
         self.used: dict[str, tuple[Path, str]] = {}
 
-    def get(self, key: str, name: str, url: str) -> Path | None:
+    def get(self, key: str, name: str, url: str, accept=None) -> Path | None:
         path = self.cache / name
-        if not download(url, path):
+        if not download(url, path, accept):
             return None
         self.used[key] = (path, url)
         return path
@@ -298,18 +320,28 @@ def build_vectors(spec: dict, src: Sources) -> tuple[Map, dict]:
         river_lines = unary_union(rivers).intersection(inset) if rivers else LineString()
         drawn = unary_union([ln for ln in lines(river_lines) if ln.length >= 3 * border_mm * MM])
         shapes["rivers"] = drawn.buffer(border_mm / 2 * MM).simplify(0.02 * MM) if not drawn.is_empty else Polygon()
-    # one inlay layer wins where two meet: borders over rivers over water; the marks win over all in OpenSCAD.
-    # A layer another one cut is opened, so the cut leaves no strip or speck too thin to print.
+    settle_inlays(shapes, border_mm, MM)
+    return m, {"shapes": shapes, "raw": raw, "name": name, "regions": len(regions)}
+
+
+def settle_inlays(shapes: dict, border_mm: float, mm: float) -> None:
+    """One inlay layer wins where two meet, in INLAYS' order (a bridge's street over the river); the
+    marks win over all in OpenSCAD. A layer another one cut is opened, so the cut leaves no strip or
+    speck too thin to print."""
     order = [k for k in INLAYS if k in shapes]
     for i, key in enumerate(order):
         whole = shapes[key]
         for above in order[:i]:
-            shapes[key] = shapes[key].difference(shapes[above].buffer(0.2 * MM))
-        if whole.area - shapes[key].area > 1e-6 * MM * MM:
-            opened = shapes[key].buffer(-OPEN_MM * MM).buffer(OPEN_MM * MM)
-            kept = [p for p in parts(opened) if p.area >= (border_mm * MM) ** 2 * 4]
-            shapes[key] = unary_union(kept).simplify(0.01 * MM) if kept else Polygon()
-    return m, {"shapes": shapes, "raw": raw, "name": name, "regions": len(regions)}
+            shapes[key] = shapes[key].difference(shapes[above].buffer(0.2 * mm))
+        if whole.area - shapes[key].area > 1e-6 * mm * mm:
+            shapes[key] = open_layer(shapes[key], border_mm, mm)
+
+
+def open_layer(geometry, border_mm: float, mm: float):
+    """A layer with no strip under 0.72 mm (OPEN_MM) and no speck under four border widths squared."""
+    opened = geometry.buffer(-OPEN_MM * mm).buffer(OPEN_MM * mm)
+    kept = [p for p in parts(opened) if p.area >= (border_mm * mm) ** 2 * 4]
+    return unary_union(kept).simplify(0.01 * mm) if kept else Polygon()
 
 
 # ---------------------------------------------------------------- grid and heights
@@ -340,16 +372,27 @@ def dem_tiles(src: Sources, dem: str, lonlat) -> list[Path]:
     return tiles
 
 
-def heights(tiles: list[Path], bounds, m: Map, cell_mm: float, smooth: float) -> np.ndarray:
+def heights(tiles: list[Path], bounds, m: Map, cell_mm: float, smooth: float, nodata: bool = False) -> np.ndarray:
+    """The ground in metres on the grid. With nodata, the tiles' no-data cells (the sea off a
+    terrain model's sheet) stay out of the averages and read 0; without, as Poland was built."""
     cell_m = cell_mm * m.mm
     x0, y0, x1, y1 = bounds
     nx, ny = round((x1 - x0) / cell_m), round((y1 - y0) / cell_m)
     sources = [rasterio.open(p) for p in tiles]
     try:
-        mosaic, transform = merge(sources)
-        out = np.zeros((ny, nx), dtype=np.float32)
-        reproject(mosaic[0], out, src_transform=transform, src_crs=sources[0].crs,
-                  dst_transform=from_origin(x0, y1, cell_m, cell_m), dst_crs=m.crs, resampling=Resampling.average)
+        if nodata:
+            value = sources[0].nodata
+            mosaic, transform = merge(sources, nodata=value)
+            out = np.full((ny, nx), np.nan, dtype=np.float32)
+            reproject(mosaic[0], out, src_transform=transform, src_crs=sources[0].crs, src_nodata=value,
+                      dst_transform=from_origin(x0, y1, cell_m, cell_m), dst_crs=m.crs, dst_nodata=np.nan,
+                      resampling=Resampling.average)
+            out = np.nan_to_num(out, nan=0.0)
+        else:
+            mosaic, transform = merge(sources)
+            out = np.zeros((ny, nx), dtype=np.float32)
+            reproject(mosaic[0], out, src_transform=transform, src_crs=sources[0].crs,
+                      dst_transform=from_origin(x0, y1, cell_m, cell_m), dst_crs=m.crs, resampling=Resampling.average)
     finally:
         for s in sources:
             s.close()
@@ -407,6 +450,41 @@ def scad_bands(bands: list[tuple[float, str]]) -> str:
     body = "".join(f'    {"else " if i else ""}if (i == {i}) polygon(band{i}_points, band{i}_paths);\n'
                    for i in range(len(bands)))
     return f"building_bands = [{rows}];\nmodule building_band2d(i) {{\n{body}}}\n"
+
+
+def back_lines(spec: dict, credits: list[str], outline_mm) -> list[str]:
+    """The text debossed into the back when the spec asks: the sources' credits and the method
+    (ODbL 4.6), wrapped to lines as wide as the back holds (the library asserts they fit)."""
+    if not spec["layers"]["back_text"]:
+        return []
+    x0, _, x1, _ = outline_mm.bounds
+    chars = max(20, int((x1 - x0 - 14) / BACK_CHAR_MM))
+    out = []
+    for credit in [*credits, f"Made with {METHOD}"]:
+        out.extend(textwrap.wrap(credit, chars))
+    return out
+
+
+def write_shapes(data: Path, spec: dict, m: Map, bounds, nx: int, ny: int, points, keyholes, mm_shapes: dict,
+                 inlays: list[str], bands: list[tuple[float, object]], lines_: list[str]) -> None:
+    """data/shapes.scad: the grid's numbers, the projection, the polygons, the building bands and the back text."""
+    g, frame = spec["grid"], spec["frame"]
+    cell_mm = g["cell_mm"]
+    ox, oy = origin(bounds, cell_mm * m.mm)
+    tm = m.tm
+    (data / "shapes.scad").write_text(
+        "// Generated by parts/relief-map/prep.py; do not edit. Map millimetres, the south-west cell centre at [0, 0].\n"
+        f"cell_mm = {cell_mm};\ncoarse = {g['coarse']};\nbase_mm = {g['base_mm']};\ncoast_mm = {g['coast_mm']};\n"
+        f"border_mm = {spec['layers']['border_mm']};\ngrid_cells = [{nx}, {ny}];\nmap_scale = {m.scale};\n"
+        f"origin_m = [{ox}, {oy}];\n"
+        f"tm = [{tm['lat0']}, {tm['lon0']}, {tm['k0']}, {tm['x0']}, {tm['y0']}];\n"
+        f"tm_points = {json.dumps(points)};\nkeyholes = {json.dumps(keyholes)};\n"
+        f"frame_kind = \"{frame['kind']}\";\nframe_w = {frame['width_mm']};\nframe_h = {frame['height_mm']};\n"
+        f"back_lines = {json.dumps(lines_, ensure_ascii=False)};\n"
+        + "".join(scad_polygon(k, mm_shapes[k]) for k in ("outline", "land", *inlays))
+        + scad_layers(inlays) + "".join(scad_polygon(f"band{i}", shape_) for i, (_, shape_) in enumerate(bands))
+        + scad_bands(bands),
+        encoding="utf-8")
 
 
 def place_keyholes(room_mm, top_mm: float) -> list[list[float]]:
@@ -485,14 +563,14 @@ def layer_colours(spec: dict) -> dict:
 
 # ---------------------------------------------------------------- the map
 
-def grid_lonlat(bounds, m: Map) -> tuple[float, float, float, float]:
-    """The grid's box in longitude and latitude, from its edges' points."""
+def grid_lonlat(bounds, m: Map, crs: str = "EPSG:4326") -> tuple[float, float, float, float]:
+    """The grid's box in longitude and latitude, or in crs, from its edges' points."""
     x0, y0, x1, y1 = bounds
     xs = [x0 + (x1 - x0) * i / 8 for i in range(9)]
     ys = [y0 + (y1 - y0) * i / 8 for i in range(9)]
     edge_x = xs + xs + [x0] * 9 + [x1] * 9
     edge_y = [y0] * 9 + [y1] * 9 + ys + ys
-    lons, lats = warp_points(m.crs, "EPSG:4326", edge_x, edge_y)
+    lons, lats = warp_points(m.crs, crs, edge_x, edge_y)
     return min(lons), min(lats), max(lons), max(lats)
 
 
@@ -501,7 +579,9 @@ def prepare(spec: dict, out: Path, preview_png: Path | None = None) -> dict:
     if spec["area"]["kind"] == "city":
         try:
             import city
-        except ImportError:
+        except ModuleNotFoundError as error:
+            if error.name != "city":
+                raise
             raise PrepError("the city tier is not in this version of the generator") from None
         return city.prepare(spec, out, preview_png)
     data = out / "data"
@@ -539,20 +619,9 @@ def prepare(spec: dict, out: Path, preview_png: Path | None = None) -> dict:
         keyholes = place_keyholes(room, top)
     points = control_points(spec, v["raw"], m, bounds, cell_m)
     inlays = [k for k in INLAYS if k in mm_shapes]
-    tm = m.tm
-    ox, oy = origin(bounds, cell_m)
-    frame = spec["frame"]
-    (data / "shapes.scad").write_text(
-        "// Generated by parts/relief-map/prep.py; do not edit. Map millimetres, the south-west cell centre at [0, 0].\n"
-        f"cell_mm = {cell_mm};\ncoarse = {coarse};\nbase_mm = {g['base_mm']};\ncoast_mm = {g['coast_mm']};\n"
-        f"border_mm = {spec['layers']['border_mm']};\ngrid_cells = [{nx}, {ny}];\nmap_scale = {m.scale};\n"
-        f"origin_m = [{ox}, {oy}];\n"
-        f"tm = [{tm['lat0']}, {tm['lon0']}, {tm['k0']}, {tm['x0']}, {tm['y0']}];\n"
-        f"tm_points = {json.dumps(points)};\nkeyholes = {json.dumps(keyholes)};\n"
-        f"frame_kind = \"{frame['kind']}\";\nframe_w = {frame['width_mm']};\nframe_h = {frame['height_mm']};\n"
-        + "".join(scad_polygon(k, mm_shapes[k]) for k in ("outline", "land", *inlays))
-        + scad_layers(inlays) + scad_bands([]),
-        encoding="ascii")
+    credits = [NOTICE[dem], "Natural Earth"]
+    lines_ = back_lines(spec, credits, mm_shapes["outline"])
+    write_shapes(data, spec, m, bounds, nx, ny, points, keyholes, mm_shapes, inlays, [], lines_)
 
     metres = h[land]
     fx0, fy0, fx1, fy1 = mm_shapes["frame"].bounds
@@ -568,7 +637,7 @@ def prepare(spec: dict, out: Path, preview_png: Path | None = None) -> dict:
         "framed_size_mm": [round(fx1 - fx0, 1), round(fy1 - fy0, 1)],
         "land_pieces": len(parts(mm_shapes["land"])), "base_pieces": len(parts(mm_shapes["outline"])),
         "regions": v["regions"], "land_area_cm2": round(mm_shapes["land"].area / 100, 1),
-        "keyholes": keyholes, "tm_points": points, "sources": src.record(),
+        "keyholes": keyholes, "tm_points": points, "back_lines": lines_, "sources": src.record(),
     }
     (data / "prep.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if preview_png:

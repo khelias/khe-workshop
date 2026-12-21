@@ -33,6 +33,7 @@ import workshop as ws  # noqa: E402
 
 FONT = ROOT / "fonts" / "FamiljenGrotesk-SemiBold.ttf"
 RENDER_LIMIT_S = 600
+TILING_MAX_MM3 = 0.01  # the parts' volumes add up to the map's within this
 THIN_MAX_MM2 = 0.5  # corners an opening rounds off leave slivers; one piece bigger than this is a real thin bit
 
 
@@ -55,6 +56,13 @@ def largest_piece_mm2(path: Path) -> float:
     for a, area in tops:
         areas[root(a)] = areas.get(root(a), 0.0) + area
     return max((abs(v) for v in areas.values()), default=0.0)
+
+
+def signed_mm3(path: Path) -> float:
+    """A render's volume with its sign: a piece turned inside out counts against it."""
+    return sum((a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+               for f in ws.facets(path) for a, b, c in [(f[:3], f[3:6], f[6:])])
 
 
 def entry_text(spec: dict, out: Path) -> str:
@@ -119,12 +127,15 @@ def render(entry: Path, out: Path, defines: dict) -> tuple[ws.Render, float]:
     return done, time.monotonic() - start
 
 
-# the probes, in check.py's form, plus two of the map's own: thin (the area an opening takes, in
-# mm2, at most THIN_MAX_MM2) and marks (present exactly when a label is set)
+# the probes, in check.py's form, and four of the map's own: overlap (the signed volume where two
+# parts meet, at most max_mm3: a real overlap is a solid, coinciding faces leave sheets of either
+# sign, a few inside out), tiling (the map's volume, which the parts' models add up to within
+# TILING_MAX_MM3, used where a boolean of the parts against the map leaves lumps over a city's
+# coinciding faces; it misses a part reaching out of the map by as much as another leaves a hole), thin (the
+# area an opening takes, in mm2, at most THIN_MAX_MM2) and marks (present exactly when a label is set)
 PROBES = [
-    {"id": "overlap", "expect": "clear", "max_mm3": 0.001},
-    {"id": "union_minus_parts", "expect": "clear", "max_mm3": 0.001},
-    {"id": "parts_minus_union", "expect": "clear", "max_mm3": 0.001},
+    {"id": "overlap", "expect": "overlap", "max_mm3": 0.001},
+    {"id": "tiling", "expect": "tiling", "mode": "map"},
     {"id": "bed_margin", "expect": "value", "log_key": "bed_margin", "min": 0},
     {"id": "label_fits", "expect": "clear", "labelled": True},
     {"id": "thin", "expect": "area"},
@@ -166,7 +177,7 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
     entry.write_text(entry_text(spec, out), encoding="utf-8")
 
     labels = [m["label"] for m in spec["marks"] if m["label"]]
-    lacking = missing_glyphs(labels)
+    lacking = missing_glyphs(labels + record.get("back_lines", []))
     report["label_glyphs"] = "clear" if not lacking else f"missing {''.join(lacking)}"
     if lacking:
         fail.append(f"label_glyphs: the font has no {''.join(lacking)}")
@@ -187,7 +198,8 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
     probes = [p for p in PROBES if labels or not p.get("labelled")]
     jobs = [("export", p["name"], work / "stl" / f"{spec['id']}-{p['name']}.stl",
              {"mode": "region", "region": p["name"], "grid": full}) for p in spec["parts"]]
-    jobs += [("probe", p["id"], work / "probes" / f"{p['id']}.stl", {"mode": p["id"], "grid": coarse}) for p in probes]
+    jobs += [("probe", p["id"], work / "probes" / f"{p['id']}.stl", {"mode": p.get("mode", p["id"]), "grid": coarse})
+             for p in probes]
     jobs += [("model", p["name"], work / "model" / f"{p['name']}.stl",
               {"mode": "region", "region": p["name"], "grid": coarse}) for p in spec["parts"]]
     with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
@@ -214,6 +226,14 @@ def build(spec_path: Path, out: Path | None, work: Path | None, refresh: bool) -
         if probe["expect"] == "area":
             area = 0.0 if empty else largest_piece_mm2(path)
             ok, value = not result.problems and area <= THIN_MAX_MM2, round(area, 3)
+        elif probe["expect"] == "overlap":
+            volume = 0.0 if empty else signed_mm3(path)
+            ok, value = not result.problems and volume <= probe["max_mm3"], round(volume, 4)
+        elif probe["expect"] == "tiling":
+            parts_mm3 = sum(ws.read_mesh(done[("model", p["name"])][0]).volume_mm3 for p in spec["parts"]
+                            if done[("model", p["name"])][0].exists())
+            gap = parts_mm3 - (0.0 if empty else ws.read_mesh(path).volume_mm3)  # above 0: a part reaches outside
+            ok, value = not result.problems and abs(gap) <= TILING_MAX_MM3, round(gap, 4)
         elif probe["expect"] == "marks":
             ok, value = not result.problems and not result.empty, "present" if not result.empty else "none"
         else:

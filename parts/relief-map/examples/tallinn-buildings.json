@@ -1,0 +1,62 @@
+{
+ "spec_version": 1,
+ "id": "tallinn-buildings",
+ "title": "Tallinn with its buildings",
+ "notes": "Proof of a city with buildings (ADR-004): the old town and Kalamaja with Maa- ja Ruumiamet's LoD2 buildings standing on its terrain, the streets, the sea and the harbour basins.",
+ "area": {
+  "kind": "city",
+  "centre": [
+   59.4425,
+   24.742
+  ],
+  "size_km": [
+   3,
+   3
+  ]
+ },
+ "size_mm": 248,
+ "layers": {},
+ "parts": [
+  {
+   "name": "base",
+   "layers": [
+    "base",
+    "streets",
+    "marks"
+   ],
+   "slot": 4
+  },
+  {
+   "name": "land",
+   "layers": [
+    "land"
+   ],
+   "slot": 1
+  },
+  {
+   "name": "water",
+   "layers": [
+    "water",
+    "rivers"
+   ],
+   "slot": 3
+  },
+  {
+   "name": "buildings",
+   "layers": [
+    "buildings"
+   ],
+   "slot": 2
+  }
+ ],
+ "colours": {
+  "1": "#eeece6",
+  "2": "#c46a4a",
+  "3": "#3f7fbf",
+  "4": "#3b3b3b"
+ },
+ "pins": {
+  "osm_date": "261201"
+ },
+ "cache": "tallinn"
+}

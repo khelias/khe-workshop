@@ -1,0 +1,62 @@
+{
+ "spec_version": 1,
+ "id": "innsbruck-streets",
+ "title": "Innsbruck street map",
+ "notes": "Proof of a city on a slope without buildings (ADR-004): the centre with the Inn and the foot of the Nordkette on Copernicus GLO-30 terrain, the streets and the river.",
+ "area": {
+  "kind": "city",
+  "centre": [
+   47.2715,
+   11.3975
+  ],
+  "size_km": [
+   3,
+   3
+  ]
+ },
+ "size_mm": 248,
+ "grid": {
+  "cell_mm": 0.6
+ },
+ "relief": {
+  "top_mm": 8
+ },
+ "layers": {
+  "buildings": false
+ },
+ "parts": [
+  {
+   "name": "base",
+   "layers": [
+    "base",
+    "streets",
+    "marks"
+   ],
+   "slot": 4
+  },
+  {
+   "name": "land",
+   "layers": [
+    "land"
+   ],
+   "slot": 1
+  },
+  {
+   "name": "water",
+   "layers": [
+    "water",
+    "rivers"
+   ],
+   "slot": 3
+  }
+ ],
+ "colours": {
+  "1": "#eeece6",
+  "3": "#3f7fbf",
+  "4": "#3b3b3b"
+ },
+ "pins": {
+  "osm_date": "261201"
+ },
+ "cache": "innsbruck"
+}

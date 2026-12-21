@@ -115,6 +115,7 @@ TIERS["admin1"]["land"] = "all"
 TIERS["admin1"]["layers"]["borders"] = "none"
 for tier in TIERS.values():
     tier.update(copy.deepcopy(COMMON))
+TIERS["city"]["grid"]["coarse"] = 4  # every street cuts the land, on a slope too: the room's model needs a coarser grid
 
 
 def resolve(spec: dict) -> dict:

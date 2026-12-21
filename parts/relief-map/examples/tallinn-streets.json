@@ -1,0 +1,56 @@
+{
+ "spec_version": 1,
+ "id": "tallinn-streets",
+ "title": "Tallinn street map",
+ "notes": "Proof of a city without buildings (ADR-004): the old town and Kalamaja on Maa- ja Ruumiamet's terrain, the streets, the sea and the harbour basins.",
+ "area": {
+  "kind": "city",
+  "centre": [
+   59.4425,
+   24.742
+  ],
+  "size_km": [
+   3,
+   3
+  ]
+ },
+ "size_mm": 248,
+ "layers": {
+  "buildings": false
+ },
+ "parts": [
+  {
+   "name": "base",
+   "layers": [
+    "base",
+    "streets",
+    "marks"
+   ],
+   "slot": 4
+  },
+  {
+   "name": "land",
+   "layers": [
+    "land"
+   ],
+   "slot": 1
+  },
+  {
+   "name": "water",
+   "layers": [
+    "water",
+    "rivers"
+   ],
+   "slot": 3
+  }
+ ],
+ "colours": {
+  "1": "#eeece6",
+  "3": "#3f7fbf",
+  "4": "#3b3b3b"
+ },
+ "pins": {
+  "osm_date": "261201"
+ },
+ "cache": "tallinn"
+}

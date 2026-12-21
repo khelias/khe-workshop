@@ -9,7 +9,7 @@ use <../../fonts/FamiljenGrotesk-SemiBold.ttf>
 
 mode = "map";   // map | region | overlap | union_minus_parts | parts_minus_union | bed_margin | label_fits | thin | marks
 region = "base";               // which part mode="region" renders, by its name in `parts`
-grid = cell_mm;                // the print's grid; the exports take cell_mm * coarse, every second cell
+grid = cell_mm;                // the print's grid; the room's models take cell_mm * coarse
 assert(grid == cell_mm || grid == cell_mm * coarse, "grid is cell_mm or cell_mm * coarse");
 
 label_font = "Familjen Grotesk:style=SemiBold";
@@ -26,6 +26,11 @@ shank_w = 4.6;       // the screw's shank slides up this slot
 slot_long = 14;      // head centre to slot end
 keyhole_depth = 2.4; // into the back, under the base's top
 keyhole_lip = 1.2;   // material under the head, from the back
+
+back_cap = 2.5;      // the back text's capital height: the sources' credits and the method
+back_depth = 0.4;    // debossed this far into the back
+back_lead = 1.6;     // line to line, in capital heights
+back_bottom = 6;     // the last line's baseline above the outline's lower edge
 
 bed = 260;
 bed_edge = 5.1;      // a brim and its gap round the piece; the frame is less
@@ -136,12 +141,30 @@ module keyhole() translate([0, 0, -1]) {
 // the inlay's floor never reaches the pockets: it stays above base_mm, they end at keyhole_depth
 module keyholes() for (k = keyholes) translate([k[0], k[1], 0]) keyhole();
 
-// Buildings: each band of roofs extruded from the base up to its top; the part keeps what stands
-// above the relief, so it starts on the ground.
+// The back text, mirrored so it reads with the map turned over, centred near the lower edge, far
+// below the keyholes.
+module back_text() if (len(back_lines) > 0) {
+    xs = [for (p = outline_points) p[0]];
+    ys = [for (p = outline_points) p[1]];
+    size = back_cap / cap_ratio;
+    assert(len(keyholes) == 0 || min(ys) + back_bottom + len(back_lines) * back_cap * back_lead
+           < min([for (k = keyholes) k[1]]) - head_d, "the back text reaches the keyholes");
+    for (i = [0 : len(back_lines) - 1]) {
+        assert(textmetrics(back_lines[i], size = size, font = label_font).advance[0] < max(xs) - min(xs) - 10,
+               "a back line is wider than the back");
+        translate([(min(xs) + max(xs)) / 2, min(ys) + back_bottom + (len(back_lines) - 1 - i) * back_cap * back_lead, -1])
+            mirror([1, 0, 0]) linear_extrude(back_depth + 1)
+                text(back_lines[i], size = size, font = label_font, halign = "center");
+    }
+}
+
+// Buildings: each band is the roofs at one height, apart from every other band's, extruded from
+// the base up to its top, so two bands meet at a wall and never overlap; the part keeps what
+// stands above the relief, so it starts on the ground.
 module buildings_solid() for (b = building_bands) linear_extrude(b[0]) building_band2d(b[1]);
 
 // The parts. The inlay is not clipped to land: off the land it reaches outside the map, which the
-// probes catch, rather than being trimmed away. The land is cut by everything above the inlay's
+// probes (map.py's tiling, check.py's parts_minus_union) catch, rather than being trimmed away. The land is cut by everything above the inlay's
 // floor, not by the inlay itself, so no face of the cut lies on the land's top.
 module inlay_cutter_of(name) difference() {
     linear_extrude(60) part_inlay2d(name);
@@ -154,6 +177,7 @@ module inlay_cutter() difference() {
 module base_body() difference() {
     union() { linear_extrude(frame_h) frame2d(); linear_extrude(base_mm) outline2d(); }
     keyholes();
+    back_text();
 }
 module land_body() difference() {
     intersection() { relief(); linear_extrude(60) land2d(); }
@@ -173,7 +197,8 @@ module part(r) {
 
 if (mode == "map") map_body();
 else if (mode == "region") part(region);
-// Probes: no two parts overlap, and together they are the map exactly.
+// Probes: no two parts overlap, and together they are the map exactly (check.py runs the last two
+// for a part; map.py compares volumes instead, see its PROBES).
 else if (mode == "overlap") for (i = [0 : len(parts) - 2], j = [i + 1 : len(parts) - 1])
     intersection() { part(parts[i][0]); part(parts[j][0]); }
 else if (mode == "union_minus_parts") difference() { map_body(); for (p = parts) part(p[0]); }

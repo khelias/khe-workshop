@@ -110,7 +110,9 @@ packages (ADR-003).
   (ADR-003); downloads go to `build/`. A generated relief map's part (`poland-relief`) has
   its `map.json` and the entry `.scad` map.py writes instead of a script of its own.
 - `parts/relief-map/` - the relief map generator and its library, not a part (no
-  `part.json`; ADR-004)
+  `part.json`; ADR-004): `prep.py` the country and admin-1 tiers, `city.py` the city tier
+  (OpenStreetMap from Geofabrik, and Maa- ja Ruumiamet's LoD2 and terrain inside Estonia),
+  `examples/` the proof maps
 - `parts/<id>/published/` - generated, only for a published part
 - `scripts/` - the check and the builders; `workshop.py` holds what they share
 - `fonts/` - fonts a part loads by path (`use <...ttf>`), so every platform renders the same text:

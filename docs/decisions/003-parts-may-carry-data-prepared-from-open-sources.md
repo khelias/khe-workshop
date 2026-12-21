@@ -108,8 +108,10 @@ share-alike terms.
      non-commercial purposes"; the credit names the licensor, the data and its date ("Map
      data by Republic of Estonia Land and Spatial Development Board 01.01.2025"), and the
      licence's address goes with redistributed data. The whole-country LoD2 CityGML is a
-     321 MB download, the 25 m terrain a 343 MB one, the ETAK shapefile 1.2 GB (water
-     bodies 309 MB): the Tallinn run asks before the large ones.
+     321 MB download and the 25 m terrain a 343 MB one, but both come smaller: LoD2 per
+     municipality (Tallinn's 33 MB) and the 5 m terrain per 1:10 000 map sheet (about
+     4 MB), which the city tier reads. ETAK (1.2 GB) is not needed: OSM's coastline gives
+     the sea.
    - *Tier rules.* Country: GLO-90. Admin-1: GLO-30 where a cell is under 250 m of ground.
      City: OpenStreetMap, and inside Estonia the Maa- ja Ruumiamet data. A surface model
      holds forests and buildings, so a city on GLO-30 is smoothed and low in exaggeration.
