@@ -5,10 +5,6 @@ const GZIP = [0x1f, 0x8b];
 // With tool colours a kind byte holds the tool above these bits (scripts/replay.py).
 const KIND_MASK = 15;
 
-export function kindNumber(meta, name) {
-  return meta.kinds.indexOf(name) + 1;
-}
-
 export async function loadBytes(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
@@ -60,10 +56,16 @@ export async function decodeReplay(bytes) {
   return parseReplay(await inflate(bytes));
 }
 
+// The kinds seen on a finished print from outside; the rest is inside it.
+const SURFACES = ['outer-wall', 'solid', 'gap', 'bridge'];
+// Only walls are shaded by direction: a solid layer's lines turn with every layer, so each step of a
+// slope would be light or dark by turns.
+const WALLS = ['outer-wall', 'inner-wall'];
+
 // Line segments in the model's frame: the walls' centre lands on the origin, turned as printed.
-// The outer walls alone are built only when asked, for phones. colourOf(kind, toolColour) gets the
+// The surfaces alone are built only when asked, for phones. colourOf(kind, toolColour) gets the
 // colour of the tool that printed the segment when the replay carries tool colours.
-export function buildToolpaths(replay, rotateDeg, colourOf, withOuter = true) {
+export function buildToolpaths(replay, rotateDeg, colourOf, withSurfaces = true) {
   const { meta, kinds, tools, xs, ys } = replay;
   const [minX, minY, maxX, maxY] = meta.walls;
   const centreX = (minX + maxX) / 2;
@@ -71,19 +73,25 @@ export function buildToolpaths(replay, rotateDeg, colourOf, withOuter = true) {
   const angle = (rotateDeg * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const wallKind = kindNumber(meta, 'outer-wall');
+  const isSurface = [false, ...meta.kinds.map((name) => SURFACES.includes(name))];
+  const isSupport = [false, ...meta.kinds.map((name) => name === 'support' || name === 'brim')];
+  const isWall = [false, ...meta.kinds.map((name) => WALLS.includes(name))];
   const rgbOfTool = (meta.tool_colours ?? [undefined]).map((colour) => [null, ...meta.kinds.map((name) => colourOf(name, colour))]);
   const bounds = [...meta.layers.map((layer) => layer[1]), meta.records];
+  // Support can be most of a part's lines and is open, so every other layer of it still shows what holds the part up.
+  const isSeen = (kind, layer) => withSurfaces && (isSurface[kind] || (isSupport[kind] && layer % 2 === 0));
   let drawn = 0;
-  let walls = 0;
-  for (let i = 1; i < meta.records; i += 1) {
-    if (kinds[i]) drawn += 1;
-    if (withOuter && kinds[i] === wallKind) walls += 1;
+  let seen = 0;
+  for (let layer = 0; layer < meta.layers.length; layer += 1) {
+    for (let i = Math.max(bounds[layer], 1); i < bounds[layer + 1]; i += 1) {
+      if (kinds[i]) drawn += 1;
+      if (isSeen(kinds[i], layer)) seen += 1;
+    }
   }
   const all = { positions: new Float32Array(drawn * 6), colours: new Uint8Array(drawn * 6), layerVertex: new Uint32Array(meta.layers.length + 1) };
-  const outer = { positions: new Float32Array(walls * 6), colours: new Uint8Array(walls * 6), layerVertex: new Uint32Array(meta.layers.length + 1) };
+  const surfaces = { positions: new Float32Array(seen * 6), colours: new Uint8Array(seen * 6), layerVertex: new Uint32Array(meta.layers.length + 1) };
   let vertex = 0;
-  let wallVertex = 0;
+  let surfaceVertex = 0;
   const put = (target, at, x0, y0, x1, y1, z, rgb, shade) => {
     const p = target.positions;
     const c = target.colours;
@@ -96,7 +104,7 @@ export function buildToolpaths(replay, rotateDeg, colourOf, withOuter = true) {
   };
   for (let layer = 0; layer < meta.layers.length; layer += 1) {
     all.layerVertex[layer] = vertex;
-    outer.layerVertex[layer] = wallVertex;
+    surfaces.layerVertex[layer] = surfaceVertex;
     const z = meta.layers[layer][0];
     for (let i = Math.max(bounds[layer], 1); i < bounds[layer + 1]; i += 1) {
       const kind = kinds[i];
@@ -111,19 +119,19 @@ export function buildToolpaths(replay, rotateDeg, colourOf, withOuter = true) {
       const y1 = bx * sin + by * cos;
       const length = Math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2) || 1;
       // A wall's outward direction is across its travel, which gives lines a sense of light.
-      const shade = 0.4 + 0.6 * Math.abs(((y1 - y0) * 0.6 + (x1 - x0) * 0.8) / length);
+      const shade = isWall[kind] ? 0.55 + 0.45 * Math.abs(((y1 - y0) * 0.6 + (x1 - x0) * 0.8) / length) : 1;
       const rgb = rgbOfTool[tools ? Math.min(tools[i], rgbOfTool.length - 1) : 0][kind];
       put(all, vertex, x0, y0, x1, y1, z, rgb, shade);
       vertex += 2;
-      if (withOuter && kind === wallKind) {
-        put(outer, wallVertex, x0, y0, x1, y1, z, rgb, shade);
-        wallVertex += 2;
+      if (isSeen(kind, layer)) {
+        put(surfaces, surfaceVertex, x0, y0, x1, y1, z, rgb, shade);
+        surfaceVertex += 2;
       }
     }
   }
   all.layerVertex[meta.layers.length] = vertex;
-  outer.layerVertex[meta.layers.length] = wallVertex;
-  return { all, outer };
+  surfaces.layerVertex[meta.layers.length] = surfaceVertex;
+  return { all, surfaces };
 }
 
 // The layer being printed at a moment, and how far through that layer the print is.
@@ -142,11 +150,12 @@ export function layerAt(layers, totalSeconds, seconds) {
   return { index: low, fraction: clamped < start ? 0 : fraction };
 }
 
+// How many of a plate's vertices are printed at a position.
 export function verticesAt(layerVertex, position) {
   const start = layerVertex[position.index];
   const end = layerVertex[position.index + 1];
   const count = Math.round((end - start) * position.fraction / 2) * 2;
-  return { start, upTo: start + count };
+  return start + count;
 }
 
 export function formatDuration(seconds) {

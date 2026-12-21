@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { corners, fitPoints, pinchDelta } from '../src/frame.js';
+import { corners, fitPoints, isFlat, pinchDelta, startAngles, turnPoints } from '../src/frame.js';
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -24,6 +24,33 @@ test('points fill the view to the edge they meet first and sit in its middle', (
     assert.ok(Math.max(...xs.map(Math.abs), ...ys.map(Math.abs)) <= 0.9 + 1e-6, 'every corner is in view');
     assert.ok(Math.max(...xs.map(Math.abs)) > 0.89 || Math.max(...ys) - Math.min(...ys) > 1.79, 'the box meets an edge');
     assert.ok(Math.abs(Math.max(...ys) + Math.min(...ys)) < 1e-6, 'the box is in the middle of the view');
+  }
+});
+
+test('a flat part is seen from in front and above, a tall one from its corner as before', () => {
+  for (const tall of [[59, 59, 73], [201, 206, 113], [94, 136, 34]]) {
+    assert.deepEqual(startAngles(tall), [0.62, 0.32]);
+    assert.ok(!isFlat(tall));
+  }
+  const map = [243.6, 163.3, 8.2];
+  const [azimuth, elevation] = startAngles(map);
+  assert.ok(isFlat(map) && azimuth < 0.15 && elevation > 0.8);
+  const between = startAngles([100, 100, 12.5]);
+  assert.ok(Math.abs(between[0] - 0.31) < 1e-9 && Math.abs(between[1] - 0.635) < 1e-9, 'half way between the two');
+});
+
+test('a flat part stays in view through a whole turn, on a wide screen and on a phone', () => {
+  const [width, depth, height] = [243.6, 163.3, 8.2];
+  const [azimuth, elevation] = startAngles([width, depth, height]);
+  const box = corners([-width / 2, -height / 2, -depth / 2], [width / 2, height / 2, depth / 2]);
+  for (const aspect of [1048 / 680, 1]) {
+    const fit = fitPoints(turnPoints([width, depth, height]), azimuth, elevation, 24, aspect);
+    for (let turn = 0; turn < 360; turn += 15) {
+      const angle = (turn * Math.PI) / 180;
+      const turned = box.map(([x, y, z]) => [x * Math.cos(angle) - z * Math.sin(angle), y, x * Math.sin(angle) + z * Math.cos(angle)]);
+      const reach = Math.max(...project(turned, azimuth, 24, aspect, fit).flat().map(Math.abs));
+      assert.ok(reach <= 0.94, `${turn} degrees at ${aspect.toFixed(2)} reaches ${reach.toFixed(3)}`);
+    }
   }
 });
 

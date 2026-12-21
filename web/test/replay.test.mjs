@@ -127,14 +127,36 @@ test('with tool colours each extrusion keeps its tool and is drawn in its colour
 
 test('toolpaths are centred on the walls and turned as printed', async () => {
   const replay = await decodeReplay(encodeSample(2));
-  const { all, outer } = buildToolpaths(replay, 90, () => [255, 255, 255]);
+  const { all, surfaces } = buildToolpaths(replay, 90, () => [255, 255, 255]);
   assert.equal(all.layerVertex.length, 3);
   assert.equal(all.layerVertex[2], all.positions.length / 3);
-  assert.ok(outer.positions.length < all.positions.length);
+  assert.ok(surfaces.positions.length <= all.positions.length);
   const [minX, minY, maxX, maxY] = replay.meta.walls;
   const x = 10 - (minX + maxX) / 2;
   const y = 10 - (minY + maxY) / 2;
   assert.ok(Math.abs(all.positions[0] - -y) < 0.02 && Math.abs(all.positions[1] - x) < 0.02);
+});
+
+test('the surfaces are the kinds seen from outside, and only walls are shaded by direction', () => {
+  const kinds = ['outer-wall', 'inner-wall', 'infill', 'solid', 'gap', 'bridge', 'support'];
+  // Each kind draws one line along x and one along y.
+  const count = kinds.length * 2 + 1;
+  const steps = Array.from({ length: count }, (_, i) => i);
+  const replay = {
+    meta: { walls: [0, 0, 10, 10], kinds, layers: [[0.2, 0, 0]], records: count }, tools: null,
+    kinds: Uint8Array.from(steps, (i) => Math.ceil(i / 2)),
+    xs: Float32Array.from(steps, (i) => Math.ceil(i / 2)), ys: Float32Array.from(steps, (i) => Math.floor(i / 2)),
+  };
+  const { all, surfaces } = buildToolpaths(replay, 0, () => [200, 200, 200]);
+  assert.equal(all.positions.length / 6, kinds.length * 2);
+  assert.equal(surfaces.positions.length / 6, 10, 'outer wall, solid, gap, bridge and support');
+  const second = { ...replay, meta: { ...replay.meta, layers: [[0.2, 0, 0], [0.4, 1, 0]] } };
+  assert.equal(buildToolpaths(second, 0, () => [200, 200, 200]).surfaces.positions.length / 6, 8, 'support on every other layer');
+  kinds.forEach((name, kind) => {
+    const [along, across] = [all.colours[kind * 12], all.colours[kind * 12 + 6]];
+    if (name.endsWith('wall')) assert.notEqual(along, across, `${name} is shaded`);
+    else assert.deepEqual([along, across], [200, 200], `${name} keeps its filament's colour`);
+  });
 });
 
 test('the slider maps time to the layer being printed', () => {
@@ -147,7 +169,7 @@ test('the slider maps time to the layer being printed', () => {
   assert.deepEqual(layerAt(layers, 3100, 1100), { index: 1, fraction: 0 });
   assert.deepEqual(layerAt(layers, 3100, 3100), { index: 2, fraction: 1 });
   assert.deepEqual(layerAt(layers, 3100, 9999), { index: 2, fraction: 1 });
-  assert.deepEqual(verticesAt(new Uint32Array([0, 10, 30, 40]), { index: 1, fraction: 0.5 }), { start: 10, upTo: 20 });
+  assert.equal(verticesAt(new Uint32Array([0, 10, 30, 40]), { index: 1, fraction: 0.5 }), 20);
 });
 
 test('one slider runs through the plates one after another', () => {

@@ -17,7 +17,9 @@ import math
 import posixpath
 import re
 import shutil
+import struct
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -43,7 +45,7 @@ TEXT = {
         "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
         "other": "English", "back": "Kõik asjad", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
-        "why": "Asjast", "proof": "Kontroll", "facts": "Prinditöö",
+        "why": "Asjast", "rights": "Litsents", "rights_sources": "Litsents ja allikad",
         "own": "Oma kavand", "remix": "Kohandus", "licence": "litsents", "source": "Lähtekood", "original": "Allika mudel",
         "project": "3MF meie K2 seadetega",
         "project_note": "Creality K2, meie seadetega. Teise printeri programm avab ainult kuju, värvid on STL-ides.",
@@ -51,20 +53,12 @@ TEXT = {
         "parameters": "Tee oma versioon",
         "parameters_how": "Laadi alla {zip}, ava selles {file} OpenSCADis ja muuda väärtusi Customizeri paneelis.",
         "zip": "kogu hoidla zip-failina",
-        "size": "Mõõdud", "layers": "Kihte", "time": "Printimise aeg", "filament": "Filamenti",
-        "material": "Materjal", "layer_height": "Kihi kõrgus", "infill": "Täide", "walls": "Seinu", "supports": "Toed",
-        "yes": "On", "no": "Pole",
-        "result": "Tulemus",
-        "passed_one": "1 kontroll läbitud", "passed": "{n} kontrolli läbitud", "failed": "Kontroll ebaõnnestus",
-        "closed": "{name}: terviklik mudel, mahub printeri {bed} mm prindialusele.",
-        "closed_many": "{n} terviklikku mudelit, kõik mahuvad printeri {bed} mm prindialusele.",
-        "open": "{name}: mahub printeri {bed} mm prindialusele. {reason}",
         "nowebgl": "3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.",
-        "photo": "Foto prinditud detailist", "download": "Laadi alla", "printed": "Prinditud {date}.",
+        "photo": "Foto prinditud detailist", "download": "Laadi alla", "printed": "prinditud {date}",
         "terms": {"CC-BY-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autori.",
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
-        "plate": "Plaat", "total": "Kokku", "plates_row": "{n} plaati, {time}", "tests": "Sobivusproovid",
+        "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
         "draft": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
@@ -81,7 +75,7 @@ TEXT = {
         "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
         "other": "Eesti", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
-        "why": "About it", "proof": "Checks", "facts": "The print",
+        "why": "About it", "rights": "Licence", "rights_sources": "Licence and sources",
         "own": "Our design", "remix": "Remix", "licence": "licence", "source": "Source", "original": "Source model",
         "project": "3MF with our K2 settings",
         "project_note": "Creality K2, with our settings. Another printer's software opens only the shapes; the colours are in the STL files.",
@@ -89,20 +83,12 @@ TEXT = {
         "parameters": "Make your own version",
         "parameters_how": "Download {zip}, open {file} in it with OpenSCAD and change the values in the Customizer panel.",
         "zip": "the whole repository as a zip",
-        "size": "Size", "layers": "Layers", "time": "Print time", "filament": "Filament",
-        "material": "Material", "layer_height": "Layer height", "infill": "Infill", "walls": "Walls", "supports": "Supports",
-        "yes": "Yes", "no": "No",
-        "result": "Result",
-        "passed_one": "1 check passed", "passed": "{n} checks passed", "failed": "A check failed",
-        "closed": "{name}: a closed solid that fits the printer's {bed} mm bed.",
-        "closed_many": "{n} files are closed solids that fit the printer's {bed} mm bed.",
-        "open": "{name}: fits the printer's {bed} mm bed. {reason}",
         "nowebgl": "The 3D view needs JavaScript and WebGL, which this browser does not offer.",
-        "photo": "A photo of the printed part", "download": "Download", "printed": "Printed {date}.",
+        "photo": "A photo of the printed part", "download": "Download", "printed": "printed {date}",
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
-        "plate": "Plate", "total": "Total", "plates_row": "{n} plates, {time}", "tests": "Fit tests",
+        "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
         "draft": "Draft, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
@@ -132,6 +118,12 @@ def totals(metas: list[tuple[dict, dict]]) -> tuple[float, float | None]:
     return math.fsum(meta["print_seconds"] for _, meta in metas), math.fsum(grams) if all(grams) else None
 
 
+def print_time(metas: list[tuple[dict, dict]], lang: str) -> str:
+    """How long the print takes, and on how many plates when there are several."""
+    time = duration(totals(metas)[0])
+    return TEXT[lang]["plates_row"].format(n=len(metas), time=time) if len(metas) > 1 else time
+
+
 def esc(value: object) -> str:
     return html.escape(str(value), quote=True)
 
@@ -156,18 +148,22 @@ def date_text(value: str, lang: str) -> str:
     return f"{day.day}.{day.month}.{day.year}" if lang == "et" else f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
-def use_record(part: dict, lang: str) -> str:
-    """The published part's print date and use, the proof under its story."""
-    proof = part.get("proof") if part.get("published") else None
-    if not proof:
-        return ""
-    printed = TEXT[lang]["printed"].format(date=date_text(proof["printed"], lang))
-    return f'<p>{esc(printed)} {esc(proof["use"][lang])}</p>'
+def length(value: float, lang: str) -> str:
+    """Whole millimetres from 10 up, one decimal below, where it is part of the size."""
+    return number(value, lang, 0 if value >= 9.95 else 1).removesuffix(",0" if lang == "et" else ".0")
+
+
+# Several pages and both languages ask for the same file's box.
+stl_box = functools.cache(ws.stl_box)
 
 
 @functools.cache
 def version(path: Path) -> str:
     return ws.sha256(path)[:10]
+
+
+def stl_zip(part: dict) -> str:
+    return f"{part['id']}-stl.zip"
 
 
 def photo_name(part: dict) -> str | None:
@@ -229,12 +225,6 @@ class Site:
 
         file.write_text(SPECIFIER.sub(rooted, file.read_text(encoding="utf-8")), encoding="utf-8")
 
-    def results(self, part: dict) -> dict:
-        path = part["_dir"] / "published" / "check.json" if part.get("published") else ws.CHECK_RESULTS / f"{part['id']}.json"
-        if not path.exists():
-            raise SystemExit(f"FAIL {part['id']}: no check results, run scripts/check.py first")
-        return json.loads(path.read_text(encoding="utf-8"))
-
     def replay_file(self, part: dict, plate: dict) -> Path:
         path = ws.published_replay(part, plate) if part.get("published") else ws.replay_path(part, plate)
         if not path.exists():
@@ -271,6 +261,27 @@ class Site:
                 shutil.copyfile(part["_dir"] / "published" / name, folder / name)
             else:
                 ws.render_or_exit(part, folder / name, item["defines"], f"assembly {item['id']}")
+
+    def stage_size(self, part: dict) -> list[float]:
+        """The part's width, depth and height: of the colour parts the stage draws together, else of its one mesh."""
+        items = {item["id"]: item for item in (part.get("assembly") or {}).get("items", [])}
+        names = [ws.item_file(part, items[name]) for name in part.get("stage_items") or []] \
+            or [item["file"] for item in part["exports"] if item["id"] == part["stage_export"]]
+        try:
+            return ws.box_size([stl_box(self.out / "data" / part["id"] / name) for name in names])
+        except (ValueError, struct.error) as error:
+            raise SystemExit(f"FAIL {part['id']}: cannot measure what the stage shows: {error}") from error
+
+    def write_stls(self, part: dict) -> None:
+        """Every STL a part offers in one zip, its fit tests in a folder of their own. Dates are fixed, so
+        the file and its version change only with what it holds."""
+        folder = self.out / "data" / part["id"]
+        with zipfile.ZipFile(folder / stl_zip(part), "w") as archive:
+            for export in ws.published_exports(part):
+                name = f"test/{export['file']}" if export.get("test") else export["file"]
+                entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+                entry.external_attr = 0o644 << 16
+                archive.writestr(entry, (folder / export["file"]).read_bytes(), zipfile.ZIP_DEFLATED)
 
     def head_extra(self, depth: int) -> str:
         """Lines a subclass adds at the end of <head>."""
@@ -310,12 +321,7 @@ class Site:
         """A part's card on the index: its picture, kind, title, summary and one line of facts."""
         t = TEXT[lang]
         metas = self.plate_metas(part)
-        if not metas:
-            fact = t["draft_short"]
-        elif len(metas) > 1:
-            fact = t["plates_row"].format(n=len(metas), time=duration(totals(metas)[0]))
-        else:
-            fact = duration(metas[0][1]["print_seconds"])
+        fact = print_time(metas, lang) if metas else t["draft_short"]
         colours = [plate.get("colour") or meta["colour"] for plate, meta in metas] \
             or [item["colour"] for item in (part.get("assembly") or {}).get("items", [])] or [part.get("stage_colour")]
         swatches = "".join(f'<span class="swatch" style="--swatch: {esc(colour)}" aria-hidden="true"></span>'
@@ -394,7 +400,8 @@ class Site:
             plates.append(entry)
         config = {
             "lang": lang, "stl": self.data_link(part, depth, files[part["stage_export"]]),
-            "plates": plates, "bed": ws.BED_MM, "text": stage_text(lang, len(plates)),
+            "plates": plates, "bed": ws.BED_MM, "size": self.stage_size(part),
+            "text": stage_text(lang, len(plates)),
         }
         if part.get("stage_colour"):
             config["colour"] = part["stage_colour"]
@@ -421,7 +428,12 @@ class Site:
         tabs = "".join(f'<button type="button" class="stage__tab" data-view="{view}" aria-pressed="{str(view == initial).lower()}">{esc(label)}</button>'
                        for view, label in views)
         data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
-        return f"""<section class="stage" data-stage aria-label="{esc(part['title'][lang])}">
+        notes = "".join(f"<p>{esc(plate['note'][lang])}</p>" for plate, _ in metas if plate.get("note"))
+        notes_html = f'\n<div class="stage__notes" data-stage-notes hidden>{notes}</div>' if notes else ""
+        # The same limit as `isFlat` in frame.js: written here, so the page does not move when the script starts.
+        width, depth, height = config["size"]
+        flat = " data-flat" if height < 0.25 * min(width, depth) else ""
+        return f"""<section class="stage" data-stage{flat} aria-label="{esc(part['title'][lang])}">
 <script type="application/json" data-stage-config>{data}</script>
 <div class="stage__view">
 <canvas class="stage__canvas"></canvas>
@@ -439,96 +451,26 @@ class Site:
 <div class="stage__foot">
 <output class="stage__readout" data-stage-readout></output>
 <button type="button" class="stage__play" data-stage-play hidden>{t['stage']['play']}</button>
-</div>
+</div>{notes_html}
 </div>
 </section>"""
 
-    def proof(self, part: dict, lang: str) -> str:
-        t = TEXT[lang]
-        results = self.results(part)
-        lines = []
-        titles = {item["id"]: item["title"][lang] for item in part["exports"]}
-        reason = part.get("allowed_nonmanifold_reason") or {}
-        bed = f"{ws.BED_MM:.0f}"
-        closed = [export for export in results["exports"] if not export["nonmanifold_edges"]]
-        if len(closed) > 1:
-            lines.append(f"<li>{esc(t['closed_many'].format(n=len(closed), bed=bed))}</li>")
-        elif closed:
-            lines.append(f"<li>{esc(t['closed'].format(name=titles[closed[0]['id']], bed=bed))}</li>")
-        reasons = {item["id"]: item.get("allowed_nonmanifold_reason") or reason for item in part["exports"]}
-        for export in results["exports"]:
-            if export["nonmanifold_edges"]:
-                lines.append(f"<li>{esc(t['open'].format(name=titles[export['id']], reason=reasons[export['id']].get(lang, ''), bed=bed))}</li>")
-        def passed_text(count: int, passed: bool) -> str:
-            return (t["passed_one"] if count == 1 else t["passed"].format(n=count)) if passed else t["failed"]
-        table = ""
-        count, passed = len(results["exports"]), True
-        if results["probes"]:
-            probes = part["probes"]
-            rows = []
-            for variant in results["probes"]:
-                checks = variant["checks"]
-                value = next((item["value"] for item in checks if item.get("value") is not None), None)
-                ok = all(item["passed"] for item in checks)
-                count, passed = count + len(checks), passed and ok
-                outcome = passed_text(len(checks), ok)
-                clearance = f"{number(value, lang, 2)} mm" if value is not None else ""
-                rows.append(f'<tr><th scope="row">{esc(variant["label"][lang])}</th><td class="fact">{clearance}</td><td>{esc(outcome)}</td></tr>')
-            labels = "".join(f"<li>{esc(item['label'][lang])}</li>" for item in results["probes"][0]["checks"])
-            table = f"""<div class="table">
-<table>
-<thead><tr><th scope="col">{esc(probes['variant_heading'][lang])}</th><th scope="col">{esc(probes['value_heading'][lang])}</th><th scope="col">{t['result']}</th></tr></thead>
-<tbody>{''.join(rows)}</tbody>
-</table>
-</div>
-<p class="label">{esc(probes['each'][lang])}</p>
-<ul class="checks">{labels}</ul>"""
-        summary = passed_text(count, passed)
-        return f"""<section class="block">
-<h2>{t['proof']}</h2>
-<details class="proof" open>
-<summary>{esc(summary)}</summary>
-{table}
-<ul class="checks">{''.join(lines)}</ul>
-</details>
-</section>"""
-
-    def plate_table(self, part: dict, metas: list[tuple[dict, dict]], lang: str) -> str:
-        """A row per plate and the total, summed before rounding."""
-        t = TEXT[lang]
-        rows = []
-        for plate, meta in metas:
-            colour = plate.get("colour") or meta["colour"]
-            grams = meta.get("filament_g")
-            rows.append(f'<tr><th scope="row"><span class="swatch" style="--swatch: {esc(colour)}" aria-hidden="true"></span>{esc(plate["title"][lang])}</th>'
-                        f'<td class="fact">{meta["total_layers"]}</td><td class="fact">{duration(meta["print_seconds"])}</td>'
-                        f'<td class="fact">{f"{number(grams, lang, 0)} g" if grams else ""}</td></tr>')
-        seconds, grams = totals(metas)
-        total_grams = f"{number(grams, lang, 0)} g" if grams else ""
-        rows.append(f'<tr><th scope="row">{t["total"]}</th><td></td><td class="fact">{duration(seconds)}</td><td class="fact">{total_grams}</td></tr>')
-        return f"""<div class="table">
-<table>
-<thead><tr><th scope="col">{t['plate']}</th><th scope="col">{t['layers']}</th><th scope="col">{t['time']}</th><th scope="col">{t['filament']}</th></tr></thead>
-<tbody>{''.join(rows)}</tbody>
-</table>
-</div>
-"""
-
-    def origin(self, part: dict, lang: str) -> str:
-        """The line under a part's title: a remix's credit and source, else ours, and the licence."""
+    def rights(self, part: dict, lang: str) -> str:
+        """The licence and what it allows, then whose model or data the part builds on."""
         t = TEXT[lang]
         name, url = LICENCES[part["licence"]]
-        licence = f'{t["licence"]} <a href="{url}">{name}</a>'
         credit = part.get("credit")
-        sources = ", ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in (credit or {}).get("links", []))
-        if part.get("kind") == "remix":
-            return f'<p class="part__origin">{esc(credit[lang])} {sources}, {licence}.</p>'
-        own = f'{t["own"]}, {licence}.'
-        return f'<p class="part__origin">{own} {esc(credit[lang])} {sources}</p>' if credit else f'<p class="part__origin">{own}</p>'
+        kind = t["remix"] if part.get("kind") == "remix" else t["own"]
+        links = ", ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in (credit or {}).get("links", []))
+        credit_html = f"\n<p>{esc(credit[lang])}</p>" + (f"\n<p>{links}</p>" if links else "") if credit else ""
+        return f"""<section class="block part__rights">
+<h2>{t['rights_sources' if credit else 'rights']}</h2>
+<p>{kind}, {t['licence']} <a href="{url}">{name}</a>. {t['terms'][part['licence']]}</p>{credit_html}
+</section>"""
 
     def downloads(self, part: dict, lang: str, depth: int) -> str:
-        """The downloads first: the 3MF project when there is one, else each STL; then the sources,
-        the source model's files, the fit tests and the licence's terms."""
+        """The 3MF project of each plate, then the model when it is one STL, every STL in one zip, an STL
+        that says `link` for itself, and the sources."""
         t = TEXT[lang]
         mark = ('<svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
                 '<path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg>')
@@ -536,33 +478,27 @@ class Site:
         def href(name: str) -> str:
             return esc(self.data_link(part, depth, name))
 
-        def inline(exports) -> str:
-            return ", ".join(f'<a href="{href(item["file"])}" download>{esc(item["title"][lang])}</a>' for item in exports)
+        def row(name: str, title: str, kind: str) -> str:
+            return f'<li><a href="{href(name)}" download><span>{esc(title)}</span><span class="fact">{kind}</span>{mark}</a></li>'
         exports = ws.published_exports(part)
-        tests = [item for item in exports if item.get("test")]
         models = [item for item in exports if not item.get("test")]
         order = [plate.get("id") for plate in ws.plates(part)]
         projects = sorted(ws.project_entries(part) if part.get("published") else [],
-                          key=lambda item: order.index(item[0]["plate"]) if item[0].get("plate") in order else 0)
-        rows = []
-        if projects:
-            # One 3MF per plate the part prints on: a part with several names each by its plate and
-            # says what a 3MF is once, among the rows.
-            several = len(projects) > 1
-            titles = {plate["id"]: plate["title"][lang] for plate in ws.plates(part)}
-            cards = []
-            for entry, path in projects:
-                strong, note = (esc(titles.get(entry.get("plate"), "")), t["project"]) if several else (t["project"], t["project_note"])
-                cards.append(f'<a class="download__project" href="{href(path.name)}" download><span><strong>{strong}</strong>'
-                             f'<span>{note}</span></span>{mark}</a>')
-            lead = "".join(cards)
-            if several:
-                rows.append(f'<li>{t["project_other"]}</li>')
-            rows.append(f'<li>STL: {inline(models)}</li>')
-        else:
-            lead = '<ul class="download__files">' + "".join(
-                f'<li><a href="{href(item["file"])}" download><span>{esc(item["title"][lang])}</span>'
-                f'<span class="fact">STL</span>{mark}</a></li>' for item in models) + "</ul>"
+                          key=lambda item: order.index(item[0].get("plate")) if item[0].get("plate") in order else 0)
+        # One 3MF per plate the part prints on: a part with several names each by its plate and
+        # says what a 3MF is once, among the rows.
+        several = len(projects) > 1
+        titles = {plate["id"]: plate["title"][lang] for plate in ws.plates(part)} if several else {}
+        cards = []
+        for entry, path in projects:
+            strong, note = (esc(titles.get(entry.get("plate"), "")), t["project"]) if several else (t["project"], t["project_note"])
+            cards.append(f'<a class="download__project" href="{href(path.name)}" download><span><strong>{strong}</strong>'
+                         f'<span>{note}</span></span>{mark}</a>')
+        files = [row(models[0]["file"], models[0]["title"][lang], "STL")] if len(models) == 1 else []
+        if len(exports) > 1:
+            files.append(row(stl_zip(part), t["stls_tests"] if len(models) < len(exports) else t["stls"], "ZIP"))
+        files += [row(item["file"], item["title"][lang], "STL") for item in models if item.get("link")]
+        rows = [f'<li>{t["project_other"]}</li>'] if several else []
         loaded = ws.source_files(part)
 
         def links(paths) -> str:
@@ -574,14 +510,28 @@ class Site:
         notes = sorted({path.parent / "SOURCE.md" for path in meshes if (path.parent / "SOURCE.md").exists()})
         if meshes:
             rows.append(f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>')
-        if tests:
-            rows.append(f'<li class="download__tests">{t["tests"]}: {inline(tests)}</li>')
-        return f"""<section class="block download" id="files">
+        return f"""<section class="block download">
 <h2>{t['download']}</h2>
-{lead}
+{"".join(cards)}
+<ul class="download__files">{''.join(files)}</ul>
 <ul class="download__rows">{''.join(rows)}</ul>
-<p class="download__terms">{t['terms'][part['licence']]}</p>
 </section>"""
+
+    def print_facts(self, part: dict, metas: list[tuple[dict, dict]], lang: str) -> str:
+        """The print on one line: its time, filament, size and date; a draft has only its size."""
+        t = TEXT[lang]
+        facts = []
+        if metas:
+            grams = totals(metas)[1]
+            material = ", ".join(dict.fromkeys(filter(None, (meta["settings"]["material"] for _, meta in metas))))
+            facts.append(print_time(metas, lang))
+            facts.append(" ".join(filter(None, (f"{number(grams, lang, 0)} g" if grams else "", material))))
+        # No-break spaces, so the size stays in one piece.
+        facts.append("\u00a0x\u00a0".join(length(value, lang) for value in self.stage_size(part)) + "\u00a0mm")
+        proof = part.get("proof") if part.get("published") else None
+        if proof:
+            facts.append(t["printed"].format(date=date_text(proof["printed"], lang)))
+        return f'<p class="fact part__facts">{esc(", ".join(filter(None, facts)))}</p>'
 
     def parameters(self, part: dict, lang: str) -> str:
         """The values a reader may change in OpenSCAD's Customizer, with their defaults."""
@@ -603,41 +553,16 @@ class Site:
         prefix = PREFIX[lang]
         depth = 1 + prefix.count("/")
         metas = self.plate_metas(part)
-        results = self.results(part)
-        stage_result = next(item for item in results["exports"] if item["id"] == part["stage_export"])
-        # No-break space before each x and the unit, so the size wraps only after an x.
-        size = "\u00a0x ".join(number(value, lang) for value in stage_result["size_mm"])
-        facts = [(t["size"], f"{size}\u00a0mm")]
-        plate_table = ""
-        if len(metas) > 1:
-            plate_table = self.plate_table(part, metas, lang)
-        elif metas:
-            meta = metas[0][1]
-            facts += [(t["layers"], str(meta["total_layers"])), (t["time"], duration(meta["print_seconds"]))]
-            if meta.get("filament_g"):
-                facts.append((t["filament"], f"{number(meta['filament_g'], lang, 0)} g"))
-
-        def shared(key: str, show=lambda value: value) -> str:
-            """A setting once when every plate shares it, else each distinct value."""
-            return ", ".join(dict.fromkeys(filter(None, (show(meta["settings"][key]) for _, meta in metas))))
-        facts += [(t["material"], shared("material")),
-                  (t["layer_height"], shared("layer_height", lambda height: f"{number(float(height), lang)} mm" if height else None)),
-                  (t["infill"], shared("infill")), (t["walls"], shared("walls")),
-                  (t["supports"], shared("supports", lambda supports: t["yes"] if supports else t["no"]))]
-        fact_rows = "".join(f'<div><dt>{esc(name)}</dt><dd class="fact">{esc(value)}</dd></div>' for name, value in facts if value)
         photo = self.photo(part, lang, depth)
-        photo_html = f'<figure class="photo">{photo}</figure>' if photo else ""
-        note_html = "".join(f'<p class="note">{esc(plate["note"][lang])}</p>' for plate, _ in metas if plate.get("note"))
-
+        photo_html = f'<figure class="photo">{photo}</figure>\n' if photo else ""
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
 <h1>{esc(part['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>
-{self.origin(part, lang)}
+<p class="part__summary">{esc(part['summary'][lang])}</p>
 </header>
 {self.stage(part, lang, depth, metas)}
 </section>
-{note_html}
 <div class="part">
 <div class="part__column">
 {self.downloads(part, lang, depth)}
@@ -647,15 +572,10 @@ class Site:
 <section class="block">
 <h2>{t['why']}</h2>
 <p>{esc(part['story'][lang])}</p>
-{use_record(part, lang)}
-{photo_html}
+{photo_html}{self.print_facts(part, metas, lang)}
 </section>
-<section class="block">
-<h2>{t['facts']}</h2>
-{plate_table}<dl class="facts">{fact_rows}</dl>
-</section>
-{self.proof(part, lang)}
 </div>
+{self.rights(part, lang)}
 </div>"""
         paths = {code: f"{PREFIX[code]}{part['id']}/" for code in LANGS}
         return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body)
@@ -682,6 +602,8 @@ class Site:
         """What the pages link besides the assets."""
         for part in self.parts:
             self.copy_data(part)
+            if len(ws.published_exports(part)) > 1:
+                self.write_stls(part)
 
     def pages(self, lang: str):
         """Each page below the index, as its folder's name and its HTML."""

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isFlat } from '../src/frame.js';
 import { bounds, moveBy, parseStl, placeOnBed } from '../src/stl.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -62,7 +63,7 @@ test('a --base build links pages and data root-relative, data with a version', (
     }
     for (const url of urls.filter((item) => !/^(?:https:|#)/.test(item))) {
       assert.ok(resolves(url), `${name} links ${url}, which the build did not write`);
-      if (/\.(?:stl|gz)(?:\?|$)/.test(url)) assert.match(url, /\?v=[0-9a-f]{10}$/, `${name}: ${url} has no version`);
+      if (/\.(?:stl|gz|zip|3mf)(?:\?|$)/.test(url)) assert.match(url, /\?v=[0-9a-f]{10}$/, `${name}: ${url} has no version`);
     }
     if (page.includes('data-stage-config')) assert.ok(page.includes('data-stage-hint') && page.includes('data-stage-home'), `${name}: the stage has its zoom hint and way back`);
     assert.equal((page.match(/<link rel="alternate" hreflang="(?:et|en)"/g) ?? []).length, 2, name);
@@ -128,26 +129,17 @@ test('a part printed on several plates links a versioned replay for each, in pri
   assert.equal(tower.plates[1].top, undefined);
 });
 
+// The print's one line under the story, its no-break spaces made plain.
 function facts(name) {
   const page = readFileSync(join(out, name), 'utf8');
-  return page.slice(page.indexOf('<h2>Prinditöö</h2>') >= 0 ? page.indexOf('<h2>Prinditöö</h2>') : page.indexOf('<h2>The print</h2>'));
+  return page.match(/<p class="fact part__facts">([^<]*)<\/p>/)[1].replaceAll(' ', ' ');
 }
 
-test('the facts of a part on several plates have a row per plate and the total, summed before rounding', () => {
-  const egg = facts(join('soma-egg', 'index.html'));
-  assert.match(egg, /<th scope="row">Kokku<\/th><td><\/td><td class="fact">2 h 18 min<\/td><td class="fact">58 g<\/td>/);
-  assert.match(egg, /Muna ja kork<\/th><td class="fact">228<\/td><td class="fact">1 h 33 min<\/td><td class="fact">43 g/);
-  assert.match(egg, /Neli punast tükki<\/th><td class="fact">99<\/td><td class="fact">24 min<\/td>/);
-  assert.match(egg, /Kolm valget tükki<\/th><td class="fact">99<\/td><td class="fact">20 min<\/td>/);
-  assert.match(facts(join('en', 'soma-egg', 'index.html')), /<th scope="row">Total<\/th><td><\/td><td class="fact">2 h 18 min<\/td><td class="fact">58 g<\/td>/);
-  const tower = facts(join('capsule-tower', 'index.html'));
-  assert.match(tower, /Kokku<\/th><td><\/td><td class="fact">15 h 47 min<\/td><td class="fact">603 g<\/td>/);
-  assert.match(tower, /<dt>Täide<\/dt><dd class="fact">10%, 15%<\/dd>/, 'settings that differ list each value');
-  assert.match(egg, /<dt>Täide<\/dt><dd class="fact">15%<\/dd>/, 'a shared setting is listed once');
-  assert.match(tower, /<dt>Mõõdud<\/dt><dd class="fact">[\d,]+\u00a0x [\d,]+\u00a0x [\d,]+\u00a0mm<\/dd>/, 'the size wraps only after an x');
-  const bowl = facts(join('yarn-bowl', 'index.html'));
-  assert.doesNotMatch(bowl, /Kokku|class="swatch"/, 'a part on one plate has no plate table');
-  assert.match(bowl, /<dt>Kihte<\/dt>/);
+test('the print is one line: time, filament, size and date, summed over the plates before rounding', () => {
+  assert.equal(facts(join('estonia-relief', 'index.html')), '2 h 43 min, 66 g PLA, 244 x 163 x 8,2 mm, prinditud 20.12.2026', 'as high as its colour parts together');
+  assert.equal(facts(join('soma-egg', 'index.html')), '3 plaati, 2 h 18 min, 58 g PLA, 59 x 59 x 73 mm, prinditud 24.11.2026');
+  assert.equal(facts(join('en', 'capsule-tower', 'index.html')), '2 plates, 15 h 47 min, 603 g PLA, 163 x 144 x 248 mm, printed 19 November 2026');
+  assert.match(readFileSync(join(out, 'yarn-bowl', 'index.html'), 'utf8'), /201 x 206 x 113 mm/, 'the size does not wrap');
 });
 
 function section(page, heading) {
@@ -156,48 +148,89 @@ function section(page, heading) {
   return page.slice(start, page.indexOf('</section>', start));
 }
 
-test('the downloads come first: the 3MF project when there is one, else each STL, then sources, fit tests and terms', () => {
-  const chip = readFileSync(join(out, 'poker-chip', 'index.html'), 'utf8');
-  assert.ok(chip.indexOf('<h2>Laadi alla</h2>') < chip.indexOf('<h2>Asjast</h2>'), 'the downloads come before the story');
-  const chipFiles = section(chip, 'Laadi alla');
-  assert.match(chipFiles, /<a class="download__project" href="\/workshop\/data\/poker-chip\/poker-chip\.3mf\?v=[0-9a-f]{10}" download><span><strong>3MF meie K2 seadetega<\/strong>/);
-  assert.match(chipFiles, /<li>STL: <a href="[^"]+poker-chip-black-half\.stl\?v=[0-9a-f]{10}" download>/);
-  assert.match(chipFiles, /Allika mudel: .*SOURCE\.md/);
-  assert.doesNotMatch(chipFiles, /class="download__files"/);
-  const egg = section(readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8'), 'Laadi alla');
+const partPages = files.filter((file) => /^(?:en\/)?[\w-]+\/index\.html$/.test(file) && file !== join('en', 'index.html'));
+const downloadRows = (block) => [...block.matchAll(/<li><a href="([^"]+)" download><span>([^<]+)<\/span><span class="fact">(\w+)<\/span>/g)].map(([, url, title, kind]) => [pathOf(url).split('/').at(-1), title, kind]);
+const downloadsOf = (...name) => section(readFileSync(join(out, ...name, 'index.html'), 'utf8'), name[0] === 'en' ? 'Download' : 'Laadi alla');
+
+test('a page says what the part is, then offers it, then tells about it, and ends with the licence', () => {
+  for (const name of partPages) {
+    const page = readFileSync(join(out, name), 'utf8');
+    const part = JSON.parse(readFileSync(join(copy, 'parts', name.split('/').at(-2), 'part.json'), 'utf8'));
+    const lang = name.startsWith('en/') ? 'en' : 'et';
+    const band = page.slice(page.indexOf('<section class="band">'), page.indexOf('data-stage'));
+    assert.ok(band.includes(`<p class="part__summary">${part.summary[lang].replaceAll("'", '&#x27;')}</p>`), `${name}: the summary is under the title`);
+    assert.doesNotMatch(band, /creativecommons|part__origin/, `${name}: no licence above the model`);
+    const headings = [...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map((match) => match[1]);
+    const own = part.parameters ? [lang === 'et' ? 'Tee oma versioon' : 'Make your own version'] : [];
+    const rights = lang === 'et' ? ['Litsents', ' ja allikad'] : ['Licence', ' and sources'];
+    assert.deepEqual(headings, [...(lang === 'et' ? ['Laadi alla', ...own, 'Asjast'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
+    assert.doesNotMatch(page, /<table|<details/, `${name}: no table of checks or settings`);
+  }
+});
+
+test('the downloads are each 3MF project, a lone model as its STL, and every STL in one zip', () => {
+  const chip = downloadsOf('poker-chip');
+  assert.match(chip, /<a class="download__project" href="\/workshop\/data\/poker-chip\/poker-chip\.3mf\?v=[0-9a-f]{10}" download><span><strong>3MF meie K2 seadetega<\/strong>/);
+  assert.match(chip, /Allika mudel: .*SOURCE\.md/);
+  assert.match(downloadsOf('estonia-relief'), /estonia-relief\.3mf\?v=[0-9a-f]{10}" download>/);
+  assert.deepEqual(downloadRows(downloadsOf('estonia-relief')), [['estonia-relief-stl.zip', 'Kõik STL-id', 'ZIP']]);
+  const egg = downloadsOf('soma-egg');
   const plates = [...egg.matchAll(/<a class="download__project" href="[^"]+soma-egg-(\w+)\.3mf\?v=[0-9a-f]{10}" download><span><strong>([^<]+)<\/strong>/g)];
   assert.deepEqual(plates.map((match) => match[1]), ['blue', 'red', 'white'], 'a 3MF per plate, in the plates\' order');
   assert.equal(plates[0][2], 'Muna ja kork');
   assert.equal((egg.match(/avab ainult kuju/g) ?? []).length, 1, 'the note once for all the plates');
-  assert.match(egg, /<li>STL: .*soma-egg-pieces-red\.stl/);
-  const bowl = section(readFileSync(join(out, 'yarn-bowl', 'index.html'), 'utf8'), 'Laadi alla');
-  assert.doesNotMatch(bowl, /3MF/);
-  const rows = bowl.slice(bowl.indexOf('class="download__files"'), bowl.indexOf('</ul>', bowl.indexOf('class="download__files"')));
-  assert.equal((rows.match(/ download><span>/g) ?? []).length, 2, 'without a 3MF, each STL is a row');
-  assert.doesNotMatch(rows, /test/, 'no fit test among the rows');
-  for (const [name, heading, tests] of [[join('soma-egg', 'index.html'), 'Laadi alla', 'Sobivusproovid'], [join('en', 'u6lr-schuko-mount', 'index.html'), 'Download', 'Fit tests']]) {
-    const files = section(readFileSync(join(out, name), 'utf8'), heading);
-    const line = files.slice(files.indexOf(`<li class="download__tests">${tests}: `));
-    assert.match(line.slice(0, line.indexOf('</li>')), /test[^"]*\.stl\?v=[0-9a-f]{10}" download>/, `${name} lists its fit tests on their line`);
-    assert.match(files, /<p class="download__terms">/);
-  }
-  const page = readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8');
-  assert.match(page, /<li>9 terviklikku mudelit, kõik mahuvad printeri 260 mm prindialusele\.<\/li>/);
-  assert.equal((page.match(/terviklik mudel, mahub/g) ?? []).length, 0);
-  assert.match(section(page, 'Kontroll'), /<details class="proof" open>\n<summary>15 kontrolli läbitud<\/summary>/);
-  assert.ok(!page.includes('href="#files"'), 'no button to the files');
+  assert.deepEqual(downloadRows(egg), [['soma-egg-stl.zip', 'Kõik STL-id ja sobivusproovid', 'ZIP']]);
+  assert.deepEqual(downloadRows(downloadsOf('relief-egg')).at(-1), ['relief-egg-pieces-hard.stl', 'Rasked tükid, veel printimata', 'STL'], 'an export with link has a row of its own');
+  assert.doesNotMatch(downloadsOf('yarn-bowl'), /3MF/);
+  assert.deepEqual(downloadRows(downloadsOf('en', 'u6lr-schuko-mount')).map(([name, , kind]) => [name, kind]), [['u6lr-schuko-mount.stl', 'STL'], ['u6lr-schuko-mount-stl.zip', 'ZIP']]);
 });
 
-test('the band says whose model a remix is and under which licence, and ours as ours', () => {
-  const band = (name) => {
-    const page = readFileSync(join(out, name), 'utf8');
-    return page.slice(page.indexOf('<p class="part__origin">'), page.indexOf('</p>', page.indexOf('<p class="part__origin">')));
+test('a zip holds exactly the exports the part offers, its fit tests apart, and is the same file every build', () => {
+  const again = mkdtempSync(join(tmpdir(), 'workshop-again-'));
+  try {
+    execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), again, '--base', BASE], { stdio: 'pipe' });
+    for (const zip of files.filter((file) => file.endsWith('.zip'))) {
+      const id = zip.split('/').at(-2);
+      const offered = JSON.parse(readFileSync(join(copy, 'parts', id, 'part.json'), 'utf8')).exports.filter((item) => !item.check_only);
+      const held = JSON.parse(execFileSync('python3', ['-c', 'import json, sys, zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))', join(out, zip)], { encoding: 'utf8' }));
+      assert.deepEqual(held, offered.map((item) => (item.test ? `test/${item.file}` : item.file)), id);
+      assert.ok(readFileSync(join(out, zip)).equals(readFileSync(join(again, zip))), `${zip} changes from build to build`);
+    }
+  } finally {
+    rmSync(again, { recursive: true, force: true });
+  }
+});
+
+test('the page ends with the licence, what it allows, and whose model or data the part builds on', () => {
+  const rights = (...name) => {
+    const page = readFileSync(join(out, ...name, 'index.html'), 'utf8');
+    return page.slice(page.indexOf('<section class="block part__rights">'));
   };
-  const chip = band(join('poker-chip', 'index.html'));
-  assert.match(chip, /^<p class="part__origin">Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist/);
-  assert.match(chip, /<a href="https:\/\/www\.thingiverse\.com\/thing:6946415">OptimalObjects, Thingiverse 6946415<\/a>, litsents <a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/">CC BY-SA 4\.0<\/a>\.$/);
-  assert.match(band(join('u6lr-schuko-mount', 'index.html')), /Peter H, Printables 789473<\/a>, <a [^>]+>magu, Printables 323661<\/a>, litsents <a [^>]+>CC BY-NC 4\.0<\/a>\.$/);
-  assert.equal(band(join('en', 'soma-egg', 'index.html')), '<p class="part__origin">Our design, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.');
+  const chip = rights('poker-chip');
+  assert.match(chip, /<p>Kohandus, litsents <a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/">CC BY-SA 4\.0<\/a>\. Võid seda kasutada/);
+  assert.match(chip, /<p>Pooled ja nende klõpsuga kinnitus on OptimalObjectsi mudelist/);
+  assert.match(chip, /<a href="https:\/\/www\.thingiverse\.com\/thing:6946415">OptimalObjects, Thingiverse 6946415<\/a>/);
+  assert.match(rights('u6lr-schuko-mount'), /CC BY-NC 4\.0<\/a>\.[^]*Peter H, Printables 789473<\/a>, <a [^>]+>magu, Printables 323661<\/a>/);
+  assert.match(rights('estonia-relief'), /Maa- ja Ruumiamet, väljavõte 21\.11\.2026[^]*geoportaal\.maaruum\.ee/);
+  assert.match(rights('en', 'soma-egg'), /<p>Our design, licence <a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/">CC BY 4\.0<\/a>\. You may use[^<]*<\/p>/);
+});
+
+test('the page marks a flat part by the same limit as the camera', () => {
+  const marked = files.filter((name) => name.endsWith('index.html')).filter((name) => {
+    const html = readFileSync(join(out, name), 'utf8');
+    if (!html.includes('data-stage-config')) return false;
+    const flat = html.includes('data-stage data-flat ');
+    assert.equal(flat, isFlat(stageConfig(name).size), name);
+    return flat;
+  });
+  assert.ok(marked.includes(join('estonia-relief', 'index.html')) && !marked.includes(join('soma-egg', 'index.html')));
+});
+
+test('the stage knows the size of its colour parts together, and carries the notes for the print view', () => {
+  assert.deepEqual(stageConfig(join('estonia-relief', 'index.html')).size, [243.571, 163.293, 8.22]);
+  const chip = readFileSync(join(out, 'poker-chip', 'index.html'), 'utf8');
+  assert.match(chip, /<div class="stage__notes" data-stage-notes hidden><p>Must pool: [^<]+<\/p><p>Kuldne pool: [^<]+<\/p><\/div>/);
+  assert.ok(!readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8').includes('data-stage-notes'), 'no notes, no block');
 });
 
 test('a part with parameters shows their defaults and where to change them, and no other part does', () => {
@@ -315,8 +348,7 @@ test('a draft is labelled beside its title and on its index row, with no print v
     'the model view draws both halves in their colours');
   assert.equal(config.colour, '#c42d26');
   assert.ok(!page.includes('data-view="print"'));
-  assert.doesNotMatch(facts(name), /<dt>(?:Kihte|Printimise aeg|Materjal)<\/dt>/);
-  assert.doesNotMatch(page, /Prinditud \d/, 'no print date');
+  assert.match(facts(name), /^[\d,]+ x [\d,]+ x [\d,]+ mm$/, 'only its size: no time, filament or date');
   for (const source of ['fixture-draft/fixture-draft.scad', 'fixture-draft/shapes.scad']) {
     assert.ok(page.includes(`href="https://github.com/khelias/khe-workshop/blob/main/parts/${source}"`), `the page links ${source}`);
   }

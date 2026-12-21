@@ -8,6 +8,34 @@ function basis(azimuth, elevation) {
   return { back: [cosE * sinA, sinE, cosE * cosA], right: [cosA, 0, -sinA], up: [-sinA * sinE, cosE, -cosA * sinE] };
 }
 
+// Azimuth and elevation the camera starts from. A tall part is seen from a corner, a little above the
+// bed; a flat one, a map or a chip, from in front and well above, or it would be a line. Between the
+// two, in proportion: a part counts as tall once its height is a quarter of its narrower side.
+const TALL_AIM = [0.62, 0.32];
+const FLAT_AIM = [0, 0.95];
+const TALL_FROM = 0.25;
+
+const tallness = ([width, depth, height]) => Math.min(1, height / Math.min(width, depth) / TALL_FROM);
+
+export function isFlat(size) {
+  return tallness(size) < 1;
+}
+
+export function startAngles(size) {
+  const tall = tallness(size);
+  return tall === 1 ? TALL_AIM : FLAT_AIM.map((flat, index) => flat + (TALL_AIM[index] - flat) * tall);
+}
+
+// Points round the circle a box turns in, at its floor and its top, about its middle, so a view
+// fitted to them holds the part through a whole turn.
+export function turnPoints([width, depth, height]) {
+  const radius = Math.hypot(width, depth) / 2;
+  return Array.from({ length: 48 }, (_, index) => {
+    const angle = (Math.floor(index / 2) * Math.PI) / 12;
+    return [radius * Math.cos(angle), (index % 2 ? height : -height) / 2, radius * Math.sin(angle)];
+  });
+}
+
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 // Halves [low, high] until it closes on where `above` turns true, and returns its end where it is.

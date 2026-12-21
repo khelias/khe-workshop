@@ -2,7 +2,10 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { pathAt, reach } from './assembly.js';
-import { corners, fitPoints, pinchDelta } from './frame.js';
+import { LineMaterial } from '../vendor/three/lines/LineMaterial.js';
+import { LineSegments2 } from '../vendor/three/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from '../vendor/three/lines/LineSegmentsGeometry.js';
+import { corners, fitPoints, isFlat, pinchDelta, startAngles, turnPoints } from './frame.js';
 import { buildToolpaths, decodeReplay, formatDuration, layerAt, loadBytes, plateAt, rowLayout, timeline, turnedBox, verticesAt } from './replay.js';
 import { bounds, moveBy, parseStl, placeOnBed, trianglesWhere } from './stl.js';
 
@@ -17,14 +20,20 @@ const NO_CLIP = [];
 const PAD_MARGIN = 12;
 const PAD_GAP = 24;
 const GRID_MM = 20;
-const GRID_COLOURS = ['#4c5961', '#3a454c'];
+const BED_COLOUR = '#b9b5ab';
+const GRID_COLOURS = ['#a39f95', '#aeaaa0'];
 // How far below the horizon the camera may go: in the model view far enough to see the part's
 // underside, elsewhere just under the bed's edge.
 const BELOW_MODEL = Math.PI * 0.97;
 const BELOW_OTHERS = Math.PI * 0.52;
-// Azimuth and elevation the camera starts from. A tall view looks along a row of plates, so they
-// stand one behind another and fill its height.
-const FIRST_AIM = [0.62, 0.32];
+// The width of a printed line.
+const LINE_MM = 0.42;
+// Lines of real width cost two to three times the hairlines; a print of more lines than this gets hairlines,
+// which its many layers of wall fill anyway.
+const WIDE_LINES = 200000;
+// A phone draws the newest layers in full and the ones under them as their surfaces only.
+const FRESH_LAYERS = 4;
+// A tall view looks along a row of plates, so they stand one behind another and fill its height.
 const ALONG_ROW_AIM = [1.2, 0.45];
 const HINT_MS = 1500;
 
@@ -33,28 +42,19 @@ function hexToRgb(hex) {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-// A black print would vanish on the dark bed, so very dark filament is drawn lighter.
+// Black has no shades to show a shape by, so very dark filament is drawn a little lighter.
 function isDark([r, g, b]) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 60;
 }
 
-// A replay in several tool colours keeps dark filament darker, so it still differs from the light ones.
-const DARK_WALL = [176, 182, 186];
-const DARK_TOOL_WALL = [104, 110, 116];
+const DARK_FILAMENT = '#3c3f43';
+// Every line has its filament's colour; what ends up inside the part or is thrown away is dimmer.
+const KIND_SHADE = { 'outer-wall': 1, solid: 0.9, gap: 0.9, bridge: 0.9, 'inner-wall': 0.8, infill: 0.65 };
+const OTHER_SHADE = 0.55;
 
-function pathPalette(rgb, darkWall = DARK_WALL) {
-  const wall = isDark(rgb) ? darkWall : rgb;
-  const dim = [92, 102, 112];
-  const solid = [112, 142, 136];
-  const palette = {
-    'outer-wall': wall,
-    'inner-wall': wall.map((value) => value * 0.62),
-    infill: [84, 122, 130],
-    solid,
-    gap: solid,
-    bridge: [214, 170, 90],
-  };
-  return (kind) => palette[kind] ?? dim;
+function pathPalette(rgb) {
+  const filament = isDark(rgb) ? hexToRgb(DARK_FILAMENT) : rgb;
+  return (kind) => filament.map((value) => value * (KIND_SHADE[kind] ?? OTHER_SHADE));
 }
 
 function geometryOf(part) {
@@ -64,12 +64,50 @@ function geometryOf(part) {
   return geometry;
 }
 
-function lineObject(set) {
-  const geometry = geometryOf(set);
-  geometry.setAttribute('color', new THREE.BufferAttribute(set.colours, 3, true));
-  const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false }));
+// The replay's bytes are sRGB; the material works in linear light.
+const LINEAR = Uint8Array.from({ length: 256 }, (_, value) => Math.round(255 * new THREE.Color().setRGB(value / 255, 0, 0, THREE.SRGBColorSpace).r));
+
+// Toolpaths as lines of their printed width, or as hairlines.
+function lineObject(set, wide) {
+  const { colours } = set;
+  for (let i = 0; i < colours.length; i += 1) colours[i] = LINEAR[colours[i]];
+  const count = set.positions.length / 3;
+  if (!wide) {
+    const thin = geometryOf(set);
+    thin.setAttribute('color', new THREE.BufferAttribute(colours, 3, true));
+    const hairlines = new THREE.LineSegments(thin, new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false }));
+    hairlines.frustumCulled = false;
+    return hairlines;
+  }
+  const geometry = new LineSegmentsGeometry();
+  // Only the middle of the addon's three quads: a line's round ends do not show at this scale.
+  geometry.setIndex([2, 4, 3, 4, 5, 3]);
+  const buffers = [new THREE.InstancedInterleavedBuffer(set.positions, 6, 1), new THREE.InstancedInterleavedBuffer(colours, 6, 1)];
+  const lines = new LineSegments2(geometry, new LineMaterial({ vertexColors: true, toneMapped: false, worldUnits: true, linewidth: LINE_MM }));
   lines.frustumCulled = false;
+  // The renderer sorts by this sphere and would measure it from attributes that start further on.
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
+  lines.userData.buffers = buffers;
+  drawLines(lines, 0, count);
   return lines;
+}
+
+// Draws the vertices from start to end. Instances have no draw range, so the attributes start further on.
+function drawLines(lines, start, end) {
+  const { geometry, userData } = lines;
+  if (!userData.buffers) {
+    geometry.setDrawRange(start, end - start);
+    return;
+  }
+  const [positions, colours] = userData.buffers;
+  geometry.instanceCount = (end - start) / 2;
+  if (userData.start === start) return;
+  userData.start = start;
+  const at = start * 3;
+  geometry.setAttribute('instanceStart', new THREE.InterleavedBufferAttribute(positions, 3, at));
+  geometry.setAttribute('instanceEnd', new THREE.InterleavedBufferAttribute(positions, 3, at + 3));
+  geometry.setAttribute('instanceColorStart', new THREE.InterleavedBufferAttribute(colours, 3, at, true));
+  geometry.setAttribute('instanceColorEnd', new THREE.InterleavedBufferAttribute(colours, 3, at + 3, true));
 }
 
 // Printed plastic: a soft sheen and a faint clear coat catch the studio's soft boxes.
@@ -125,12 +163,13 @@ class Stage {
     this.readout = root.querySelector('[data-stage-readout]');
     this.status = root.querySelector('[data-stage-status]');
     this.play = root.querySelector('[data-stage-play]');
+    this.notes = root.querySelector('[data-stage-notes]');
     this.hint = root.querySelector('[data-stage-hint]');
     this.home = root.querySelector('[data-stage-home]');
     this.timeline = root.querySelector('.stage__timeline');
     this.tabs = [...root.querySelectorAll('[data-view]')];
     this.view = 'model';
-    this.values = { model: 0, cut: SLIDER_MAX / 2, print: SLIDER_MAX * 0.55, parts: (this.config.assembly?.start ?? 0) * SLIDER_MAX, plate: SLIDER_MAX };
+    this.values = { model: 0, cut: SLIDER_MAX / 2, print: SLIDER_MAX, parts: (this.config.assembly?.start ?? 0) * SLIDER_MAX, plate: SLIDER_MAX };
     this.loads = {};
     this.visible = true;
     this.frame = 0;
@@ -172,7 +211,7 @@ class Stage {
     this.invalidate(true);
   }
 
-  // The colour parts in place of the one-colour body, in the model and cut views.
+  // The colour parts in place of the one-colour body, in the model and cut views, and in what fills the cut.
   addColourParts(meshes) {
     this.colourParts = new THREE.Group();
     this.colourParts.position.set(...this.shift.map((value) => -value));
@@ -182,6 +221,9 @@ class Stage {
       this.colourParts.add(solidMesh(meshes[index].geometry, material));
     }
     this.turntable.add(this.colourParts);
+    this.cutMasks.clear();
+    this.cutMasks.position.copy(this.colourParts.position);
+    for (const index of this.config.stageItems) this.addCutMasks(meshes[index].geometry);
   }
 
   addSolid(geometry, colour, options = {}, parent = this.turntable) {
@@ -230,7 +272,7 @@ class Stage {
     scene.add(ground);
     this.ground = ground;
 
-    this.bedMaterial = new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.7 });
+    this.bedMaterial = new THREE.MeshStandardMaterial({ color: BED_COLOUR, roughness: 0.8 });
     this.bed = this.bedSurface(this.config.bed, 0);
     scene.add(this.bed);
 
@@ -246,14 +288,15 @@ class Stage {
 
     const top = this.stagePlate?.top;
     const placed = placeOnBed(mesh, top ? top.above : null);
-    this.size = placed.size;
+    // A part in several colour parts is as large as they are together, which its one stage mesh is not.
+    this.size = this.config.size;
     this.shift = placed.shift;
     this.clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
     this.clipped = [this.clip];
     // A draft, not printed yet, has no plate to take the colour from.
     const colour = (this.stagePlate ?? this.plates[0])?.colour ?? this.config.colour;
     const bodyGeometry = geometryOf(placed.body);
-    this.materials = [solidMaterial(isDark(hexToRgb(colour)) ? '#676e74' : colour)];
+    this.materials = [solidMaterial(isDark(hexToRgb(colour)) ? DARK_FILAMENT : colour)];
     this.body = solidMesh(bodyGeometry, this.materials[0]);
     this.turntable.add(this.body);
 
@@ -280,7 +323,10 @@ class Stage {
     this.head = new THREE.Mesh(new THREE.SphereGeometry(Math.max(this.size[2] / 110, 1.1), 16, 12), new THREE.MeshBasicMaterial({ color: CAP, toneMapped: false }));
     this.turntable.add(this.head);
 
-    this.partFrame = { centre: new THREE.Vector3(0, this.size[2] / 2, 0), radius: Math.hypot(...this.size) / 2 };
+    // A frame is what a view shows: its middle and size, the angles the camera starts from and, when it
+    // is fitted by them, its points. A row of plates starts from other angles in a tall view.
+    this.partFrame = { centre: new THREE.Vector3(0, this.size[2] / 2, 0), radius: Math.hypot(...this.size) / 2, start: startAngles(this.size) };
+    if (isFlat(this.size)) this.partFrame.points = turnPoints(this.size);
     this.camera = new THREE.PerspectiveCamera(24, 1, 1, 4000);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enablePan = Boolean(this.config.closeUp);
@@ -296,7 +342,7 @@ class Stage {
       this.showFloor();
       this.invalidate();
     });
-    this.aim(...FIRST_AIM);
+    this.aim(...this.firstAim());
   }
 
   bindZoom() {
@@ -347,17 +393,22 @@ class Stage {
     }, { capture: true, passive: true });
   }
 
-  buildCut(whole) {
+  // The faces of a mesh cut open count up behind and down in front, so the cap shows where it is solid.
+  addCutMasks(geometry) {
     const stencil = (side, op) => {
-      const mask = new THREE.Mesh(whole, new THREE.MeshBasicMaterial({
+      const mask = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
         depthWrite: false, depthTest: false, colorWrite: false, side, clippingPlanes: this.clipped,
         stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op,
       }));
       mask.renderOrder = 1;
       return mask;
     };
-    this.cutMasks = new THREE.Group();
     this.cutMasks.add(stencil(THREE.BackSide, THREE.IncrementWrapStencilOp), stencil(THREE.FrontSide, THREE.DecrementWrapStencilOp));
+  }
+
+  buildCut(whole) {
+    this.cutMasks = new THREE.Group();
+    this.addCutMasks(whole);
     this.turntable.add(this.cutMasks);
     const reach = this.config.bed * 2;
     this.cap = new THREE.Mesh(new THREE.PlaneGeometry(reach, reach), new THREE.MeshBasicMaterial({
@@ -385,7 +436,7 @@ class Stage {
   aim(azimuth, elevation, zoom) {
     const { centre, radius, points } = this.framing;
     if (points) {
-      // A row of plates is fitted by each plate's box and lifted to the middle of the view.
+      // A row of plates or a flat part is fitted by its points and lifted to the middle of the view.
       const { distance, lift, back, up } = this.rowFit(azimuth, elevation);
       this.controls.target.copy(centre).addScaledVector(new THREE.Vector3(...up), lift);
       this.camera.position.copy(this.controls.target).addScaledVector(new THREE.Vector3(...back), distance * (zoom ?? 1));
@@ -426,20 +477,21 @@ class Stage {
     this.width = width;
     this.height = height;
     this.renderer.setSize(width, height, false);
-    // A row fitted to its box fits for one aspect, so a new one fits it again from where it is seen,
-    // or, when the view turns between wide and tall, from where that one starts.
+    // What is fitted by its points fits for one aspect, so a new one fits it again from where it is seen,
+    // or, for a row when the view turns between wide and tall, from where that one starts.
     const angles = this.framing?.points && [this.controls.getAzimuthalAngle(), Math.PI / 2 - this.controls.getPolarAngle()];
     const zoom = angles && this.camera.position.distanceTo(this.controls.target) / this.rowFit(...angles).distance;
     const wasTall = this.camera.aspect < 1;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    if (angles && wasTall !== this.camera.aspect < 1) this.aim(...this.firstAim());
+    if (this.framing?.tallStart && wasTall !== this.camera.aspect < 1) this.aim(...this.firstAim());
     else if (angles) this.aim(...angles, zoom);
     this.invalidate();
   }
 
   firstAim() {
-    return this.framing.points && this.camera.aspect < 1 ? ALONG_ROW_AIM : FIRST_AIM;
+    const { start, tallStart } = this.framing;
+    return this.camera.aspect < 1 && tallStart ? tallStart : start;
   }
 
   startAim() {
@@ -456,12 +508,17 @@ class Stage {
     this.showStatus('');
     const reframe = () => {
       const frame = { print: this.printFrame, parts: this.spreadFrame, plate: this.batchFrame }[view] ?? this.partFrame;
-      if (this.framing === frame) return;
+      if (this.framing === frame && !this.cutAngle) return;
+      this.cutAngle = false;
       this.frameOn(frame);
       this.aim(...this.firstAim());
     };
     if (view !== 'parts' && view !== 'plate') reframe();
-    if (view === 'cut') this.aim(...this.startAim());
+    if (view === 'cut') {
+      this.aim(...this.startAim());
+      // The cut's own angle, which the view after it does not keep.
+      this.cutAngle = true;
+    }
     // The print, parts and plate views load their data when first opened.
     const loader = { print: !this.printPlates && 'loadPaths', parts: !this.items && 'loadItems', plate: !this.batch && 'loadBatch' }[view];
     if (loader) {
@@ -488,30 +545,35 @@ class Stage {
   async loadPaths() {
     const replays = await Promise.all(this.plates.map(async (plate) => decodeReplay(await loadBytes(plate.replay))));
     const isPrint = this.view === 'print';
-    this.printPlates = replays.map((replay, index) => {
+    const built = replays.map((replay, index) => {
       const plate = this.plates[index];
-      const darkWall = new Set(replay.meta.tool_colours).size > 1 ? DARK_TOOL_WALL : DARK_WALL;
       const palettes = new Map();
       const paletteOf = (colour) => {
-        if (!palettes.has(colour)) palettes.set(colour, pathPalette(hexToRgb(colour), darkWall));
+        if (!palettes.has(colour)) palettes.set(colour, pathPalette(hexToRgb(colour)));
         return palettes.get(colour);
       };
-      const built = buildToolpaths(replay, plate.rotate, (kind, colour) => paletteOf(colour ?? plate.colour)(kind), this.lite);
+      return buildToolpaths(replay, plate.rotate, (kind, colour) => paletteOf(colour ?? plate.colour)(kind), this.lite);
+    });
+    // One choice for the whole print, by what this device draws of it once it is finished.
+    const drawn = built.reduce((sum, { all, surfaces }) => sum + (this.lite ? surfaces : all).positions.length / 6, 0);
+    const wide = drawn <= WIDE_LINES;
+    this.printPlates = replays.map((replay, index) => {
+      const { all, surfaces: surfacePaths } = built[index];
       const group = index === this.stageIndex ? this.stageGroup : new THREE.Group();
-      const full = lineObject(built.all);
+      const full = lineObject(all, wide);
       full.visible = isPrint;
       group.add(full);
-      let walls = null;
+      let surfaces = null;
       if (this.lite) {
-        walls = lineObject(built.outer);
-        walls.visible = isPrint;
-        group.add(walls);
+        surfaces = lineObject(surfacePaths, wide);
+        surfaces.visible = isPrint;
+        group.add(surfaces);
       }
       if (group !== this.stageGroup) this.turntable.add(group);
       const { meta } = replay;
       return {
-        meta, group, full, walls, layerVertex: built.all.layerVertex, wallVertex: built.outer.layerVertex,
-        span: [meta.start_seconds ?? 0, meta.seconds], box: turnedBox(meta.walls, plate.rotate), height: meta.layers.at(-1)[0],
+        meta, group, full, surfaces, points: all.positions, layerVertex: all.layerVertex, surfaceVertex: surfacePaths.layerVertex,
+        span: [meta.start_seconds ?? 0, meta.seconds], box: turnedBox(meta.walls, this.plates[index].rotate), height: meta.layers.at(-1)[0],
       };
     });
     this.spans = this.printPlates.map((plate) => plate.span);
@@ -543,7 +605,13 @@ class Stage {
       const x = plate.offset - centre.x;
       return corners([x - plate.pad / 2, -centre.y, -plate.pad / 2], [x + plate.pad / 2, top - centre.y, plate.pad / 2]);
     });
-    return { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points };
+    return { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points, ...this.rowStart() };
+  }
+
+  // A row is seen as the part is, or in a tall view along itself, never lower than the part.
+  rowStart() {
+    const start = startAngles(this.size);
+    return { start, tallStart: [ALONG_ROW_AIM[0], Math.max(ALONG_ROW_AIM[1], start[1])] };
   }
 
   // Every plate's bed is there from the start, so the plates still to come show as empty beds.
@@ -625,7 +693,8 @@ class Stage {
     // Print coordinates are Z up, the scene Y up with print Y pointing away.
     const { min, max } = reach(spread);
     const centre = new THREE.Vector3((min[0] + max[0]) / 2, (min[2] + max[2]) / 2, -(min[1] + max[1]) / 2);
-    this.spreadFrame = { centre, radius: Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 };
+    const size = [0, 1, 2].map((axis) => max[axis] - min[axis]);
+    this.spreadFrame = { centre, radius: Math.hypot(...size) / 2, start: startAngles(size) };
     group.visible = this.view === 'parts';
     this.items = group;
     this.turntable.add(group);
@@ -662,7 +731,7 @@ class Stage {
     this.batchCount = Math.max(...this.batch.map((plate) => plate.count));
     const centre = new THREE.Vector3((row.low + row.high) / 2, height / 2, 0);
     const points = row.offsets.flatMap((offset) => corners([offset - centre.x - bed / 2, -centre.y, -bed / 2], [offset - centre.x + bed / 2, height - centre.y, bed / 2]));
-    this.batchFrame = { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points };
+    this.batchFrame = { centre, radius: Math.max(...points.map((point) => Math.hypot(...point))), points, ...this.rowStart() };
     this.batchPads = pads;
     this.batchCopies = copies;
     pads.visible = copies.visible = this.view === 'plate';
@@ -687,16 +756,21 @@ class Stage {
     if (this.base) this.base.visible = isPrint;
     if (this.ghost) this.ghost.visible = isPrint;
     this.head.visible = false;
-    if (this.top) this.top.visible = !isPrint && !isParts && !isPlate;
+    if (this.top) {
+      this.top.visible = !isPrint && !isParts && !isPlate;
+      // The lines under it cast none, so its shadow would lie alone beside the print.
+      this.top.castShadow = !isPrint;
+    }
     if (this.inlay) this.inlay.visible = !isParts && !isPlate;
     if (this.items) this.items.visible = isParts;
     if (!isPrint) this.stageGroup.visible = true;
     for (const plate of this.printPlates ?? []) {
       plate.group.position.x = isPrint ? plate.offset : 0;
       plate.full.visible = isPrint;
-      if (plate.walls) plate.walls.visible = isPrint;
+      if (plate.surfaces) plate.surfaces.visible = isPrint;
     }
     for (const mark of this.marks ?? []) mark.hidden = !isPrint;
+    if (this.notes) this.notes.hidden = !isPrint;
     if (this.pads) this.pads.visible = isPrint;
     if (this.batchPads) this.batchPads.visible = this.batchCopies.visible = isPlate;
     this.showFloor();
@@ -764,28 +838,29 @@ class Stage {
     this.printPlates.forEach((plate, index) => {
       plate.group.visible = index <= current;
       if (index < current) {
-        // A phone draws a finished plate's outer walls only, to keep its line count low.
+        // A phone draws a finished plate's surfaces only, to keep its line count low.
         plate.full.visible = !this.lite;
-        plate.full.geometry.setDrawRange(0, plate.layerVertex.at(-1));
-        if (plate.walls) plate.walls.geometry.setDrawRange(0, plate.wallVertex.at(-1));
+        drawLines(plate.full, 0, plate.layerVertex.at(-1));
+        if (plate.surfaces) drawLines(plate.surfaces, 0, plate.surfaceVertex.at(-1));
       }
     });
     const plate = this.printPlates[current];
     const { meta } = plate;
     const position = layerAt(meta.layers, meta.seconds, seconds);
-    const full = verticesAt(plate.layerVertex, position);
+    const printed = verticesAt(plate.layerVertex, position);
     plate.full.visible = true;
     if (this.lite) {
-      plate.walls.geometry.setDrawRange(0, verticesAt(plate.wallVertex, position).start);
-      plate.full.geometry.setDrawRange(full.start, full.upTo - full.start);
+      const fresh = Math.max(position.index - FRESH_LAYERS + 1, 0);
+      drawLines(plate.surfaces, 0, plate.surfaceVertex[fresh]);
+      drawLines(plate.full, plate.layerVertex[fresh], printed);
     } else {
-      plate.full.geometry.setDrawRange(0, full.upTo);
+      drawLines(plate.full, 0, printed);
     }
     const stageDone = this.stageIndex >= 0 && (this.stageIndex < current || (this.stageIndex === current && finished));
     if (this.top) this.top.visible = stageDone;
     if (this.ghost) this.ghost.visible = this.stageIndex === current;
-    const points = plate.full.geometry.attributes.position.array;
-    const last = full.upTo - 1;
+    const { points } = plate;
+    const last = printed - 1;
     this.head.visible = !finished && last >= 0;
     if (last >= 0) this.head.position.set(points[last * 3] + plate.offset, points[last * 3 + 1], points[last * 3 + 2]);
     let text = this.text.print

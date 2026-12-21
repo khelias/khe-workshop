@@ -9,8 +9,8 @@
     "en": "A chip of two halves, with a washer inside and a name on the gold face."
   },
   "story": {
-    "et": "Žetooni kaks poolt klõpsavad kokku. Nende vahel on M6 seib, et žetoon oleks käes raskem. Mõlema külje kiri on värviline ja pinnaga tasa, sest pooled prinditakse näoga alusele. Nime saab OpenSCADis ise muuta.",
-    "en": "The chip's two halves click together. An M6 washer between them makes it heavier in the hand. The text on each face is in colour and flush, because the halves print face down. Change the name in OpenSCAD."
+    "et": "Pooled klõpsavad kokku ja nende vahel on raskuseks M6 seib. Kirjad on pinnaga tasa, sest pooled prinditakse näoga alusele.",
+    "en": "The halves snap together around an M6 washer that gives the chip its weight. The lettering is flush, since the halves print face down."
   },
   "licence": "CC-BY-SA-4.0",
   "kind": "remix",
@@ -64,8 +64,8 @@
       "last_layer": 16,
       "rotate_deg": 0,
       "note": {
-        "et": "Päris prinditöö alates 5. kihist. Neljas esimeses kihis oli meie seltskonna nimi või selle jälg, need jäid välja.",
-        "en": "The real print from layer 5. The first four layers held our group's name or its trace, so they are left out."
+        "et": "Must pool: neli esimest kihti jäid välja, neis oli meie seltskonna nimi või selle jälg.",
+        "en": "Black half: the first four layers are left out, they held our group's name or its trace."
       }
     },
     {
@@ -84,8 +84,8 @@
         "en": "the face with its name"
       },
       "note": {
-        "et": "Päris prinditöö alates 4. kihist. Kolmes esimeses kihis oli sõbra nimi või selle jälg, need jäid välja.",
-        "en": "The real print from layer 4. The first three layers held a friend's name or its trace, so they are left out."
+        "et": "Kuldne pool: kolm esimest kihti jäid välja, neis oli sõbra nimi või selle jälg.",
+        "en": "Gold half: the first three layers are left out, they held a friend's name or its trace."
       }
     }
   ],

@@ -6,8 +6,8 @@
     "en": "Estonia's land for the wall, with the islands and the sea in one piece."
   },
   "story": {
-    "et": "Maapind on Maa- ja Ruumiameti kõrgusmudelist mõõtkavas 1 : 800 000 ja kõrgused on umbes 28 korda võimendatud, muidu oleks Suur Munamägi vaid kaks prindikihti. Meri seob saared mandriga, Peipsi on sinine riigipiirini ja Ruhnu jäi välja, sest see oleks olnud eraldi tükk. Värv vahetub kihtide kaupa: meri on sinine, maa roheline ja üle 70 meetri pruun. Suur kaart koosneb neljast tahvlist, mis liimitakse tagant liblikakiiludega kokku, väike on poole väiksem ja prinditakse ühes tükis. Kaardile saab lisada oma kirja: veekogu nimena Soome lahe kaarel või täpi ja nimena valitud kohas, süvistatuna nii, et põhjas paistab must kiht sinise mere ja valge maa all. Väikesele kaardile saab lisada raami ja täpi asemel südame ning printida kirja oma värvis, maa pinnaga tasa.",
-    "en": "The land comes from the Estonian Land Board's elevation model at 1 : 800,000, with heights raised about 28 times, or Suur Munamägi would be two print layers. The sea joins the islands to the mainland, Peipsi is blue up to the state border, and Ruhnu is left out, since it would have been a piece of its own. The colour changes by layer: the sea is blue, the land green and brown above 70 metres. The large map is four tiles glued together behind with butterfly keys; the small one is a single print at half the size. A label of the maker's choice can go along an arc in the Gulf of Finland, like a water name, or beside a dot at a chosen place, cut down so a black layer shows under the blue sea and white land. The small map can also take a frame, a heart in place of the dot, and the label in a colour of its own, flush with the land."
+    "et": "Kõrgused on umbes 28 korda võimendatud, muidu oleks Suur Munamägi vaid üks prindikiht. Ruhnu jäi välja, sest see oleks olnud eraldi tükk. Südame koha ja nime saab OpenSCADis ise muuta.",
+    "en": "Heights are raised about 28 times, or Suur Munamägi, the highest hill, would be a single print layer. The island of Ruhnu is left out, since it would have been a piece of its own. The heart's place and the name can be changed in OpenSCAD."
   },
   "licence": "CC-BY-4.0",
   "kind": "own",
@@ -37,6 +37,7 @@
     { "id": "small-heart-land", "file": "estonia-relief-small-heart-land.stl", "defines": { "mode": "small_region", "region": "land", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Maa", "en": "Land" }, "object": "small-heart", "allowed_nonmanifold_edges": 2, "allowed_nonmanifold_reason": { "et": "Kaks serva, kus pinnaga tasa kirja süvend lõikab kõrgusvõrgu joont, puutuvad kokku piki üht joont. Viilutaja ühendab need.", "en": "Two edges, where the flush label's recess crosses a line of the height grid, touch along a line. The slicer joins them." } },
     { "id": "small-heart-label", "file": "estonia-relief-small-heart-label.stl", "defines": { "mode": "small_region", "region": "inlay", "grid": 1, "label": "Paide", "label_style": "place", "mark": "heart", "dot_d": 14, "label_finish": "inlay", "frame_w": 5, "small_keyhole_drop": 12 }, "title": { "et": "Süda ja kiri", "en": "Heart and label" }, "object": "small-heart" }
   ],
+  "project_3mf": [{ "exports": ["small-heart-base", "small-heart-sea", "small-heart-land", "small-heart-label"] }],
   "stage_export": "small-heart-base",
   "stage_items": [
     "small-heart-base",

@@ -9,8 +9,8 @@
     "en": "A small Soma egg with a raised belt pattern. Inside is a Soma cube or a harder cube of six pieces."
   },
   "story": {
-    "et": "Kaheksakand on Eesti kinnaste ja kirivööde täht. Siin tõuseb see muna kestast välja, nii et kest prinditakse ühe värviga. Teist värvi on ainult põhjal olev märk. Muna on Soma munast väiksem, aga kork läheb samamoodi kinni ainult siis, kui tükid on sees kuubikuks kokku pandud.",
-    "en": "The kaheksakand is the eight-pointed star of Estonian mittens and woven belts. Here it stands out of the shell, so the shell prints in one colour. Only the mark on the bottom is in others. The egg is smaller than the Soma egg, but its cap too closes only when the pieces inside are packed into a cube."
+    "et": "Kaheksakand on Eesti kinnaste ja kirivööde täht. Siin tõuseb see kestast välja, nii et kest prinditakse ühe värviga. Kork läheb kinni ainult siis, kui tükid on sees kuubikuks kokku pandud.",
+    "en": "The eight-pointed star is the one on Estonian mittens and woven belts. Here it rises out of the shell, so the shell prints in one colour. The cap closes only when the pieces inside are packed into a cube."
   },
   "licence": "CC-BY-NC-4.0",
   "kind": "own",
@@ -128,7 +128,7 @@
       }
     },
     {
-      "id": "pieces-hard",
+      "id": "pieces-hard", "link": true,
       "file": "relief-egg-pieces-hard.stl",
       "defines": {
         "mode": "pieces",

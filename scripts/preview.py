@@ -83,8 +83,11 @@ class PreviewSite(site_build.Site):
 
     close_up = True
 
-    def __init__(self) -> None:
-        self.out, self.base, self.parts = None, None, []
+    def __init__(self, size: list[float]) -> None:
+        self.out, self.base, self.parts, self.size = None, None, [], size
+
+    def stage_size(self, part: dict) -> list[float]:
+        return self.size
 
     def data_link(self, part: dict, depth: int, name: str) -> str:
         return f"preview:{name}"
@@ -124,7 +127,7 @@ def load(spec_path: Path) -> tuple[dict, dict[str, bytes], tuple[dict, dict] | N
     items = spec.get("items") or []
     if not items:
         raise Refused("part.json lists no items")
-    files, seen = {}, set()
+    files, seen, boxes = {}, set(), []
     for item in items:
         if not (isinstance(item.get("id"), str) and re.fullmatch(r"[\w-]+", item["id"]) and item["id"] not in seen):
             raise Refused(f"each item needs its own id of letters, digits, - or _, not {item.get('id')!r}")
@@ -132,7 +135,7 @@ def load(spec_path: Path) -> tuple[dict, dict[str, bytes], tuple[dict, dict] | N
         if not ws._colour(item.get("colour")):
             raise Refused(f"item {item['id']} needs a colour as #rrggbb")
         path = folder / item["stl"]
-        ws.facets(path)
+        boxes.append(ws.stl_box(path))
         files[f"{item['id']}.stl"] = path.read_bytes()
     plate = None
     if spec.get("gcode"):
@@ -143,6 +146,7 @@ def load(spec_path: Path) -> tuple[dict, dict[str, bytes], tuple[dict, dict] | N
         meta, records = replay_format.parse(text, int(total.group(1)), tool_colours=True)
         plate = ({"id": None, "stage": True, "rotate_deg": 0}, meta)
         files[REPLAY] = replay_format.encode(meta, records)
+    spec["size"] = ws.box_size(boxes)
     return spec, files, plate
 
 
@@ -161,7 +165,7 @@ def page(spec: dict, files: dict[str, bytes], plate: tuple[dict, dict] | None, l
     if not plate:
         part["stage_colour"] = items[0]["colour"]
     metas = [plate] if plate else []
-    stage = PreviewSite().stage(part, lang, 0, metas)
+    stage = PreviewSite(spec["size"]).stage(part, lang, 0, metas)
     facts = "".join(f'<li class="fact">{site_build.esc(fact)}</li>' for fact in spec.get("facts") or [])
     payload = {"data": {name: base64.b64encode(gzip.compress(data, 6, mtime=0)).decode("ascii") for name, data in files.items()},
                "whole": [f"{item['id']}.stl" for item in items], "wholeName": WHOLE}

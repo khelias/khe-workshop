@@ -6,8 +6,8 @@
     "en": "Holds a UniFi U6-LR access point on a wall socket, with no screws."
   },
   "story": {
-    "et": "Üks prinditud detail läheb tavalisse Schuko pistikupessa. Pesa maandusklemmid hoiavad seda kinni, alumine tugipind toetub allpool oleva pesa kaanele ja võrgukaabel jookseb plaadi tagant küljele. Detailis pole metalli ega elektrilisi osi.",
-    "en": "One printed part plugs into an ordinary Schuko socket. The socket's earth clips hold it, a pad rests on the cover of the socket below and the network cable leaves sideways behind the plate. The part has no metal and carries no power."
+    "et": "Pesa maandusklemmid hoiavad detaili kinni ja alumine tugipind toetub allpool oleva pesa kaanele. Võrgukaabel jookseb plaadi tagant küljele. Detailis pole metalli ega elektrilisi osi.",
+    "en": "The socket's earth clips hold the part and its lower pad rests on the cover of the socket below. The network cable runs out to the side behind the plate. There is no metal and no electrical part in it."
   },
   "licence": "CC-BY-NC-4.0",
   "kind": "remix",

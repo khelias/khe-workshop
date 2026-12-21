@@ -297,12 +297,14 @@ def published_exports(part: dict) -> list[dict]:
 
 
 def export_problems(part: dict) -> list[str]:
-    """What is wrong with the exports' `object` and `check_only` fields."""
+    """What is wrong with the exports' `object`, `check_only` and `link` fields."""
     by_id = {export["id"]: export for export in part["exports"]}
     problems = []
     for export in part["exports"]:
         if "check_only" in export and not isinstance(export["check_only"], bool):
             problems.append(f"{export['id']}: check_only is true or false")
+        if "link" in export and not isinstance(export["link"], bool):
+            problems.append(f"{export['id']}: link is true or false")
         if "object" not in export:
             continue
         named = by_id.get(export["object"])
@@ -508,6 +510,11 @@ def stl_box(path: Path) -> tuple[list[float], list[float]]:
             [max(max(column) for column in columns[axis::3]) for axis in range(3)])
 
 
+def box_size(boxes: list[tuple[list[float], list[float]]]) -> list[float]:
+    """The width, depth and height of several boxes together."""
+    return [round(max(high[axis] for _, high in boxes) - min(low[axis] for low, _ in boxes), 3) for axis in range(3)]
+
+
 def plate_layout(part: dict, plate: dict, path_of=None) -> dict:
     """The copies of a batch plate: a grid at the plate's pitch, centred on the bed, with as many
     rows and columns as fit with their brims inside it. Positions are each copy's centre in mm from
@@ -516,7 +523,7 @@ def plate_layout(part: dict, plate: dict, path_of=None) -> dict:
     path_of = path_of or (lambda name: part["_dir"] / "published" / name)
     by_id = {item["id"]: item for item in part["assembly"]["items"]}
     boxes = [stl_box(path_of(item_file(part, by_id[name]))) for name in plate["items"]]
-    footprint = [round(max(box[1][axis] for box in boxes) - min(box[0][axis] for box in boxes), 3) for axis in (0, 1)]
+    footprint = box_size(boxes)[:2]
     pitch = plate["pitch"]
     counts = [max(1, math.floor((BED_MM - size - 2 * BRIM_MM) / pitch) + 1) for size in footprint]
     positions = [[round((column - (counts[0] - 1) / 2) * pitch, 3), round((row - (counts[1] - 1) / 2) * pitch, 3)]

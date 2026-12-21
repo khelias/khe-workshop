@@ -1,6 +1,6 @@
 # ADR-002: The real print and its use are the proof, a photo is optional
 
-- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
+- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; on 2026-12-21 point 1 keeps the recorded use in `part.json` and off the page, which shows the print's date; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
@@ -18,8 +18,10 @@ printer really ran. That shows the print layer by layer, which a photo does not.
 
 1. **A part is published with its replay, the date it was printed and a recorded
    use.** `proof.printed` is the date (`YYYY-MM-DD`) and `proof.use` one sentence
-   in Estonian and English on where and how the part is used. The page shows both
-   under the part's story. A part printed on several plates has a replay of each
+   in Estonian and English on where and how the part is used. The page shows the date
+   beside the print's time and filament. The use and the check's results stay the
+   record in `part.json` and `published/check.json`, not on the page: a visitor comes
+   to look at the part and print it (amended 2026-12-21). A part printed on several plates has a replay of each
    plate, and the page plays them one after another as one print.
    The date is that of a job in the printer's history whose G-code was kept as
    proof, fetched while the printer's file was still unchanged since before the
@@ -51,4 +53,5 @@ printer really ran. That shows the print layer by layer, which a photo does not.
 
 - A part can go live as soon as it has been printed, used and replayed, or
   earlier as a labelled draft the operator asked for.
-- The claim that a part is in use rests on the recorded sentence, not a picture.
+- The claim that a part is in use rests on the recorded sentence, not a picture, and
+  that sentence is read in the repo, not on the page.

@@ -133,9 +133,26 @@ packages (ADR-003).
   `themeInitScript`, a file since the room's CSP allows no inline script; a test holds
   them equal), `shell.js` and `fonts/`: Familjen Grotesk's variable latin and latin-ext
   woff2 files and `OFL.txt`, from khe-sites `src/shared/fonts/` at `23c415c`
-- `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` has its
-  import path rewritten, because the page uses no import map
+- `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
+  files in `lines/` have their import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews
+
+## What a part's page shows
+
+In this order: the name and its one-line `summary`, the stage, the downloads, how to
+make one's own version of a part with `parameters`, the story of at most three sentences, one line of print facts,
+and last the licence with the `credit` and its links. The check's results and `proof.use` stay in
+the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 1).
+
+- The downloads are the 3MF per plate, the STL of a part with one model, `<id>-stl.zip` with every
+  published export (`site_build.py` packs it, fit tests in `test/`), any export with
+  `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
+- A plate's `note` shows under the stage in the Print view only.
+- `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
+  part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.
+- The Print view draws lines as wide as the extrusion, or hairlines when the finished print would
+  draw more than `WIDE_LINES` of them (`stage.js`). On a phone the finished layers are drawn as
+  their surfaces, with every other layer of support, and the newest four in full, so fewer parts pass the limit there.
 
 ## Family data stays out
 
@@ -188,8 +205,8 @@ filament colours are often unset). At most one plate has `stage: true`, the one 
 prints `stage_export` alone; only it carries `before_label`, `after_label` and the
 part's `stage_inlay`, and the stage draws the ghost and the model's top and base
 with it. The Print view plays the plates one after another, each printed in its own
-place in one row, and the facts get a row per plate and a total. An export with
-`"test": true` is listed under the fit tests.
+place in one row, and the page's facts sum them. An export with `"test": true` goes into
+the zip's `test/` folder.
 
 A part made of several pieces may declare an `assembly`: a tab `label` in et and en,
 the slider's `start` (0 to 1) and `items`, each an export by id or its own `defines`
@@ -198,8 +215,8 @@ print), a display `colour` and an optional `path` of `[t, dx, dy, dz]` rows, t
 rising from 0 to 1, linear between rows. The room then adds a fourth view, Parts,
 where one slider moves every item along its path (ADR-001). A part printed in several
 colours at once may name `stage_items`, the assembly items the Model and Cut views draw
-in their colours in place of the one-colour `stage_export`, which still frames the
-stage and fills the cut. In the Model view the camera may go below the part, and the
+in their colours in place of the one-colour `stage_export`; the stage is framed by
+them together, and they fill the cut. In the Model view the camera may go below the part, and the
 bed hides while it does.
 
 A part may also list `batch` plates for the room's fifth view, Plate: each an `id`, a
