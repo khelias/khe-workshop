@@ -19,6 +19,11 @@ used, with its real print recorded; drafts stay in our private copy of the room.
 this repo
 ([estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)).
 
+Relief maps are generated: a map of a country, a region or a city is a short spec,
+and `parts/relief-map/map.py` builds it from open data into colour parts, checks them
+and pictures them in candidate colours
+([ADR-004](docs/decisions/004-relief-maps-are-generated-from-a-spec.md)).
+
 ## Run it
 
 You need [OpenSCAD](https://openscad.org/downloads.html) (a recent snapshot),
