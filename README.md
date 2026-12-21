@@ -47,5 +47,5 @@ failure that names the part and 2 when OpenSCAD is missing.
 The tools are under the [MIT licence](LICENSE). Each model has its own licence,
 listed in [LICENSE-MODELS](LICENSE-MODELS). The U6-LR holder is non-commercial,
 because its twist-lock is measured from another maker's model, and so are the star
-egg and the relief egg, whose prints we sell, and the KHE calendar, which others may
-print but not sell. The poker chip is CC BY-SA, as the model it adapts is.
+egg and the relief egg, whose prints we sell, and the KHE calendar and the Estonia
+puzzle, which others may print but not sell. The poker chip is CC BY-SA, as the model it adapts is.

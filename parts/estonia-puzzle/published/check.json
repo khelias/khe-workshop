@@ -1,0 +1,232 @@
+{
+ "id": "estonia-puzzle",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "base",
+   "file": "estonia-puzzle-base.stl",
+   "triangles": 1988,
+   "size_mm": [
+    122.0,
+    89.5,
+    1.0
+   ],
+   "volume_cm3": 7.3,
+   "nonmanifold_edges": 0,
+   "sha256": "3c20e9c814903f96b31243451544b780eeaf90c87266399bf2aaaca530fb59ca"
+  },
+  {
+   "id": "sea",
+   "file": "estonia-puzzle-sea.stl",
+   "triangles": 1376,
+   "size_mm": [
+    116.0,
+    83.5,
+    3.0
+   ],
+   "volume_cm3": 8.0,
+   "nonmanifold_edges": 0,
+   "sha256": "518c5f67786de9cd4566352d653e7c60d3174b7f6d8e40413789666060deead3"
+  },
+  {
+   "id": "cube",
+   "file": "estonia-puzzle-cube.stl",
+   "triangles": 1016,
+   "size_mm": [
+    31.442,
+    35.794,
+    0.4
+   ],
+   "volume_cm3": 0.2,
+   "nonmanifold_edges": 0,
+   "sha256": "1ce0476a0ceb7e9eb87a44c448bbe8d33a7bd83dfb151801ce0dbe781eafff11"
+  },
+  {
+   "id": "pieces",
+   "file": "estonia-puzzle-pieces.stl",
+   "triangles": 9408,
+   "size_mm": [
+    222.2,
+    53.7,
+    4.0
+   ],
+   "volume_cm3": 12.1,
+   "nonmanifold_edges": 0,
+   "sha256": "12bf82c756939ca12efa1d0ce0712954574ccf86ac6feb7c308736fe6e10a567"
+  },
+  {
+   "id": "heart",
+   "file": "estonia-puzzle-heart.stl",
+   "triangles": 1836,
+   "size_mm": [
+    32.2,
+    25.7,
+    4.0
+   ],
+   "volume_cm3": 1.7,
+   "nonmanifold_edges": 0,
+   "sha256": "2d5108d8b96fb09655316c6597e1bdba83b0a324851d8a5ef5db8ff9bd6f6df2"
+  },
+  {
+   "id": "tray",
+   "file": "estonia-puzzle-tray.stl",
+   "triangles": 2336,
+   "size_mm": [
+    122.0,
+    89.5,
+    4.0
+   ],
+   "volume_cm3": 15.6,
+   "nonmanifold_edges": 0,
+   "sha256": "2a65107c1c3aa5a10155cdbe4a860a1f4da7e19b48a494405a6080f2b1e65975"
+  }
+ ],
+ "probes": [
+  {
+   "id": "printed",
+   "label": {
+    "et": "Nagu prinditakse",
+    "en": "As printed"
+   },
+   "checks": [
+    {
+     "id": "gaps",
+     "label": {
+      "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm",
+      "en": "At least 0.28 mm between two pieces and at the edge"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Aluse värvid ei kattu",
+      "en": "The tray's colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "missing",
+     "label": {
+      "et": "Värvid täidavad aluse tervenisti",
+      "en": "The colours fill the tray completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "outside",
+     "label": {
+      "et": "Ükski värv ei ulatu alusest välja",
+      "en": "No colour reaches outside the tray"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "piece-1",
+   "file": "assembly-piece-1.stl",
+   "triangles": 1036,
+   "size_mm": [
+    38.7,
+    19.2,
+    4.0
+   ],
+   "sha256": "7474536366950ff3d7712dcd79d18e546902b37bd115bfea6aa838d70a4bff1e"
+  },
+  {
+   "id": "piece-2",
+   "file": "assembly-piece-2.stl",
+   "triangles": 1836,
+   "size_mm": [
+    32.2,
+    45.2,
+    4.0
+   ],
+   "sha256": "2a16c40be30976d0152154a357f0dd1a69ad40f6c73de0d4bf5ab9a2931e861c"
+  },
+  {
+   "id": "piece-3",
+   "file": "assembly-piece-3.stl",
+   "triangles": 1516,
+   "size_mm": [
+    51.7,
+    19.2,
+    4.0
+   ],
+   "sha256": "cdba0b808e54d4acdcd3614c1895a8b9928b373ad4ed83f8c6594beec629a97c"
+  },
+  {
+   "id": "piece-4",
+   "file": "assembly-piece-4.stl",
+   "triangles": 1196,
+   "size_mm": [
+    45.2,
+    19.2,
+    4.0
+   ],
+   "sha256": "42b90e8076f92b89a8ea6d3854b6478b5ddc3710eb02d9d1728df6c5f7f7ecde"
+  },
+  {
+   "id": "piece-5",
+   "file": "assembly-piece-5.stl",
+   "triangles": 1036,
+   "size_mm": [
+    32.2,
+    19.2,
+    4.0
+   ],
+   "sha256": "e06df0d445bb41372ccf3a99789088f587ad192a4a02102dac63ecf44e48be61"
+  },
+  {
+   "id": "piece-6",
+   "file": "assembly-piece-6.stl",
+   "triangles": 1196,
+   "size_mm": [
+    32.2,
+    25.7,
+    4.0
+   ],
+   "sha256": "b407f011755e2bfc5a59a369102f99037ff4e1107bc64280f60c56216440f558"
+  },
+  {
+   "id": "piece-7",
+   "file": "assembly-piece-7.stl",
+   "triangles": 1036,
+   "size_mm": [
+    19.2,
+    19.2,
+    4.0
+   ],
+   "sha256": "25701bdc9eeb17ef3ff3ee2c9d66a67e928a02c1344f709d322fb7e19a9dd04c"
+  },
+  {
+   "id": "piece-8",
+   "file": "assembly-piece-8.stl",
+   "triangles": 556,
+   "size_mm": [
+    12.7,
+    6.2,
+    4.0
+   ],
+   "sha256": "ec9439f9ae92fff43e3212a999729b09d3e1a230775830fa9500cb52b6a6f15d"
+  },
+  {
+   "id": "heart-placed",
+   "file": "assembly-heart-placed.stl",
+   "triangles": 1836,
+   "size_mm": [
+    32.2,
+    25.7,
+    4.0
+   ],
+   "sha256": "5ebbfe200da46f567259f33b9c1efe18c65e3c4d4e322974274d47e64ebfd039"
+  }
+ ]
+}

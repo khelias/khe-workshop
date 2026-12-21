@@ -11,6 +11,14 @@ parts/capsule-tower
   https://creativecommons.org/licenses/by/4.0/
   Copyright (c) 2026 Kaido Henrik Elias
 
+parts/estonia-puzzle
+  Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  Commercial use stays with the author. The shape of Estonia is from the Estonian
+  Land and Spatial Development Board's open data and Natural Earth (public domain),
+  credited in part.json. It includes the KHE calendar's cube.
+
 parts/estonia-relief
   Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/

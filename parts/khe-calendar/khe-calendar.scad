@@ -121,7 +121,7 @@ else if (mode == "overlap") {
 }
 else if (mode == "union_minus_parts") difference() { tray(); white(); ink(); rim(); mark(); }
 else if (mode == "parts_minus_union") difference() { union() { white(); ink(); rim(); mark(); } tray(); }
-else if (mode == "gaps") linear_extrude(1) let(grow = clearance - .01) {
+else if (mode == "gaps") linear_extrude(1) let(grow = .14) {  // the 0.28 mm the label promises
     for (a = [0 : 6], b = [a + 1 : 7]) intersection() { offset(delta = grow) piece_2d(a); offset(delta = grow) piece_2d(b); }
     for (k = [0 : 7]) intersection() { offset(delta = 2 * grow) piece_2d(k); rim_2d(); }
 }

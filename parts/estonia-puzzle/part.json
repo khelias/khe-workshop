@@ -1,0 +1,197 @@
+{
+  "id": "estonia-puzzle",
+  "title": { "et": "Eesti pusle", "en": "Estonia puzzle" },
+  "summary": { "et": "Kaheksa tükki ja süda, mis mahuvad Eesti kujusse ainult ühel viisil.", "en": "Eight pieces and a heart that fit into the shape of Estonia in one way only." },
+  "story": { "et": "Saaremaa ja Hiiumaa leiavad koha kohe. Süda üksi mahub mandrile saja koha peale, aga koos teiste tükkidega jääb alles üks. Tükke võib keerata ja ümber pöörata.", "en": "Saaremaa and Hiiumaa find their places at once. The heart alone fits on the mainland in a hundred places, but with the other pieces in, one is left. Pieces may be turned and flipped." },
+  "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
+  "credit": {
+    "et": "Eesti kuju on tehtud Maa- ja Ruumiameti maapinnamudelist (väljavõte 21.11.2026, avaandmete litsents), riigipiir Peipsil on Natural Earthist.",
+    "en": "The shape of Estonia is made from the terrain model of the Republic of Estonia Land and Spatial Development Board (extracted 21.11.2026, open data licence), its border on Peipsi from Natural Earth.",
+    "links": [
+      { "label": "Maa- ja Ruumiamet, open data licence", "url": "https://geoportaal.maaruum.ee/opendata-licence" },
+      { "label": "Natural Earth", "url": "https://www.naturalearthdata.com" }
+    ]
+  },
+  "source": "estonia-puzzle.scad",
+  "published": true,
+  "draft": true,
+  "stage_colour": "#1f5fe0",
+  "exports": [
+    { "id": "base", "file": "estonia-puzzle-base.stl", "defines": { "mode": "base" }, "title": { "et": "Alus: valge põhi", "en": "Tray: white floor" }, "object": "tray" },
+    { "id": "sea", "file": "estonia-puzzle-sea.stl", "defines": { "mode": "sea" }, "title": { "et": "Alus: sinine meri", "en": "Tray: blue sea" }, "object": "tray" },
+    { "id": "cube", "file": "estonia-puzzle-cube.stl", "defines": { "mode": "cube" }, "title": { "et": "Alus: must kuubik põhja all", "en": "Tray: black cube underneath" }, "object": "tray" },
+    { "id": "pieces", "file": "estonia-puzzle-pieces.stl", "defines": { "mode": "pieces" }, "title": { "et": "Kaheksa tükki", "en": "Eight pieces" } },
+    { "id": "heart", "file": "estonia-puzzle-heart.stl", "defines": { "mode": "heart" }, "title": { "et": "Süda", "en": "Heart" } },
+    { "id": "tray", "file": "estonia-puzzle-tray.stl", "defines": { "mode": "tray" }, "title": { "et": "Ühevärviline alus", "en": "One-colour tray" } }
+  ],
+  "stage_export": "tray",
+  "stage_items": ["base", "sea", "cube", "piece-1", "piece-2", "piece-3", "piece-4", "piece-5", "piece-6", "piece-7", "piece-8", "heart-placed"],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": { "et": "Osad", "en": "Parts" },
+    "start": 0,
+    "items": [
+      { "id": "base", "export": "base", "colour": "#f2f0eb" },
+      { "id": "sea", "export": "sea", "colour": "#1f5fe0" },
+      { "id": "cube", "export": "cube", "colour": "#2b2b2b" },
+      {
+        "id": "piece-1",
+        "defines": {
+          "mode": "placed",
+          "piece": 0
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.333, 0, 0, 0],
+          [0.361, 0, 0, 12],
+          [0.422, 64.495, 23.0, 12],
+          [0.444, 64.495, 23.0, -1],
+          [1, 64.495, 23.0, -1]
+        ]
+      },
+      {
+        "id": "piece-2",
+        "defines": {
+          "mode": "placed",
+          "piece": 1
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.778, 0, 0, 0],
+          [0.806, 0, 0, 12],
+          [0.867, -100.548, -17.018, 12],
+          [0.889, -100.548, -17.018, -1],
+          [1, -100.548, -17.018, -1]
+        ]
+      },
+      {
+        "id": "piece-3",
+        "defines": {
+          "mode": "placed",
+          "piece": 2
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.222, 0, 0, 0],
+          [0.25, 0, 0, 12],
+          [0.311, 25.306, 72.59, 12],
+          [0.333, 25.306, 72.59, -1],
+          [1, 25.306, 72.59, -1]
+        ]
+      },
+      {
+        "id": "piece-4",
+        "defines": {
+          "mode": "placed",
+          "piece": 3
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.556, 0, 0, 0],
+          [0.583, 0, 0, 12],
+          [0.644, 49.242, -68.572, 12],
+          [0.667, 49.242, -68.572, -1],
+          [1, 49.242, -68.572, -1]
+        ]
+      },
+      {
+        "id": "piece-5",
+        "defines": {
+          "mode": "placed",
+          "piece": 4
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.667, 0, 0, 0],
+          [0.694, 0, 0, 12],
+          [0.756, -29.25, -72.0, 12],
+          [0.778, -29.25, -72.0, -1],
+          [1, -29.25, -72.0, -1]
+        ]
+      },
+      {
+        "id": "piece-6",
+        "defines": {
+          "mode": "placed",
+          "piece": 5
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.444, 0, 0, 0],
+          [0.472, 0, 0, 12],
+          [0.533, 94.048, -20.268, 12],
+          [0.556, 94.048, -20.268, -1],
+          [1, 94.048, -20.268, -1]
+        ]
+      },
+      {
+        "id": "piece-7",
+        "defines": {
+          "mode": "placed",
+          "piece": 6
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.111, 0, 0, 0],
+          [0.139, 0, 0, 12],
+          [0.2, -29.742, -68.572, 12],
+          [0.222, -29.742, -68.572, -1],
+          [1, -29.742, -68.572, -1]
+        ]
+      },
+      {
+        "id": "piece-8",
+        "defines": {
+          "mode": "placed",
+          "piece": 7
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0.0, 0, 0, 0],
+          [0.028, 0, 0, 12],
+          [0.089, -57.995, 36.0, 12],
+          [0.111, -57.995, 36.0, -1],
+          [1, -57.995, 36.0, -1]
+        ]
+      },
+      {
+        "id": "heart-placed",
+        "defines": {
+          "mode": "placed",
+          "piece": 8
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [0, 0, 0, 0],
+          [0.889, 0, 0, 0],
+          [0.917, 0, 0, 12],
+          [0.978, -35.056, 82.34, 12],
+          [1.0, -35.056, 82.34, -1]
+        ]
+      }
+    ]
+  },
+  "probes": {
+    "variant_heading": { "et": "Pusle", "en": "Puzzle" },
+    "value_heading": { "et": "Vahe", "en": "Gap" },
+    "each": { "et": "Kontrolliti:", "en": "Checked:" },
+    "variants": [
+      { "id": "printed", "label": { "et": "Nagu prinditakse", "en": "As printed" }, "defines": {} }
+    ],
+    "checks": [
+      { "id": "gaps", "label": { "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm", "en": "At least 0.28 mm between two pieces and at the edge" }, "defines": { "mode": "gaps" }, "expect": "clear" },
+      { "id": "overlap", "label": { "et": "Aluse värvid ei kattu", "en": "The tray's colours do not overlap" }, "defines": { "mode": "overlap" }, "expect": "clear", "max_mm3": 0.001 },
+      { "id": "missing", "label": { "et": "Värvid täidavad aluse tervenisti", "en": "The colours fill the tray completely" }, "defines": { "mode": "union_minus_parts" }, "expect": "clear", "max_mm3": 0.001 },
+      { "id": "outside", "label": { "et": "Ükski värv ei ulatu alusest välja", "en": "No colour reaches outside the tray" }, "defines": { "mode": "parts_minus_union" }, "expect": "clear", "max_mm3": 0.001 }
+    ]
+  }
+}

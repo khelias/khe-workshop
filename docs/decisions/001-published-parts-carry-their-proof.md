@@ -64,7 +64,7 @@ the page, and licences that respect where each shape came from.
    prints are sold is CC BY-NC 4.0 too, so NC keeps selling them the household's:
    the star egg and the relief egg. So is one whose sale the operator wants to keep
    for the household before any print of it is sold, since a licence once given cannot be
-   narrowed: the KHE calendar. A part may remix a downloaded model when the
+   narrowed: the KHE calendar and the Estonia puzzle. A part may remix a downloaded model when the
    model's licence allows adapting and sharing it: never one marked ND or carrying
    no licence. The part then keeps the model's terms (SA stays SA, NC stays NC),
    credits its author with a link, and commits the mesh it uses with a
