@@ -15,7 +15,8 @@ print layer by layer and download it.
 Each part is a parametric OpenSCAD file with a check that proves it: the mesh
 is closed, it fits the printer, and where a part has to fit something else, the
 fit is tested in the model. A part is published once it has been printed and
-used, with its real print recorded; drafts stay in our private copy of the room. khe-sites builds the room into khe.ee from a checkout of
+used, with its real print recorded; a draft stays in our private copy of the
+room, or is shown here with a label that says it has not been printed. khe-sites builds the room into khe.ee from a checkout of
 this repo
 ([estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)).
 
@@ -46,5 +47,5 @@ failure that names the part and 2 when OpenSCAD is missing.
 The tools are under the [MIT licence](LICENSE). Each model has its own licence,
 listed in [LICENSE-MODELS](LICENSE-MODELS). The U6-LR holder is non-commercial,
 because its twist-lock is measured from another maker's model, and so are the star
-egg and the relief egg, whose prints we sell. The poker chip is CC BY-SA, as the
-model it adapts is.
+egg and the relief egg, whose prints we sell, and the KHE calendar, which others may
+print but not sell. The poker chip is CC BY-SA, as the model it adapts is.

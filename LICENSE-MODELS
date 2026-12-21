@@ -19,6 +19,13 @@ parts/estonia-relief
   data and its borders from Natural Earth (public domain), credited in part.json.
   Its font, Familjen Grotesk, is under the SIL Open Font License in fonts/OFL.txt.
 
+parts/khe-calendar
+  Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  Commercial use stays with the author. Its font, Barlow Condensed, is under the
+  SIL Open Font License in fonts/BarlowCondensed-OFL.txt.
+
 parts/poker-chip
   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
   https://creativecommons.org/licenses/by-sa/4.0/

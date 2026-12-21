@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -27,6 +28,7 @@ PRIVATE_SUFFIXES = {".3mf", ".gcode", ".zip"}
 
 FLAT_UM = 5  # heights this close, in micrometres, count as one flat patch
 ON_BED_UM = 50  # vertices this close above the lowest one rest on the bed
+SLIVER_MM = 0.001  # a triangle no higher than this is a sliver
 
 
 def air_starts(path: Path) -> list[tuple[float, float, float]]:
@@ -35,11 +37,18 @@ def air_starts(path: Path) -> list[tuple[float, float, float]]:
     Coordinates in mm."""
     neighbours: dict[tuple, set] = {}
     down: set[tuple] = set()
-    for corners in ws.triangles(path):
-        u, v = ws.sub(corners[1], corners[0]), ws.sub(corners[2], corners[0])
+    for values in ws.facets(path):
+        corners = [tuple(round(value * 1000) for value in values[n:n + 3]) for n in (0, 3, 6)]
+        if len(set(corners)) < 3:
+            continue
+        # The facing comes from the mesh's own numbers, since rounding can turn a thin triangle over
+        a, b, c = values[:3], values[3:6], values[6:]
+        u, v = ws.sub(b, a), ws.sub(c, a)
         normal = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
-        # a face within 60 degrees of flat and facing down prints on nothing below it
-        if normal[2] < -0.5 * sum(n * n for n in normal) ** 0.5:
+        size = math.hypot(*normal)
+        # A face within 60 degrees of flat and facing down prints on nothing below it. The STL's own
+        # numbers are rounded too, so a sliver has no say; the faces beside it have
+        if normal[2] < -0.5 * size and size > SLIVER_MM * max(math.dist(a, b), math.dist(b, c), math.dist(c, a)):
             down.update(corners)
         for corner in corners:
             neighbours.setdefault(corner, set()).update(corners)
