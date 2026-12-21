@@ -18,132 +18,132 @@
   {
    "id": "tree-green",
    "file": "blocky-ornaments-tree-green.stl",
-   "triangles": 562,
+   "triangles": 788,
    "size_mm": [
     51.0,
     84.0,
     4.2
    ],
-   "volume_cm3": 6.7,
+   "volume_cm3": 6.3,
    "nonmanifold_edges": 0,
-   "sha256": "acddc78c6b31d3479d6466eb05d1534ae821adcf4b4e11e303027904b107810b"
+   "sha256": "5bc24dee382448fb9b17b7461e7cf2f72d4468b6f85d8433c5a7c465c15e3193"
   },
   {
    "id": "tree-white",
    "file": "blocky-ornaments-tree-white.stl",
-   "triangles": 252,
+   "triangles": 504,
    "size_mm": [
     51.0,
     45.0,
-    0.6
+    4.2
    ],
-   "volume_cm3": 0.1,
-   "nonmanifold_edges": 12,
-   "sha256": "4ac81bccd6f679b42ffcb21c697cd4ab859d1984546db55bef55df0ee80bf550"
+   "volume_cm3": 0.2,
+   "nonmanifold_edges": 24,
+   "sha256": "9f7ed7b5104b602a1aaf5ea4a1798b83ad3088d3047e620ccc136c70c8b5187d"
   },
   {
    "id": "tree-red",
    "file": "blocky-ornaments-tree-red.stl",
-   "triangles": 124,
+   "triangles": 248,
    "size_mm": [
     27.0,
     48.0,
-    0.6
+    4.2
    ],
-   "volume_cm3": 0.1,
+   "volume_cm3": 0.3,
    "nonmanifold_edges": 0,
-   "sha256": "049a350f3e3d1d142f2c2c78809a780cbc020d82e3364c408890e0f1fb168591"
+   "sha256": "6cfd52e059c169d90cf6ec05128da2910814b5a5aa7f16158bd76f22e5a2c276"
   },
   {
    "id": "tree-yellow",
    "file": "blocky-ornaments-tree-yellow.stl",
-   "triangles": 112,
+   "triangles": 224,
    "size_mm": [
     15.0,
     27.0,
-    0.6
+    4.2
    ],
-   "volume_cm3": 0.1,
+   "volume_cm3": 0.2,
    "nonmanifold_edges": 0,
-   "sha256": "fb4dfe1fa82c2e5097d6cb7160966f71fb4634363f101d3c1025f8d07f64316d"
+   "sha256": "f842c24e7989ae887fa22ba5476effeedf6decc2d3a7600439f3998fb93c5d2d"
   },
   {
    "id": "bauble-red",
    "file": "blocky-ornaments-bauble-red.stl",
-   "triangles": 514,
+   "triangles": 882,
    "size_mm": [
     45.0,
     57.0,
     4.2
    ],
-   "volume_cm3": 7.8,
-   "nonmanifold_edges": 12,
-   "sha256": "273e8ba163dc243177fc84e9d1c2d7a1a8808d595e953e2c458c3945d307bc3e"
+   "volume_cm3": 7.5,
+   "nonmanifold_edges": 24,
+   "sha256": "f7e01f743a053aca7dd5755287816ac79b7c79191cc6d8e204ae4110078344d4"
   },
   {
    "id": "bauble-white",
    "file": "blocky-ornaments-bauble-white.stl",
-   "triangles": 304,
+   "triangles": 608,
    "size_mm": [
     33.0,
     33.0,
-    0.6
+    4.2
    ],
-   "volume_cm3": 0.3,
-   "nonmanifold_edges": 12,
-   "sha256": "48ef0d97a02fe71403aaf42fda8d628d419de8180727eaca22071de6f8fadcc5"
+   "volume_cm3": 0.6,
+   "nonmanifold_edges": 24,
+   "sha256": "257609a382b4dd6cb6eb7ed7e2a0246d66c53be023195bf8813dd59331204c1b"
   },
   {
    "id": "bunny-white",
    "file": "blocky-ornaments-bunny-white.stl",
-   "triangles": 318,
+   "triangles": 472,
    "size_mm": [
     48.0,
     63.0,
     4.2
    ],
-   "volume_cm3": 7.0,
-   "nonmanifold_edges": 1,
-   "sha256": "fd1dd04de3343bb1e006518c86da4f3782fabc1093c617c98c0d110a527c1c9d"
+   "volume_cm3": 6.7,
+   "nonmanifold_edges": 2,
+   "sha256": "63f06246b0280e04723afd2314a48a68a9e50be08a8262777ae8aad244140e2e"
   },
   {
    "id": "bunny-black",
    "file": "blocky-ornaments-bunny-black.stl",
-   "triangles": 24,
+   "triangles": 48,
    "size_mm": [
     18.0,
     6.0,
-    0.6
+    4.2
    ],
    "volume_cm3": 0.0,
    "nonmanifold_edges": 0,
-   "sha256": "d0e398b79adfaef6cd8bd1ee291f02d5d2d33c86934b0dd4a28b3400bb7df0b1"
+   "sha256": "9582bd76e34a69e881fd5c68659a6f0abe9781126d09a307457afb3a6cec7dcf"
   },
   {
    "id": "bunny-pink",
    "file": "blocky-ornaments-bunny-pink.stl",
-   "triangles": 48,
+   "triangles": 96,
    "size_mm": [
     24.0,
     54.0,
-    0.6
+    4.2
    ],
    "volume_cm3": 0.1,
    "nonmanifold_edges": 0,
-   "sha256": "cdb5b37f718abbf2f91e562333c1d3cb89106c4b183dfcd7b92640642a2ec27e"
+   "sha256": "5af0775878ae7f16ac3ce1e13b7d40a16e6fc89bbd352418a37bc78db4a40cc1"
   },
   {
    "id": "bunny-red",
    "file": "blocky-ornaments-bunny-red.stl",
-   "triangles": 84,
+   "triangles": 168,
    "size_mm": [
     42.0,
     18.0,
-    0.6
+    4.2
    ],
-   "volume_cm3": 0.3,
+   "volume_cm3": 0.5,
    "nonmanifold_edges": 0,
-   "sha256": "2687ee7e11362374cb6fd9fcff79d33752434b29c93da6a839a66bdba60a1422"
+   "sha256": "6a839fdd05636bf908558a83541c811d8c8b056616b214224b9635d7a4f221eb"
   }
  ],
  "probes": [

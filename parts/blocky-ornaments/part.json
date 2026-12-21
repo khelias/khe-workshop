@@ -9,8 +9,8 @@
     "en": "Three flat pixel ornaments for the tree: a tree, a bauble and a bunny."
   },
   "story": {
-    "et": "Ehted on 57 kuni 84 mm kõrged ja 4,2 mm paksud, üks piksel on 3 mm. Põhivärv täidab kogu paksuse, teised värvid on ainult kolmes pealmises kihis, nii et värv vahetub ainult seal. Prindi iga ehe eraldi plaadil, pilt üleval.",
-    "en": "The ornaments are 57 to 84 mm tall and 4.2 mm thick, and one pixel is 3 mm. The base colour fills the whole thickness and the other colours only the top three layers, so the colour changes only there. Print each on a plate of its own, picture up."
+    "et": "Ehted on 57 kuni 84 mm kõrged ja 4,2 mm paksud, üks piksel on 3 mm. Pilt on mõlemal pool: värvid on kolmes alumises ja kolmes ülemises kihis, vahepeal on ainult põhivärv. Prindi iga ehe eraldi plaadil, siis vahetub värv ainult neis kihtides.",
+    "en": "The ornaments are 57 to 84 mm tall and 4.2 mm thick, and one pixel is 3 mm. The picture is on both sides: the colours are in the bottom three and top three layers, with only the base colour between. Print each on a plate of its own, and the colour changes only in those layers."
   },
   "licence": "CC-BY-4.0",
   "kind": "own",
@@ -71,10 +71,10 @@
         "en": "Tree: white"
       },
       "object": "tree",
-      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_edges": 24,
       "allowed_nonmanifold_reason": {
-        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
-        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad kummagi külje 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the 0.6 mm of each face. The slicer joins them."
       }
     },
     {
@@ -130,10 +130,10 @@
         "en": "Star bauble: red"
       },
       "object": "bauble",
-      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_edges": 24,
       "allowed_nonmanifold_reason": {
-        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
-        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad kummagi külje 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the 0.6 mm of each face. The slicer joins them."
       }
     },
     {
@@ -149,10 +149,10 @@
         "en": "Star bauble: white"
       },
       "object": "bauble",
-      "allowed_nonmanifold_edges": 12,
+      "allowed_nonmanifold_edges": 24,
       "allowed_nonmanifold_reason": {
-        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
-        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad kummagi külje 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the 0.6 mm of each face. The slicer joins them."
       }
     },
     {
@@ -180,10 +180,10 @@
         "en": "Bunny in a Santa hat: white"
       },
       "object": "bunny",
-      "allowed_nonmanifold_edges": 1,
+      "allowed_nonmanifold_edges": 2,
       "allowed_nonmanifold_reason": {
-        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad pealmises 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
-        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the top 0.6 mm. The slicer joins them."
+        "et": "Kus kaks sama värvi pikslit puutuvad ainult nurgaga, kohtuvad nad kummagi külje 0,6 mm-s piki üht serva. Viilutaja ühendab need.",
+        "en": "Where two pixels of one colour touch only at a corner, they meet along one edge in the 0.6 mm of each face. The slicer joins them."
       }
     },
     {

@@ -1,8 +1,9 @@
 // Blocky tree ornaments: three flat pixel pictures, a tree, a bauble with the knitted
-// eight-point star and a bunny in a Santa hat. The base colour fills the whole thickness and
-// every other colour only the top `inlay`, so a plate changes colour a few times, not on
-// every layer, as long as each ornament prints on its own plate: their base colours differ.
-// Each prints face up and hangs from the loop at its top. They stand side by side, as the page
+// eight-point star and a bunny in a Santa hat. An ornament turns on the tree, so its picture is
+// on both faces: every other colour than the base is `inlay` deep at the top and at the bottom,
+// and the base colour fills the middle. So a plate changes colour only in its three bottom and
+// three top layers, as long as each ornament prints on its own plate: their base colours differ.
+// Each prints flat and hangs from the loop at its top. They stand side by side, as the page
 // shows them.
 
 design = "tree";   // tree | bauble | bunny
@@ -11,7 +12,7 @@ region = "G";      // a colour letter of the design, for mode "region"
 
 px = 3;            // pixel size
 thick = 4.2;
-inlay = 0.6;       // three 0.2 mm layers of colour on top
+inlay = 0.6;       // three 0.2 mm layers of colour on each face
 gap = 12;          // between the ornaments, side by side
 
 // One row a string, top row first. G green, R red, W white, Y yellow, K black, P pink.
@@ -113,11 +114,11 @@ module pixels(letter, z0, z1, n = found) {
 
 module whole(n = found) pixels("*", 0, thick, n);
 
-// The base colour is the slab under everything and its own pixels on top; another colour is
-// only its pixels' top layers.
+// Every colour is its pixels in both faces; the base colour is the slab between them too.
 module colour_region(letter) {
+    pixels(letter, 0, inlay);
     pixels(letter, thick - inlay, thick);
-    if (letter == base) pixels("*", 0, thick - inlay);
+    if (letter == base) pixels("*", inlay, thick - inlay);
 }
 
 module all_regions() for (i = [0 : len(colours) - 1]) colour_region(colours[i]);
