@@ -82,7 +82,7 @@ test('a project with a public part shows its model, the part, its waiting slices
   assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   assert.match(read('en', 'made-up-egg', 'index.html'), /href="https:\/\/khe\.ee\/workshop\/en\/soma-egg\/"/);
   assert.match(page, /<h2>Ootel failid<\/h2><p class="fact">3 faili, 1 h 36 min, 36 g<\/p>/);
-  assert.match(page, /Teine muna<\/span><span class="fact">1 h 16 min, 31 g<\/span><\/span><code>egg_second\.gcode\.3mf<\/code> <span class="fact">elsewhere<\/span>/);
+  assert.match(page, /Teine muna<\/span><span class="fact slice__facts">1 h 16 min, 31 g<\/span><\/span><code>egg_second\.gcode\.3mf<\/code> <span class="fact">elsewhere<\/span>/);
   assert.match(page, /<h2>Printimised<\/h2><p class="fact">3, kokku 2 h 1 min, 36 g<\/p>/);
   const days = [...page.matchAll(/<h3>(.*?)<\/h3>/g)].map((match) => match[1]);
   assert.deepEqual(days, ['Pühapäev, 4.1.', 'Laupäev, 3.1.', 'Reede, 2.1.'], 'Tallinn days, newest first, under UTC');
@@ -135,48 +135,131 @@ test('a project with its own model shows it in its colours, in place of its publ
   assert.equal(facets(stage.stl), stage.assembly.items.reduce((sum, item) => sum + facets(item.stl), 0));
 });
 
-test('without costs.json the room shows no euro figure and no total line', () => {
+test('without costs.json the room shows no euro figure, no expected cost and no overview', () => {
   for (const page of [read('made-up-egg', 'index.html'), read('en', 'made-up-egg', 'index.html'), read('index.html'), read('en', 'index.html')]) {
-    assert.doesNotMatch(page, /€|class="fact total"/);
+    assert.doesNotMatch(page, /€|eeldatav|expected|Kuidas arvutatud|How it is worked out|id="kulu"/);
   }
 });
 
-test('with costs.json each project and the index show what the prints cost, the filament price of a project overriding the default', () => {
+// Made-up prices, so this public repo holds none of the household's. A job's filament and electricity are
+// each rounded to whole cents once: g = mm x PI x 0.875^2 x 1.24 / 1000, filament = g / 1000 x price,
+// electricity = h x 0.3 kW x 0.40.
+const prices = { filament_eur_per_kg: 12, printer_watts: 300, eur_per_kwh: 0.4 };
+const extraJobs = [
+  // No project, at the default price: 1193 g and 10 h, 14,32 + 1,20.
+  { filament_mm: 400000, file: 'loose.gcode', id: '000006', project: null, seconds: 36000, start: 1767700000, status: 'completed' },
+  // The vase in four earlier months with none in November; the last starts 00:30 on 1 February in Tallinn,
+  // still January in UTC.
+  { filament_mm: 1000, file: 'vase_oct.gcode', id: '000007', project: 'made-up-vase', seconds: 1200, start: 1760529600, status: 'completed' },
+  { filament_mm: 3000, file: 'vase_sep.gcode', id: '000008', project: 'made-up-vase', seconds: 600, start: 1757937600, status: 'completed' },
+  { filament_mm: 6000, file: 'vase_dec.gcode', id: '000009', project: 'made-up-vase', seconds: 3600, start: 1765800000, status: 'completed' },
+  { filament_mm: 2000, file: 'vase_feb.gcode', id: '000010', project: 'made-up-vase', seconds: 600, start: 1769898600, status: 'completed' },
+  // A cancelled job the printer counts below zero and one that never ran: 0 cents, no euro on their rows.
+  { filament_mm: -6, file: 'egg_jam.gcode', id: '000011', project: 'made-up-egg', seconds: 30, start: 1767445200, status: 'cancelled' },
+  { filament_mm: 0, file: 'egg_none.gcode', id: '000012', project: 'made-up-egg', seconds: 0, start: 1767446000, status: 'in_progress' },
+  // The dropped toy, so a tile shows its euros: 4 + 2 cents.
+  { filament_mm: 1000, file: 'toy.gcode', id: '000013', project: 'made-up-toy', seconds: 600, start: 1767600000, status: 'completed' },
+];
+
+function costRoom(costs) {
   const data = mkdtempSync(join(tmpdir(), 'workshop-costs-'));
+  cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
+  writeFileSync(join(data, 'costs.json'), JSON.stringify(costs));
+  const project = (id, extra) => {
+    const file = join(data, 'projects', id, 'project.json');
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...extra }));
+  };
+  project('made-up-egg', { filament_eur_per_kg: 20, filament_name: { et: 'siid', en: 'silk' } });
+  project('made-up-vase', { filament_eur_per_kg: 15 });
+  const record = join(data, 'record', 'prints.jsonl');
+  writeFileSync(record, readFileSync(record, 'utf8') + extraJobs.map((job) => `${JSON.stringify(job)}\n`).join(''));
+  const built = join(data, 'out');
   try {
-    cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
-    writeFileSync(join(data, 'costs.json'), JSON.stringify({ filament_eur_per_kg: 10, printer_watts: 200, eur_per_kwh: 0.23 }));
-    const egg = join(data, 'projects', 'made-up-egg', 'project.json');
-    writeFileSync(egg, JSON.stringify({ ...JSON.parse(readFileSync(egg, 'utf8')), filament_eur_per_kg: 20 }));
-    // A job of no project: 400 m of filament and 10 h, at the default price.
-    const record = join(data, 'record', 'prints.jsonl');
-    writeFileSync(record, readFileSync(record, 'utf8')
-      + '{"filament_mm": 400000, "file": "loose.gcode", "id": "000006", "project": null, "seconds": 36000, "start": 1767700000, "status": "completed"}\n');
-    const built = join(data, 'out');
     execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), built, '--projects', data], { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
-    const page = (...path) => readFileSync(join(built, ...path), 'utf8');
-    // Hand sums: filament g = mm x PI x 0.875^2 x 1.24 / 1000, euros = g / 1000 x price + h x 0.2 kW x 0.23.
-    // The egg's three jobs at 20 EUR/kg come to 0.81, the vase's one at 10 to 0.02, all five jobs to 13.23.
-    assert.match(page('made-up-egg', 'index.html'), /<p class="fact">3, kokku 2 h 1 min, 36 g, umbes 0,81 €<\/p>/);
-    assert.match(page('en', 'made-up-egg', 'index.html'), /<p class="fact">3, 2 h 1 min, 36 g, about €0\.81 in all<\/p>/);
-    assert.match(page('made-up-vase', 'index.html'), /umbes 0,02 €/);
-    assert.match(page('index.html'), /<p class="fact total">Kõik printimised: 5, kokku 12 h 11 min, 1,2 kg, umbes 13,23 €<\/p>/);
-    assert.match(page('en', 'index.html'), /<p class="fact total">Every print: 5, 12 h 11 min, 1\.2 kg, about €13\.23 in all<\/p>/);
+  } catch (error) {
+    rmSync(data, { recursive: true, force: true });
+    throw error;
+  }
+  return { data, page: (...path) => readFileSync(join(built, ...path), 'utf8') };
+}
+
+test('with costs.json every row shows its euros, waiting slices what they are expected to cost, and the index ends with the overview', () => {
+  const { data, page } = costRoom({ ...prices, estimated: ['printer_watts'] });
+  try {
+    const index = page('index.html');
+    const en = page('en', 'index.html');
+    // Expected: the egg's first slice at 20 EUR/kg, 30.7 g and 1 h 16 min, is 61 + 15 cents; its slices without
+    // grams or time get none, so neither the queue nor the egg's waiting block shows a sum of only some.
+    const queue = index.slice(index.indexOf('<section class="queue">'), index.indexOf('</section>', index.indexOf('<section class="queue">')));
+    assert.match(queue, /<p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
+    assert.match(queue, /<span class="queue__price"><span class="fact money">0,76 €<\/span><span class="fact">eeldatav<\/span><\/span>/);
+    assert.equal(queue.match(/class="queue__price"/g).length, 5, 'the two slices without both time and grams have no price');
+    // Spent: the vase's row (4 + 8 + 15 + 39 + 11 cents at 15 EUR/kg) and the dropped toy's tile.
+    assert.match(index, /class="row__link" href="made-up-vase\/">.*?, <span class="money">0,77 €<\/span><\/span><\/a>/s);
+    assert.match(index, /href="made-up-toy\/">.*?<span class="fact money">0,06 €<\/span>/s);
+    // The overview: every job not ignored, its parts adding up to the total, the months newest first, three shown.
+    const overview = index.slice(index.indexOf('<section class="overview" id="kulu">'));
+    assert.match(overview, /<h2>Kulu<\/h2>\n<p class="overview__total">umbes 17,32 €<\/p>\n<p class="fact">12 printimist alates 15\.9\.2025, 14 h 1 min, 1,3 kg<\/p>/);
+    assert.match(overview, /<span class="spend__name">Filament<\/span><span class="fact money">15,64 €<\/span><span class="spend__basis">12 €\/kg, siid 20 €\/kg, 15 €\/kg<\/span>/);
+    assert.match(overview, /<span class="spend__name">Elekter<\/span><span class="fact money">1,68 €<\/span><span class="spend__basis">300 W × 0,4 €\/kWh\. Võimsus on hinnang\.<\/span>/);
+    const months = [...overview.matchAll(/<span class="month__name">(.*?)<\/span>.*?<span class="fact money">(.*?)<\/span>/g)].map((match) => `${match[1]} ${match[2]}`);
+    assert.deepEqual(months, ['Veebruar 0,11 €', 'Jaanuar 16,59 €', 'Detsember 2025 0,39 €', 'November 2025 0,00 €', 'Oktoober 2025 0,08 €', 'September 2025 0,15 €']);
+    assert.match(overview, /<summary>Varasemad kuud \(3\)<\/summary>/);
+    assert.match(en, /<p class="overview__total">about €17\.32<\/p>\n<p class="fact">12 prints since 15 September 2025, 14 h 1 min, 1\.3 kg<\/p>/);
+    assert.match(en, /€12\/kg, silk €20\/kg, €15\/kg/);
+    assert.match(en, /300 W × €0\.4\/kWh\. The wattage is an estimate\./);
+    // A project page: the head's sum, its own price and the way to the overview, each print's euros.
+    const egg = page('made-up-egg', 'index.html');
+    assert.match(egg, /<p class="fact">5, kokku 2 h 1 min, 36 g, umbes 0,97 €<\/p><\/div>\n<p class="block__note">Siid 20 €\/kg\. <a href="\.\.\/#kulu">Kuidas arvutatud<\/a><\/p>/);
+    assert.match(page('en', 'made-up-egg', 'index.html'), /<p class="block__note">Silk €20\/kg\. <a href="[^"]*#kulu">How it is worked out<\/a><\/p>/);
+    assert.match(page('made-up-vase', 'index.html'), /<p class="block__note">Filament 15 €\/kg\. <a/);
+    assert.match(egg, /egg_first<\/span>.*?<br>30 g<br><span class="money">0,78 €<\/span><\/span><\/li>/s);
+    for (const name of ['egg_jam', 'egg_none']) {
+      const row = egg.slice(egg.indexOf(`>${name}<`), egg.indexOf('</li>', egg.indexOf(`>${name}<`)));
+      assert.doesNotMatch(row, /€/, name);
+    }
+    assert.match(egg, /<h2>Ootel failid<\/h2><p class="fact">3 faili, 1 h 36 min, 36 g<\/p>/);
+    // A waiting block whose every slice has a price shows the sum: the hook's one slice, 6 + 12 cents.
+    assert.match(page('made-up-hook', 'index.html'), /<h2>Ootel failid<\/h2><p class="fact">1 fail, 1 h 0 min, 5 g, eeldatavalt 0,18 €<\/p>/);
+    assert.match(page('en', 'made-up-hook', 'index.html'), /<p class="fact">1 slice, 1 h 0 min, 5 g, expected €0\.18<\/p>/);
+    assert.match(egg, /<br><span class="money">0,76 €<\/span> eeldatav<\/span>/);
   } finally {
     rmSync(data, { recursive: true, force: true });
   }
 });
 
-test('a project price that is not a positive number fails the build, naming the project', () => {
-  const data = mkdtempSync(join(tmpdir(), 'workshop-bad-price-'));
+test('without estimated in costs.json the overview does not call the wattage an estimate', () => {
+  const { data, page } = costRoom(prices);
   try {
-    cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
-    const egg = join(data, 'projects', 'made-up-egg', 'project.json');
-    writeFileSync(egg, JSON.stringify({ ...JSON.parse(readFileSync(egg, 'utf8')), filament_eur_per_kg: '13' }));
-    assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(data, 'out'), '--projects', data], { stdio: 'pipe' }),
-      (error) => String(error.stderr).includes('FAIL made-up-egg: filament_eur_per_kg'));
+    assert.match(page('index.html'), /300 W × 0,4 €\/kWh\.<\/span>/);
+    assert.doesNotMatch(page('index.html'), /Võimsus on hinnang/);
   } finally {
     rmSync(data, { recursive: true, force: true });
+  }
+});
+
+test('a malformed project price, filament_name or estimated fails the build, naming the project or the file', () => {
+  const egg = (data, extra) => {
+    const file = join(data, 'projects', 'made-up-egg', 'project.json');
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...extra }));
+  };
+  const cases = [
+    [(data) => egg(data, { filament_eur_per_kg: '13' }), 'FAIL made-up-egg: filament_eur_per_kg'],
+    [(data) => egg(data, { filament_eur_per_kg: 20, filament_name: 'siid' }), 'FAIL made-up-egg: filament_name'],
+    [(data) => egg(data, { filament_name: { et: 'siid', en: 'silk' } }), 'FAIL made-up-egg: filament_name'],
+    [(data) => writeFileSync(join(data, 'costs.json'), JSON.stringify({ ...prices, estimated: ['eur_per_kwh'] })), 'FAIL costs.json: estimated'],
+  ];
+  for (const [spoil, message] of cases) {
+    const data = mkdtempSync(join(tmpdir(), 'workshop-bad-cost-key-'));
+    try {
+      cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
+      writeFileSync(join(data, 'costs.json'), JSON.stringify(prices));
+      spoil(data);
+      assert.throws(() => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(data, 'out'), '--projects', data], { stdio: 'pipe' }),
+        (error) => String(error.stderr).includes(message), message);
+    } finally {
+      rmSync(data, { recursive: true, force: true });
+    }
   }
 });
 

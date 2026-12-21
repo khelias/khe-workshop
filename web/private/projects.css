@@ -1,7 +1,7 @@
 /* What only the private room has: the queue, the project tiles and the record under a project.
    Loaded after room.css. The tiles are two up on a phone and four from 860px, an exception to the
    family's grids (khe-workshop AGENTS.md, ADR-035 point 5). */
-.queue, .group, .project, .total { width: var(--column); margin-inline: auto; }
+.queue, .group, .project, .overview { width: var(--column); margin-inline: auto; }
 .queue { margin-block: 32px 48px; }
 .queue__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .queue__head { padding-block-end: 12px; border-block-end: 1px solid var(--rule-strong); }
@@ -20,12 +20,12 @@
 .queue__picture { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 8px; background: var(--sunken); }
 .queue__picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .queue__text { display: grid; min-width: 0; font-size: 14px; line-height: 1.4; }
+.queue__price { display: grid; flex: none; justify-items: end; margin-inline-start: auto; }
 .queue__note { color: var(--ink); font-size: 15px; font-weight: 500; }
 .queue__row:hover .queue__note { text-decoration: underline; }
 .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
 .group { margin-block-end: 48px; }
-.total { margin-block: -16px 48px; }
 .group h2 { margin-block-end: 16px; }
 .group--dropped { border-block: 1px solid var(--rule); }
 .group--dropped summary { display: flex; align-items: center; min-height: 52px; list-style: none; }
@@ -79,8 +79,33 @@ code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
 .print__bar { display: block; width: max(3px, calc(var(--share) * 100%)); height: 4px; border-radius: 2px; background: var(--workshop); }
 .print__bar--stopped { background: var(--rule-strong); }
 .print__facts { text-align: end; }
+.slice__facts { flex: none; text-align: end; }
+.block__note { margin: 0 0 8px; }
+.block__note, .spend__basis, .overview__note { color: var(--muted); font-size: 14px; }
+.block__note a { color: var(--ink-2); }
+/* Euros in ink, in the mono face of the facts beside them. */
+.money { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.overview { margin-block: 56px 48px; padding-block-start: 28px; border-block-start: 1px solid var(--rule-strong); }
+.overview h2 { margin: 0; }
+.overview__total { margin: 12px 0 0; color: var(--ink); font-size: 36px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.overview > .fact { margin: 6px 0 20px; }
+.overview__grid { display: grid; gap: 28px; }
+.months { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--rule); }
+.months__more .months { border-block-start: 0; }
+.month { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 44px; border-block-end: 1px solid var(--rule); }
+.month__name, .spend__name { color: var(--ink); font-size: 15px; }
+.month .money, .spend .money { font-size: 14px; }
+.spend { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; margin: 0; padding-block: 12px; border-block-end: 1px solid var(--rule); }
+.spend:first-child { border-block-start: 1px solid var(--rule); }
+.spend__basis { grid-column: 1 / -1; }
+.overview__note { margin: 12px 0 0; }
 .decision__date { display: block; margin-block-end: 4px; }
 details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
+
+@media (min-width: 760px) {
+  .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+}
 
 @media (min-width: 860px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }

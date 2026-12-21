@@ -48,10 +48,14 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   (its own `model` in colours with a Parts view, else its public part, else the biggest
   STL in its `model/`) or its card, its waiting slices, its prints from
   the printer's record and its latest decisions (`projects_site.py`, styles in
-  `web/private/`). With `costs.json` in the data folder each project's prints line adds an
-  estimated cost in euros (filament at `filament_eur_per_kg`, or the project's own, plus
-  electricity at `printer_watts` and `eur_per_kwh`) and the index ends with one line for every
-  job in the record that is not ignored; without the file there is no euro text. An unpublished part is rendered with OpenSCAD. The public build
+  `web/private/`). With `costs.json` in the data folder the room shows euros: each job and
+  each waiting slice with a sliced `time` and `grams` costs its filament (at `filament_eur_per_kg`,
+  or the project's own, named by its `filament_name`) plus electricity (at `printer_watts` and
+  `eur_per_kwh`), each rounded to whole cents once, so every sum adds up. Tiles, rows and print
+  rows show what was spent, the queue and a project's waiting slices what is expected
+  ("eeldatav", summed in a head only when every slice has a price), and the index ends with the Kulu overview (`#kulu`): the total of every job not
+  ignored, month by month, and its filament and electricity with their prices, the wattage called
+  an estimate while `costs.json` lists it in `estimated`. Without the file there is no euro text. An unpublished part is rendered with OpenSCAD. The public build
   never reads that repo. The build then fills the four `khe:` markers with the family
   header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
   own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails

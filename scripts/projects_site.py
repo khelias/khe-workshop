@@ -8,6 +8,7 @@ Nothing here goes into the public build.
 """
 from __future__ import annotations
 
+import collections
 import datetime
 import json
 import math
@@ -29,6 +30,8 @@ GROUPS = (("waiting", "test"), ("draft", "idea"), ("printed", "in_use"), ("dropp
 PLA_GRAMS_PER_MM = math.pi * (1.75 / 2) ** 2 * 1.24 / 1000
 SHOWN_PRINTS = 10
 SHOWN_DECISIONS = 3
+SHOWN_MONTHS = 3
+PRICES = ("filament_eur_per_kg", "printer_watts", "eur_per_kwh")
 # The printer and the family are in Tallinn; the deploy builds on a runner in UTC.
 ZONE = zoneinfo.ZoneInfo("Europe/Tallinn")
 TIME = re.compile(r"\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*")
@@ -47,7 +50,13 @@ TEXT = {
         "weekdays": ("Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"),
         "source": "Allikas", "licence": "Litsents", "picture": "Pilt projektist",
         "older": "Varasemad ({n})",
-        "cost": "umbes {eur} €", "all_prints": "Kõik printimised: {n}, kokku {facts}",
+        "cost": "umbes {eur} €", "eur": "{eur} €", "per_kg": "{eur} €/kg", "power": "{watts} W × {eur} €/kWh.",
+        "expected": "eeldatav", "expected_sum": "eeldatavalt {eur} €",
+        "overview": "Kulu", "since": "{prints} alates {date}", "earlier_months": "Varasemad kuud ({n})",
+        "filament": "Filament", "electricity": "Elekter", "estimate": "Võimsus on hinnang.",
+        "included": "Ebaõnnestunud ja katkestatud printimised on sees.", "how": "Kuidas arvutatud",
+        "months": ("jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september",
+                   "oktoober", "november", "detsember"),
         "status": {"completed": "", "cancelled": "katkestatud", "in_progress": "pooleli", "error": "ebaõnnestus"},
         "kept": "G-kood alles",
         "printed_one": "1 printimine", "printed_many": "{n} printimist",
@@ -65,7 +74,12 @@ TEXT = {
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "source": "Source", "licence": "Licence", "picture": "A picture of the project",
         "older": "Earlier ({n})",
-        "cost": "about €{eur}", "all_prints": "Every print: {n}, {facts} in all",
+        "cost": "about €{eur}", "eur": "€{eur}", "per_kg": "€{eur}/kg", "power": "{watts} W × €{eur}/kWh.",
+        "expected": "expected", "expected_sum": "expected €{eur}",
+        "overview": "Cost", "since": "{prints} since {date}", "earlier_months": "Earlier months ({n})",
+        "filament": "Filament", "electricity": "Electricity", "estimate": "The wattage is an estimate.",
+        "included": "Failed and cancelled prints are included.", "how": "How it is worked out",
+        "months": tuple(month.lower() for month in site_build.MONTHS),
         "status": {"completed": "", "cancelled": "cancelled", "in_progress": "unfinished", "error": "failed"},
         "kept": "G-code kept",
         "printed_one": "1 print", "printed_many": "{n} prints",
@@ -91,23 +105,52 @@ def inline(text: str) -> str:
 
 
 def grams(millimetres: float) -> float:
-    return millimetres * PLA_GRAMS_PER_MM
+    """The PLA a length weighs; the printer records some cancelled jobs below zero, which count as none."""
+    return max(millimetres, 0) * PLA_GRAMS_PER_MM
 
 
 def positive(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < math.inf
 
 
-def cost(lines: list[dict], costs: dict, per_kg: float | None = None) -> float:
-    """What jobs cost in euros: their filament at `per_kg` (else the default price) plus the printer's
-    electricity at its estimated watts. A failed job counts, since its filament was used."""
+def cents(grams_used: float, seconds: float, costs: dict, per_kg: float | None = None) -> tuple[int, int]:
+    """What filament and the printer's electricity cost, each rounded to whole cents once, so every sum
+    of them adds up. Filament at `per_kg`, else the default price."""
     price = per_kg if per_kg is not None else costs["filament_eur_per_kg"]
-    kwh = costs["printer_watts"] / 1000 * costs["eur_per_kwh"]
-    return math.fsum(grams(line["filament_mm"]) / 1000 * price + line["seconds"] / 3600 * kwh for line in lines)
+    filament = round(grams_used / 1000 * price * 100)
+    electricity = round(seconds / 3600 * costs["printer_watts"] / 1000 * costs["eur_per_kwh"] * 100)
+    return filament, electricity
 
 
-def cost_text(value: float, lang: str) -> str:
-    return TEXT[lang]["cost"].format(eur=number(value, lang, 2))
+def eur(value: int, lang: str) -> str:
+    """Whole cents as euros: 724 is 7,24 or 7.24."""
+    return number(value / 100, lang, 2)
+
+
+def price_text(value: float, lang: str) -> str:
+    """A price as written: 10, 0,23, 13.5."""
+    text = f"{value:g}"
+    return text.replace(".", ",") if lang == "et" else text
+
+
+def cost_text(value: int, lang: str) -> str:
+    return TEXT[lang]["cost"].format(eur=eur(value, lang))
+
+
+def money(value: int, lang: str, alone: bool = False) -> str:
+    """Euros in ink, in the mono face of the facts around them, or of their own when `alone`."""
+    return f'<span class="{"fact money" if alone else "money"}">{esc(TEXT[lang]["eur"].format(eur=eur(value, lang)))}</span>'
+
+
+def prints_text(count: int, lang: str) -> str:
+    return TEXT[lang]["printed_one"] if count == 1 else TEXT[lang]["printed_many"].format(n=count)
+
+
+def filament_label(project: dict, lang: str) -> str:
+    """A project's own filament price, with its name when it has one: siid 13 €/kg."""
+    price = TEXT[lang]["per_kg"].format(eur=price_text(project["filament_eur_per_kg"], lang))
+    name = (project.get("filament_name") or {}).get(lang)
+    return f"{name} {price}" if name else price
 
 
 def grams_text(value: float, lang: str) -> str:
@@ -168,8 +211,11 @@ class ProjectsSite(site_build.Site):
         prices = data / "costs.json"
         self.costs = json.loads(prices.read_text(encoding="utf-8")) if prices.exists() else None
         if self.costs is not None and not (isinstance(self.costs, dict) and all(
-                positive(self.costs.get(key)) for key in ("filament_eur_per_kg", "printer_watts", "eur_per_kwh"))):
+                positive(self.costs.get(key)) for key in PRICES)):
             raise SystemExit("FAIL costs.json: filament_eur_per_kg, printer_watts and eur_per_kwh are positive numbers")
+        # Only the wattage has a sentence that calls it an estimate.
+        if (self.costs or {}).get("estimated", []) not in ([], ["printer_watts"]):
+            raise SystemExit('FAIL costs.json: estimated is [] or ["printer_watts"]')
         # Every job counts for the index's total, those of no project too, but not an ignored one.
         self.jobs = [line for line in lines if not line.get("ignored")]
         self.projects = []
@@ -178,6 +224,10 @@ class ProjectsSite(site_build.Site):
             project["id"], project["_dir"] = path.parent.name, path.parent
             if "filament_eur_per_kg" in project and not positive(project["filament_eur_per_kg"]):
                 raise SystemExit(f"FAIL {project['id']}: filament_eur_per_kg is a positive number")
+            name = project.get("filament_name")
+            if name is not None and not ("filament_eur_per_kg" in project and isinstance(name, dict) and all(
+                    isinstance(name.get(lang), str) and name[lang].strip() for lang in LANGS)):
+                raise SystemExit(f"FAIL {project['id']}: filament_name names its filament_eur_per_kg in et and en")
             for key, known in (("state", TEXT["et"]["states"]), ("kind", TEXT["et"]["kinds"])):
                 if project.get(key) not in known:
                     raise SystemExit(f"FAIL {project['id']}: {key} {project.get(key)!r} is not one the room knows")
@@ -186,6 +236,35 @@ class ProjectsSite(site_build.Site):
             project["_part"] = self.stage_part(project, public)
             project["_card"] = (path.parent / "card.jpg").is_file()
             self.projects.append(project)
+        self.by_id = {project["id"]: project for project in self.projects}
+
+    def job_cents(self, line: dict) -> tuple[int, int]:
+        """A job's filament and electricity cents, at its project's price; none without prices."""
+        if self.costs is None:
+            return 0, 0
+        project = self.by_id.get(line.get("project")) or {}
+        return cents(grams(line["filament_mm"]), line["seconds"], self.costs, project.get("filament_eur_per_kg"))
+
+    def slice_cents(self, item: dict, project: dict) -> int | None:
+        """What a waiting slice is expected to cost, from its sliced time and grams; None without both."""
+        seconds = slice_seconds(item)
+        if self.costs is None or seconds is None or not item.get("grams"):
+            return None
+        return sum(cents(item["grams"], seconds, self.costs, project.get("filament_eur_per_kg")))
+
+    def spent(self, project: dict) -> int | None:
+        """The cents a project's prints cost, or None without prices or prints."""
+        if self.costs is None or not project["_prints"]:
+            return None
+        return sum(sum(self.job_cents(line)) for line in project["_prints"])
+
+    @staticmethod
+    def expected_text(values: list[int | None], lang: str) -> list[str]:
+        """The expected cost of the slices as a last fact, only when every one of them has one: a sum of some
+        would read as the cost of all."""
+        if not values or None in values:
+            return []
+        return [TEXT[lang]["expected_sum"].format(eur=eur(sum(values), lang))]
 
     def stage_part(self, project: dict, public: dict) -> dict | None:
         """What the stage draws: the project's own `model` in its colours, else its public part, else its
@@ -287,7 +366,7 @@ class ProjectsSite(site_build.Site):
         if done:
             count = len(done)
             last = moment(done[0]["start"]).date()
-            facts += [t["printed_one"] if count == 1 else t["printed_many"].format(n=count), short_date(last, lang, self.year)]
+            facts += [prints_text(count, lang), short_date(last, lang, self.year)]
         return facts
 
     def href(self, project: dict, lang: str, depth: int) -> str:
@@ -299,6 +378,7 @@ class ProjectsSite(site_build.Site):
 <span class="tile__picture"><img src="{esc(self.card(project, depth))}" alt="" loading="lazy"></span>
 <span class="tile__title">{esc(project['title'][lang])}</span>
 <span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}</span>
+{money(spent, lang, alone=True) if (spent := self.spent(project)) else ""}
 </a>
 </li>"""
 
@@ -321,7 +401,8 @@ class ProjectsSite(site_build.Site):
     def row(self, project: dict, lang: str, depth: int, heading: str) -> str:
         return (f'<li><a class="row__link" href="{self.href(project, lang, depth)}">'
                 f'<span class="row__title">{esc(project["title"][lang])}</span>'
-                f'<span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}</span></a></li>')
+                f'<span class="fact">{esc(", ".join(self.facts(project, lang, heading)))}'
+                f'{", " + money(spent, lang) if (spent := self.spent(project)) else ""}</span></a></li>')
 
     def ordered(self) -> list[tuple[int, list[dict]]]:
         """The index's groups in order, by their place in GROUPS, each with its projects in order."""
@@ -342,32 +423,78 @@ class ProjectsSite(site_build.Site):
             return ""
         waiting = [project for project in members if project.get("waiting")]
         slices = [item for project in waiting for item in project["waiting"]]
-        rows = []
+        rows, values = [], []
         for project in waiting:
             card = self.card(project, depth)
             shown = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
             for item in project["waiting"]:
+                value = self.slice_cents(item, project)
+                values.append(value)
+                price = (f'<span class="queue__price">{money(value, lang, alone=True)}<span class="fact">{t["expected"]}</span></span>'
+                         if value else "")
                 rows.append(f'<li><a class="queue__row" href="{self.href(project, lang, depth)}">'
                             f'<span class="queue__picture">{shown}</span><span class="queue__text">'
                             f'<span class="queue__note">{esc(item["note"][lang])}</span><span>{esc(project["title"][lang])}</span>'
-                            f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span></a></li>')
+                            f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span>{price}</a></li>')
         return f"""<section class="queue">
-<div class="queue__head"><h2>{t['groups'][0]}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)))}</p></div>
+<div class="queue__head"><h2>{t['groups'][0]}</h2><p class="fact">{esc(", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang) + self.expected_text(values, lang)))}</p></div>
 <ul class="queue__rows">{''.join(rows)}</ul>
 {self.listing([project for project in members if not project.get("waiting")], lang, depth, t['groups'][0])}
 </section>"""
 
-    def total_line(self, lang: str) -> str:
-        """One line under the groups: every print in the record, its time, filament and cost."""
+    def overview(self, lang: str) -> str:
+        """The end of the index: what every print in the record cost, month by month, and the filament and
+        electricity it is made of, with the prices behind them. Every sum is one of whole cents."""
         if self.costs is None or not self.jobs:
             return ""
         t = TEXT[lang]
-        by_id = {project["id"]: project.get("filament_eur_per_kg") for project in self.projects}
-        euros = math.fsum(cost([line], self.costs, by_id.get(line.get("project"))) for line in self.jobs)
-        facts = [duration(sum(line["seconds"] for line in self.jobs)),
-                 f"{number(math.fsum(grams(line['filament_mm']) for line in self.jobs) / 1000, lang)} kg",
-                 cost_text(euros, lang)]
-        return f'<p class="fact total">{esc(t["all_prints"].format(n=len(self.jobs), facts=", ".join(facts)))}</p>'
+        parts = [self.job_cents(line) for line in self.jobs]
+        filament, electricity = map(sum, zip(*parts))
+        months: dict[tuple[int, int], int] = collections.Counter()
+        for line, part in zip(self.jobs, parts):
+            when = moment(line["start"])
+            months[when.year, when.month] += sum(part)
+        # A month without prints is listed at 0, so the list has no silent gaps.
+        year, month = min(months)
+        while (year, month) < max(months):
+            months[year, month] += 0
+            year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        largest = max(months.values()) or 1
+        rows = []
+        for (year, month), value in sorted(months.items(), reverse=True):
+            label = t["months"][month - 1].capitalize() + (f" {year}" if year != self.year else "")
+            rows.append(f'<li class="month"><span class="month__name">{label}</span>'
+                        f'<span class="print__bar" style="--share: {value / largest:.3f}"></span>{money(value, lang, alone=True)}</li>')
+        shown, folded = rows[:SHOWN_MONTHS], rows[SHOWN_MONTHS:]
+        more = (f'<details class="months__more"><summary>{t["earlier_months"].format(n=len(folded))}</summary>'
+                f'<ul class="months">{"".join(folded)}</ul></details>' if folded else "")
+        # The default price first, then each other price a project with prints pays, named where it says.
+        prices = [t["per_kg"].format(eur=price_text(self.costs["filament_eur_per_kg"], lang))]
+        for project in self.projects:
+            if project["_prints"] and "filament_eur_per_kg" in project and (named := filament_label(project, lang)) not in prices:
+                prices.append(named)
+        power = t["power"].format(watts=price_text(self.costs["printer_watts"], lang),
+                                  eur=price_text(self.costs["eur_per_kwh"], lang))
+        if "printer_watts" in self.costs.get("estimated", []):
+            power += " " + t["estimate"]
+        first = min(moment(line["start"]) for line in self.jobs).date()
+        count = len(self.jobs)
+        facts = [t["since"].format(prints=prints_text(count, lang), date=short_date(first, lang, self.year)),
+                 duration(sum(line["seconds"] for line in self.jobs)),
+                 f"{number(math.fsum(grams(line['filament_mm']) for line in self.jobs) / 1000, lang)} kg"]
+        return f"""<section class="overview" id="kulu">
+<h2>{t['overview']}</h2>
+<p class="overview__total">{esc(cost_text(filament + electricity, lang))}</p>
+<p class="fact">{esc(", ".join(facts))}</p>
+<div class="overview__grid">
+<div><ul class="months">{"".join(shown)}</ul>{more}</div>
+<div>
+<div class="spend"><span class="spend__name">{t['filament']}</span>{money(filament, lang, alone=True)}<span class="spend__basis">{esc(", ".join(prices))}</span></div>
+<div class="spend"><span class="spend__name">{t['electricity']}</span>{money(electricity, lang, alone=True)}<span class="spend__basis">{esc(power)}</span></div>
+<p class="overview__note">{t['included']}</p>
+</div>
+</div>
+</section>"""
 
     def index(self, lang: str) -> str:
         t = TEXT[lang]
@@ -386,15 +513,17 @@ class ProjectsSite(site_build.Site):
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
 {self.queue(ordered[0][1], lang, depth)}
 {chr(10).join(groups)}
-{self.total_line(lang)}"""
+{self.overview(lang)}"""
         return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
 
-    def slice_list(self, slices: list[dict], lang: str) -> str:
+    def slice_list(self, slices: list[dict], lang: str, project: dict) -> str:
         items = []
         for item in slices:
             where = f' <span class="fact">{esc(item["at"])}</span>' if item.get("at") else ""
+            value = self.slice_cents(item, project)
+            price = f'<br>{money(value, lang)} {TEXT[lang]["expected"]}' if value else ""
             items.append(f'<li><span class="slice__head"><span class="slice__note">{esc(item["note"][lang])}</span>'
-                         f'<span class="fact">{esc(", ".join(slice_facts([item], lang)))}</span></span>'
+                         f'<span class="fact slice__facts">{esc(", ".join(slice_facts([item], lang)))}{price}</span></span>'
                          f'<code>{esc(item["file"])}</code>{where}</li>')
         return f'<ul class="slices">{"".join(items)}</ul>'
 
@@ -403,10 +532,11 @@ class ProjectsSite(site_build.Site):
         if not slices:
             return ""
         t = TEXT[lang]
-        total = ", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang))
+        total = ", ".join([files_text(len(slices), lang)] + slice_facts(slices, lang)
+                          + self.expected_text([self.slice_cents(item, project) for item in slices], lang))
         return f"""<section class="block">
 <div class="block__head"><h2>{t['waiting']}</h2><p class="fact">{esc(total)}</p></div>
-{self.slice_list(slices, lang)}
+{self.slice_list(slices, lang, project)}
 </section>"""
 
     def prints_days(self, lines: list[dict], lang: str, longest: int, year: int) -> str:
@@ -427,15 +557,17 @@ class ProjectsSite(site_build.Site):
                 extra = f'<span class="print__status">, {esc(", ".join(notes))}</span>' if notes else ""
                 share = line["seconds"] / longest if longest else 0
                 bar_class = "print__bar" if line["status"] == "completed" else "print__bar print__bar--stopped"
+                value = sum(self.job_cents(line))
+                price = f"<br>{money(value, lang)}" if value else ""
                 rows.append(f'<li class="print"><span class="fact print__time">{moment(line["start"]):%H:%M}</span>'
                             f'<span class="print__name"><span>{esc(name)}{extra}</span>'
                             f'<span class="{bar_class}" style="--share: {share:.3f}"></span></span>'
                             f'<span class="fact print__facts">{duration(line["seconds"])}<br>'
-                            f'{grams_text(grams(line["filament_mm"]), lang)}</span></li>')
+                            f'{grams_text(grams(line["filament_mm"]), lang)}{price}</span></li>')
             out.append(f'<h3>{weekday}, {shown}</h3>\n<ul class="prints">{"".join(rows)}</ul>')
         return "\n".join(out)
 
-    def prints_block(self, project: dict, lang: str) -> str:
+    def prints_block(self, project: dict, lang: str, depth: int) -> str:
         lines = project["_prints"]
         if not lines:
             return ""
@@ -450,10 +582,17 @@ class ProjectsSite(site_build.Site):
                 if older else "")
         facts = [duration(sum(line["seconds"] for line in lines)),
                  grams_text(math.fsum(grams(line["filament_mm"]) for line in lines), lang)]
+        note = ""
         if self.costs is not None:
-            facts.append(cost_text(cost(lines, self.costs, project.get("filament_eur_per_kg")), lang))
+            facts.append(cost_text(self.spent(project), lang))
+            own = ""
+            if "filament_eur_per_kg" in project:
+                label = filament_label(project, lang)
+                own = (label[0].upper() + label[1:] if project.get("filament_name") else f'{t["filament"]} {label}') + ". "
+            note = f'<p class="block__note">{esc(own)}<a href="{self.link(depth, PREFIX[lang])}#kulu">{t["how"]}</a></p>'
         return f"""<section class="block">
 <div class="block__head"><h2>{t['prints']}</h2><p class="fact">{esc(t['total'].format(n=len(lines), facts=", ".join(facts)))}</p></div>
+{note}
 {self.prints_days(lines[:cut], lang, longest, self.year)}
 {more}
 </section>"""
@@ -519,7 +658,7 @@ class ProjectsSite(site_build.Site):
         if project.get("licence"):
             origin.append(project["licence"])
         blocks = "\n".join(filter(None, (self.public_row(project, lang), self.waiting_block(project, lang),
-                                         self.prints_block(project, lang), self.decisions_block(project, lang),
+                                         self.prints_block(project, lang, depth), self.decisions_block(project, lang),
                                          self.source_block(project, lang))))
         body = f"""<section class="band">
 <header class="room__head">
