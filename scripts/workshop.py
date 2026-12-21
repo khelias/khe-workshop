@@ -30,6 +30,7 @@ BED_MM = 260.0
 BRIM_MM = 5.0  # the K2 profile's outer brim, which a plate's copies keep clear of each other
 PUBLISHED_BUDGET = 10 * 1024 * 1024
 CARD_BUDGET = 300 * 1024  # the index's picture of a part, published/card.jpg
+PLATE_BUDGET = 40 * 1024  # the picture of one plate beside the stage, published/plate-<id>.jpg
 # A model or a plate whose own colour nobody recorded.
 STL_COLOUR = "#9aa3a8"
 # The name of a sliced file of one plate; what the room draws of it has the same name before this.
@@ -401,7 +402,7 @@ STAGE_ONLY = ("before_label", "after_label")
 
 def plates(part: dict) -> list[dict]:
     """The plates a part was printed on, in print order. A part without `plates` is one stage
-    plate made from its `replay`, and a draft, with neither, has none."""
+    plate made from its `replay`; one with neither, a draft not sliced yet, has none."""
     if "plates" in part:
         return part["plates"]
     if "replay" not in part:
@@ -424,6 +425,16 @@ def published_replay(part: dict, plate: dict) -> Path:
     return part["_dir"] / "published" / f"{name}.bin.gz"
 
 
+def plate_picture(plate: dict) -> str:
+    return f"plate-{plate['id']}.jpg"
+
+
+def plate_pictures(part: dict) -> list[str]:
+    """The pictures of the plates a page lists, which it does for a part printed on several."""
+    listed = plates(part)
+    return [plate_picture(plate) for plate in listed] if len(listed) > 1 else []
+
+
 def plates_or_exit(part: dict) -> list[dict]:
     """The plates, for a tool that uses them before the check has looked at them."""
     problems = plate_problems(part)
@@ -432,11 +443,24 @@ def plates_or_exit(part: dict) -> list[dict]:
     return plates(part)
 
 
+def colour_problems(settings: dict, name: str) -> list[str]:
+    """What is wrong with the colours of a plate, or of a part's one `replay`."""
+    problems = []
+    colours = settings.get("colours", ["#000000"])
+    if "colour" in settings and not _colour(settings["colour"]):
+        problems.append(f"{name}: colour is #rrggbb")
+    if not (isinstance(colours, list) and colours and all(map(_colour, colours))):
+        problems.append(f"{name}: colours is a list of #rrggbb, one per tool")
+    if "colour" in settings and "colours" in settings:
+        problems.append(f"{name}: give either colour or colours, not both")
+    return problems
+
+
 def plate_problems(part: dict) -> list[str]:
     """What is wrong with the shape of a part's plates."""
     listed = part.get("plates")
     if listed is None:
-        return []
+        return colour_problems(part.get("replay", {}), "replay")
     if not (isinstance(listed, list) and listed and all(isinstance(plate, dict) for plate in listed)):
         return ["plates is a list of objects"]
     problems = []
@@ -450,8 +474,7 @@ def plate_problems(part: dict) -> list[str]:
         seen.add(name)
         if not _bilingual(plate.get("title")):
             problems.append(f"plate {name}: title needs et and en")
-        if "colour" in plate and not _colour(plate["colour"]):
-            problems.append(f"plate {name}: colour is #rrggbb")
+        problems += colour_problems(plate, f"plate {name}")
         if not isinstance(plate.get("last_layer"), int):
             problems.append(f"plate {name}: last_layer is a layer number")
         if not _number(plate.get("rotate_deg")):
@@ -466,16 +489,16 @@ def plate_problems(part: dict) -> list[str]:
 
 
 def draft_problems(part: dict) -> list[str]:
-    """A draft is published before it is printed: no proof or replay yet, and a colour for its model."""
+    """A draft is published before it is printed: no proof yet, and without plates a colour for its model."""
     if "draft" not in part:
         return []
     if part["draft"] is not True or not part.get("published"):
         return ["draft is true, and only beside published: true"]
     problems = []
-    if any(key in part for key in ("proof", "replay", "plates")):
-        problems.append("a part with its proof and replay is no longer a draft; remove draft")
-    if not _colour(part.get("stage_colour")):
-        problems.append("a draft needs stage_colour, #rrggbb, since no plate gives its model a colour")
+    if "proof" in part:
+        problems.append("a part with its proof is no longer a draft; remove draft")
+    if not plates(part) and not _colour(part.get("stage_colour")):
+        problems.append("a draft without plates needs stage_colour, #rrggbb, since no plate gives its model a colour")
     return problems
 
 
@@ -675,6 +698,24 @@ def parameter_problems(part: dict) -> list[str]:
     return problems
 
 
+def proof_problems(part: dict) -> list[str]:
+    """What is wrong with the proof that a part was printed, which a draft does not have yet."""
+    problems = []
+    proof = part.get("proof") or {}
+    printed = str(proof.get("printed"))
+    try:
+        valid_date = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", printed)) and bool(datetime.date.fromisoformat(printed))
+    except ValueError:
+        valid_date = False
+    if not valid_date:
+        problems.append("proof.printed is not a YYYY-MM-DD date")
+    if not _bilingual(proof.get("use")):
+        problems.append("proof.use needs a sentence in et and en")
+    if proof.get("photo") and not (part["_dir"] / "published" / proof["photo"]).exists():
+        problems.append(f"proof photo published/{proof['photo']} is missing")
+    return problems
+
+
 def published_problems(part: dict) -> list[str]:
     """What is wrong with a published part's files and proof, read with the standard library only."""
     folder = part["_dir"] / "published"
@@ -691,6 +732,11 @@ def published_problems(part: dict) -> list[str]:
         problems.append('the card picture is missing; set "card": "card.jpg" and run scripts/card.mjs')
     elif card.stat().st_size > CARD_BUDGET:
         problems.append(f"published/{card.name} is over {CARD_BUDGET} bytes")
+    for name in plate_pictures(part):
+        if not (folder / name).is_file():
+            problems.append(f"published/{name} is missing; run scripts/card.mjs {part['id']} --plates")
+        elif (folder / name).stat().st_size > PLATE_BUDGET:
+            problems.append(f"published/{name} is over {PLATE_BUDGET} bytes")
     problems += parameter_problems(part)
     build = read_published(part, "build.json")
     if build is None:
@@ -710,22 +756,10 @@ def published_problems(part: dict) -> list[str]:
     if check is not None:
         problems += project_problems(part, {entry.get("id"): entry.get("triangles") for entry in check.get("exports", [])
                                             if isinstance(entry, dict)})
-    if part.get("draft"):
-        return problems
-    if not plates(part):
-        problems.append("a published part needs its replay or plates, or draft: true")
-    proof = part.get("proof") or {}
-    printed = str(proof.get("printed"))
-    try:
-        valid_date = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", printed)) and bool(datetime.date.fromisoformat(printed))
-    except ValueError:
-        valid_date = False
-    if not valid_date:
-        problems.append("proof.printed is not a YYYY-MM-DD date")
-    if not _bilingual(proof.get("use")):
-        problems.append("proof.use needs a sentence in et and en")
-    if proof.get("photo") and not (folder / proof["photo"]).exists():
-        problems.append(f"proof photo published/{proof['photo']} is missing")
+    if not part.get("draft"):
+        if not plates(part):
+            problems.append("a published part needs its replay or plates, or draft: true")
+        problems += proof_problems(part)
     for plate in plates(part):
         replay_file = published_replay(part, plate)
         name = f"published/{replay_file.name}"
@@ -741,6 +775,8 @@ def published_problems(part: dict) -> list[str]:
         first, last = replay_format.layer_span(plate)
         if (first > 1 or last < meta.get("total_layers", last)) and not _bilingual(plate.get("note")):
             problems.append(f"{name} leaves layers out, so its note says which and why, in et and en")
+        if "colours" in plate and plate["colours"] != meta.get("tool_colours"):
+            problems.append(f"{name} was made with other colours than part.json names; run scripts/replay.py again")
         if starts != first or layers != last - first + 1:
             problems.append(f"{name} runs from layer {starts} over {layers} layers, it must run from {first} to {last}")
     return problems

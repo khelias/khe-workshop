@@ -132,9 +132,10 @@ test('a part printed on several plates links a versioned replay for each, in pri
 test('a part printed on several plates has a row for the whole and each of them, beside its Print tab; one on a single plate has none', () => {
   const rows = (name) => [...readFileSync(join(out, name), 'utf8').matchAll(/<button type="button" class="plate" data-pick="(\d*)" aria-pressed="(\w+)" disabled>(.*?)<\/button>/g)];
   const text = ([, pick, pressed, html]) => [pick, pressed, ...html.replace(/<[^>]+>/g, '|').split('|').filter(Boolean)];
-  assert.deepEqual(rows(join('soma-egg', 'index.html')).map(text), [['', 'true', 'Tervik'], ['0', 'false', 'Muna ja kork', '1 h 33 min'],
-    ['1', 'false', 'Neli punast tükki', '24 min'], ['2', 'false', 'Kolm valget tükki', '20 min']]);
-  assert.match(rows(join('soma-egg', 'index.html'))[2][3], /class="plate__swatch" style="--swatch: #e23a2e"/);
+  assert.deepEqual(rows(join('soma-egg', 'index.html')).map(text), [['', 'true', 'Tervik'], ['0', 'false', 'Muna ja kork', '1 h 33 min, 43 g'],
+    ['1', 'false', 'Neli punast tükki', '24 min, 8 g'], ['2', 'false', 'Kolm valget tükki', '20 min, 7 g']]);
+  assert.match(rows(join('soma-egg', 'index.html'))[2][3], /<img src="\/workshop\/data\/soma-egg\/plate-red\.jpg\?v=[0-9a-f]{10}"/);
+  assert.match(readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8'), /<h2>Plaadid<\/h2><p class="fact">3 plaati, 2 h 18 min, 58 g<\/p>/);
   for (const name of files.filter((file) => /^(?:en\/)?[\w-]+\/index\.html$/.test(file) && file !== join('en', 'index.html'))) {
     const { plates, slices } = stageConfig(name);
     assert.equal(rows(name).length, plates.length > 1 ? plates.length + 1 : 0, name);
@@ -149,10 +150,10 @@ function facts(name) {
   return page.match(/<p class="fact part__facts">([^<]*)<\/p>/)[1].replaceAll(' ', ' ');
 }
 
-test('the print is one line: time, filament, size and date, summed over the plates before rounding', () => {
+test('the print is one line: time, filament, size and date', () => {
   assert.equal(facts(join('estonia-relief', 'index.html')), '2 h 43 min, 66 g PLA, 244 x 163 x 8,2 mm, prinditud 20.12.2026', 'as high as its colour parts together');
-  assert.equal(facts(join('soma-egg', 'index.html')), '3 plaati, 2 h 18 min, 58 g PLA, 59 x 59 x 73 mm, prinditud 24.11.2026');
-  assert.equal(facts(join('en', 'capsule-tower', 'index.html')), '2 plates, 15 h 47 min, 603 g PLA, 163 x 144 x 248 mm, printed 19 November 2026');
+  assert.equal(facts(join('soma-egg', 'index.html')), 'PLA, 59 x 59 x 73 mm, prinditud 24.11.2026', 'the heading over the plates has their time and weight');
+  assert.equal(facts(join('en', 'capsule-tower', 'index.html')), 'PLA, 163 x 144 x 248 mm, printed 19 November 2026');
   assert.match(readFileSync(join(out, 'yarn-bowl', 'index.html'), 'utf8'), /201 x 206 x 113 mm/, 'the size does not wrap');
 });
 
@@ -177,7 +178,8 @@ test('a page says what the part is, then offers it, then tells about it, and end
     const headings = [...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map((match) => match[1]);
     const own = part.parameters ? [lang === 'et' ? 'Tee oma versioon' : 'Make your own version'] : [];
     const rights = lang === 'et' ? ['Litsents', ' ja allikad'] : ['Licence', ' and sources'];
-    assert.deepEqual(headings, [...(lang === 'et' ? ['Laadi alla', ...own, 'Asjast'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
+    const plates = stageConfig(name).plates.length > 1 ? [lang === 'et' ? 'Plaadid' : 'Plates'] : [];
+    assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Asjast'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
     assert.doesNotMatch(page, /<table|<details/, `${name}: no table of checks or settings`);
   }
 });
@@ -234,6 +236,7 @@ test('a card shows each colour a part is printed in', () => {
   const swatches = (title) => index.split('<li class="card">').find((card) => card.includes(`>${title}<`)).match(/--swatch: #\w+/g).length;
   assert.equal(swatches('Eesti reljeefkaart'), 3, 'one plate in three colours');
   assert.equal(swatches('Reljeefmuna'), 1, 'two plates in one colour');
+  assert.equal(swatches('KHE kalender'), 3, 'a tray in three colours and black pieces');
 });
 
 test('the page marks a flat part by the same limit as the camera', () => {
@@ -261,67 +264,76 @@ test('a part with parameters shows their defaults and where to change them, and 
   assert.ok(!readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8').includes('Tee oma versioon'));
 });
 
+// The build of a repo with only this part, broken by `change` to its part.json and `tamper` to its published
+// files, fails naming the part and saying `message`.
+function failsToBuild(id, { change = (part) => part, tamper = () => {} }, message, name) {
+  const repo = mkdtempSync(join(tmpdir(), 'workshop-bad-part-'));
+  try {
+    for (const folder of ['scripts', 'web', 'fonts']) cpSync(join(copy, folder), join(repo, folder), { recursive: true });
+    cpSync(join(copy, 'parts', id), join(repo, 'parts', id), { recursive: true });
+    const file = join(repo, 'parts', id, 'part.json');
+    writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
+    tamper(join(repo, 'parts', id, 'published'));
+    assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
+      (error) => String(error.stderr).includes(`FAIL ${id}`) && String(error.stderr).includes(message), name);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
 test('a parameter the source does not assign its default at top level, a remix without its credit, or a published part without its card, with one over 300 KB or without its kind, fails the build', () => {
   const cases = {
-    parameter: (part) => ({ ...part, parameters: [{ name: 'colour', default: 'red', label: { et: 'Värv', en: 'Colour' } }] }),
-    card: ({ card, ...part }) => part,
-    kind: (part) => ({ ...part, kind: 'download' }),
-    credit: (part) => ({ ...part, kind: 'remix', credit: null }),
-    'big card': (part) => part,
-    default: (part) => ({ ...part, parameters: [{ name: 'mode', default: 'lid', label: { et: 'Osa', en: 'Part' } }] }),
+    parameter: [{ change: (part) => ({ ...part, parameters: [{ name: 'colour', default: 'red', label: { et: 'Värv', en: 'Colour' } }] }) }, 'parameter colour'],
+    card: [{ change: ({ card, ...part }) => part }, 'the card picture is missing'],
+    kind: [{ change: (part) => ({ ...part, kind: 'download' }) }, 'kind is own or remix'],
+    credit: [{ change: (part) => ({ ...part, kind: 'remix', credit: null }) }, 'a remix credits'],
+    'big card': [{ tamper: (published) => writeFileSync(join(published, 'card.jpg'), Buffer.alloc(300 * 1024 + 1)) }, 'card.jpg is over'],
+    default: [{ change: (part) => ({ ...part, parameters: [{ name: 'mode', default: 'lid', label: { et: 'Osa', en: 'Part' } }] }) }, 'parameter mode'],
   };
-  for (const [name, change] of Object.entries(cases)) {
-    const repo = mkdtempSync(join(tmpdir(), 'workshop-bad-part-'));
-    try {
-      for (const folder of ['scripts', 'web', 'fonts']) cpSync(join(copy, folder), join(repo, folder), { recursive: true });
-      cpSync(join(copy, 'parts', 'fixture-draft'), join(repo, 'parts', 'fixture-draft'), { recursive: true });
-      const file = join(repo, 'parts', 'fixture-draft', 'part.json');
-      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
-      // Over the card picture's 300 KB.
-      if (name === 'big card') writeFileSync(join(repo, 'parts', 'fixture-draft', 'published', 'card.jpg'), Buffer.alloc(300 * 1024 + 1));
-      assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
-        (error) => String(error.stderr).includes('FAIL fixture-draft'), name);
-    } finally {
-      rmSync(repo, { recursive: true, force: true });
-    }
-  }
+  for (const [name, [broken, message]] of Object.entries(cases)) failsToBuild('fixture-draft', broken, message, name);
+});
+
+test('a draft may have plates but no proof, and without plates it names a colour', () => {
+  const problems = (part) => JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.path.insert(0, "scripts"); import workshop; print(json.dumps(workshop.draft_problems(json.loads(sys.argv[1]))))',
+    JSON.stringify({ published: true, draft: true, ...part })], { cwd: copy, encoding: 'utf8' }));
+  assert.deepEqual(problems({ plates: [{}] }), []);
+  assert.deepEqual(problems({ stage_colour: '#c42d26' }), []);
+  assert.match(problems({ plates: [{}], proof: {} })[0], /no longer a draft/);
+  assert.match(problems({})[0], /needs stage_colour/);
+});
+
+test('a plate without its replay or picture, or with colours named twice, wrongly or unlike its replay, fails the build', () => {
+  const tray = (change) => (part) => ({ ...part, plates: part.plates.map((plate, index) => (index ? plate : { ...plate, ...change })) });
+  const cases = {
+    replay: [{ tamper: (published) => rmSync(join(published, 'replay-tray.bin.gz')) }, 'replay-tray.bin.gz is missing'],
+    picture: [{ tamper: (published) => rmSync(join(published, 'plate-tray.jpg')) }, 'plate-tray.jpg is missing'],
+    twice: [{ change: tray({ colour: '#2b2b2b' }) }, 'not both'],
+    shape: [{ change: tray({ colours: '#2b2b2b' }) }, 'colours is a list'],
+    stale: [{ change: tray({ colours: ['#ffffff', '#2b2b2b', '#1f5fe0'] }) }, 'made with other colours'],
+  };
+  for (const [name, [broken, message]] of Object.entries(cases)) failsToBuild('khe-calendar', broken, message, name);
 });
 
 test('a 3MF list without a different known plate per entry, a layer change it does not declare or lacks, or a layer_tools that is no boolean, fails the build', () => {
   // On the capsule tower, whose first 3MF has a layer colour change and whose second has none.
-  const tower = (change) => (part) => ({ ...part, project_3mf: change(part.project_3mf) });
-  const cases = {
-    'no plate': [tower(([first, second]) => [first, { exports: second.exports }]), 'a different plate'],
-    'same plate': [tower(([first, second]) => [first, { ...second, plate: first.plate }]), 'a different plate'],
-    'unknown plate': [tower(([first, second]) => [first, { ...second, plate: 'lid' }]), 'a plate the part does not list'],
-    'not a boolean': [tower(([first, second]) => [{ ...first, layer_tools: 'yes' }, second]), 'layer_tools is true or false'],
-    undeclared: [tower(([{ layer_tools, ...first }, second]) => [first, second]), 'what an unsliced project does not'],
-    missing: [(part) => part, 'has no layer colour change'],
-  };
-  for (const [name, [change, message]] of Object.entries(cases)) {
-    const repo = mkdtempSync(join(tmpdir(), 'workshop-bad-3mf-'));
-    try {
-      for (const folder of ['scripts', 'web', 'fonts']) cpSync(join(copy, folder), join(repo, folder), { recursive: true });
-      cpSync(join(copy, 'parts', 'capsule-tower'), join(repo, 'parts', 'capsule-tower'), { recursive: true });
-      const file = join(repo, 'parts', 'capsule-tower', 'part.json');
-      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8')))));
-      if (name === 'missing') {
-        const project = join(repo, 'parts', 'capsule-tower', 'published', 'capsule-tower-tower.3mf');
-        execFileSync('python3', ['-c', `import sys, zipfile
+  const tower = (change) => ({ change: (part) => ({ ...part, project_3mf: change(part.project_3mf) }) });
+  const dropLayers = (published) => execFileSync('python3', ['-c', `import sys, zipfile
 layers = 'Metadata/custom_gcode_per_layer.xml'
 with zipfile.ZipFile(sys.argv[1]) as src:
     assert layers in src.namelist(), 'the tower 3MF has no layer change to take out'
     items = [(i, src.read(i)) for i in src.infolist() if i.filename != layers]
 with zipfile.ZipFile(sys.argv[1], 'w') as dst:
     for i, data in items:
-        dst.writestr(i, data)`, project]);
-      }
-      assert.throws(() => execFileSync('python3', [join(repo, 'scripts', 'site_build.py'), join(repo, 'out')], { stdio: 'pipe' }),
-        (error) => String(error.stderr).includes('FAIL capsule-tower') && String(error.stderr).includes(message), name);
-    } finally {
-      rmSync(repo, { recursive: true, force: true });
-    }
-  }
+        dst.writestr(i, data)`, join(published, 'capsule-tower-tower.3mf')]);
+  const cases = {
+    'no plate': [tower(([first, second]) => [first, { exports: second.exports }]), 'a different plate'],
+    'same plate': [tower(([first, second]) => [first, { ...second, plate: first.plate }]), 'a different plate'],
+    'unknown plate': [tower(([first, second]) => [first, { ...second, plate: 'lid' }]), 'a plate the part does not list'],
+    'not a boolean': [tower(([first, second]) => [{ ...first, layer_tools: 'yes' }, second]), 'layer_tools is true or false'],
+    undeclared: [tower(([{ layer_tools, ...first }, second]) => [first, second]), 'what an unsliced project does not'],
+    missing: [{ tamper: dropLayers }, 'has no layer colour change'],
+  };
+  for (const [name, [broken, message]] of Object.entries(cases)) failsToBuild('capsule-tower', broken, message, name);
 });
 
 test('the index is a card per part, newest print first and drafts last, with no stage', () => {
@@ -329,13 +341,13 @@ test('the index is a card per part, newest print first and drafts last, with no 
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
   assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
   const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
-  assert.deepEqual(order, ['estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blocky-ornaments', 'estonia-puzzle', 'fixture-draft', 'khe-calendar']);
+  assert.deepEqual(order, ['estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blocky-ornaments', 'fixture-draft', 'khe-calendar']);
   const card = (page, id) => page.slice(page.indexOf(`/${id}/"`), page.indexOf('</li>', page.indexOf(`/${id}/"`)));
-  assert.match(card(index, 'poker-chip'), /<img src="\/workshop\/data\/poker-chip\/card\.jpg\?v=[0-9a-f]{10}" alt="" width="1120" height="700">/);
+  assert.match(card(index, 'poker-chip'), /<img src="\/workshop\/data\/poker-chip\/card\.jpg\?v=[0-9a-f]{10}" alt="" width="1120" height="700" loading="lazy">/);
   assert.match(card(index, 'poker-chip'), /<span class="label card__kicker">Kohandus, CC BY-SA<\/span>/);
   assert.match(card(index, 'u6lr-schuko-mount'), /card__kicker">Kohandus, CC BY-NC</);
   assert.match(card(index, 'yarn-bowl'), /card__kicker">Oma kavand</);
-  assert.match(card(index, 'yarn-bowl'), /loading="lazy"/);
+  assert.doesNotMatch(card(index, 'estonia-puzzle') + card(index, 'estonia-relief'), /loading="lazy"/, 'the first two cards load at once');
   assert.match(card(index, 'soma-egg'), /(?:<span class="swatch"[^>]*><\/span>){3}3 plaati, 2 h 18 min</);
   assert.match(card(index, 'capsule-tower'), />2 plaati, 15 h 47 min</);
   assert.match(card(index, 'yarn-bowl'), /aria-hidden="true"><\/span>6 h 47 min</);
@@ -373,6 +385,16 @@ test('a draft is labelled beside its title and on its index row, with no print v
   for (const source of ['fixture-draft/fixture-draft.scad', 'fixture-draft/shapes.scad']) {
     assert.ok(page.includes(`href="https://github.com/khelias/khe-workshop/blob/main/parts/${source}"`), `the page links ${source}`);
   }
+});
+
+test('a draft shows its plates and its Print view beside its label, with the time and filament but no date', () => {
+  const page = readFileSync(join(out, 'khe-calendar', 'index.html'), 'utf8');
+  assert.match(page, /Kavand, veel printimata/);
+  assert.match(page, /<h2>Plaadid<\/h2><p class="fact">2 plaati, 1 h 39 min, 44 g<\/p>/);
+  assert.ok(page.includes('data-view="print"'));
+  assert.equal(stageConfig(join('khe-calendar', 'index.html')).plates.length, 2);
+  assert.match(facts(join('khe-calendar', 'index.html')), /^PLA, [\d,]+ x [\d,]+ x [\d,]+ mm$/);
+  assert.match(readFileSync(join(out, 'index.html'), 'utf8'), />Kavand, 2 plaati, 1 h 39 min</);
 });
 
 test('the plate view lays out the copies plate.py prints, for each batch plate', () => {

@@ -16,8 +16,15 @@
   },
   "source": "estonia-puzzle.scad",
   "published": true,
-  "draft": true,
-  "stage_colour": "#1f5fe0",
+  "proof": {
+    "printed": "2026-12-21",
+    "use": { "et": "Pusle, mille tükid ja süda sobivad alusele hästi.", "en": "A puzzle whose pieces and heart fit the tray well." }
+  },
+  "plates": [
+    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 20, "rotate_deg": 0 },
+    { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 },
+    { "id": "heart", "title": { "et": "Süda", "en": "Heart" }, "colour": "#f2f0eb", "last_layer": 20, "rotate_deg": 0 }
+  ],
   "exports": [
     { "id": "base", "file": "estonia-puzzle-base.stl", "defines": { "mode": "base" }, "title": { "et": "Alus: valge põhi", "en": "Tray: white floor" }, "object": "tray" },
     { "id": "sea", "file": "estonia-puzzle-sea.stl", "defines": { "mode": "sea" }, "title": { "et": "Alus: sinine meri", "en": "Tray: blue sea" }, "object": "tray" },

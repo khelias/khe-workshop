@@ -78,6 +78,13 @@ class PlateData(unittest.TestCase):
             self.assertEqual(drawn, {plate_data.ws.STL_COLOUR})
             self.assertEqual(replay.read_meta(self.project / "plates" / "box-lid.bin.gz")["tool_colours"], meta["tool_colours"])
 
+    def test_colours_of_our_own_replace_the_slicers_and_name_every_tool(self):
+        text = GCODE.format(colours="#111111;#222222")
+        meta, _ = replay.parse(text, 2, tool_colours=True, colours=["#aaaaaa", "#bbbbbb"])
+        self.assertEqual(meta["tool_colours"], ["#aaaaaa", "#bbbbbb"])
+        with self.assertRaisesRegex(SystemExit, "colours names only 1"):
+            replay.parse(text, 2, tool_colours=True, colours=["#aaaaaa"])
+
     def test_a_slice_that_names_no_colours_is_grey_too(self):
         path = self.slice(gcode=GCODE.replace("; filament_colour = {colours}\n", ""))
         self.assertTrue(plate_data.write(path, self.project)["grey"])

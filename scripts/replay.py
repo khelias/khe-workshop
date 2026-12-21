@@ -5,7 +5,7 @@ The file is gzip over: magic, a u32 metadata length, JSON metadata, then one col
 each of record kinds, dx low bytes, dx high bytes, dy low bytes and dy high bytes.
 A record moves the head by (dx, dy) in units of 1/scale mm. Kind 0 is a travel move;
 any other kind is an extrusion of the feature kinds[kind - 1]. Deltas are zigzag coded.
-With tool colours (metadata tool_colours, for the private preview of a slice) an extrusion's kind
+With tool colours (metadata tool_colours, for a plate printed in several) an extrusion's kind
 byte also holds its tool in the high four bits, and tool_colours[tool] is that tool's colour.
 """
 from __future__ import annotations
@@ -151,15 +151,17 @@ def layer_span(settings: dict) -> tuple[int, int]:
 
 
 def parse(text: str, last_layer: int, first_layer: int = 1, tolerance: float = TOLERANCE,
-          tool_colours: bool = False) -> tuple[dict, Records]:
+          tool_colours: bool = False, colours: list[str] | None = None) -> tuple[dict, Records]:
     """Layers first_layer to last_layer. Layers below first_layer are followed but not recorded;
     with first_layer above 1 the metadata says where the replay starts and what lay below it.
-    With tool_colours each extrusion records its tool, so a viewer draws it in that tool's colour."""
+    With tool_colours each extrusion records its tool, so a viewer draws it in that tool's colour.
+    `colours`, one per tool, replace the slicer's."""
     records = Records(tolerance)
     estimate = _ESTIMATE.search(text)
     total_seconds = duration_seconds(estimate.group(1)) if estimate else 0.0
     colours_match = _COLOURS.search(text)
-    colours = colours_match.group(1).split(";") if colours_match else ["#808080"]
+    given = len(colours) if colours else math.inf
+    colours = colours or (colours_match.group(1).split(";") if colours_match else ["#808080"])
     total_match = _TOTAL_LAYERS.search(text)
     layers: list[list[float]] = []
     times: list[float] = []
@@ -251,6 +253,8 @@ def parse(text: str, last_layer: int, first_layer: int = 1, tolerance: float = T
         move_kind = kind if extruding else 0
         if tool_colours and extruding and tool > KIND_MASK:
             raise SystemExit(f"FAIL: tool T{tool} is above T{KIND_MASK}, which a kind byte cannot hold")
+        if extruding and tool >= given:
+            raise SystemExit(f"FAIL: tool T{tool} prints, but colours names only {given}")
         recorded = move_kind | tool << 4 if tool_colours and extruding else move_kind
         if code in ("G2", "G3"):
             points = arc_points(x, y, nx, ny, float(words.get("I", 0)), float(words.get("J", 0)), code == "G2")
@@ -335,6 +339,7 @@ def main() -> int:
     parser.add_argument("--tool-colours", action="store_true", help="record each extrusion's tool, for a preview in its colours")
     args = parser.parse_args()
     first_layer, last_layer, tolerance, out = args.first_layer, args.last_layer, args.tolerance, args.out
+    colours = None
     if args.part:
         import workshop as ws
         part = next((item for item in ws.load_parts() if item["id"] == args.part), None)
@@ -353,6 +358,7 @@ def main() -> int:
         last_layer = last if last_layer is None else last_layer
         tolerance = plate.get("tolerance", TOLERANCE) if tolerance is None else tolerance
         out = out or ws.replay_path(part, plate)
+        colours = plate.get("colours")
     elif args.plate:
         parser.error("--plate needs --part")
     if last_layer is None or not out:
@@ -362,7 +368,7 @@ def main() -> int:
     if not 1 <= first_layer <= last_layer:
         parser.error("--first-layer is between 1 and the last layer")
     meta, records = parse(args.gcode.read_text(encoding="utf-8", errors="replace"), last_layer, first_layer, tolerance,
-                          args.tool_colours)
+                          args.tool_colours or bool(colours), colours)
     data = encode(meta, records)
     if len(data) > BUDGET:
         print(f"FAIL: replay is {len(data)} bytes, the budget is {BUDGET}", file=sys.stderr)

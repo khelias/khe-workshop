@@ -2,10 +2,8 @@
    Loaded after room.css. The tiles are two up on a phone and four from 860px, an exception to the
    family's grids (khe-workshop AGENTS.md, ADR-035 point 5). */
 .group, .project, .overview { width: var(--column); margin-inline: auto; }
-.group__head, .block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .group__head { margin-block-end: 16px; }
-.group h2, .block__head h2 { margin: 0; }
-.group__head .fact, .block__head .fact { margin: 0; }
+.group h2 { margin: 0; }
 .project h3 { margin: 20px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
 .group { margin-block: 32px 48px; }
@@ -59,7 +57,6 @@
 .project { display: grid; gap: 40px; margin-block-start: 8px; }
 .project__public { margin: 0; padding-block: 14px; border-block-end: 1px solid var(--rule); }
 .project__public .room__draft { color: var(--muted); }
-.block__head { margin-block-end: 8px; }
 .decisions, .prints { margin: 0; padding: 0; list-style: none; }
 .decisions li { padding-block: 12px; border-block-end: 1px solid var(--rule); }
 code { overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); }
@@ -105,17 +102,8 @@ details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
 .stage:not([data-stage=""], [data-stage="cover"]) .stage__cover, .stage[data-stage="cover"] .stage__controls { display: none; }
 .stage[data-nowebgl] .stage__cover { position: static; max-width: 640px; }
 
-/* A project's plates, larger pictures than the public room's swatches. */
-.stage__plates { margin-block-start: 28px; }
-.stage__plates h2, .stage__plates summary { color: var(--obsidian-ink); }
-.stage__plates .fact { color: var(--obsidian-muted); }
-.stage__plates .money { flex: none; color: var(--obsidian-ink); }
-.stage--beside .plate__picture { width: 64px; height: 64px; }
-.stage--beside .plates { grid-template-columns: minmax(0, 1fr); }
-
-@media (max-width: 520px) {
-  .stage--beside:not([data-nowebgl]) .stage__view { height: auto; aspect-ratio: 1; }
-}
+.stage__plates summary, .stage__plates .money { color: var(--obsidian-ink); }
+.stage__plates .money { flex: none; }
 
 @media (min-width: 760px) {
   .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
@@ -123,13 +111,6 @@ details summary { min-height: 44px; cursor: pointer; line-height: 44px; }
 
 @media (min-width: 860px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }
-  /* The plates stand beside the stage, which keeps its controls under it. */
-  .stage--beside { display: grid; grid-template: "view plates" auto "controls plates" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; width: var(--column); margin-inline: auto; }
-  .stage--beside > * { width: auto; margin-inline: 0; }
-  .stage--beside .stage__view { grid-area: view; height: auto; aspect-ratio: 1.1; }
-  .stage--beside .stage__controls { grid-area: controls; grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .stage--beside .stage__foot { min-width: 0; justify-content: space-between; }
-  .stage--beside .stage__plates { grid-area: plates; margin-block-start: 0; }
   .project { grid-template-columns: 1fr 1fr; gap: 40px 64px; }
   .project__public { grid-column: 1 / -1; }
 }

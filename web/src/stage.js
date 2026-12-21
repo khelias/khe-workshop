@@ -1,4 +1,4 @@
-// The part's stage: one slider drives the model, the cut and the replay of the real print.
+// The part's stage: one slider drives the model, the cut and the replay of the print.
 import * as THREE from '../vendor/three/three.module.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { pathAt, reach } from './assembly.js';
@@ -321,7 +321,7 @@ class Stage {
     this.shift = placed.shift;
     this.clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
     this.clipped = [this.clip];
-    // A draft, not printed yet, has no plate to take the colour from.
+    // A draft without plates has none to take the colour from.
     const colour = (this.stagePlate ?? this.plates[0])?.colour ?? this.config.colour;
     const bodyGeometry = geometryOf(placed.body);
     this.materials.push(solidMaterial(isDark(hexToRgb(colour)) ? DARK_FILAMENT : colour));

@@ -84,7 +84,7 @@ test('the index lists what is in progress first, what waits for the printer at i
 });
 
 test('the list says once how many plates wait and how long they take', () => {
-  assert.match(read('index.html'), /<div class="group__head"><h2>Töös <span class="fact">7<\/span><\/h2><p class="fact">7 plaati ootel, 3 h 23 min<\/p><\/div>/);
+  assert.match(read('index.html'), /<div class="block__head group__head"><h2>Töös <span class="fact">7<\/span><\/h2><p class="fact">7 plaati ootel, 3 h 23 min<\/p><\/div>/);
   assert.match(read('en', 'index.html'), /<p class="fact">7 plates waiting, 3 h 23 min<\/p>/);
   assert.equal(read('index.html').match(/ootel/g).length, 1);
 });
@@ -136,6 +136,23 @@ test("the public part's plates stay under its Print tab, and a project without s
   assert.equal(rowsOf(chip).length, 0);
   assert.equal(config(chip).slices, undefined);
   assert.doesNotMatch(chip, /stage--beside|<h2>Plaadid/);
+});
+
+test("a draft's plates are not shown a second time under a Print tab while its own slices wait", () => {
+  const folder = mkdtempSync(join(tmpdir(), 'workshop-draft-plates-'));
+  try {
+    cpSync(data, folder, { recursive: true });
+    const file = join(folder, 'projects', 'made-up-hook', 'project.json');
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), public_part: 'khe-calendar' }));
+    execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(folder, 'out'), '--projects', folder], { stdio: 'pipe' });
+    const page = readFileSync(join(folder, 'out', 'made-up-hook', 'index.html'), 'utf8');
+    assert.deepEqual(config(page).plates, []);
+    assert.equal(config(page).slices.length, 1);
+    assert.match(config(page).colour, /^#[0-9a-f]{6}$/, 'the model still has a colour');
+    assert.ok(!page.includes('data-view="print"'));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test('a project without a model opens on its picture, with no view but its plates', () => {

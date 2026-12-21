@@ -18,7 +18,11 @@
   "source": "blocky-ornaments.scad",
   "published": true,
   "draft": true,
-  "stage_colour": "#3fae6b",
+  "plates": [
+    { "id": "bunny", "title": { "et": "Kaks jänkut jõulumütsiga", "en": "Two bunnies in Santa hats" }, "colours": ["#f2f0eb", "#2b2b2b", "#e8302a", "#fc9da9"], "last_layer": 21, "rotate_deg": 0 },
+    { "id": "bauble", "title": { "et": "Kaks kaheksakandiga kuuli", "en": "Two eight-point star baubles" }, "colours": ["#f2f0eb", "#2b2b2b", "#e8302a"], "last_layer": 21, "rotate_deg": 0 },
+    { "id": "tree", "title": { "et": "Kaks kuuske", "en": "Two trees" }, "colours": ["#f2f0eb", "#3fae6b", "#e8302a", "#f5c400"], "last_layer": 21, "rotate_deg": 0 }
+  ],
   "exports": [
     {
       "id": "set",

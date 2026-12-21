@@ -242,7 +242,11 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .stage__readout { font: 500 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 
 /* The plates of a print, each pressed to show it alone on the stage; without the script the rows are text. */
-.stage__plates { width: var(--column); margin-inline: auto; }
+.stage__plates { width: var(--column); margin: 28px auto 0; }
+.stage__plates h2 { color: var(--obsidian-ink); }
+.stage__plates .fact { color: var(--obsidian-muted); }
+.block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-block-end: 8px; }
+.block__head h2, .block__head .fact { margin: 0; }
 .plates { display: grid; gap: 4px; margin: 0 -10px; padding: 0; list-style: none; }
 .plate {
   display: flex;
@@ -268,13 +272,11 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 @media (hover: hover) and (pointer: fine) {
   .plate:hover:enabled { background: var(--obsidian-2); }
 }
-.plate__picture { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 8px; background: var(--picture); }
+.plate__picture { flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 8px; background: var(--picture); }
 .plate[aria-pressed="true"]:enabled .plate__picture { outline: 2px solid #bdd05e; outline-offset: 2px; }
-.plate__picture img, .plate__swatch { display: block; width: 100%; height: 100%; object-fit: cover; }
-.plate__swatch { border: 1px solid rgb(255 255 255 / 0.18); border-radius: inherit; background: var(--swatch); }
+.plate__picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .plate__text { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .plate__title { overflow-wrap: anywhere; color: var(--obsidian-ink); font-size: 15px; font-weight: 500; line-height: 1.35; }
-.plate .fact { color: var(--obsidian-muted); }
 
 /* A part's page: the downloads first, then the story and the print, the licence and the sources last. */
 .part { display: grid; gap: 48px; margin-block-start: 40px; }
@@ -325,7 +327,6 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 
 @media (min-width: 761px) {
-  .plates { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -339,15 +340,22 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   .stage .stage__controls { grid-template-columns: auto 1fr auto; align-items: center; }
   .stage .stage__tab { flex: 0 0 auto; }
   .stage .stage__foot { min-width: 300px; justify-content: flex-end; }
+  /* The plates stand beside the stage, which keeps its controls under it. */
+  .stage--beside { display: grid; grid-template: "view plates" auto "controls plates" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; width: var(--column); margin-inline: auto; }
+  .stage--beside > * { width: auto; margin-inline: 0; }
+  .stage--beside .stage__view { grid-area: view; height: auto; aspect-ratio: 1.1; }
+  .stage--beside .stage__controls { grid-area: controls; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .stage--beside .stage__foot { min-width: 0; justify-content: space-between; }
+  .stage--beside .stage__plates { grid-area: plates; margin-block-start: 0; }
 }
 
 /* The stage takes every touch, so on a touch screen it leaves room around it to scroll the page. */
 @media (max-width: 520px), (any-pointer: coarse) {
   .stage__view { height: 54vh; min-height: 220px; }
 }
-/* A flat part fills no more than a square of a phone. */
+/* A flat part, and one with its plates under it, fills no more than a square of a phone. */
 @media (max-width: 520px) {
-  .stage[data-flat]:not([data-nowebgl]) .stage__view { height: auto; aspect-ratio: 1; }
+  .stage:is([data-flat], .stage--beside):not([data-nowebgl]) .stage__view { height: auto; aspect-ratio: 1; }
 }
 
 .block h3 { margin: 16px 0 8px; color: var(--ink); font-size: 15px; font-weight: 500; }

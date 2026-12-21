@@ -16,7 +16,10 @@
   "source": "khe-calendar.scad",
   "published": true,
   "draft": true,
-  "stage_colour": "#1f5fe0",
+  "plates": [
+    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 21, "rotate_deg": 0 },
+    { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 }
+  ],
   "parameters": [
     { "name": "language", "default": "et", "label": { "et": "Kuude keel, et või en", "en": "The months' language, et or en" } }
   ],

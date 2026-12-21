@@ -116,6 +116,13 @@ def print_time(metas: list[tuple[dict, dict]], lang: str) -> str:
     return TEXT[lang]["plates_row"].format(n=len(metas), time=time) if len(metas) > 1 else time
 
 
+def plate_colours(plate: dict, meta: dict) -> list[str]:
+    """The colours a plate is printed in: each tool's when its replay records them, else the plate's own."""
+    if meta.get("tool_colours"):
+        return [meta["colour"], *(change["colour"] for change in meta["colour_changes"])]
+    return [plate.get("colour") or meta["colour"]]
+
+
 def esc(value: object) -> str:
     return html.escape(str(value), quote=True)
 
@@ -123,6 +130,10 @@ def esc(value: object) -> str:
 def number(value: float, lang: str, digits: int = 1) -> str:
     text = f"{value:.{digits}f}"
     return text.replace(".", ",") if lang == "et" else text
+
+
+def grams_text(value: float, lang: str) -> str:
+    return f"{number(value, lang, 0)} g"
 
 
 def duration(seconds: float) -> str:
@@ -237,10 +248,10 @@ class Site:
         photo = photo_name(part)
         if photo:
             shutil.copyfile(part["_dir"] / "published" / photo, folder / photo)
-        # A preview build is what scripts/card.mjs photographs, before the card exists.
-        card = card_name(part)
-        if card and (part["_dir"] / "published" / card).is_file():
-            shutil.copyfile(part["_dir"] / "published" / card, folder / card)
+        # A preview build is what scripts/card.mjs photographs, before the pictures exist.
+        for picture in [card_name(part), *ws.plate_pictures(part)]:
+            if picture and (part["_dir"] / "published" / picture).is_file():
+                shutil.copyfile(part["_dir"] / "published" / picture, folder / picture)
         for export in ws.published_exports(part):
             target = folder / export["file"]
             if part.get("published"):
@@ -309,20 +320,20 @@ class Site:
 </html>
 """
 
-    def card_link(self, part: dict, depth: int) -> str | None:
-        """The URL of a part's card, or None before scripts/card.mjs has made it."""
-        name = card_name(part)
+    def published_picture(self, part: dict, depth: int, name: str | None) -> str | None:
+        """The URL of a picture of a part, or None before scripts/card.mjs has made it."""
         return self.data_link(part, depth, name) if name and (self.out / "data" / part["id"] / name).is_file() else None
+
+    def card_link(self, part: dict, depth: int) -> str | None:
+        return self.published_picture(part, depth, card_name(part))
 
     def card(self, part: dict, lang: str, depth: int, eager: bool) -> str:
         """A part's card on the index: its picture, kind, title, summary and one line of facts."""
         t = TEXT[lang]
         metas = self.plate_metas(part)
-        fact = print_time(metas, lang) if metas else t["draft_short"]
-        # One plate has one colour in its settings, so a part printed on it in several names them by its colour parts.
+        fact = ", ".join([*([t["draft_short"]] if part.get("draft") else []), *([print_time(metas, lang)] if metas else [])])
         items = (part.get("assembly") or {}).get("items", [])
-        colours = [item["colour"] for item in items if len(metas) < 2 and item["id"] in part.get("stage_items", [])] \
-            or [plate.get("colour") or meta["colour"] for plate, meta in metas] \
+        colours = [colour for plate, meta in metas for colour in plate_colours(plate, meta)] \
             or [item["colour"] for item in items] or [part.get("stage_colour")]
         swatches = "".join(f'<span class="swatch" style="--swatch: {esc(colour)}" aria-hidden="true"></span>'
                            for colour in dict.fromkeys(filter(None, colours)))
@@ -393,18 +404,28 @@ class Site:
                 f'<span class="plate__picture">{picture}</span><span class="plate__text"><span class="plate__title">{esc(title)}</span>'
                 f'{f"""<span class="fact">{esc(facts)}</span>""" if facts else ""}</span>{price}</button></li>')
 
+    @staticmethod
+    def block_head(title: str, facts: str) -> str:
+        """A block's heading with the sum of what it lists."""
+        return f'<div class="block__head"><h2>{title}</h2>{f"""<p class="fact">{esc(facts)}</p>""" if facts else ""}</div>'
+
     def plate_rows(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]]) -> str:
-        """The rows of a part printed on several plates: the whole, then each plate in its colour with its time."""
+        """The rows of a part printed on several plates: the whole, then each plate with its picture, time and filament."""
         if len(metas) < 2:
             return ""
         t = TEXT[lang]
-        card = self.card_link(part, depth)
-        picture = f'<img src="{esc(card)}" alt="" loading="lazy">' if card else ""
-        rows = [self.pick_row("", picture, t["whole"])]
+
+        def picture(url: str | None) -> str:
+            return f'<img src="{esc(url)}" alt="" loading="lazy">' if url else ""
+
+        def facts(shown: list[tuple[dict, dict]]) -> str:
+            grams = totals(shown)[1]
+            return ", ".join([print_time(shown, lang), *([grams_text(grams, lang)] if grams else [])])
+        rows = [self.pick_row("", picture(self.card_link(part, depth)), t["whole"])]
         for index, (plate, meta) in enumerate(metas):
-            swatch = f'<span class="plate__swatch" style="--swatch: {esc(plate.get("colour") or meta["colour"])}"></span>'
-            rows.append(self.pick_row(index, swatch, plate["title"][lang], duration(meta["print_seconds"])))
-        return f'<ul class="plates" aria-label="{t["plates"]}">{"".join(rows)}</ul>'
+            rows.append(self.pick_row(index, picture(self.published_picture(part, depth, ws.plate_picture(plate))),
+                                      plate["title"][lang], facts([(plate, meta)])))
+        return f'{self.block_head(t["plates"], facts(metas))}\n<ul class="plates">{"".join(rows)}</ul>'
 
     def stage(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]], initial: str = "model",
               rows: str = "", slices: Sequence[str] = (), cover: str = "") -> str:
@@ -461,7 +482,7 @@ class Site:
         x, y, z = config.get("size", (1, 1, 1))
         flat = " data-flat" if z < 0.25 * min(x, y) else ""
         cover_html = f'\n<div class="stage__cover">{cover}</div>' if cover else ""
-        return f"""<section class="stage{" stage--beside" if slices else ""}" data-stage{flat} aria-label="{esc(part['title'][lang])}">
+        return f"""<section class="stage{" stage--beside" if rows else ""}" data-stage{flat} aria-label="{esc(part['title'][lang])}">
 <script type="application/json" data-stage-config>{data}</script>
 <div class="stage__view">
 <canvas class="stage__canvas"></canvas>{cover_html}
@@ -547,14 +568,16 @@ class Site:
 </section>"""
 
     def print_facts(self, part: dict, metas: list[tuple[dict, dict]], lang: str) -> str:
-        """The print on one line: its time, filament, size and date; a draft has only its size."""
+        """The print on one line: its time, filament, size and date. The heading over a part's plates has their time
+        and weight already, and a draft without plates has only its size."""
         t = TEXT[lang]
         facts = []
         if metas:
-            grams = totals(metas)[1]
+            grams = totals(metas)[1] if len(metas) == 1 else None
             material = ", ".join(dict.fromkeys(filter(None, (meta["settings"]["material"] for _, meta in metas))))
-            facts.append(print_time(metas, lang))
-            facts.append(" ".join(filter(None, (f"{number(grams, lang, 0)} g" if grams else "", material))))
+            if len(metas) == 1:
+                facts.append(print_time(metas, lang))
+            facts.append(" ".join(filter(None, (grams_text(grams, lang) if grams else "", material))))
         # No-break spaces, so the size stays in one piece.
         facts.append("\u00a0x\u00a0".join(length(value, lang) for value in self.stage_size(part)) + "\u00a0mm")
         proof = part.get("proof") if part.get("published") else None

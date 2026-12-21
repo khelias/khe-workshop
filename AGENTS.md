@@ -26,7 +26,7 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `python3 scripts/replay.py <gcode> --part <id> [--plate <plate>]` - turns printed
   G-code into `build/replay/<id>.bin.gz`, or `<id>-<plate>.bin.gz` for one plate of a
   part with `plates` (required there, refused without), within 1.5 MB, from the
-  part's or the plate's replay settings. G-code stays out of git.
+  part's or the plate's replay settings, with each tool's colour for a plate with `colours`. G-code stays out of git.
 - `python3 scripts/plate_data.py <slice.gcode.3mf> <project folder>` - writes what the private
   room shows of a sliced plate into khe-workshop-data, `plates/<slice>.bin.gz` and `.png`; a
   slice without its filaments' colours is drawn grey.
@@ -73,7 +73,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   writes a published part's card picture, `published/card.jpg`, the index's picture
   of it: its stage at 1120 x 700 in the Model view unless `--view` names another
   (ADR-001 point 3). By hand only, never in the check or CI; retake it in the commit
-  that changes the part's stage export or its colours. With `--projects
+  that changes the part's stage export or its colours. `<id> --plates` writes the pictures of
+  its plates instead, each at 320 x 320 (at most 40 KB). With `--projects
   <khe-workshop-data> <project id>` it writes that project's `card.jpg`, the private
   room's tile, at 800 x 800 from a build of that one project, optionally from
   `--stl <file>[:#rrggbb]` meshes and turned by `--drag dx,dy`
@@ -207,13 +208,14 @@ budget ([ADR-001](docs/decisions/001-published-parts-carry-their-proof.md)).
 
 A part printed on several plates lists `plates` instead of `replay`, in print order:
 each an `id`, a `title` in et and en, the replay settings above and an optional
-display `colour` (`#rrggbb`, which wins over the G-code's, since the slicer's
-filament colours are often unset). At most one plate has `stage: true`, the one that
+display `colour` (`#rrggbb`), or `colours`, one per tool, for a plate printed in several; they
+win over the G-code's, since the slicer's filament colours are often unset or of another shade. At most one plate has `stage: true`, the one that
 prints `stage_export` alone; only it carries `before_label`, `after_label` and the
 part's `stage_inlay`, and the stage draws the ghost and the model's top and base
 with it. The Print view plays the plates one after another, each printed in its own
-place in one row, and the page's facts sum them. Under the stage the page lists the whole
-and each plate; a pressed plate is the Print view of that one alone (`pick` in `stage.js`). An export with `"test": true` goes into
+place in one row, and the heading over their rows sums them. Beside the stage, under it on
+a phone, the page lists the whole and each plate with its picture, `published/plate-<id>.jpg` (`card.mjs <id> --plates`;
+retake it with the plate's replay); a pressed plate is the Print view of that one alone (`pick` in `stage.js`). An export with `"test": true` goes into
 the zip's `test/` folder.
 
 A part made of several pieces may declare an `assembly`: a tab `label` in et and en,
@@ -237,9 +239,11 @@ keeps inside the bed and apart, and which the room and `plate.py` both use.
 Drafts are private: the private room shows them. A part not printed yet is
 published as a draft only on the operator's word
 ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 3):
-`"draft": true` beside `published: true`, no `proof` or replay, and a `stage_colour`
-for its model. Its page has no Print view and carries the draft label; it leaves
-draft when the proof and replay are added and `draft` and `stage_colour` removed.
+`"draft": true` beside `published: true` and no `proof`. Once it is sliced it has its `plates` or
+`replay` as a printed part does, from the slice of its published exports, and so a Print view; before
+that it needs a `stage_colour` for its model. Its page carries the draft label; it leaves
+draft when the proof is added and `draft` removed. A re-slice of its exports makes its replay and plate
+pictures again. While a project's slices wait, the private room shows those, not the draft's `plates`.
 
 A published part names its `kind`, `own` or `remix` (a part whose shape comes from
 another model, with its `credit`), and its `card`, `card.jpg` (`scripts/card.mjs`). It
@@ -256,7 +260,7 @@ To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the
 replay, run `scripts/build.py` and, for a part with `project_3mf`, `scripts/project3mf.py`,
-write its card picture, then run the check again.
+write its card picture and, for a part on several plates, their pictures (`card.mjs <id> --plates`), then run the check again.
 
 ## CI and automated writers
 

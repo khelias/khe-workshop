@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import site_build  # noqa: E402
 import workshop as ws  # noqa: E402
-from site_build import LANGS, PREFIX, date_text, duration, esc, number  # noqa: E402
+from site_build import LANGS, PREFIX, date_text, duration, esc, grams_text, number  # noqa: E402
 
 # The order of the index, and of the states in a group: what waits for the printer first, what was given up last.
 GROUPS = (("waiting", "test", "draft", "idea"), ("printed", "in_use"), ("dropped",))
@@ -153,10 +153,6 @@ def filament_label(project: dict, lang: str) -> str:
     price = TEXT[lang]["per_kg"].format(eur=price_text(project["filament_eur_per_kg"], lang))
     name = (project.get("filament_name") or {}).get(lang)
     return f"{name} {price}" if name else price
-
-
-def grams_text(value: float, lang: str) -> str:
-    return f"{number(value, lang, 0)} g"
 
 
 def moment(timestamp: int) -> datetime.datetime:
@@ -298,7 +294,8 @@ class ProjectsSite(site_build.Site):
         if name:
             part = dict(public[name])
             # A part that is not published has a print view only where its replay was made on this machine.
-            if not part.get("published") and not ws.has_local_replays(part):
+            # A draft's plates are the slices that wait here, which the rows show.
+            if (not part.get("published") and not ws.has_local_replays(part)) or (part.get("draft") and project.get("waiting")):
                 part.pop("plates", None)
                 part.pop("replay", None)
             # Without a print to take it from, the stage still needs a colour for the model.
@@ -526,7 +523,7 @@ class ProjectsSite(site_build.Site):
             heading = t["groups"][index]
             title = f'<h2>{heading} <span class="fact">{len(members)}</span></h2>'
             if index == 0:
-                title = f'<div class="group__head">{title}{self.queued(lang)}</div>'
+                title = f'<div class="block__head group__head">{title}{self.queued(lang)}</div>'
             listing = self.listing(members, lang, depth, heading)
             if GROUPS[index] == ("dropped",):
                 groups.append(f'<details class="group group--dropped">\n<summary>{title}</summary>\n{listing}\n</details>')
@@ -552,10 +549,10 @@ class ProjectsSite(site_build.Site):
         if waiting:
             value = self.expected(project)
             price = [t["expected_sum"].format(eur=eur(value, lang))] if value is not None else []
-            total = f'<p class="fact">{esc(", ".join([plates_text(len(waiting), lang), *slice_facts(waiting, lang), *price]))}</p>'
+            total = ", ".join([plates_text(len(waiting), lang), *slice_facts(waiting, lang), *price])
         older = (f'\n<details><summary>{t["older_plates"].format(n=len(folded))}</summary><ul class="plates">{"".join(folded)}</ul></details>'
                  if folded else "")
-        return f"""<div class="block__head"><h2>{t['plates']}</h2>{total}</div>
+        return f"""{self.block_head(t["plates"], total)}
 <ul class="plates">{"".join(shown)}</ul>{older}"""
 
     def prints_days(self, lines: list[dict], lang: str, longest: int, year: int) -> str:
@@ -610,7 +607,7 @@ class ProjectsSite(site_build.Site):
                 own = (label[0].upper() + label[1:] if project.get("filament_name") else f'{t["filament"]} {label}') + ". "
             note = f'<p class="block__note">{esc(own)}<a href="{self.link(depth, PREFIX[lang])}#kulu">{t["how"]}</a></p>'
         return f"""<section class="block">
-<div class="block__head"><h2>{t['prints']}</h2><p class="fact">{esc(t['total'].format(n=len(lines), facts=", ".join(facts)))}</p></div>
+{self.block_head(t["prints"], t["total"].format(n=len(lines), facts=", ".join(facts)))}
 {note}
 {self.prints_days(lines[:cut], lang, longest, self.year)}
 {more}
@@ -698,8 +695,10 @@ class ProjectsSite(site_build.Site):
         return self.page(lang, depth, f"{title} | {t['room']}", t["lead"], paths, body)
 
     def copy_files(self) -> None:
-        parts = {project["_part"]["id"]: project["_part"] for project in self.projects if project["_part"]}
-        for part in parts.values():
+        # Projects may share a public part, one with its plates and one without: the one with them comes last and
+        # copies them.
+        parts = [project["_part"] for project in self.projects if project["_part"]]
+        for part in {part["id"]: part for part in sorted(parts, key=lambda part: len(ws.plates(part)))}.values():
             self.copy_data(part)
         for project in self.projects:
             card = card_path(project)
