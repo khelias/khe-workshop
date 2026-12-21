@@ -161,7 +161,7 @@ const extraJobs = [
   { filament_mm: 1000, file: 'toy.gcode', id: '000013', project: 'made-up-toy', seconds: 600, start: 1767600000, status: 'completed' },
 ];
 
-function costRoom(costs) {
+function costRoom(costs, change = () => {}) {
   const data = mkdtempSync(join(tmpdir(), 'workshop-costs-'));
   cpSync(join(here, 'fixtures', 'data'), data, { recursive: true });
   writeFileSync(join(data, 'costs.json'), JSON.stringify(costs));
@@ -173,6 +173,7 @@ function costRoom(costs) {
   project('made-up-vase', { filament_eur_per_kg: 15 });
   const record = join(data, 'record', 'prints.jsonl');
   writeFileSync(record, readFileSync(record, 'utf8') + extraJobs.map((job) => `${JSON.stringify(job)}\n`).join(''));
+  change(data);
   const built = join(data, 'out');
   try {
     execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), built, '--projects', data], { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
@@ -194,6 +195,9 @@ test('with costs.json every row shows its euros, waiting slices what they are ex
     assert.match(queue, /<p class="fact">7 faili, 3 h 21 min, 55 g<\/p>/);
     assert.match(queue, /<span class="queue__price"><span class="fact money">0,76 €<\/span><span class="fact">eeldatav<\/span><\/span>/);
     assert.equal(queue.match(/class="queue__price"/g).length, 5, 'the two slices without both time and grams have no price');
+    assert.match(en, /<span class="queue__price"><span class="fact money">€0\.76<\/span><span class="fact">expected<\/span><\/span>/);
+    assert.match(en, /class="row__link" href="[^"]*made-up-vase\/">.*?, <span class="money">€0\.77<\/span><\/span><\/a>/s);
+    assert.match(en, /href="[^"]*made-up-toy\/">.*?<span class="fact money">€0\.06<\/span>/s);
     // Spent: the vase's row (4 + 8 + 15 + 39 + 11 cents at 15 EUR/kg) and the dropped toy's tile.
     assert.match(index, /class="row__link" href="made-up-vase\/">.*?, <span class="money">0,77 €<\/span><\/span><\/a>/s);
     assert.match(index, /href="made-up-toy\/">.*?<span class="fact money">0,06 €<\/span>/s);
@@ -214,6 +218,7 @@ test('with costs.json every row shows its euros, waiting slices what they are ex
     assert.match(page('en', 'made-up-egg', 'index.html'), /<p class="block__note">Silk €20\/kg\. <a href="[^"]*#kulu">How it is worked out<\/a><\/p>/);
     assert.match(page('made-up-vase', 'index.html'), /<p class="block__note">Filament 15 €\/kg\. <a/);
     assert.match(egg, /egg_first<\/span>.*?<br>30 g<br><span class="money">0,78 €<\/span><\/span><\/li>/s);
+    assert.match(page('en', 'made-up-egg', 'index.html'), /egg_first<\/span>.*?<br>30 g<br><span class="money">€0\.78<\/span><\/span><\/li>/s);
     for (const name of ['egg_jam', 'egg_none']) {
       const row = egg.slice(egg.indexOf(`>${name}<`), egg.indexOf('</li>', egg.indexOf(`>${name}<`)));
       assert.doesNotMatch(row, /€/, name);
@@ -228,9 +233,16 @@ test('with costs.json every row shows its euros, waiting slices what they are ex
   }
 });
 
-test('without estimated in costs.json the overview does not call the wattage an estimate', () => {
-  const { data, page } = costRoom(prices);
+test('without estimated the wattage is no estimate, and a queue whose every slice has a price shows their sum', () => {
+  // The egg keeps only its first slice, so every waiting slice has a price: 76 + 6 + 18 + 18 + 2 cents.
+  const { data, page } = costRoom(prices, (folder) => {
+    const file = join(folder, 'projects', 'made-up-egg', 'project.json');
+    const project = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...project, waiting: project.waiting.slice(0, 1) }));
+  });
   try {
+    assert.match(page('index.html'), /<div class="queue__head"><h2>Ootab printimist<\/h2><p class="fact">5 faili, [^<]*, eeldatavalt 1,20 €<\/p>/);
+    assert.match(page('en', 'index.html'), /<p class="fact">5 slices, [^<]*, expected €1\.20<\/p>/);
     assert.match(page('index.html'), /300 W × 0,4 €\/kWh\.<\/span>/);
     assert.doesNotMatch(page('index.html'), /Võimsus on hinnang/);
   } finally {

@@ -128,7 +128,7 @@ def eur(value: int, lang: str) -> str:
 
 
 def price_text(value: float, lang: str) -> str:
-    """A price as written: 10, 0,23, 13.5."""
+    """A price as written: 12, 0,4, 13.5."""
     text = f"{value:g}"
     return text.replace(".", ",") if lang == "et" else text
 
