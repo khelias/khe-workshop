@@ -200,7 +200,7 @@
       {
         "id": "base",
         "export": "base",
-        "colour": "#2f7fd0"
+        "colour": "#f5c400"
       },
       {
         "id": "base-ground",
@@ -220,7 +220,7 @@
       {
         "id": "cap",
         "export": "cap",
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -248,7 +248,7 @@
           "mode": "solved_piece",
           "piece": 0
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -282,7 +282,7 @@
           "mode": "solved_piece",
           "piece": 1
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -316,7 +316,7 @@
           "mode": "solved_piece",
           "piece": 2
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -350,7 +350,7 @@
           "mode": "solved_piece",
           "piece": 3
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -384,7 +384,7 @@
           "mode": "solved_piece",
           "piece": 4
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -418,7 +418,7 @@
           "mode": "solved_piece",
           "piece": 5
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -452,7 +452,7 @@
           "mode": "solved_piece",
           "piece": 6
         },
-        "colour": "#2f7fd0",
+        "colour": "#f5c400",
         "path": [
           [
             0,
@@ -489,7 +489,7 @@
         "et": "Alus ja kork",
         "en": "Base and cap"
       },
-      "colour": "#2f7fd0",
+      "colour": "#f5c400",
       "first_layer": 3,
       "last_layer": 153,
       "rotate_deg": 0,
@@ -504,7 +504,7 @@
         "et": "Seitse tükki",
         "en": "Seven pieces"
       },
-      "colour": "#2f7fd0",
+      "colour": "#f5c400",
       "last_layer": 71,
       "rotate_deg": 0
     }

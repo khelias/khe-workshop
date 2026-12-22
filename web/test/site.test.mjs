@@ -113,20 +113,20 @@ test('a part printed on one plate keeps its replay, colour, first layer and labe
   const bowl = stageConfig(join('yarn-bowl', 'index.html'));
   assert.equal(bowl.plates.length, 1);
   assert.match(bowl.plates[0].replay, /^\/workshop\/data\/yarn-bowl\/replay\.bin\.gz\?v=/);
-  assert.equal(bowl.plates[0].colour, '#C0201C');
+  assert.equal(bowl.plates[0].colour, '#e8302a');
   assert.equal(bowl.plates[0].top, undefined);
   for (const gone of ['replay', 'colour', 'first', 'top', 'below', 'inlay']) assert.ok(!(gone in bowl), `no top-level ${gone}`);
   const mount = stageConfig(join('u6lr-schuko-mount', 'index.html'));
   assert.equal(mount.plates.length, 1);
   assert.deepEqual({ ...mount.plates[0], replay: pathOf(mount.plates[0].replay) },
-    { replay: 'data/u6lr-schuko-mount/replay.bin.gz', colour: '#F2754E', rotate: 0, first: 1, title: 'U6-LR hoidik pistikupessa', stage: true });
+    { replay: 'data/u6lr-schuko-mount/replay.bin.gz', colour: '#ff7a1a', rotate: 0, first: 1, title: 'U6-LR hoidik pistikupessa', stage: true });
 });
 
 test('a part printed on several plates links a versioned replay for each, in print order', () => {
   const egg = stageConfig(join('soma-egg', 'index.html'));
   assert.deepEqual(egg.plates.map((plate) => pathOf(plate.replay)), ['blue', 'red', 'white'].map((id) => `data/soma-egg/replay-${id}.bin.gz`));
   for (const plate of egg.plates) assert.match(plate.replay, /\?v=[0-9a-f]{10}$/);
-  assert.deepEqual(egg.plates.map((plate) => plate.colour), ['#4b8fe0', '#e23a2e', '#f5f3ee']);
+  assert.deepEqual(egg.plates.map((plate) => plate.colour), ['#8a78c8', '#e23a2e', '#f5f3ee']);
   assert.deepEqual(egg.plates.map((plate) => plate.title), ['Muna ja kork', 'Neli punast tükki', 'Kolm valget tükki']);
   assert.ok(egg.plates.every((plate) => !plate.stage), 'the egg has no stage plate');
   const tower = stageConfig(join('capsule-tower', 'index.html'));
@@ -387,7 +387,7 @@ test('the index has a cabinet of the same parts in the same order, and a script 
   }
   assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id), ['blocky-ornaments', 'fixture-draft', 'khe-calendar']);
   const bowl = parts.find((part) => part.id === 'yarn-bowl');
-  assert.deepEqual(bowl.items.map((item) => item.colour), ['#C0201C', '#FFFFFF'], 'the bowl in its print colour, its stamp in the one below the replay');
+  assert.deepEqual(bowl.items.map((item) => item.colour), ['#e8302a', '#FFFFFF'], 'the bowl in its plate\'s colour, its stamp in the one below the replay');
   for (const shape of shapes) assert.match(index, new RegExp(`"/workshop/assets/shelf/box-${shape}\\.webp\\?v=[0-9a-f]{10}"`));
   const english = cabinet(join('en', 'index.html'));
   assert.equal(english.parts[0].name, 'Estonia puzzle');

@@ -11,7 +11,7 @@ const AWAY = 1.7;
 // A flat part leans on the wall.
 const LEAN = -0.2;
 // Darker than the stage's, since the cabinet's light is brighter.
-const DARK_FILAMENT = '#303338';
+const DARK_FILAMENT = '#15171b';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -19,7 +19,7 @@ const turned = (value, home) => home + Math.round((value - home) / (2 * Math.PI)
 
 function plastic(hex) {
   const dark = isDark(hexToRgb(hex));
-  return new THREE.MeshPhysicalMaterial({ color: dark ? DARK_FILAMENT : hex, roughness: dark ? 0.6 : 0.45, clearcoat: dark ? 0 : 0.1, clearcoatRoughness: 0.6 });
+  return new THREE.MeshPhysicalMaterial({ color: dark ? DARK_FILAMENT : hex, roughness: dark ? 0.55 : 0.5, specularIntensity: dark ? 0.7 : 0.35 });
 }
 
 // Birch with its grain, drawn once.
@@ -63,10 +63,10 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.environment = studioLight(renderer);
-  scene.environmentIntensity = 0.8;
+  scene.environmentIntensity = 0.62;
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
   const slope = Math.tan((camera.fov * Math.PI) / 360);
-  const key = new THREE.DirectionalLight('#fff1df', 1.7);
+  const key = new THREE.DirectionalLight('#fff8ef', 2.1);
   key.castShadow = true;
   key.shadow.mapSize.setScalar(2048);
   key.shadow.radius = 5;

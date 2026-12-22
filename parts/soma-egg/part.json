@@ -45,8 +45,8 @@
     "label": { "et": "Osad", "en": "Parts" },
     "start": 0.3,
     "items": [
-      { "id": "base", "export": "base", "colour": "#4b8fe0" },
-      { "id": "cap", "export": "cap", "colour": "#4b8fe0", "path": [[0, 0, 0, 0], [0.3, 0, 0, 75], [1, 0, 0, 75]] },
+      { "id": "base", "export": "base", "colour": "#8a78c8" },
+      { "id": "cap", "export": "cap", "colour": "#8a78c8", "path": [[0, 0, 0, 0], [0.3, 0, 0, 75], [1, 0, 0, 75]] },
       { "id": "piece-v", "defines": { "mode": "solved_piece", "piece": 0 }, "colour": "#e23a2e", "path": [[0, 0, 0, 0], [0.3, 0, 0, 0], [0.6, 0, 0, 45], [1, -13.3, -26.7, 55]] },
       { "id": "piece-l", "defines": { "mode": "solved_piece", "piece": 1 }, "colour": "#f5f3ee", "path": [[0, 0, 0, 0], [0.3, 0, 0, 0], [0.6, 0, 0, 45], [1, -40, 30, 47.5]] },
       { "id": "piece-t", "defines": { "mode": "solved_piece", "piece": 2 }, "colour": "#e23a2e", "path": [[0, 0, 0, 0], [0.3, 0, 0, 0], [0.6, 0, 0, 45], [1, 30, -40, 45]] },
@@ -57,7 +57,7 @@
     ]
   },
   "plates": [
-    { "id": "blue", "title": { "et": "Muna ja kork", "en": "Egg and cap" }, "colour": "#4b8fe0", "last_layer": 228, "rotate_deg": 0 },
+    { "id": "blue", "title": { "et": "Muna ja kork", "en": "Egg and cap" }, "colour": "#8a78c8", "last_layer": 228, "rotate_deg": 0 },
     { "id": "red", "title": { "et": "Neli punast tükki", "en": "Four red pieces" }, "colour": "#e23a2e", "last_layer": 99, "rotate_deg": 0 },
     { "id": "white", "title": { "et": "Kolm valget tükki", "en": "Three white pieces" }, "colour": "#f5f3ee", "last_layer": 99, "rotate_deg": 0 }
   ],

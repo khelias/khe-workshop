@@ -31,6 +31,7 @@
   "stage_inlay": "stamp",
   "allowed_nonmanifold_edges": 0,
   "replay": {
+    "colour": "#e8302a",
     "first_layer": 4,
     "last_layer": 472,
     "tolerance": 3.5,

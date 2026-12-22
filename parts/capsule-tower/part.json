@@ -35,7 +35,7 @@
   "allowed_nonmanifold_edges": 0,
   "plates": [
     {
-      "id": "tower", "title": { "et": "Torn", "en": "Tower" }, "stage": true,
+      "id": "tower", "title": { "et": "Torn", "en": "Tower" }, "stage": true, "colour": "#1f5fe0",
       "last_layer": 1238,
       "rotate_deg": 90,
       "after_label": { "et": "valge tempel", "en": "stamp in white" },
@@ -44,7 +44,7 @@
         "en": "The replay is the real print up to layer 1238. The last four layers were the family's own stamp, so they are left out and the public stamp appears instead."
       }
     },
-    { "id": "base", "title": { "et": "Alus", "en": "Base" }, "last_layer": 210, "rotate_deg": 90 }
+    { "id": "base", "title": { "et": "Alus", "en": "Base" }, "colour": "#1f5fe0", "last_layer": 210, "rotate_deg": 90 }
   ],
   "probes": {
     "variant_heading": { "et": "Kapsel", "en": "Capsule" },

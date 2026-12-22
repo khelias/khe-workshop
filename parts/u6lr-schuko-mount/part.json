@@ -41,6 +41,6 @@
     "et": "Neli serva, kus luku piiraja kohtub faasiga, puutuvad kokku piki üht joont. Just selline kuju prinditi.",
     "en": "Four edges where the twist-lock stop meets the chamfer touch along a line. This is the geometry that was printed."
   },
-  "replay": { "last_layer": 170, "rotate_deg": 0, "note": null },
+  "replay": { "colour": "#ff7a1a", "last_layer": 170, "rotate_deg": 0, "note": null },
   "probes": null
 }
