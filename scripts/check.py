@@ -311,7 +311,7 @@ def main() -> int:
     parts = ws.load_parts()
     problems = scan_repo({part["_dir"].name for part in parts}, published_projects(parts))
     failed = False
-    for problem in problems.get("repo", []):
+    for problem in [*problems.get("repo", []), *ws.cabinet_problems(parts), *ws.box_problems(parts)]:
         print(f"FAIL repo: {problem}")
         failed = True
     # the scripts' own tests, scripts/test_*.py (the relief map specs among them), standard library only

@@ -15,6 +15,7 @@
   "licence": "CC-BY-NC-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.5 },
   "credit": null,
   "source": "relief-egg.scad",
   "published": true,

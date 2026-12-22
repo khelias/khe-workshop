@@ -1,4 +1,4 @@
-// Starts every stage on the page. Without WebGL the page keeps its text and photo.
+// Starts the index's cabinet, or every stage on the page. Without WebGL the index keeps its cards, a part's page its text and photo.
 
 function hasWebGL() {
   try {
@@ -33,4 +33,21 @@ if (roots.length && hasWebGL()) {
   }
 } else {
   roots.forEach((root) => { root.dataset.nowebgl = 'true'; });
+}
+
+const shelf = document.querySelector('[data-shelf]');
+const showsShelf = () => document.documentElement.dataset.view === 'shelf';
+if (shelf && showsShelf()) {
+  const showCards = () => { delete document.documentElement.dataset.view; };
+  try {
+    if (!hasWebGL()) throw new Error('no WebGL 2');
+    const config = JSON.parse(shelf.querySelector('[data-shelf-config]').textContent);
+    // The parts load beside the drawing, not after it.
+    const parts = import('./shelf-layout.js').then(({ loadParts }) => loadParts(config.parts));
+    const [{ startShelf }, loaded] = await Promise.all([import('./shelf.js'), parts]);
+    // first.js may have given up on it meanwhile.
+    if (showsShelf()) await startShelf(shelf, config, loaded, showCards);
+  } catch {
+    showCards();
+  }
 }

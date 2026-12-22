@@ -79,6 +79,12 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   room's tile, at 800 x 800 from a build of that one project, optionally from
   `--stl <file>[:#rrggbb]` meshes and turned by `--drag dx,dy`
   (khe-workshop-data `AGENTS.md` "The card").
+- `uv run ... python -I scripts/shelf.py --all | <id>` (the pinned line is in its docstring) - writes
+  `published/shelf.bin.gz`, a part as the index's cabinet draws it, simplified from the published STLs.
+  By hand only; run it again when `check.py` says that it was made from other files.
+- `PLAYWRIGHT_PATH=... node scripts/card.mjs --box` - writes `web/shelf/box-<columns>x<shelves>.webp`,
+  the empty cabinet the index shows while its 3D loads, one for each shape. Retake them when the cabinet's look changes or
+  the number of published parts gives it another shelf; the check fails on a missing one, a build does without it.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -108,8 +114,9 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   not pinned) into one picture. Run by hand under the `uv run` line in `prep.py`'s
   docstring, never in the check or CI; `validate` needs only the standard library.
 
-The scripts in `scripts/` use the Python standard library and OpenSCAD only, with two
-Node exceptions: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
+The scripts in `scripts/` use the Python standard library and OpenSCAD only, except
+`shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), and two
+in Node: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
 every `--projects` build runs. A part's `data/prep.py` may use pinned third-party
 packages (ADR-003).
 
@@ -144,6 +151,16 @@ packages (ADR-003).
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
   files in `lines/` have their import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews
+
+## What the index shows
+
+The landing's workshop box from the inside: `web/src/shelf.js` draws every published part on a shelf,
+in the cards' order, and a pressed one comes to hand, turns and comes apart along its `assembly` paths.
+Its numbers are in `shelf-layout.js`, and the light it shares with the stage in `studio.js`; its three shapes
+(5, 3 or 2 parts on a shelf) are `--columns` in `room.css`, `SHELF_COLUMNS` in `workshop.py` and the widths in `Site.shelf()`. The cards stay in the page: `first.js` picks the cabinet before the first
+paint, and the cards show without JavaScript or WebGL 2, with a data saver, on an error, or when it does not stand in
+10 seconds. A part's `shelf` in `part.json` is its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
+a flat one against the wall, and an optional `turn` in radians. The private room has no cabinet yet.
 
 ## What a part's page shows
 
@@ -262,7 +279,7 @@ so when the printed copy differed
 To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the
-replay, run `scripts/build.py` and, for a part with `project_3mf`, `scripts/project3mf.py`,
+replay, run `scripts/build.py`, `scripts/shelf.py` (with `shelf` in `part.json`) and, for a part with `project_3mf`, `scripts/project3mf.py`,
 write its card picture and, for a part on several plates, their pictures (`card.mjs <id> --plates`), then run the check again.
 
 ## CI and automated writers

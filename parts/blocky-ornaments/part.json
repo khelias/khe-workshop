@@ -15,6 +15,7 @@
   "licence": "CC-BY-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.8, "lean": true },
   "source": "blocky-ornaments.scad",
   "published": true,
   "draft": true,

@@ -53,10 +53,11 @@ def setting(text: str, key: str) -> str | None:
     return found.group(1).split(";")[0].strip() if found else None
 
 
-def read_meta(path: Path) -> dict:
+def read_meta(path: Path, magic: bytes = MAGIC) -> dict:
+    """The JSON head of replay data, or of another file laid out so (the cabinet's, SHELF_MAGIC in workshop.py)."""
     with gzip.open(path, "rb") as stream:
-        if stream.read(len(MAGIC)) != MAGIC:
-            raise ValueError(f"{path.name} is not replay data")
+        if stream.read(len(magic)) != magic:
+            raise ValueError(f"{path.name} is not {magic.decode()} data")
         size = struct.unpack("<I", stream.read(4))[0]
         return json.loads(stream.read(size))
 

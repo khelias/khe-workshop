@@ -7,6 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { isFlat } from '../src/frame.js';
+import { parseShelf } from '../src/shelf-layout.js';
 import { bounds, moveBy, parseStl, placeOnBed } from '../src/stl.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -21,6 +22,10 @@ const copy = mkdtempSync(join(tmpdir(), 'workshop-repo-'));
 after(() => [out, copy].forEach((folder) => rmSync(folder, { recursive: true, force: true })));
 for (const folder of ['scripts', 'web', 'parts', 'fonts']) cpSync(join(root, folder), join(copy, folder), { recursive: true });
 cpSync(join(root, 'web', 'test', 'fixtures', 'draft-part'), join(copy, 'parts', 'fixture-draft'), { recursive: true });
+// With the draft the cabinet may have another shape than the pictures in the repo.
+const shelved = readdirSync(join(copy, 'parts')).map((id) => join(copy, 'parts', id, 'part.json')).filter((path) => existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).published).length;
+const shapes = [5, 3, 2].map((columns) => `${columns}x${Math.ceil(shelved / columns)}`);
+for (const shape of shapes) writeFileSync(join(copy, 'web', 'shelf', `box-${shape}.webp`), 'a picture');
 execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--base', BASE], { stdio: 'pipe' });
 const files = readdirSync(out, { recursive: true }).map(String);
 
@@ -341,14 +346,17 @@ test('the index is a card per part, newest print first and drafts last, with no 
   const index = readFileSync(join(out, 'index.html'), 'utf8');
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
   assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
-  const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
+  const order = [...index.matchAll(/<a class="card__link" data-part="[\w-]+" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
   assert.deepEqual(order, ['estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blocky-ornaments', 'fixture-draft', 'khe-calendar']);
-  const card = (page, id) => page.slice(page.indexOf(`/${id}/"`), page.indexOf('</li>', page.indexOf(`/${id}/"`)));
+  const card = (page, id) => {
+    const at = page.indexOf(`/${id}/"`, page.indexOf('<ul class="cards">'));
+    return page.slice(at, page.indexOf('</li>', at));
+  };
   assert.match(card(index, 'poker-chip'), /<img src="\/workshop\/data\/poker-chip\/card\.jpg\?v=[0-9a-f]{10}" alt="" width="1120" height="700" loading="lazy">/);
   assert.match(card(index, 'poker-chip'), /<span class="label card__kicker">Kohandus, CC BY-SA<\/span>/);
   assert.match(card(index, 'u6lr-schuko-mount'), /card__kicker">Kohandus, CC BY-NC</);
   assert.match(card(index, 'yarn-bowl'), /card__kicker">Oma kavand</);
-  assert.doesNotMatch(card(index, 'estonia-puzzle') + card(index, 'estonia-relief'), /loading="lazy"/, 'the first two cards load at once');
+  assert.equal(index.match(/<img src="[^"]*card\.jpg[^"]*"[^>]* loading="lazy">/g).length, order.length, 'no picture of a card loads behind the cabinet');
   assert.match(card(index, 'soma-egg'), /(?:<span class="swatch"[^>]*><\/span>){3}3 plaati, 2 h 18 min</);
   assert.match(card(index, 'capsule-tower'), />2 plaati, 15 h 47 min</);
   assert.match(card(index, 'yarn-bowl'), /aria-hidden="true"><\/span>6 h 47 min</);
@@ -356,6 +364,50 @@ test('the index is a card per part, newest print first and drafts last, with no 
   const en = readFileSync(join(out, 'en', 'index.html'), 'utf8');
   assert.match(card(en, 'poker-chip'), /card__kicker">Remix, CC BY-SA</);
   assert.match(card(en, 'soma-egg'), />3 plates, 2 h 18 min</);
+});
+
+function cabinet(name) {
+  const [, config] = readFileSync(join(out, name), 'utf8').match(/<script type="application\/json" data-shelf-config>(.*?)<\/script>/s);
+  return JSON.parse(config);
+}
+
+test('the index has a cabinet of the same parts in the same order, and a script that picks it or the cards before the first paint', () => {
+  const index = readFileSync(join(out, 'index.html'), 'utf8');
+  const { parts, text } = cabinet('index.html');
+  assert.deepEqual(parts.map((part) => part.id), [...index.matchAll(/<a class="card__link" data-part="[\w-]+" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]));
+  assert.deepEqual(text, { apart: 'Võta lahti', together: 'Pane kokku' });
+  assert.ok(index.indexOf('assets/src/first.js"></script>') < index.indexOf('</head>'));
+  assert.doesNotMatch(index, /<script type="module" src="[^"]*first\.js"/, 'a module would run after the first paint');
+  for (const part of parts) {
+    assert.match(part.data, new RegExp(`^/workshop/data/${part.id}/shelf\\.bin\\.gz\\?v=[0-9a-f]{10}$`));
+    assert.ok(resolves(part.data), part.id);
+    const items = parseShelf(new Uint8Array(gunzipSync(readFileSync(join(out, pathOf(part.data))))));
+    assert.equal(items.length, part.items.length, part.id);
+    for (const { colour } of part.items) assert.match(colour, /^#[0-9a-f]{6}$/i);
+  }
+  assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id), ['blocky-ornaments', 'fixture-draft', 'khe-calendar']);
+  const bowl = parts.find((part) => part.id === 'yarn-bowl');
+  assert.deepEqual(bowl.items.map((item) => item.colour), ['#C0201C', '#FFFFFF'], 'the bowl in its print colour, its stamp in the one below the replay');
+  for (const shape of shapes) assert.match(index, new RegExp(`"/workshop/assets/shelf/box-${shape}\\.webp\\?v=[0-9a-f]{10}"`));
+  const english = cabinet(join('en', 'index.html'));
+  assert.equal(english.parts[0].name, 'Estonia puzzle');
+  assert.match(readFileSync(join(out, 'en', 'index.html'), 'utf8'), /data-part="estonia-puzzle" href="\/workshop\/en\/estonia-puzzle\/"/, 'where its link in hand goes');
+  for (const page of files.filter((file) => file.endsWith('.html') && !['index.html', join('en', 'index.html')].includes(file))) {
+    assert.doesNotMatch(readFileSync(join(out, page), 'utf8'), /first\.js|data-shelf/, page);
+  }
+});
+
+test('a published part without its place on the shelf or its data, or with data from another STL or over its budget, fails the build', () => {
+  const file = (published) => join(published, 'shelf.bin.gz');
+  const cases = {
+    place: [{ change: ({ shelf, ...part }) => part }, 'shelf needs a size'],
+    size: [{ change: (part) => ({ ...part, shelf: { size: 2 } }) }, 'shelf needs a size'],
+    data: [{ tamper: (published) => rmSync(file(published)) }, 'shelf.bin.gz is missing'],
+    broken: [{ tamper: (published) => writeFileSync(file(published), 'nothing') }, 'shelf.bin.gz cannot be read'],
+    budget: [{ tamper: (published) => writeFileSync(file(published), Buffer.alloc(300 * 1024 + 1)) }, 'shelf.bin.gz is over'],
+    stale: [{ change: (part) => ({ ...part, assembly: { ...part.assembly, items: part.assembly.items.toReversed() } }) }, 'was made from other files'],
+  };
+  for (const [name, [broken, message]] of Object.entries(cases)) failsToBuild('fixture-draft', broken, message, name);
 });
 
 test('a part has the model and cut views, print with a replay, parts with an assembly and plate with a batch', () => {

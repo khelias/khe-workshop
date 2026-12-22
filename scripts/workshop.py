@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime
 import functools
+import gzip
 import hashlib
 import itertools
 import json
@@ -15,6 +16,7 @@ import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +33,13 @@ BRIM_MM = 5.0  # the K2 profile's outer brim, which a plate's copies keep clear 
 PUBLISHED_BUDGET = 10 * 1024 * 1024
 CARD_BUDGET = 300 * 1024  # the index's picture of a part, published/card.jpg
 PLATE_BUDGET = 40 * 1024  # the picture of one plate beside the stage, published/plate-<id>.jpg
+SHELF_BUDGET = 300 * 1024  # a part as the index's cabinet draws it, published/shelf.bin.gz
+CABINET_BUDGET = 2 * 1024 * 1024  # all of them together, which a visitor loads at once
+SHELF_FILE = "shelf.bin.gz"
+SHELF_MAGIC = b"KHESHLF1"
+BOX_BUDGET = 40 * 1024  # a picture of the empty cabinet, web/shelf/
+# How many parts stand on a shelf: a wide window's, a middling one's and a phone's, as room.css sets --columns.
+SHELF_COLUMNS = (5, 3, 2)
 # A model or a plate whose own colour nobody recorded.
 STL_COLOUR = "#9aa3a8"
 # The name of a sliced file of one plate; what the room draws of it has the same name before this.
@@ -323,6 +332,65 @@ def export_problems(part: dict) -> list[str]:
 def rendered_items(part: dict) -> list[dict]:
     """The assembly items rendered from their own defines; an export item reuses the export's file."""
     return [item for item in (part.get("assembly") or {}).get("items", []) if "defines" in item]
+
+
+def view_items(part: dict) -> list[dict]:
+    """The parts view's items and the stage's inlay."""
+    inlay = part.get("stage_inlay")
+    return [*(part.get("assembly") or {}).get("items", []), *([{"id": inlay, "export": inlay}] if inlay else [])]
+
+
+def shelf_items(part: dict) -> list[dict]:
+    """What the cabinet draws of a part: the parts view's items, else the stage's one mesh, and the inlay in it."""
+    whole = part.get("stage_export")
+    return [*([] if part.get("assembly") else [{"id": whole, "export": whole}]), *view_items(part)]
+
+
+def shelf_problems(part: dict) -> list[str]:
+    """What is wrong with a published part's place in the cabinet: how it stands, and its mesh data."""
+    shelf = part.get("shelf")
+    if not isinstance(shelf, dict) or not isinstance(shelf.get("size"), (int, float)) or not 0.2 <= shelf["size"] <= 0.9 \
+            or not isinstance(shelf.get("lean", False), bool) or not isinstance(shelf.get("turn", 0), (int, float)) \
+            or set(shelf) - {"size", "lean", "turn"}:
+        return ['shelf needs a size from 0.2 to 0.9 of a shelf\'s place, and may have "lean": true and a turn in radians']
+    path = part["_dir"] / "published" / SHELF_FILE
+    if not path.is_file():
+        return [f"published/{SHELF_FILE} is missing; run scripts/shelf.py {part['id']}"]
+    if path.stat().st_size > SHELF_BUDGET:
+        return [f"published/{SHELF_FILE} is over {SHELF_BUDGET} bytes"]
+    try:
+        gzip.decompress(path.read_bytes())  # to its end, so a file cut short is refused too
+        made_from = [(item["file"], item["sha256"]) for item in replay_format.read_meta(path, SHELF_MAGIC)["items"]]
+    except (OSError, EOFError, ValueError, KeyError, struct.error, zlib.error) as broken:
+        return [f"published/{SHELF_FILE} cannot be read: {broken}"]
+    files = [item_file(part, item) for item in shelf_items(part)]
+    if [name for name, _ in made_from] != files or any(
+            (part["_dir"] / "published" / name).is_file() and sha256(part["_dir"] / "published" / name) != digest
+            for name, digest in made_from):
+        return [f"published/{SHELF_FILE} was made from other files; run scripts/shelf.py {part['id']}"]
+    return []
+
+
+def box_pictures(count: int) -> dict[int, tuple[int, str]]:
+    """For each number of columns, how many shelves `count` parts fill and the picture of that box, empty."""
+    rows = {columns: math.ceil(count / columns) for columns in SHELF_COLUMNS}
+    return {columns: (shelves, f"shelf/box-{columns}x{shelves}.webp") for columns, shelves in rows.items()}
+
+
+def box_problems(parts: list[dict]) -> list[str]:
+    """The pictures the index shows before its 3D, by the published parts' number; a build does without a missing one."""
+    names = [name for _, name in box_pictures(sum(bool(part.get("published")) for part in parts)).values()]
+    missing = [name for name in names if not (ROOT / "web" / name).is_file()]
+    heavy = [name for name in names if name not in missing and (ROOT / "web" / name).stat().st_size > BOX_BUDGET]
+    return [*(f"web/{name} is missing; run scripts/card.mjs --box" for name in missing),
+            *(f"web/{name} is over {BOX_BUDGET} bytes" for name in heavy)]
+
+
+def cabinet_problems(parts: list[dict]) -> list[str]:
+    """What is wrong with the cabinet as a whole: a visitor loads every part's data at once."""
+    files = [part["_dir"] / "published" / SHELF_FILE for part in parts if part.get("published")]
+    size = sum(path.stat().st_size for path in files if path.is_file())
+    return [f"the parts' {SHELF_FILE} files are {size} bytes together, the budget is {CABINET_BUDGET}"] if size > CABINET_BUDGET else []
 
 
 def item_file(part: dict, item: dict) -> str:
@@ -737,7 +805,7 @@ def published_problems(part: dict) -> list[str]:
             problems.append(f"published/{name} is missing; run scripts/card.mjs {part['id']} --plates")
         elif (folder / name).stat().st_size > PLATE_BUDGET:
             problems.append(f"published/{name} is over {PLATE_BUDGET} bytes")
-    problems += parameter_problems(part)
+    problems += parameter_problems(part) + shelf_problems(part)
     build = read_published(part, "build.json")
     if build is None:
         return ["published/build.json is missing or unreadable; run scripts/build.py"]

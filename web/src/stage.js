@@ -8,6 +8,7 @@ import { LineSegmentsGeometry } from '../vendor/three/lines/LineSegmentsGeometry
 import { corners, fitPoints, isFlat, pinchDelta, startAngles, turnPoints } from './frame.js';
 import { buildToolpaths, decodeReplay, formatDuration, inflate, layerAt, loadBytes, plateAt, rowLayout, timeline, turnedBox, verticesAt } from './replay.js';
 import { bounds, joinMeshes, moveBy, parseStl, placeOnBed, trianglesWhere } from './stl.js';
+import { geometryOf, hexToRgb, isDark, studioLight } from './studio.js';
 
 const SLIDER_MAX = 1000;
 const PLAY_MS = 24000;
@@ -37,16 +38,6 @@ const FRESH_LAYERS = 4;
 const ALONG_ROW_AIM = [1.2, 0.45];
 const HINT_MS = 1500;
 
-function hexToRgb(hex) {
-  const value = parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-}
-
-// Black has no shades to show a shape by, so very dark filament is drawn a little lighter.
-function isDark([r, g, b]) {
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 60;
-}
-
 const DARK_FILAMENT = '#3c3f43';
 // Every line has its filament's colour; what ends up inside the part or is thrown away is dimmer.
 const KIND_SHADE = { 'outer-wall': 1, solid: 0.9, gap: 0.9, bridge: 0.9, 'inner-wall': 0.8, infill: 0.65 };
@@ -55,13 +46,6 @@ const OTHER_SHADE = 0.55;
 function pathPalette(rgb) {
   const filament = isDark(rgb) ? hexToRgb(DARK_FILAMENT) : rgb;
   return (kind) => filament.map((value) => value * (KIND_SHADE[kind] ?? OTHER_SHADE));
-}
-
-function geometryOf(part) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
-  if (part.normals) geometry.setAttribute('normal', new THREE.BufferAttribute(part.normals, 3));
-  return geometry;
 }
 
 // The replay's bytes are sRGB; the material works in linear light.
@@ -124,30 +108,6 @@ function solidMesh(geometry, material) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
-}
-
-// Soft boxes in a warm room, turned into the light the plastic reflects.
-function studioLight(renderer) {
-  const room = new THREE.Scene();
-  room.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color: '#8a847c', side: THREE.BackSide })));
-  const softBox = (colour, [width, height], position) => {
-    const box = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide }));
-    box.position.set(...position);
-    box.lookAt(0, 0, 0);
-    room.add(box);
-  };
-  softBox('#ffffff', [30, 20], [-25, 30, 20]);
-  softBox('#fff2e0', [20, 40], [35, 10, 10]);
-  softBox('#dfe8ff', [30, 10], [0, -10, -40]);
-  softBox('#ffffff', [40, 40], [0, 45, 0]);
-  const generator = new THREE.PMREMGenerator(renderer);
-  const texture = generator.fromScene(room, 0.02).texture;
-  generator.dispose();
-  room.traverse((object) => {
-    object.geometry?.dispose();
-    object.material?.dispose();
-  });
-  return texture;
 }
 
 class Stage {

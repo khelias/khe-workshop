@@ -45,6 +45,8 @@ TEXT = {
     "et": {
         "room": "Töökoda",
         "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
+        "shelf_lead": "Kodus prinditud asjad. Võta mõni riiulist.",
+        "shelf": {"loading": "Laadin riiulit", "apart": "Võta lahti", "together": "Pane kokku", "more": "Vaata lähemalt", "back": "Pane tagasi"},
         "other": "English", "back": "Kõik asjad", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
         "why": "Asjast", "rights": "Litsents", "rights_sources": "Litsents ja allikad",
@@ -75,6 +77,8 @@ TEXT = {
     "en": {
         "room": "Workshop",
         "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
+        "shelf_lead": "Things printed at home. Take one off the shelf.",
+        "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "back": "Put back"},
         "other": "Eesti", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
         "why": "About it", "rights": "Licence", "rights_sources": "Licence and sources",
@@ -185,13 +189,15 @@ class Site:
     # and shows how to zoom.
     close_up = False
     # The folders of web/ copied into the build's assets.
-    asset_folders = ("src", "vendor")
+    asset_folders = ("src", "vendor", "shelf")
+    has_cabinet = True
     # A room whose header does not switch language links the page in the other one.
     language_link = True
 
     def __init__(self, out: Path, preview: bool, base: str | None = None) -> None:
         self.out = out
         self.base = base
+        self.preview = preview
         self.parts = []
         for part in ws.load_parts():
             if not (preview or part.get("published")):
@@ -206,6 +212,8 @@ class Site:
                 problems = ws.published_problems(part)
                 if problems:
                     raise SystemExit(f"FAIL {part['id']}: {'; '.join(problems)}")
+            if problems := ws.cabinet_problems(self.parts):
+                raise SystemExit(f"FAIL: {'; '.join(problems)}")
 
     def link(self, depth: int, path: str = "") -> str:
         """The URL of a path below the room's root, from a page `depth` folders down."""
@@ -253,6 +261,9 @@ class Site:
         for picture in [card_name(part), *ws.plate_pictures(part)]:
             if picture and (part["_dir"] / "published" / picture).is_file():
                 shutil.copyfile(part["_dir"] / "published" / picture, folder / picture)
+        shelf = part["_dir"] / "published" / ws.SHELF_FILE
+        if self.has_cabinet and "shelf" in part and shelf.is_file():
+            shutil.copyfile(shelf, folder / ws.SHELF_FILE)
         for export in ws.published_exports(part):
             target = folder / export["file"]
             if part.get("published"):
@@ -278,8 +289,7 @@ class Site:
 
     def stage_meshes(self, part: dict) -> set[str]:
         """Every STL the stage draws in any view."""
-        items = [*(part.get("assembly") or {}).get("items", []), *([{"export": part["stage_inlay"]}] if part.get("stage_inlay") else [])]
-        return {*self.stage_files(part), *(ws.item_file(part, item) for item in items)}
+        return {*self.stage_files(part), *(ws.item_file(part, item) for item in ws.view_items(part))}
 
     def pack_meshes(self, part: dict) -> None:
         """Gzip what the stage fetches, about a quarter of its size; no server compresses an STL on its way."""
@@ -313,8 +323,9 @@ class Site:
         """Lines a subclass adds at the end of <head>."""
         return ""
 
-    def page(self, lang: str, depth: int, title: str, description: str, paths: dict[str, str], body: str) -> str:
-        """`paths` holds the page's path below the room's root in each language."""
+    def page(self, lang: str, depth: int, title: str, description: str, paths: dict[str, str], body: str,
+             extra: str = "") -> str:
+        """`paths` holds the page's path below the room's root in each language, `extra` its own lines in <head>."""
         t = TEXT[lang]
         other = "en" if lang == "et" else "et"
         alternates = "\n".join(f'<link rel="alternate" hreflang="{code}" href="{esc(self.link(depth, paths[code]))}">' for code in LANGS)
@@ -331,7 +342,7 @@ class Site:
 <!-- khe:head -->
 <link rel="stylesheet" href="{self.link(depth, 'assets/src/room.css')}">
 <script type="module" src="{self.link(depth, 'assets/src/main.js')}"></script>
-{self.head_extra(depth)}</head>
+{extra}{self.head_extra(depth)}</head>
 <body>
 <!-- khe:header -->
 <main class="room">
@@ -367,7 +378,7 @@ class Site:
         image = (f'<img src="{esc(picture)}" alt="" width="1120" height="700"{loading}>'
                  if picture else "")
         return f"""<li class="card">
-<a class="card__link" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
+<a class="card__link" data-part="{part['id']}" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
 <span class="card__picture">{image}</span>
 <span class="label card__kicker">{esc(kicker)}</span>
 <span class="card__title">{esc(part['title'][lang])}</span>
@@ -382,13 +393,77 @@ class Site:
         # Newest print first, then drafts; a day's prints by id.
         parts = sorted(self.parts, key=lambda part: part["id"])
         parts.sort(key=lambda part: (part.get("proof") or {}).get("printed", ""), reverse=True)
-        cards = "\n".join(self.card(part, lang, depth, eager=number < 2) for number, part in enumerate(parts))
+        cabinet = self.shelf(parts, lang, depth)
+        # Lazy pictures of hidden cards are not fetched.
+        cards = "\n".join(self.card(part, lang, depth, eager=number < 2 and not cabinet) for number, part in enumerate(parts))
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
+{cabinet}
 <p class="lead room__lead">{t['lead']}</p>
 <ul class="cards">
 {cards}
 </ul>"""
-        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
+        first = f'<script src="{self.link(depth, "assets/src/first.js")}"></script>\n'
+        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body, first)
+
+    def shelf(self, parts: list[dict], lang: str, depth: int) -> str:
+        """The index's cabinet, which first.js shows in place of the cards where 3D can run. A part of a
+        preview build that has no cabinet data yet is only among the cards."""
+        t = TEXT[lang]
+        shown = [part for part in parts if (self.out / "data" / part["id"] / ws.SHELF_FILE).is_file()]
+        if not shown:
+            return ""
+        config = {"text": {key: t["shelf"][key] for key in ("apart", "together")}, "parts": [{
+            "id": part["id"], "name": part["title"][lang], "about": part["summary"][lang],
+            "data": self.data_link(part, depth, ws.SHELF_FILE),
+            "draft": bool(part.get("draft")), **part["shelf"],
+            "items": [{"colour": self.shelf_colour(part, item), "path": item.get("path")} for item in ws.shelf_items(part)],
+        } for part in shown]}
+        data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
+        boxes = ws.box_pictures(len(shown))
+        # The empty box as the page opens, a picture for each shape it has.
+        names = [name for _, name in boxes.values()]
+        pictures = ""
+        if all((ws.ROOT / "web" / name).is_file() for name in names):
+            # Versioned here, since khe-sites' stamper does not read srcset.
+            wide, middling, narrow = (self.link(depth, f"assets/{name}") + (f"?v={version(ws.ROOT / 'web' / name)}" if self.base else "") for name in names)
+            pictures = (f'<picture><source media="(max-width: 511px)" srcset="{narrow}"><source media="(max-width: 731px)" srcset="{middling}">'
+                        f'<img class="shelf__box" src="{wide}" alt=""></picture>')
+        style = "; ".join(f"--rows-{columns}: {shelves}" for columns, (shelves, _) in boxes.items())
+        return f"""<section class="shelf" data-shelf aria-label="{t['room']}">
+<script type="application/json" data-shelf-config>{data}</script>
+<p class="lead room__lead">{t['shelf_lead']}</p>
+<div class="shelf__view" data-shelf-view style="{style}">
+{pictures}
+<canvas class="shelf__canvas" data-shelf-canvas aria-hidden="true"></canvas>
+<ul class="shelf__names" data-shelf-names></ul>
+<p class="shelf__status" role="status">{t['shelf']['loading']}</p>
+</div>
+<dialog class="shelf__hand" data-shelf-hand aria-labelledby="shelf-title">
+<div class="shelf__words" data-shelf-words>
+<div class="shelf__about">
+<h2><span id="shelf-title" data-shelf-title></span> <span class="room__draft" data-shelf-draft>{t['draft']}</span></h2>
+<p data-shelf-about></p>
+</div>
+<div class="shelf__actions">
+<button type="button" class="shelf__action shelf__action--main" data-shelf-apart>{t['shelf']['apart']}</button>
+<a class="shelf__action" data-shelf-more href="">{t['shelf']['more']}</a>
+<button type="button" class="shelf__action" data-shelf-back>{t['shelf']['back']}</button>
+</div>
+</div>
+</dialog>
+</section>"""
+
+    def shelf_colour(self, part: dict, item: dict) -> str:
+        """An item's display colour; a part of one mesh has its print's, and an inlay that of the layers under the replay."""
+        if "colour" in item:
+            return item["colour"]
+        metas = self.plate_metas(part)
+        below = next((meta["below"]["colour"] for _, meta in metas if meta.get("below")), None)
+        if item["id"] == part.get("stage_inlay") and below:
+            return below
+        # The stage plate's, else the first one's, as the stage has it.
+        return next((plate.get("colour") or meta["colour"] for plate, meta in sorted(metas, key=lambda pair: not pair[0].get("stage"))), None) \
+            or part.get("stage_colour") or ws.STL_COLOUR
 
     def photo(self, part: dict, lang: str, depth: int) -> str:
         photo = photo_name(part)

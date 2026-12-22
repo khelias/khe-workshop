@@ -12,6 +12,7 @@
   "licence": "CC-BY-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.68 },
   "credit": null,
   "source": "capsule-tower.scad",
   "published": true,

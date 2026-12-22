@@ -190,6 +190,7 @@ def card_path(project: dict) -> str | None:
 
 class ProjectsSite(site_build.Site):
     asset_folders = ("src", "vendor", "private")
+    has_cabinet = False
     # The family header switches language (scripts/private_shell.mjs).
     language_link = False
 

@@ -12,6 +12,7 @@
   "licence": "CC-BY-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.74, "turn": 0.7 },
   "credit": null,
   "source": "yarn-bowl.scad",
   "published": true,

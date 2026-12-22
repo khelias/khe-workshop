@@ -6,6 +6,7 @@
   "licence": "CC-BY-NC-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.8, "lean": true },
   "credit": {
     "et": "Eesti kuju on tehtud Maa- ja Ruumiameti maapinnamudelist (väljavõte 21.11.2026, avaandmete litsents), riigipiir Peipsil on Natural Earthist.",
     "en": "The shape of Estonia is made from the terrain model of the Republic of Estonia Land and Spatial Development Board (extracted 21.11.2026, open data licence), its border on Peipsi from Natural Earth.",

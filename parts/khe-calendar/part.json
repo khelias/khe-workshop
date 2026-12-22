@@ -6,6 +6,7 @@
   "licence": "CC-BY-NC-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.72, "lean": true },
   "credit": {
     "et": "Mõte katta kõik peale tänase kuupäeva on DragonFjordi mängust A-Puzzle-A-Day. Laud ja tükid on meie omad.",
     "en": "The idea of covering all but today's date is from DragonFjord's A-Puzzle-A-Day. The board and the pieces are ours.",

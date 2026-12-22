@@ -6,6 +6,7 @@
   "licence": "CC-BY-4.0",
   "kind": "own",
   "card": "card.jpg",
+  "shelf": { "size": 0.6 },
   "credit": null,
   "source": "fixture-draft.scad",
   "published": true,

@@ -12,6 +12,7 @@
   "licence": "CC-BY-NC-4.0",
   "kind": "remix",
   "card": "card.jpg",
+  "shelf": { "size": 0.66, "lean": true },
   "credit": {
     "et": "Keeratava luku kuju on mõõdetud Peter H mudelilt, mis põhineb kasutaja magu mudelil. Mõlema litsents on CC BY-NC 4.0.",
     "en": "The twist-lock profile is measured from a model by Peter H, which is based on a model by magu. Both are licensed CC BY-NC 4.0.",
