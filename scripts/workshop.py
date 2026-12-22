@@ -346,12 +346,45 @@ def shelf_items(part: dict) -> list[dict]:
     return [*([] if part.get("assembly") else [{"id": whole, "export": whole}]), *view_items(part)]
 
 
+def file_origins(folder: Path, names: list[str]) -> list[dict]:
+    """What cabinet data made from STLs says of each: its file and hash."""
+    return [{"file": name, "sha256": sha256(folder / name)} for name in names]
+
+
+def project_origins(folder: Path, project: dict, part: dict | None) -> dict | None:
+    """What a project's own cabinet data is made from: the STLs of its `model`, else the source of its public part and
+    each item's defines while that part is not published; None when it has neither."""
+    if "model" in project:
+        return {"items": file_origins(folder, [item["file"] for item in project["model"]["items"]])}
+    if not part or part.get("published"):
+        return None
+    exports = {export["id"]: export for export in part["exports"]}
+    return {"source": source_sha256(part), "items": [
+        {"file": item_file(part, item), "defines": item["defines"] if "defines" in item else exports[item["export"]]["defines"]}
+        for item in shelf_items(part)]}
+
+
+def made_from(path: Path) -> dict:
+    """What cabinet data says it was made from, as shelf.py wrote it. A file that is not whole raises a ValueError."""
+    try:
+        gzip.decompress(path.read_bytes())  # to its end, so a file cut short is refused too
+        head = replay_format.read_meta(path, SHELF_MAGIC)
+        items = [{key: value for key, value in item.items() if key not in ("vertices", "triangles")} for item in head["items"]]
+    except (OSError, EOFError, ValueError, KeyError, struct.error, zlib.error) as broken:
+        raise ValueError(str(broken)) from None
+    return {**({"source": head["source"]} if "source" in head else {}), "items": items}
+
+
+def is_shelf_place(shelf: object) -> bool:
+    """Whether `shelf` says how a thing stands: its size in a shelf's place, leaning or not, and its turn."""
+    return (isinstance(shelf, dict) and not set(shelf) - {"size", "lean", "turn"}
+            and isinstance(shelf.get("size"), (int, float)) and 0.2 <= shelf["size"] <= 0.9
+            and isinstance(shelf.get("lean", False), bool) and isinstance(shelf.get("turn", 0), (int, float)))
+
+
 def shelf_problems(part: dict) -> list[str]:
     """What is wrong with a published part's place in the cabinet: how it stands, and its mesh data."""
-    shelf = part.get("shelf")
-    if not isinstance(shelf, dict) or not isinstance(shelf.get("size"), (int, float)) or not 0.2 <= shelf["size"] <= 0.9 \
-            or not isinstance(shelf.get("lean", False), bool) or not isinstance(shelf.get("turn", 0), (int, float)) \
-            or set(shelf) - {"size", "lean", "turn"}:
+    if not is_shelf_place(part.get("shelf")):
         return ['shelf needs a size from 0.2 to 0.9 of a shelf\'s place, and may have "lean": true and a turn in radians']
     path = part["_dir"] / "published" / SHELF_FILE
     if not path.is_file():
@@ -359,14 +392,13 @@ def shelf_problems(part: dict) -> list[str]:
     if path.stat().st_size > SHELF_BUDGET:
         return [f"published/{SHELF_FILE} is over {SHELF_BUDGET} bytes"]
     try:
-        gzip.decompress(path.read_bytes())  # to its end, so a file cut short is refused too
-        made_from = [(item["file"], item["sha256"]) for item in replay_format.read_meta(path, SHELF_MAGIC)["items"]]
-    except (OSError, EOFError, ValueError, KeyError, struct.error, zlib.error) as broken:
+        origins = [(item["file"], item["sha256"]) for item in made_from(path)["items"]]
+    except (ValueError, KeyError) as broken:
         return [f"published/{SHELF_FILE} cannot be read: {broken}"]
     files = [item_file(part, item) for item in shelf_items(part)]
-    if [name for name, _ in made_from] != files or any(
+    if [name for name, _ in origins] != files or any(
             (part["_dir"] / "published" / name).is_file() and sha256(part["_dir"] / "published" / name) != digest
-            for name, digest in made_from):
+            for name, digest in origins):
         return [f"published/{SHELF_FILE} was made from other files; run scripts/shelf.py {part['id']}"]
     return []
 

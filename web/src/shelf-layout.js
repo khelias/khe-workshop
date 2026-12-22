@@ -42,8 +42,9 @@ export function measure(items, { size, lean }) {
   };
 }
 
-// Every part's meshes, in the order the page names the parts.
-export const loadParts = (parts) => Promise.all(parts.map(async ({ data, items }) => {
+// Every part's meshes, in the order the page names the parts. One shown as a picture has that instead, on its way and not waited for.
+export const loadParts = (parts) => Promise.all(parts.map(async ({ data, items, picture }) => {
+  if (picture) return Object.assign(new Image(), { src: picture });
   const meshes = parseShelf(await inflate(await loadBytes(data)));
   if (meshes.length !== items.length) throw new Error(`${data} holds ${meshes.length} items, the page names ${items.length}`);
   return meshes;

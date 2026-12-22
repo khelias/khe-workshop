@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 // The private room, built from made-up projects in fixtures/data. One of them names a part that is not
 // published, so the build renders it with OpenSCAD.
@@ -69,25 +69,22 @@ const rowsOf = (page) => [...page.matchAll(/<button type="button" class="plate" 
   .map(([, pick, pressed, html]) => ({ pick, pressed, html, text: html.replace(/<[^>]+>/g, '|').split('|').filter(Boolean) }));
 const config = (page) => JSON.parse(page.match(/<script type="application\/json" data-stage-config>(.*?)<\/script>/s)[1]);
 
-test('the index lists what is in progress first, what waits for the printer at its head, then what is done, what was dropped folded last', () => {
+test('the index lists what waits for the printer, what is in progress, what is done, and what was dropped folded last', () => {
   const index = read('index.html');
   assert.match(index, /<h1 class="visually-hidden">Projektid<\/h1>/);
   const headings = [...index.matchAll(/<h2>(.*?) <span class="fact">(\d+)<\/span><\/h2>/g)].map((match) => `${match[1]} ${match[2]}`);
-  assert.deepEqual(headings, ['Töös 7', 'Valmis 1', 'Loobutud 1']);
-  const order = ['cup', 'egg', 'hook', 'lid', 'peg', 'box', 'chip', 'vase', 'toy'].map((id) => index.indexOf(`href="made-up-${id}/"`));
+  assert.deepEqual(headings, ['Ootab printerit 5', 'Pooleli ja ideed 2', 'Valmis 1', 'Loobutud 1']);
+  const order = ['egg', 'cup', 'hook', 'lid', 'peg', 'box', 'chip', 'vase', 'toy'].map((id) => index.indexOf(`href="made-up-${id}/"`));
   assert.ok(order[0] > 0, 'the first is there');
-  // What has a picture comes before the plain rows, so the order holds among the waiting ones and between the groups.
-  assert.ok(Math.max(...order.slice(0, 5)) < Math.min(...order.slice(5)), 'what waits comes before the drafts and ideas');
-  assert.ok(Math.max(...order.slice(0, 7)) < order[7] && order[7] < order[8]);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), 'the newest print first, then by name');
   for (const id of ['cup', 'egg', 'chip', 'toy']) assert.equal(index.split(`href="made-up-${id}/"`).length, 2, `${id} is there once`);
   assert.match(index, /<details class="group group--dropped">\n<summary><h2>Loobutud <span class="fact">1<\/span><\/h2><\/summary>\n<ul class="tiles">[\s\S]*made-up-toy\//);
-  assert.match(read('en', 'index.html'), /<h2>In progress /);
+  assert.match(read('en', 'index.html'), /<h2>Waiting for the printer /);
 });
 
-test('the list says once how many plates wait and how long they take', () => {
-  assert.match(read('index.html'), /<div class="block__head group__head"><h2>Töös <span class="fact">7<\/span><\/h2><p class="fact">7 plaati ootel, 3 h 23 min<\/p><\/div>/);
+test('the head of the list says how many plates wait and how long they take', () => {
+  assert.match(read('index.html'), /<div class="block__head group__head"><h2>Ootab printerit <span class="fact">5<\/span><\/h2><p class="fact">7 plaati ootel, 3 h 23 min<\/p><\/div>/);
   assert.match(read('en', 'index.html'), /<p class="fact">7 plates waiting, 3 h 23 min<\/p>/);
-  assert.equal(read('index.html').match(/ootel/g).length, 1);
 });
 
 test('a project with waiting plates says how many on its picture and what they take, another its state and its prints', () => {
@@ -106,6 +103,73 @@ test('a tile shows the card, else the first plate; a project with neither is a p
   assert.match(tileOf(index, 'made-up-hook'), /<img src="data\/plates\/made-up-hook\/hook\.png" alt="" loading="lazy">/);
   assert.ok(existsSync(join(out, 'cards', 'made-up-toy.jpg')));
   assert.match(index, /<a class="row__link" href="made-up-vase\/"><span class="row__title">Näidisvaas<\/span>/, 'no picture, no tile');
+});
+
+// What stands in each cabinet of an index, by project.
+const cabinets = (index) => [...index.matchAll(/<script type="application\/json" data-shelf-config>(.*?)<\/script>/gs)]
+  .map(([, json]) => Object.fromEntries(JSON.parse(json).parts.map((part) => [part.id.replace('made-up-', ''), part])));
+
+test('each group with pictures stands in a cabinet of its own, its tiles after it for where 3D cannot run', () => {
+  const index = read('index.html');
+  const boxes = cabinets(index);
+  assert.deepEqual(boxes.map((box) => Object.keys(box)), [['egg', 'cup', 'hook', 'lid', 'peg']], 'no cabinet for rows, nor for what was dropped');
+  assert.match(index, /<section class="shelf" data-shelf aria-label="Ootab printerit">[\s\S]*<\/section>\n<ul class="tiles">/);
+  assert.match(index, /<script src="assets\/src\/first\.js"><\/script>/);
+  const { egg, hook } = boxes[0];
+  // The egg's published part, drawn from its own data; the hook has no model, so its plate is framed.
+  assert.deepEqual([egg.data, egg.picture, egg.size, egg.items.length], ['data/shelf/made-up-egg.bin.gz', undefined, 0.62, 9]);
+  assert.deepEqual(readFileSync(join(out, egg.data)), readFileSync(join(copy, 'parts', 'soma-egg', 'published', 'shelf.bin.gz')));
+  assert.deepEqual([hook.data, hook.picture, hook.lean], [undefined, 'data/plates/made-up-hook/hook.png', true]);
+  assert.deepEqual([egg.badge, egg.about], ['3 plaati', 'Ootab printimist, 3 plaati, 1 h 38 min, 37 g']);
+  assert.deepEqual(egg.rows, [['Teine muna', '1 h 16 min'], ['Kolmas muna', '2 min'], ['Neljas muna', '20 min']], 'no price without costs.json');
+  const english = cabinets(read('en', 'index.html'))[0].egg;
+  assert.deepEqual([english.badge, english.rows[0], english.data], ['3 plates', ['A second egg', '1 h 16 min'], '../data/shelf/made-up-egg.bin.gz']);
+  for (const { id } of Object.values(boxes[0])) assert.match(index, new RegExp(`<a class="tile__link" data-part="${id}"`), 'the link a thing in hand opens');
+});
+
+test("a project stands as its own model or its unpublished part only while its data is made from them, else as its picture", () => {
+  const python = (code) => JSON.parse(execFileSync('python3', ['-c', `import json, sys\nfrom pathlib import Path\nsys.path.insert(0, sys.argv[1])\nimport workshop as ws\n${code}`,
+    join(copy, 'scripts'), data], { encoding: 'utf8' }));
+  const project = (id) => `Path(sys.argv[2]) / "projects" / "${id}"`;
+  const chip = python(`folder = ${project('made-up-chip')}\nprint(json.dumps({"items": ws.file_origins(folder, ["model/lower.stl", "model/upper.stl"])}))`);
+  const vase = python('print(json.dumps(ws.project_origins(None, {}, {part["id"]: part for part in ws.load_parts()}["fixture-draft"])))');
+  const build = (heads, extra = { shelf: { size: 0.5 } }) => {
+    const folder = mkdtempSync(join(tmpdir(), 'workshop-shelf-'));
+    try {
+      cpSync(data, folder, { recursive: true });
+      for (const [id, head] of Object.entries(heads)) {
+        const home = join(folder, 'projects', id);
+        cpSync(join(folder, 'projects', 'made-up-egg', 'card.jpg'), join(home, 'card.jpg'));
+        if (!head) continue;
+        writeFileSync(join(home, 'project.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(home, 'project.json'), 'utf8')), ...extra }));
+        mkdirSync(join(home, 'model'), { recursive: true });
+        const text = Buffer.from(JSON.stringify({ step: 1, ...head, items: head.items.map((item) => ({ ...item, vertices: 0, triangles: 0 })) }));
+        const size = Buffer.alloc(4);
+        size.writeUInt32LE(text.length);
+        writeFileSync(join(home, 'model', 'shelf.bin.gz'), gzipSync(Buffer.concat([Buffer.from('KHESHLF1'), size, text])));
+      }
+      const said = execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(folder, 'out'), '--projects', folder], { encoding: 'utf8' });
+      const all = Object.assign({}, ...cabinets(readFileSync(join(folder, 'out', 'index.html'), 'utf8')));
+      return { chip: all.chip, vase: all.vase, said };
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  };
+  const good = build({ 'made-up-chip': chip, 'made-up-vase': vase }, { shelf: { size: 0.5 }, builds: 'https://claude.ai/artifact/Abc' });
+  assert.deepEqual([good.chip.data, good.chip.size, good.chip.items.map(({ colour }) => colour), good.chip.links],
+    ['data/shelf/made-up-chip.bin.gz', 0.5, ['#1a1a1a', '#c9a65a'], [{ text: '3D Builds', href: 'https://claude.ai/artifact/Abc' }]]);
+  assert.deepEqual([good.vase.data, good.vase.items.length], ['data/shelf/made-up-vase.bin.gz', 2]);
+  assert.doesNotMatch(good.said, /note/);
+  const none = build({ 'made-up-chip': null, 'made-up-vase': null });
+  assert.deepEqual([none.chip.data, none.chip.picture], [undefined, 'cards/made-up-chip.jpg'], 'its own model is not the part it was made from');
+  assert.deepEqual([none.vase.data, none.vase.picture], [undefined, 'cards/made-up-vase.jpg']);
+  const stale = build({ 'made-up-chip': { items: chip.items.slice(1) }, 'made-up-vase': { ...vase, source: 'another' } });
+  assert.deepEqual([stale.chip.data, stale.vase.data], [undefined, undefined]);
+  assert.match(stale.said, /note: made-up-chip has cabinet data made from something else/);
+  assert.match(stale.said, /note: made-up-vase has/);
+  const cut = { ...vase, items: vase.items.map((item) => ({ ...item, defines: { ...item.defines, wall: 9 } })) };
+  assert.equal(build({ 'made-up-vase': cut }).vase.data, undefined, 'rendered with other defines');
+  assert.equal(build({ 'made-up-chip': chip }, { shelf: { size: 5 } }).chip.data, undefined, 'a place it cannot stand in');
 });
 
 test('a project page has a row for the whole and each waiting plate, and folds the plates kept from before', () => {
@@ -296,6 +360,8 @@ test('with costs.json every row shows its euros, waiting plates what they are ex
     // and 20 min, 3 + 4. The cup, hook, lid and peg at 12 EUR/kg are 6 + 18 + 18 + 2 cents.
     assert.match(index, /<p class="fact">7 plaati ootel, 3 h 23 min, 1,37 €<\/p>/);
     assert.match(en, /<p class="fact">7 plates waiting, 3 h 23 min, €1\.37<\/p>/);
+    assert.deepEqual(cabinets(index)[0].egg.rows, [['Teine muna', '1 h 16 min, 0,76 €'], ['Kolmas muna', '2 min, 0,10 €'], ['Neljas muna', '20 min, 0,07 €']]);
+    assert.match(cabinets(index)[0].egg.about, /eeldatavalt 0,93 €$/);
     assert.match(tileOf(index, 'made-up-egg'), /<span class="fact money">0,93 €<\/span> <span class="fact">eeldatav<\/span>/);
     assert.match(en, /<span class="fact money">€0\.93<\/span> <span class="fact">expected<\/span>/);
     const expected = [...index.matchAll(/<span class="fact money">(\d+),(\d\d) €<\/span> <span class="fact">eeldatav/g)].map((match) => Number(match[1] + match[2]));
@@ -343,6 +409,10 @@ test('without estimated the wattage is no estimate, and a plate without a weight
     const index = page('index.html');
     assert.match(index, /<p class="fact">7 plaati ootel, 3 h 23 min<\/p>/);
     assert.doesNotMatch(tileOf(index, 'made-up-egg'), /€/);
+    const [weighed, , weightless] = cabinets(index)[0].egg.rows.map(([, facts]) => facts);
+    assert.match(weighed, /^1 h 16 min, \d,\d\d €$/);
+    assert.equal(weightless, '20 min');
+    assert.doesNotMatch(cabinets(index)[0].egg.about, /€/);
     assert.match(tileOf(index, 'made-up-hook'), /0,18 €/);
     assert.match(page('made-up-egg', 'index.html'), /<p class="fact">3 plaati, 1 h 38 min, 36 g<\/p>/);
     assert.match(index, /300 W × 0,4 €\/kWh\.<\/span>/);

@@ -1,4 +1,4 @@
-// The index's cabinet: the landing's workshop box from the inside, a part in each place, any of them to take in hand.
+// A cabinet of the index: the landing's workshop box from the inside, a part in each place, any of them to take in hand.
 import * as THREE from '../vendor/three/three.module.js';
 import { pathAt } from './assembly.js';
 import { BOARD, DEEP, EDGE, cells, measure, nameSize } from './shelf-layout.js';
@@ -10,8 +10,12 @@ const TURNED = 0.62;
 const AWAY = 1.7;
 // A flat part leans on the wall.
 const LEAN = -0.2;
+// How many px of the cabinet a part in hand needs above its words.
+const ROOM = 300;
 // Darker than the stage's, since the cabinet's light is brighter.
 const DARK_FILAMENT = '#15171b';
+// A part without a model stands as its picture in a frame, in mm as the models are; a clear picture gets the cards' ground.
+const FRAME = { side: 100, thick: 4, picture: 90, pixels: 512, colour: '#f4f1ea', ground: '#e9e1d5' };
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -48,14 +52,54 @@ function birch() {
   return map;
 }
 
-// `loaded` is each part's meshes, in the order of the config's parts.
-export async function startShelf(root, { parts: listed, text }, loaded, showCards) {
+// The frame with its picture, drawn when it has loaded; until then, or without it, the frame holds its ground.
+function framed(image, grey, drawn) {
+  const canvas = document.createElement('canvas');
+  const size = canvas.width = canvas.height = FRAME.pixels;
+  const pen = canvas.getContext('2d');
+  pen.fillStyle = FRAME.ground;
+  pen.fillRect(0, 0, size, size);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const show = () => {
+    const scale = size / Math.min(image.width, image.height);
+    const [width, height] = [image.width * scale, image.height * scale];
+    pen.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    // The slicer's own colours, which nobody printed.
+    if (grey) { pen.globalCompositeOperation = 'saturation'; pen.fillStyle = '#808080'; pen.fillRect(0, 0, size, size); }
+    map.needsUpdate = true;
+    drawn();
+  };
+  if (image.complete && image.naturalWidth) show(); else image.addEventListener('load', show, { once: true });
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(FRAME.side, FRAME.side, FRAME.thick), plastic(FRAME.colour));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(FRAME.picture, FRAME.picture), new THREE.MeshStandardMaterial({ map, roughness: 0.8 }));
+  face.position.z = FRAME.thick / 2 + 0.1;
+  face.receiveShadow = true;
+  frame.add(face);
+  const max = [FRAME.side / 2, FRAME.side / 2, FRAME.thick / 2];
+  return { mesh: frame, box: { min: max.map((value) => -value), max } };
+}
+
+function modelled(source, colour) {
+  const shape = geometryOf(source);
+  // The graphics card keeps them; the page needs no copy of its own.
+  shape.computeBoundingSphere();
+  for (const attribute of Object.values(shape.attributes)) attribute.onUpload(function drop() { this.array = null; });
+  return { mesh: new THREE.Mesh(shape, plastic(colour)), box: source.box };
+}
+
+const element = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
+
+// `loaded` is each part's meshes or its picture, in the order of the config's parts. `showCards` gives the page back its cards;
+// a `still` cabinet just stands there, without the opening.
+export async function startShelf(root, { parts: listed, text }, loaded, { showCards, still = false }) {
   const find = (name) => root.querySelector(`[data-shelf-${name}]`);
   const [view, canvas, names, hand] = ['view', 'canvas', 'names', 'hand'].map(find);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  canvas.addEventListener('webglcontextlost', () => { if (hand.open) hand.close(); showCards(); });
+  canvas.addEventListener('webglcontextlost', showCards);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.3;
@@ -92,7 +136,11 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   let held = null;
   let drag = null;
   let spin = 0;
-  const wake = () => { if (!asked) { asked = true; requestAnimationFrame(frame); } };
+  // Drawn only once everything is on the graphics card, and while the page is near.
+  let ready = false;
+  let far = false;
+  let away = false;
+  const wake = () => { if (!asked && ready && !away) { asked = true; requestAnimationFrame(frame); } };
   function move(name, ms, step, late = 0) {
     moving.get(name)?.done();
     if (calm.matches) { moving.delete(name); step(1); wake(); return Promise.resolve(); }
@@ -100,6 +148,7 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   }
   function frame(now) {
     asked = false;
+    if (away) return;
     const spent = Math.min(now - last, 40);
     last = now;
     for (const [name, motion] of [...moving]) {
@@ -185,7 +234,7 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   let fitted = {};
   function fit() {
     const { clientWidth: width, clientHeight: height } = view;
-    if (!width || !height || (width === fitted.width && height === fitted.height)) return;
+    if (away || !width || !height || (width === fitted.width && height === fitted.height)) return;
     fitted = { width, height };
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -203,6 +252,18 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     veil.scale.set(columns + 1, rows + 1, 1);
     follow();
     wake();
+  }
+
+  // Far from the page a cabinet gives its picture and shadow back, unless a part of it is in hand: three of them at once
+  // are more than a phone may allow.
+  function rest() {
+    if (away === (far && !held)) return;
+    away = !away;
+    if (!away) { fit(); return; }
+    renderer.setSize(1, 1, false);
+    key.shadow.map?.dispose();
+    key.shadow.map = null;
+    fitted = {};
   }
 
   // The names are buttons over the places, their words on the shelf's front edge.
@@ -249,10 +310,24 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     item.swing.scale.setScalar(mix(1, item.is.shrink, t));
   }
   // The card's own link, since khe-sites adds the page's language to the links it finds there.
-  const pageOf = ({ id }) => document.querySelector(`.card__link[data-part="${id}"]`).href;
+  const pageOf = ({ id }) => document.querySelector(`a[data-part="${id}"]`).href;
+  // What only some things have: rows of two facts under the words, and links of their own beside the page's.
+  function showMore({ rows, links = [] }) {
+    for (const old of hand.querySelectorAll('[data-shelf-extra]')) old.remove();
+    const extras = links.map(({ text: words, href }) => Object.assign(element('a', 'shelf__action', words), { href, target: '_blank', rel: 'noopener' }));
+    find('back').before(...extras);
+    if (rows) {
+      const list = element('ul', 'shelf__rows');
+      for (const words of rows) { const row = element('li'); row.append(...words.map((word) => element('span', '', word))); list.append(row); }
+      find('about').after(list);
+      extras.push(list);
+    }
+    for (const extra of extras) extra.dataset.shelfExtra = '';
+  }
   function take(item) {
     if (held) return;
     held = item;
+    rest();
     moving.delete(`near-${item.id}`);
     find('title').textContent = item.name;
     find('about').textContent = item.about;
@@ -260,9 +335,11 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     find('apart').hidden = !item.loose;
     find('apart').textContent = text.apart;
     find('more').href = pageOf(item);
+    showMore(item);
     names.style.visibility = 'hidden';
     hand.showModal();
     placeWords();
+    makeRoom();
     veil.visible = true;
     const from = now(item);
     move('hand', 620, (t) => {
@@ -277,6 +354,13 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     const words = find('words');
     const under = Math.min(innerHeight, box.bottom + words.offsetHeight);
     Object.assign(words.style, columns > 2 ? { left: `${box.left}px`, width: `${box.width}px`, bottom: `${innerHeight - under}px` } : { left: '', width: '', bottom: '' });
+  }
+  // The page moves when the window shows too little of the cabinet above the words, as when it has only just come in.
+  function makeRoom() {
+    const box = view.getBoundingClientRect();
+    const seen = Math.min(box.bottom, find('words').getBoundingClientRect().top) - Math.max(0, box.top);
+    const lack = Math.min(ROOM, box.height) - seen;
+    if (lack > 0) scrollBy({ top: box.top > 0 ? Math.min(box.top, lack) : -lack, behavior: calm.matches ? 'instant' : 'smooth' });
   }
   async function putBack() {
     if (!held) return;
@@ -303,6 +387,7 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     place(item);
     if (!held) veil.visible = false;
     wake();
+    rest();
   }
   find('apart').addEventListener('click', () => {
     const item = held;
@@ -337,26 +422,21 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     if (tapped) hand.close(); else wake();
   });
   hand.addEventListener('pointercancel', () => { drag = null; });
-  hand.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
+  hand.addEventListener('wheel', (event) => { if (!event.target.closest('.shelf__rows')) event.preventDefault(); }, { passive: false });
   // The window moved or changed around the part in hand.
   function follow() { if (held) { placeWords(); hold(held); wake(); } }
   addEventListener('scroll', follow, { passive: true });
   addEventListener('resize', follow);
 
   // ---- the parts
-  function stock(part, shapes) {
+  function stock(part, source) {
+    const items = part.picture ? [{}] : part.items;
+    const drawn = part.picture ? [framed(source, part.grey, wake)] : source.map((shape, i) => modelled(shape, items[i].colour));
+    const meshes = drawn.map(({ mesh }) => mesh);
+    for (const mesh of meshes) mesh.castShadow = mesh.receiveShadow = true;
     const [stand, swing, scaled, body] = Array.from({ length: 4 }, () => new THREE.Group());
-    const is = measure(shapes.map(({ box }, i) => ({ box, path: part.items[i].path })), part);
-    const meshes = shapes.map((source, i) => {
-      const shape = geometryOf(source);
-      // The graphics card keeps them; the page needs no copy of its own.
-      shape.computeBoundingSphere();
-      for (const attribute of Object.values(shape.attributes)) attribute.onUpload(function drop() { this.array = null; });
-      const mesh = new THREE.Mesh(shape, plastic(part.items[i].colour));
-      mesh.castShadow = mesh.receiveShadow = true;
-      body.add(mesh);
-      return mesh;
-    });
+    const is = measure(drawn.map(({ box }, i) => ({ box, path: items[i].path })), part);
+    body.add(...meshes);
     scaled.scale.setScalar(is.scale);
     // The printer's Z is up; a flat part shows its top.
     scaled.rotation.x = part.lean ? 0 : -Math.PI / 2;
@@ -370,9 +450,10 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
     button.type = 'button';
     name.textContent = part.name;
     button.append(name);
+    if (part.badge) button.append(element('b', 'shelf__badge', part.badge));
     row.append(button);
     names.append(row);
-    const item = { ...part, stand, swing, body, meshes, is, button, open: 0, near: 0, loose: part.items.some(({ path }) => path) };
+    const item = { ...part, items, stand, swing, body, meshes, is, button, open: 0, near: 0, loose: items.some(({ path }) => path) };
     button.addEventListener('click', () => take(item));
     button.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') nudge(item, 1); });
     button.addEventListener('pointerleave', () => nudge(item, 0));
@@ -384,22 +465,27 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
 
   names.hidden = true;
   listed.forEach((part, i) => stock(part, loaded[i]));
+  // The graphics card gets the meshes; held here, they would stay in memory twice.
+  loaded.length = 0;
 
   // The page opens as the landing's box does; coming back to it, or without motion, it just stands there.
-  const still = calm.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-  if (still) opened = 1;
+  const stands = still || calm.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (stands) opened = 1;
   fit();
   if (!columns) throw new Error('the cabinet has no room on the page');
   new ResizeObserver(fit).observe(view);
   // Everything goes to the graphics card behind the picture, so the opening does not start with a halt.
   await renderer.compileAsync(scene, camera);
   renderer.render(scene, camera);
-  if (!still) for (const item of all) item.stand.visible = false;
-  renderer.render(scene, camera);
+  if (!stands) {
+    for (const item of all) item.stand.visible = false;
+    renderer.render(scene, camera);
+  }
+  ready = true;
   root.dataset.ready = `${columns}x${rows}`;
   // scripts/card.mjs --box photographs the box as it opens.
   if (root.dataset.hold !== undefined) return;
-  if (!still) {
+  if (!stands) {
     all.forEach((item, i) => move(`in-${item.id}`, 500, (t) => {
       item.stand.visible = t > 0;
       place(item);
@@ -412,4 +498,5 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   placeNames();
   names.hidden = false;
   wake();
+  new IntersectionObserver((seen) => { far = !seen.at(-1).isIntersecting; rest(); }, { rootMargin: '100% 0px' }).observe(view);
 }

@@ -64,10 +64,11 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   never reads that repo. The build then fills the four `khe:` markers with the family
   header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
   own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails
-  naming what is missing. Its index is "Töös" (waiting, test, drafts and ideas), "Valmis" and
-  "Loobutud", with how many plates wait at its head and on each tile. A project is a
-  square tile of its `card.jpg`, else of its first plate; one with neither is a plain row under the
-  tiles, which are two up on a phone and four from 860px: an exception to the
+  naming what is missing. Its index is "Ootab printerit" (every project with waiting slices),
+  "Pooleli ja ideed", "Valmis" and "Loobutud", with how many plates wait at its head and on each project.
+  All but the last stand in a cabinet each ("What the index shows"); where 3D cannot run a project is a
+  square tile of its `card.jpg`, else of its first plate. One with neither is a plain row under them. The
+  tiles are two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
 - `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
   writes a published part's card picture, `published/card.jpg`, the index's picture
@@ -81,7 +82,12 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   (khe-workshop-data `AGENTS.md` "The card").
 - `uv run ... python -I scripts/shelf.py --all | <id>` (the pinned line is in its docstring) - writes
   `published/shelf.bin.gz`, a part as the index's cabinet draws it, simplified from the published STLs.
-  By hand only; run it again when `check.py` says that it was made from other files.
+  By hand only; run it again when `check.py` says that it was made from other files. With `--projects <khe-workshop-data> <id>`
+  it writes that project's `model/shelf.bin.gz` for the private room instead, from its own `model`, or from its
+  public part while that is not published, rendered here.
+- `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks the cabinets of either
+  room in Chromium, and with `WEBKIT` in Safari's engine: they fit from 320 to 1920 px, things come to hand, and each
+  failure brings the cards back. By hand, after a change to `shelf.js`, `main.js`, `first.js` or their styles.
 - `PLAYWRIGHT_PATH=... node scripts/card.mjs --box` - writes `web/shelf/box-<columns>x<shelves>.webp`,
   the empty cabinet the index shows while its 3D loads, one for each shape. Retake them when the cabinet's look changes or
   the number of published parts gives it another shelf; the check fails on a missing one, a build does without it.
@@ -155,13 +161,19 @@ packages (ADR-003).
 ## What the index shows
 
 The landing's workshop box from the inside: `web/src/shelf.js` draws every published part on a shelf,
-in the cards' order, and a pressed one comes to hand, turns and comes apart along its `assembly` paths.
+in the cards' order (`Site.cabinet()` writes one), and a pressed one comes to hand, turns and comes apart along its `assembly` paths.
 Its numbers are in `shelf-layout.js`, and the light it shares with the stage in `studio.js`; its three shapes
 (5, 3 or 2 parts on a shelf) are `--columns` in `room.css`, `SHELF_COLUMNS` in `workshop.py` and the widths in `Site.shelf()`. The cards stay in the page: `first.js` picks the cabinet before the first
 paint, and the cards show without JavaScript or WebGL 2, with a data saver or a slow connection, on an error, or when it does not stand in
 6 seconds. A part's `shelf` in `part.json` is its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
 a flat one against the wall, and an optional `turn` in radians. A part's display colours are
-filaments we own but not always its own print's: the operator picked them so that neighbours differ (2026-12-22). The private room has no cabinet yet.
+filaments we own but not always its own print's: the operator picked them so that neighbours differ (2026-12-22).
+
+The private room has one cabinet for each group, its tiles in the cards' place. The first opens as the public one does; the others
+just stand once the page comes near them, and one far from it gives its graphics memory back. When any of them fails, the whole page goes back to tiles. A project stands as its own
+`model/shelf.bin.gz`, else as its published part unless it has a `model` of its own, else as a framed picture, its card or first plate; data
+made from something else than the project draws now counts as none, and the build says so. In hand it also shows its waiting
+plates with their time and price, and its `builds` link.
 
 ## What a part's page shows
 

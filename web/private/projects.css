@@ -12,6 +12,10 @@
 .group--dropped summary { display: flex; align-items: center; min-height: 52px; list-style: none; }
 .group--dropped summary h2 { margin: 0; font-size: 17px; }
 .group--dropped .tiles, .group--dropped .rows { padding-block-end: 24px; }
+/* A group in its cabinet: the tiles stay for where 3D cannot run. Its box is only drawn when it comes near, so it says so at its top. */
+:root[data-view="shelf"] .shelf ~ .tiles { display: none; }
+.group .shelf__view { width: 100%; }
+.group .shelf__status { inset-block: 40px auto; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .tile__link { display: grid; gap: 2px; color: inherit; text-decoration: none; }
 .tile__picture {

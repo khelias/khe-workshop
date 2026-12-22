@@ -190,7 +190,7 @@ class Site:
     close_up = False
     # The folders of web/ copied into the build's assets.
     asset_folders = ("src", "vendor", "shelf")
-    has_cabinet = True
+    copies_shelves = True
     # A room whose header does not switch language links the page in the other one.
     language_link = True
 
@@ -262,7 +262,7 @@ class Site:
             if picture and (part["_dir"] / "published" / picture).is_file():
                 shutil.copyfile(part["_dir"] / "published" / picture, folder / picture)
         shelf = part["_dir"] / "published" / ws.SHELF_FILE
-        if self.has_cabinet and "shelf" in part and shelf.is_file():
+        if self.copies_shelves and "shelf" in part and shelf.is_file():
             shutil.copyfile(shelf, folder / ws.SHELF_FILE)
         for export in ws.published_exports(part):
             target = folder / export["file"]
@@ -402,8 +402,11 @@ class Site:
 <ul class="cards">
 {cards}
 </ul>"""
-        first = f'<script src="{self.link(depth, "assets/src/first.js")}"></script>\n'
-        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body, first)
+        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body, self.first_script(depth))
+
+    def first_script(self, depth: int) -> str:
+        """An index's script that picks its cabinets or its cards before the first paint."""
+        return f'<script src="{self.link(depth, "assets/src/first.js")}"></script>\n'
 
     def shelf(self, parts: list[dict], lang: str, depth: int) -> str:
         """The index's cabinet, which first.js shows in place of the cards where 3D can run. A part of a
@@ -412,46 +415,55 @@ class Site:
         shown = [part for part in parts if (self.out / "data" / part["id"] / ws.SHELF_FILE).is_file()]
         if not shown:
             return ""
-        config = {"text": {key: t["shelf"][key] for key in ("apart", "together")}, "parts": [{
+        entries = [{
             "id": part["id"], "name": part["title"][lang], "about": part["summary"][lang],
             "data": self.data_link(part, depth, ws.SHELF_FILE),
-            "draft": bool(part.get("draft")), **part["shelf"],
-            "items": [{"colour": self.shelf_colour(part, item), "path": item.get("path")} for item in ws.shelf_items(part)],
-        } for part in shown]}
-        data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
-        boxes = ws.box_pictures(len(shown))
+            "draft": bool(part.get("draft")), **part["shelf"], "items": self.shelf_items(part),
+        } for part in shown]
         # The empty box as the page opens, a picture for each shape it has.
-        names = [name for _, name in boxes.values()]
+        names = [name for _, name in ws.box_pictures(len(shown)).values()]
         pictures = ""
         if all((ws.ROOT / "web" / name).is_file() for name in names):
             # Versioned here, since khe-sites' stamper does not read srcset.
             wide, middling, narrow = (self.link(depth, f"assets/{name}") + (f"?v={version(ws.ROOT / 'web' / name)}" if self.base else "") for name in names)
             pictures = (f'<picture><source media="(max-width: 511px)" srcset="{narrow}"><source media="(max-width: 731px)" srcset="{middling}">'
                         f'<img class="shelf__box" src="{wide}" alt=""></picture>')
-        style = "; ".join(f"--rows-{columns}: {shelves}" for columns, (shelves, _) in boxes.items())
-        return f"""<section class="shelf" data-shelf aria-label="{t['room']}">
-<script type="application/json" data-shelf-config>{data}</script>
-<p class="lead room__lead">{t['shelf_lead']}</p>
+        return self.cabinet("room", t["room"], entries, lang, t["shelf"]["more"], pictures, lead=f'\n<p class="lead room__lead">{t["shelf_lead"]}</p>')
+
+    @staticmethod
+    def cabinet(name: str, label: str, entries: list[dict], lang: str, more: str, pictures: str = "", lead: str = "") -> str:
+        """One cabinet of an index, its `name` its own on the page: `entries` are what stands in it (shelf.js), `more`
+        the words of the link to a part's page."""
+        t = TEXT[lang]
+        config = {"text": {key: t["shelf"][key] for key in ("apart", "together")}, "parts": entries}
+        data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
+        style = "; ".join(f"--rows-{columns}: {shelves}" for columns, (shelves, _) in ws.box_pictures(len(entries)).items())
+        return f"""<section class="shelf" data-shelf aria-label="{label}">
+<script type="application/json" data-shelf-config>{data}</script>{lead}
 <div class="shelf__view" data-shelf-view style="{style}">
 {pictures}
 <canvas class="shelf__canvas" data-shelf-canvas aria-hidden="true"></canvas>
 <ul class="shelf__names" data-shelf-names></ul>
 <p class="shelf__status" role="status">{t['shelf']['loading']}</p>
 </div>
-<dialog class="shelf__hand" data-shelf-hand aria-labelledby="shelf-title">
+<dialog class="shelf__hand" data-shelf-hand aria-labelledby="shelf-title-{name}">
 <div class="shelf__words" data-shelf-words>
 <div class="shelf__about">
-<h2><span id="shelf-title" data-shelf-title></span> <span class="room__draft" data-shelf-draft>{t['draft']}</span></h2>
+<h2><span id="shelf-title-{name}" data-shelf-title></span> <span class="room__draft" data-shelf-draft>{t['draft']}</span></h2>
 <p data-shelf-about></p>
 </div>
 <div class="shelf__actions">
 <button type="button" class="shelf__action shelf__action--main" data-shelf-apart>{t['shelf']['apart']}</button>
-<a class="shelf__action" data-shelf-more href="">{t['shelf']['more']}</a>
+<a class="shelf__action" data-shelf-more href="">{more}</a>
 <button type="button" class="shelf__action" data-shelf-back>{t['shelf']['back']}</button>
 </div>
 </div>
 </dialog>
 </section>"""
+
+    def shelf_items(self, part: dict) -> list[dict]:
+        """How the cabinet draws each of a part's items: its colour, and its path when the part comes apart."""
+        return [{"colour": self.shelf_colour(part, item), "path": item.get("path")} for item in ws.shelf_items(part)]
 
     def shelf_colour(self, part: dict, item: dict) -> str:
         """An item's display colour; a part of one mesh has its print's, and an inlay that of the layers under the replay."""
