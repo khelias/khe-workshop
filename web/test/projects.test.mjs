@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 // The private room, built from made-up projects in fixtures/data. One of them names a part that is not
 // published, so the build renders it with OpenSCAD.
@@ -183,7 +184,7 @@ test('a waiting slice without its plate data, or a plate without its picture, fa
 
 test('a project with a public part shows its model, the part, its prints by day and its dated decisions', () => {
   const page = read('made-up-egg', 'index.html');
-  assert.match(config(page).stl, /data\/soma-egg\/soma-egg\.stl$/);
+  assert.match(config(page).stl.join(), /data\/soma-egg\/soma-egg\.stl\.gz$/);
   assert.ok(page.includes('data-view="print"') && page.includes('data-view="parts"'));
   assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   assert.match(read('en', 'made-up-egg', 'index.html'), /href="https:\/\/khe\.ee\/workshop\/en\/soma-egg\/"/);
@@ -206,8 +207,8 @@ test('a project with a public part shows its model, the part, its prints by day 
 test('a part that is not published is rendered, with a colour for its stage and no print view', () => {
   const page = read('made-up-vase', 'index.html');
   const stage = config(page);
-  assert.match(stage.stl, /data\/fixture-draft\//);
-  assert.ok(existsSync(join(out, 'data', 'fixture-draft', 'fixture-draft.stl')));
+  assert.match(stage.stl.join(), /data\/fixture-draft\/fixture-draft\.stl\.gz$/);
+  assert.ok(existsSync(join(out, 'data', 'fixture-draft', 'fixture-draft.stl.gz')));
   // The colour of the first part of its assembly.
   assert.equal(stage.colour, '#c42d26');
   assert.ok(!page.includes('data-view="print"'));
@@ -216,7 +217,7 @@ test('a part that is not published is rendered, with a colour for its stage and 
 });
 
 test('a project without a part shows the biggest STL in its model folder, and its source', () => {
-  assert.match(config(read('made-up-box', 'index.html')).stl, /data\/own-made-up-box\/model\.stl$/);
+  assert.match(config(read('made-up-box', 'index.html')).stl.join(), /data\/own-made-up-box\/model\.stl\.gz$/);
   const toy = read('made-up-toy', 'index.html');
   assert.match(toy, /<a href="https:\/\/example\.com\/model">/);
   assert.match(toy, /Litsents: Example licence/);
@@ -232,9 +233,9 @@ test('a project with its own model shows it in its colours, in place of its publ
   assert.equal(stage.colour, '#1a1a1a');
   assert.match(page, /data-view="parts"[^>]*>Osad</);
   const file = (url) => join(out, 'made-up-chip', url.split('?')[0]);
-  for (const url of [stage.stl, ...stage.assembly.items.map((item) => item.stl)]) assert.ok(existsSync(file(url)), url);
-  const facets = (url) => readFileSync(file(url)).readUInt32LE(80);
-  assert.equal(facets(stage.stl), stage.assembly.items.reduce((sum, item) => sum + facets(item.stl), 0));
+  // Its items together are the whole, so nothing is fetched twice.
+  assert.deepEqual(stage.stl, stage.assembly.items.map((item) => item.stl));
+  for (const url of stage.stl) assert.ok(gunzipSync(readFileSync(file(url))).readUInt32LE(80) > 0, url);
 });
 
 test('without costs.json the room shows no euro figure, no expected cost and no overview', () => {

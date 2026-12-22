@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import functools
+import gzip
 import html
 import json
 import math
@@ -61,7 +62,7 @@ TEXT = {
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
         "whole": "Tervik", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
         "draft": "Kavand, veel printimata", "draft_short": "Kavand",
-        "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
+        "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
                   "print": "{time}, kiht {layer}/{layers}",
                   "print_plates": "{time} / {total}, plaat {plate}/{plates}, kiht {layer}/{layers}",
@@ -91,7 +92,7 @@ TEXT = {
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
         "whole": "The whole", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
         "draft": "Draft, not printed yet", "draft_short": "Draft",
-        "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
+        "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_model": "Loading the model", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
                   "print": "{time}, layer {layer} of {layers}",
                   "print_plates": "{time} of {total}, plate {plate}/{plates}, layer {layer}/{layers}",
@@ -265,11 +266,33 @@ class Site:
             else:
                 ws.render_or_exit(part, folder / name, item["defines"], f"assembly {item['id']}")
 
+    def stage_files(self, part: dict) -> list[str]:
+        """The files that make the stage's one mesh: its `stage_export`, else its `stage_items` together."""
+        return [ws.item_file(part, {"export": part["stage_export"]})] if "stage_export" in part else self.item_files(part)
+
+    @staticmethod
+    def item_files(part: dict) -> list[str]:
+        """The files of the `stage_items`, the colour parts the stage draws together."""
+        items = {item["id"]: item for item in (part.get("assembly") or {}).get("items", [])}
+        return [ws.item_file(part, items[name]) for name in part.get("stage_items") or []]
+
+    def stage_meshes(self, part: dict) -> set[str]:
+        """Every STL the stage draws in any view."""
+        items = [*(part.get("assembly") or {}).get("items", []), *([{"export": part["stage_inlay"]}] if part.get("stage_inlay") else [])]
+        return {*self.stage_files(part), *(ws.item_file(part, item) for item in items)}
+
+    def pack_meshes(self, part: dict) -> None:
+        """Gzip what the stage fetches, about a quarter of its size; no server compresses an STL on its way."""
+        folder = self.out / "data" / part["id"]
+        for name in self.stage_meshes(part):
+            (folder / f"{name}.gz").write_bytes(gzip.compress((folder / name).read_bytes(), 6, mtime=0))
+
+    def mesh_link(self, part: dict, depth: int, name: str) -> str:
+        return self.data_link(part, depth, f"{name}.gz")
+
     def stage_size(self, part: dict) -> list[float]:
         """The part's width, depth and height: of the colour parts the stage draws together, else of its one mesh."""
-        items = {item["id"]: item for item in (part.get("assembly") or {}).get("items", [])}
-        names = [ws.item_file(part, items[name]) for name in part.get("stage_items") or []] \
-            or [item["file"] for item in part["exports"] if item["id"] == part["stage_export"]]
+        names = self.item_files(part) or self.stage_files(part)
         try:
             return ws.box_size([stl_box(self.out / "data" / part["id"] / name) for name in names])
         except (ValueError, struct.error) as error:
@@ -393,8 +416,8 @@ class Site:
         if part.get("stage_inlay"):
             if not printed_below:
                 raise SystemExit(f"FAIL {part['id']}: stage_inlay takes its colour from a replay that starts above layer 1")
-            inlay = next(item["file"] for item in part["exports"] if item["id"] == part["stage_inlay"])
-            extra["inlay"] = {"stl": self.data_link(part, depth, inlay), "colour": printed_below["colour"]}
+            inlay = ws.item_file(part, {"export": part["stage_inlay"]})
+            extra["inlay"] = {"stl": self.mesh_link(part, depth, inlay), "colour": printed_below["colour"]}
         return extra
 
     @staticmethod
@@ -430,10 +453,9 @@ class Site:
     def stage(self, part: dict, lang: str, depth: int, metas: list[tuple[dict, dict]], initial: str = "model",
               rows: str = "", slices: Sequence[str] = (), cover: str = "") -> str:
         """The part's stage and the `rows` that pick its plates. The rows pick the part's own, or in the private room
-        the project's `slices`, URLs of their replays. A part without a `stage_export` shows its `cover` picture."""
+        the project's `slices`, URLs of their replays. A part without a model shows its `cover` picture."""
         t = TEXT[lang]
-        has_model = "stage_export" in part
-        files = {item["id"]: item["file"] for item in part.get("exports", [])}
+        model = self.stage_files(part)
         plates = []
         for plate, meta in metas:
             entry = {"replay": self.data_link(part, depth, ws.published_replay(part, plate).name),
@@ -447,8 +469,8 @@ class Site:
             "lang": lang, "plates": plates, "bed": ws.BED_MM,
             "text": t["stage"],
         }
-        if has_model:
-            config |= {"stl": self.data_link(part, depth, files[part["stage_export"]]), "size": self.stage_size(part)}
+        if model:
+            config |= {"stl": [self.mesh_link(part, depth, name) for name in model], "size": self.stage_size(part)}
         if slices:
             config["slices"] = [{"replay": url, "rotate": 0, "first": 1} for url in slices]
         if part.get("stage_colour"):
@@ -457,11 +479,11 @@ class Site:
             config["closeUp"] = True
         if initial != "model":
             config["initial"] = initial
-        views = [(view, t[view]) for view in ("model", "cut", *(["print"] if plates else []))] if has_model else []
+        views = [(view, t[view]) for view in ("model", "cut", *(["print"] if plates else []))] if model else []
         assembly = part.get("assembly")
         if assembly:
             config["assembly"] = {"start": assembly["start"], "items": [
-                {"stl": self.data_link(part, depth, ws.item_file(part, item)), "colour": item["colour"], "path": item.get("path")}
+                {"stl": self.mesh_link(part, depth, ws.item_file(part, item)), "colour": item["colour"], "path": item.get("path")}
                 for item in assembly["items"]]}
             views.append(("parts", assembly["label"][lang]))
         ids = [item["id"] for item in (assembly or {}).get("items", [])]
@@ -654,6 +676,7 @@ class Site:
         """What the pages link besides the assets."""
         for part in self.parts:
             self.copy_data(part)
+            self.pack_meshes(part)
             if len(ws.published_exports(part)) > 1:
                 self.write_stls(part)
 

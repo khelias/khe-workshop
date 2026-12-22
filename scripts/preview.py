@@ -32,32 +32,20 @@ import site_build  # noqa: E402
 import workshop as ws  # noqa: E402
 
 MODULE_ROOT = "khe-room/"
-WHOLE = "whole.stl"
 REPLAY = "replay.bin.gz"  # the name the room's stage gives a one-plate replay (workshop.published_replay)
 # The colour parts rise apart by this much each in the parts view, to show what hides inside.
 APART_MM = 12
 TEXT = {"et": {"label": "Värvid", "lead": "Eelvaade enne printimist"},
         "en": {"label": "Colours", "lead": "Preview before printing"}}
 
-# Runs before any module: unpacks the data into blob URLs, joins the colour parts into the whole
-# model the stage frames and cuts, puts the URLs into the stage config, then starts the room.
+# Runs before any module: turns the data, gzipped as the room's files are, into blob URLs, puts them
+# into the stage config, then starts the room.
 BOOT = """(async () => {
   const payload = document.querySelector('[data-preview-files]');
   const files = JSON.parse(payload.textContent);
   payload.remove();
-  const unpack = async (text) => {
-    const stream = (await fetch(`data:application/gzip;base64,${text}`)).body.pipeThrough(new DecompressionStream('gzip'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  };
-  const data = Object.fromEntries(await Promise.all(Object.entries(files.data).map(async ([name, text]) => [name, await unpack(text)])));
-  const parts = files.whole.map((name) => data[name]);
-  const count = parts.reduce((sum, stl) => sum + (stl.length - 84) / 50, 0);
-  const whole = new Uint8Array(84 + count * 50);
-  new DataView(whole.buffer).setUint32(80, count, true);
-  let at = 84;
-  for (const stl of parts) { whole.set(stl.subarray(84), at); at += stl.length - 84; }
-  data[files.wholeName] = whole;
-  const urls = Object.fromEntries(Object.entries(data).map(([name, bytes]) => [name, URL.createObjectURL(new Blob([bytes]))]));
+  const blobUrl = async (text) => URL.createObjectURL(await (await fetch(`data:application/octet-stream;base64,${text}`)).blob());
+  const urls = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([name, text]) => [name, await blobUrl(text)])));
   const fill = (value) => {
     if (typeof value === 'string') return value.startsWith('preview:') ? urls[value.slice(8)] : value;
     if (Array.isArray(value)) return value.map(fill);
@@ -136,7 +124,7 @@ def load(spec_path: Path) -> tuple[dict, dict[str, bytes], tuple[dict, dict] | N
             raise Refused(f"item {item['id']} needs a colour as #rrggbb")
         path = folder / item["stl"]
         boxes.append(ws.stl_box(path))
-        files[f"{item['id']}.stl"] = path.read_bytes()
+        files[f"{item['id']}.stl.gz"] = gzip.compress(path.read_bytes(), 6, mtime=0)
     plate = None
     if spec.get("gcode"):
         text = read_gcode(folder / spec["gcode"])
@@ -155,8 +143,8 @@ def page(spec: dict, files: dict[str, bytes], plate: tuple[dict, dict] | None, l
     title = {code: given.get(code) or given.get("et") or given.get("en") or "Preview" for code in site_build.LANGS}
     items = spec["items"]
     part = {
-        "id": "preview", "_dir": Path("."), "title": title, "stage_export": "whole",
-        "exports": [{"id": "whole", "file": WHOLE}] + [{"id": item["id"], "file": f"{item['id']}.stl"} for item in items],
+        "id": "preview", "_dir": Path("."), "title": title,
+        "exports": [{"id": item["id"], "file": f"{item['id']}.stl"} for item in items],
         "assembly": {"start": 0, "label": {code: TEXT[code]["label"] for code in site_build.LANGS},
                      "items": [{"id": item["id"], "export": item["id"], "colour": item["colour"],
                                 "path": [[0, 0, 0, 0], [1, 0, 0, index * APART_MM]]} for index, item in enumerate(items)]},
@@ -167,8 +155,7 @@ def page(spec: dict, files: dict[str, bytes], plate: tuple[dict, dict] | None, l
     metas = [plate] if plate else []
     stage = PreviewSite(spec["size"]).stage(part, lang, 0, metas)
     facts = "".join(f'<li class="fact">{site_build.esc(fact)}</li>' for fact in spec.get("facts") or [])
-    payload = {"data": {name: base64.b64encode(gzip.compress(data, 6, mtime=0)).decode("ascii") for name, data in files.items()},
-               "whole": [f"{item['id']}.stl" for item in items], "wholeName": WHOLE}
+    payload = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
     importmap = json.dumps({"imports": module_map()})
     css = (ws.ROOT / "web" / "src" / "room.css").read_text(encoding="utf-8")
     return f"""<!doctype html>

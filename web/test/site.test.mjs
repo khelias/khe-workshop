@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { isFlat } from '../src/frame.js';
 import { bounds, moveBy, parseStl, placeOnBed } from '../src/stl.js';
 
@@ -59,7 +60,7 @@ test('a --base build links pages and data root-relative, data with a version', (
       const { stl, plates, closeUp, text } = JSON.parse(config);
       assert.equal(closeUp, undefined, `${name}: the room's wheel scrolls past its stage`);
       assert.match(text.zoom_hint, /\{key\}/, `${name}: the hint names the key to zoom with`);
-      urls.push(stl, ...plates.flatMap((plate) => [plate.replay, ...(plate.inlay ? [plate.inlay.stl] : [])]));
+      urls.push(...stl, ...plates.flatMap((plate) => [plate.replay, ...(plate.inlay ? [plate.inlay.stl] : [])]));
     }
     for (const url of urls.filter((item) => !/^(?:https:|#)/.test(item))) {
       assert.ok(resolves(url), `${name} links ${url}, which the build did not write`);
@@ -87,10 +88,10 @@ test('a replay from above layer 1 says so, and its inlay sits in the stage mesh'
   const config = { ...stageConfig(join('yarn-bowl', 'index.html')), ...stagePlate(join('yarn-bowl', 'index.html')) };
   assert.equal(config.first, 4);
   assert.deepEqual(config.below, { z: 0.68, label: 'valge tempel' });
-  assert.match(config.inlay.stl, /^\/workshop\/data\/yarn-bowl\/yarn-bowl-stamp\.stl\?v=[0-9a-f]{10}$/);
+  assert.match(config.inlay.stl, /^\/workshop\/data\/yarn-bowl\/yarn-bowl-stamp\.stl\.gz\?v=[0-9a-f]{10}$/);
   assert.equal(config.inlay.colour, '#FFFFFF');
-  const file = (url) => new Uint8Array(readFileSync(join(out, pathOf(url))));
-  const bowl = parseStl(file(config.stl));
+  const file = (url) => new Uint8Array(gunzipSync(readFileSync(join(out, pathOf(url)))));
+  const bowl = parseStl(file(config.stl[0]));
   const placed = placeOnBed(bowl, null);
   const stamp = parseStl(file(config.inlay.stl));
   moveBy(stamp, placed.shift);

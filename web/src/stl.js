@@ -30,6 +30,19 @@ export function parseStl(bytes) {
   return { positions, normals, count };
 }
 
+// Meshes in the same coordinates as one new mesh, which may be moved without moving them.
+export function joinMeshes(meshes) {
+  const count = meshes.reduce((sum, mesh) => sum + mesh.count, 0);
+  const whole = { positions: new Float32Array(count * 9), normals: new Float32Array(count * 9), count };
+  let at = 0;
+  for (const mesh of meshes) {
+    whole.positions.set(mesh.positions, at);
+    whole.normals.set(mesh.normals, at);
+    at += mesh.count * 9;
+  }
+  return whole;
+}
+
 // The lowest and highest corner of a flat position array.
 export function bounds(positions) {
   const min = [Infinity, Infinity, Infinity];

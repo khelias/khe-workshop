@@ -303,20 +303,19 @@ class ProjectsSite(site_build.Site):
                 items = (part.get("assembly") or {}).get("items") or [{}]
                 part["stage_colour"] = items[0].get("colour", ws.STL_COLOUR)
             # The page offers no downloads, so only what the stage draws is copied or rendered.
-            drawn = {part["stage_export"], part.get("stage_inlay")}
-            drawn |= {item.get("export") for item in (part.get("assembly") or {}).get("items", [])}
-            part["exports"] = [export for export in part["exports"] if export["id"] in drawn]
+            drawn = self.stage_meshes(part)
+            part["exports"] = [export for export in part["exports"] if export["file"] in drawn]
             return part
         meshes = sorted((project["_dir"] / "model").glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
         if not meshes:
             return None
-        return {"id": f"own-{project['id']}", "_dir": project["_dir"], "_stl": meshes[0], "title": project["title"],
+        return {"id": f"own-{project['id']}", "_dir": project["_dir"], "_sources": {"model.stl": meshes[0]}, "title": project["title"],
                 "stage_export": "model", "stage_colour": ws.STL_COLOUR, "exports": [{"id": "model", "file": "model.stl"}]}
 
     @staticmethod
     def model_part(project: dict) -> dict:
         """A part made of the project's `model`: each item an export in its colour, the Parts view moving
-        them along their paths, and `model.stl`, all of them in one mesh, framing the stage."""
+        them along their paths; together they are the stage's mesh."""
         model, folder = project["model"], project["_dir"].resolve()
         items = model.get("items") if isinstance(model, dict) else None
         if not (isinstance(items, list) and items and all(isinstance(item, dict) for item in items)):
@@ -333,10 +332,10 @@ class ProjectsSite(site_build.Site):
             sources.append(path)
         ids = [str(index) for index in range(len(items))]
         part = {
-            "id": f"own-{project['id']}", "_dir": project["_dir"], "_items": sources, "title": project["title"],
-            "stage_export": "model", "stage_colour": items[0].get("colour"),
-            "exports": [{"id": "model", "file": "model.stl"}]
-                       + [{"id": name, "file": f"{name}.stl"} for name in ids],
+            "id": f"own-{project['id']}", "_dir": project["_dir"], "title": project["title"],
+            "_sources": {f"{name}.stl": source for name, source in zip(ids, sources)},
+            "stage_colour": items[0].get("colour"),
+            "exports": [{"id": name, "file": f"{name}.stl"} for name in ids],
             "assembly": {"label": model.get("label"), "start": model.get("start"), "items": [
                 {"id": name, "export": name, "colour": item.get("colour"),
                  **({"path": item["path"]} if "path" in item else {})} for name, item in zip(ids, items)]},
@@ -348,22 +347,13 @@ class ProjectsSite(site_build.Site):
         return part
 
     def copy_data(self, part: dict) -> None:
-        if "_items" not in part and "_stl" not in part:
+        if "_sources" not in part:
             super().copy_data(part)
             return
         folder = self.out / "data" / part["id"]
         folder.mkdir(parents=True, exist_ok=True)
-        if "_stl" in part:
-            shutil.copyfile(part["_stl"], folder / "model.stl")
-            return
-        # model.stl is every item's facets under one header, the mesh that frames the stage.
-        count = sum((source.stat().st_size - 84) // 50 for source in part["_items"])
-        with (folder / "model.stl").open("wb") as model:
-            model.write(b"\0" * 80 + struct.pack("<I", count))
-            for index, source in enumerate(part["_items"]):
-                data = source.read_bytes()
-                (folder / f"{index}.stl").write_bytes(data)
-                model.write(data[84:])
+        for name, source in part["_sources"].items():
+            shutil.copyfile(source, folder / name)
 
     def plate_url(self, project: dict, item: dict, depth: int, suffix: str) -> str:
         return self.link(depth, f"data/plates/{project['id']}/{item['name']}{suffix}")
@@ -700,6 +690,7 @@ class ProjectsSite(site_build.Site):
         parts = [project["_part"] for project in self.projects if project["_part"]]
         for part in {part["id"]: part for part in sorted(parts, key=lambda part: len(ws.plates(part)))}.values():
             self.copy_data(part)
+            self.pack_meshes(part)
         for project in self.projects:
             card = card_path(project)
             if card:

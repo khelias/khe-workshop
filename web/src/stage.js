@@ -6,8 +6,8 @@ import { LineMaterial } from '../vendor/three/lines/LineMaterial.js';
 import { LineSegments2 } from '../vendor/three/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from '../vendor/three/lines/LineSegmentsGeometry.js';
 import { corners, fitPoints, isFlat, pinchDelta, startAngles, turnPoints } from './frame.js';
-import { buildToolpaths, decodeReplay, formatDuration, layerAt, loadBytes, plateAt, rowLayout, timeline, turnedBox, verticesAt } from './replay.js';
-import { bounds, moveBy, parseStl, placeOnBed, trianglesWhere } from './stl.js';
+import { buildToolpaths, decodeReplay, formatDuration, inflate, layerAt, loadBytes, plateAt, rowLayout, timeline, turnedBox, verticesAt } from './replay.js';
+import { bounds, joinMeshes, moveBy, parseStl, placeOnBed, trianglesWhere } from './stl.js';
 
 const SLIDER_MAX = 1000;
 const PLAY_MS = 24000;
@@ -197,12 +197,15 @@ class Stage {
   }
 
   async start() {
-    const inlay = this.stagePlate?.inlay ? loadBytes(this.stagePlate.inlay.stl) : null;
+    const inlay = this.stagePlate?.inlay ? this.loadMesh(this.stagePlate.inlay.stl) : null;
     inlay?.catch(() => {});
     // A part printed in several colours at once shows its colour parts; without them it shows one body.
     const coloured = this.config.stageItems ? this.itemMeshes().catch(() => null) : null;
     // A project known by its plates only has no model: its cover shows until a plate is picked.
-    const model = this.config.stl ? parseStl(await loadBytes(this.config.stl)) : null;
+    const model = this.config.stl ? joinMeshes(await Promise.all(this.config.stl.map((url) => this.loadMesh(url)))) : null;
+    // A stage mesh no other view draws is not read again, and the model is a copy of it.
+    const shared = new Set(this.config.assembly?.items.map((item) => item.stl));
+    for (const url of this.config.stl ?? []) if (!shared.has(url)) delete this.loads[url];
     this.buildScene();
     if (model) this.buildModel(model);
     this.bindControls();
@@ -219,7 +222,7 @@ class Stage {
       this.apply();
     });
     // The inlay is a detail: the stage works without it, so a failed load leaves no error.
-    inlay?.then((bytes) => this.addInlay(parseStl(bytes))).catch(() => {});
+    inlay?.then((mesh) => this.addInlay(joinMeshes([mesh]))).catch(() => {});
   }
 
   // A part printed in another colour inside the stage mesh, loaded after the first view shows.
@@ -756,10 +759,16 @@ class Stage {
     this.notes.hidden = !this.isPrint || notes.every((note) => note.hidden);
   }
 
+  // The mesh of a gzipped STL, fetched and read once: the stage mesh may be made of the items or be one of
+  // them. It is shared, so whoever moves it moves a copy.
+  loadMesh(url) {
+    return this.loadOnce(url, async () => parseStl(await inflate(await loadBytes(url))));
+  }
+
   // The assembly's items as printed, each with one geometry the parts and plate views share.
   itemMeshes() {
     return this.loadOnce('meshes', () => Promise.all(this.config.assembly.items.map(async (item) => {
-      const mesh = parseStl(await loadBytes(item.stl));
+      const mesh = await this.loadMesh(item.stl);
       return { ...bounds(mesh.positions), geometry: geometryOf(mesh) };
     })));
   }

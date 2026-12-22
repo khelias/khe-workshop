@@ -158,6 +158,9 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - A plate's `note` shows under the stage in the Print view and while that plate is picked.
 - `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
   part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.
+- The stage fetches gzipped copies of its STLs (`pack_meshes`, `<name>.stl.gz`, about a quarter of the size), each
+  once; the downloads stay plain. A part with `stage_items` and no `stage_export` (a project's own `model`, a
+  preview) is those items joined in the browser, so no file holds the whole again.
 - The Print view draws lines as wide as the extrusion, or hairlines when the finished print would
   draw more than `WIDE_LINES` of them (`stage.js`). On a phone the finished layers are drawn as
   their surfaces, with every other layer of support, and the newest four in full, so fewer parts pass the limit there.

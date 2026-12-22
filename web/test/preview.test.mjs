@@ -65,17 +65,16 @@ test('an external part builds one file that links nothing outside itself', () =>
 
 test('the stage shows both items in their colours, the whole model and the replay', () => {
   const config = json('type="application/json" data-stage-config');
-  assert.deepEqual(config.assembly.items.map((item) => [item.stl, item.colour]), [['preview:body.stl', '#ffffff'], ['preview:top.stl', '#c0201c']]);
+  assert.deepEqual(config.assembly.items.map((item) => [item.stl, item.colour]), [['preview:body.stl.gz', '#ffffff'], ['preview:top.stl.gz', '#c0201c']]);
   assert.deepEqual(config.stageItems, [0, 1]);
-  assert.equal(config.stl, 'preview:whole.stl');
+  assert.deepEqual(config.stl, ['preview:body.stl.gz', 'preview:top.stl.gz']);
   assert.deepEqual(config.size, [10, 10, 14]);
   assert.equal(config.closeUp, true, 'the preview zooms with the wheel and comes close');
   assert.equal(config.plates[0].replay, 'preview:replay.bin.gz');
   const files = json('type="application/json" data-preview-files');
-  assert.deepEqual(files.whole, ['body.stl', 'top.stl']);
-  const unpack = (name) => gunzipSync(Buffer.from(files.data[name], 'base64'));
-  assert.deepEqual(unpack('body.stl'), white);
-  assert.deepEqual(unpack('top.stl'), red);
+  const unpack = (name) => gunzipSync(Buffer.from(files[name], 'base64'));
+  assert.deepEqual(unpack('body.stl.gz'), white);
+  assert.deepEqual(unpack('top.stl.gz'), red);
   return decodeReplay(new Uint8Array(unpack('replay.bin.gz'))).then((replay) => {
     assert.deepEqual(replay.meta.tool_colours, ['#FFFFFF', '#C0201C']);
     assert.ok(replay.tools.includes(1), 'the red tool is recorded');

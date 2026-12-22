@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildToolpaths, decodeReplay, formatDuration, layerAt, parseReplay, plateAt, rowLayout, timeline, turnedBox, verticesAt } from '../src/replay.js';
-import { parseStl, placeOnBed } from '../src/stl.js';
+import { joinMeshes, parseStl, placeOnBed } from '../src/stl.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -216,6 +216,16 @@ test('a loader given the landing page reports a plain error', async () => {
   await assert.rejects(decodeReplay(html), /not replay data/);
   assert.throws(() => parseReplay(html), /not replay data/);
   assert.throws(() => parseStl(html), /not a binary STL/);
+});
+
+test('meshes join into a new one in their order', () => {
+  const mesh = (value) => ({ positions: new Float32Array(9).fill(value), normals: new Float32Array(9).fill(-value), count: 1 });
+  const [one, two] = [mesh(1), mesh(2)];
+  assert.notEqual(joinMeshes([one]).positions, one.positions, 'moving the joined mesh leaves its parts');
+  const whole = joinMeshes([one, two]);
+  assert.equal(whole.count, 2);
+  assert.deepEqual([...whole.positions], [...one.positions, ...two.positions]);
+  assert.deepEqual([...whole.normals], [...one.normals, ...two.normals]);
 });
 
 test('an STL is read and placed on the bed', () => {
