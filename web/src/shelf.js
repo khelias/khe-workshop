@@ -400,14 +400,14 @@ export async function startShelf(root, { parts: listed, text }, loaded, showCard
   // scripts/card.mjs --box photographs the box as it opens.
   if (root.dataset.hold !== undefined) return;
   if (!still) {
-    all.forEach((item, i) => move(`in-${item.id}`, 620, (t) => {
+    all.forEach((item, i) => move(`in-${item.id}`, 500, (t) => {
       item.stand.visible = t > 0;
       place(item);
       item.stand.position.y += 0.22 * (1 - t);
       item.stand.scale.setScalar(mix(0.6, 1, t));
       item.swing.rotation.y += 1.2 * (1 - t);
-    }, 420 + i * 70));
-    await move('look', 1500, (t) => { opened = t; look(t); });
+    }, 200 + i * 40));
+    await move('look', 1000, (t) => { opened = t; look(t); });
   }
   placeNames();
   names.hidden = false;

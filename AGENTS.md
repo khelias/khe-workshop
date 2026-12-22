@@ -158,8 +158,8 @@ The landing's workshop box from the inside: `web/src/shelf.js` draws every publi
 in the cards' order, and a pressed one comes to hand, turns and comes apart along its `assembly` paths.
 Its numbers are in `shelf-layout.js`, and the light it shares with the stage in `studio.js`; its three shapes
 (5, 3 or 2 parts on a shelf) are `--columns` in `room.css`, `SHELF_COLUMNS` in `workshop.py` and the widths in `Site.shelf()`. The cards stay in the page: `first.js` picks the cabinet before the first
-paint, and the cards show without JavaScript or WebGL 2, with a data saver, on an error, or when it does not stand in
-10 seconds. A part's `shelf` in `part.json` is its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
+paint, and the cards show without JavaScript or WebGL 2, with a data saver or a slow connection, on an error, or when it does not stand in
+6 seconds. A part's `shelf` in `part.json` is its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
 a flat one against the wall, and an optional `turn` in radians. The private room has no cabinet yet.
 
 ## What a part's page shows
