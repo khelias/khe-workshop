@@ -51,6 +51,7 @@ steps = 64;
 rc = a * sqrt(2);                  // pocket corner radius
 r_upper = rc + 0.4;                // the cap's bore over the cube, above the thread
 thread_top = spigot_h + 0.4;
+r_groove = r_crest + thread_gap + 0.03;  // just past the cap's groove, whose end then opens into it whole
 
 assert(let(f = fontmetrics(font = F).font) f.family == "Familjen Grotesk" && f.style == "SemiBold",
        "the mark font did not load");
@@ -244,9 +245,12 @@ module rcap() {
             shell(0, top_z);
             intersection() { relief_cap(); clip(0, top_z); }
         }
-        // The step to the narrower bore is at 45 degrees, so it prints without support.
+        // The step to the narrower bore is at 45 degrees, so it prints without support. It
+        // starts at the thread groove's outer edge, all of it above the spigot: a flat roof
+        // on the groove is a 1 mm ring that silk bridges into loose strands.
         rotate_extrude() polygon([[0, -1], [r_crest + thread_gap + 0.5, -eps], [r_bore, 1.0],
-                                  [r_bore, thread_top], [r_upper, thread_top + r_bore - r_upper],
+                                  [r_bore, thread_top - eps], [r_groove, thread_top - eps],
+                                  [r_groove, thread_top], [r_upper, thread_top + r_groove - r_upper],
                                   [r_upper, ceil_z], [0, ceil_z]]);
         intersection() {
             helix(r_bore - 0.05, r_crest + thread_gap, half_base - thread_gap + 0.05 + d, half_crest + d,
@@ -294,7 +298,7 @@ else if (mode == "union_minus_parts") difference() { rbase(); for (i = [0 : base
 else if (mode == "parts_minus_union") difference() { for (i = [0 : base_count - 1]) base_region(i); rbase(); }
 else if (mode == "walls") {
     echo(corner_wall = r_core - rc);
-    echo(bore_wall = egg_r(thread_top) - r_crest - thread_gap);
+    echo(bore_wall = egg_r(thread_top) - r_groove);
     echo(pocket_corner_wall = egg_r(pocket_floor) - rc);
     echo(cap_wall = egg_r(ceil_z) - r_upper);
     echo(floor = pocket_floor - bottom_z);

@@ -11,9 +11,9 @@
     41.345,
     50.995
    ],
-   "volume_cm3": 33.1,
+   "volume_cm3": 32.9,
    "nonmanifold_edges": 0,
-   "sha256": "aba210d2d603403875159156d4d24fa31ae391ae16bbb49574cc5fa2244c0d47"
+   "sha256": "bf256b96d913a7bdf9ccfd6a3ac92e84bea07c6e80ac6b0de98dbe4c9568152b"
   },
   {
    "id": "base",
@@ -70,15 +70,15 @@
   {
    "id": "cap",
    "file": "relief-egg-cap.stl",
-   "triangles": 15890,
+   "triangles": 16094,
    "size_mm": [
     41.345,
     41.345,
     30.675
    ],
-   "volume_cm3": 16.4,
+   "volume_cm3": 16.2,
    "nonmanifold_edges": 0,
-   "sha256": "3a3f449a892277c5423dfb638bf3715ea3650ca99fd8603e57aa48ee23d38a3b"
+   "sha256": "31fb39f01ee954b2eccfab29bb2f3755b72e7752edc540b15e310aeb527700c6"
   },
   {
    "id": "pieces-soma",
@@ -122,15 +122,15 @@
   {
    "id": "test-cap",
    "file": "relief-egg-test-cap.stl",
-   "triangles": 12048,
+   "triangles": 12252,
    "size_mm": [
     41.154,
     41.154,
     12.0
    ],
-   "volume_cm3": 5.0,
+   "volume_cm3": 4.8,
    "nonmanifold_edges": 0,
-   "sha256": "2013014411492ceaaa2ade1eeb8d2f4bd393c1b8ee747c219b94ed5ad89f00b4"
+   "sha256": "63ba6bf371a1fd428ff578a3ceb613a5a620b83c7f5f8297ad784f21e6c79124"
   },
   {
    "id": "test-piece",
@@ -206,7 +206,7 @@
       "en": "The cap wall over the thread is at least 1.5 mm thick"
      },
      "passed": true,
-     "value": 1.64761
+     "value": 1.61761
     },
     {
      "id": "overlap",
@@ -296,7 +296,7 @@
       "en": "The cap wall over the thread is at least 1.5 mm thick"
      },
      "passed": true,
-     "value": 1.64761
+     "value": 1.61761
     },
     {
      "id": "overlap",
