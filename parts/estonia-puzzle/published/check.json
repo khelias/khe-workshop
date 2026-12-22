@@ -13,7 +13,7 @@
    ],
    "volume_cm3": 7.3,
    "nonmanifold_edges": 0,
-   "sha256": "3c20e9c814903f96b31243451544b780eeaf90c87266399bf2aaaca530fb59ca"
+   "sha256": "829c71e04262af16211924bef632cb053041276231be27d0f67d01ea4012a16a"
   },
   {
    "id": "sea",
@@ -39,7 +39,7 @@
    ],
    "volume_cm3": 0.2,
    "nonmanifold_edges": 0,
-   "sha256": "1ce0476a0ceb7e9eb87a44c448bbe8d33a7bd83dfb151801ce0dbe781eafff11"
+   "sha256": "15f763665c471dad4a4591ab1e2cb1d1a544f2b28c272a85e1097535550ea7d8"
   },
   {
    "id": "pieces",
@@ -94,6 +94,15 @@
      "label": {
       "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm",
       "en": "At least 0.28 mm between two pieces and at the edge"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "cube-seen",
+     "label": {
+      "et": "Kuubik on merest vähemalt 1 mm kaugusel",
+      "en": "The cube is at least 1 mm from the sea"
      },
      "passed": true,
      "value": null

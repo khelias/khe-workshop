@@ -21,14 +21,15 @@
     "use": { "et": "Pusle, mille tükid ja süda sobivad alusele hästi.", "en": "A puzzle whose pieces and heart fit the tray well." }
   },
   "plates": [
-    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 20, "rotate_deg": 0 },
+    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 20, "rotate_deg": 0,
+      "note": { "et": "Siin on viilutus, mille järgi alus prinditakse. Meie oma alusel on kuubik põhja all.", "en": "This is the slice the tray is printed from. Ours has the cube underneath." } },
     { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 },
     { "id": "heart", "title": { "et": "Süda", "en": "Heart" }, "colour": "#f2f0eb", "last_layer": 20, "rotate_deg": 0 }
   ],
   "exports": [
     { "id": "base", "file": "estonia-puzzle-base.stl", "defines": { "mode": "base" }, "title": { "et": "Alus: valge põhi", "en": "Tray: white floor" }, "object": "tray" },
     { "id": "sea", "file": "estonia-puzzle-sea.stl", "defines": { "mode": "sea" }, "title": { "et": "Alus: sinine meri", "en": "Tray: blue sea" }, "object": "tray" },
-    { "id": "cube", "file": "estonia-puzzle-cube.stl", "defines": { "mode": "cube" }, "title": { "et": "Alus: must kuubik põhja all", "en": "Tray: black cube underneath" }, "object": "tray" },
+    { "id": "cube", "file": "estonia-puzzle-cube.stl", "defines": { "mode": "cube" }, "title": { "et": "Alus: must kuubik tükkide all", "en": "Tray: black cube under the pieces" }, "object": "tray" },
     { "id": "pieces", "file": "estonia-puzzle-pieces.stl", "defines": { "mode": "pieces" }, "title": { "et": "Kaheksa tükki", "en": "Eight pieces" } },
     { "id": "heart", "file": "estonia-puzzle-heart.stl", "defines": { "mode": "heart" }, "title": { "et": "Süda", "en": "Heart" } },
     { "id": "tray", "file": "estonia-puzzle-tray.stl", "defines": { "mode": "tray" }, "title": { "et": "Ühevärviline alus", "en": "One-colour tray" } }
@@ -196,6 +197,7 @@
     ],
     "checks": [
       { "id": "gaps", "label": { "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm", "en": "At least 0.28 mm between two pieces and at the edge" }, "defines": { "mode": "gaps" }, "expect": "clear" },
+      { "id": "cube-seen", "label": { "et": "Kuubik on merest vähemalt 1 mm kaugusel", "en": "The cube is at least 1 mm from the sea" }, "defines": { "mode": "cube_under_sea" }, "expect": "clear" },
       { "id": "overlap", "label": { "et": "Aluse värvid ei kattu", "en": "The tray's colours do not overlap" }, "defines": { "mode": "overlap" }, "expect": "clear", "max_mm3": 0.001 },
       { "id": "missing", "label": { "et": "Värvid täidavad aluse tervenisti", "en": "The colours fill the tray completely" }, "defines": { "mode": "union_minus_parts" }, "expect": "clear", "max_mm3": 0.001 },
       { "id": "outside", "label": { "et": "Ükski värv ei ulatu alusest välja", "en": "No colour reaches outside the tray" }, "defines": { "mode": "parts_minus_union" }, "expect": "clear", "max_mm3": 0.001 }

@@ -21,7 +21,8 @@ corner_r = 0.6;  // of a piece
 heart_r = 2.4;   // of the heart, so that it reads as one
 bevel = 0.4;     // on both faces of a piece, so either may lie up
 bevel_step = 0.2;
-cube_h = 36;     // the KHE cube under the tray
+cube_h = 36;     // the KHE cube on the tray's floor, seen when the pieces are out
+cube_at = [58, 39];  // where it lies clear of the sea
 cube_gap = 1.2;
 inlay_h = 0.4;
 $fn = 48;
@@ -42,9 +43,9 @@ module sea_2d(extra = 0) offset(r = -smooth_r) offset(r = smooth_r + sea_w + ext
 module floor_solid() linear_extrude(base_h) sea_2d(frame_w);
 module sea() translate([0, 0, base_h]) linear_extrude(sea_h) difference() { sea_2d(); recess_2d(); }
 module tray() { floor_solid(); sea(); }
-// Mirrored, so it reads the right way from below
-module cube(h = inlay_h) translate([size(land, 0) / 2, size(land, 1) / 2, inlay_h - h]) linear_extrude(h)
-    mirror([1, 0]) khe_cube(cube_h, cube_gap);
+// Flush with the floor the pieces lie on
+module cube_2d() translate(cube_at) khe_cube(cube_h, cube_gap);
+module cube(h = inlay_h) translate([0, 0, base_h - inlay_h]) linear_extrude(h) cube_2d();
 module base() difference() { floor_solid(); cube(1); }
 
 /* The pieces */
@@ -72,6 +73,7 @@ else if (mode == "placed") centred() translate([0, 0, base_h]) piece(piece);
 else if (mode == "overlap") { intersection() { base(); union() { sea(); cube(); } } intersection() { sea(); cube(); } }
 else if (mode == "union_minus_parts") difference() { tray(); base(); sea(); cube(); }
 else if (mode == "parts_minus_union") difference() { union() { base(); sea(); cube(); } tray(); }
+else if (mode == "cube_under_sea") linear_extrude(1) difference() { offset(delta = 1) cube_2d(); recess_2d(); }
 else if (mode == "gaps") linear_extrude(1) let(grow = .14, last = len(all) - 1) {  // the 0.28 mm the label promises
     for (a = [0 : last - 1], b = [a + 1 : last]) intersection() {
         offset(delta = grow) piece_2d(a);
