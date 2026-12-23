@@ -19,9 +19,9 @@ export function add(g, stone) {
   g.said.push({ cups: [[g.from[0], g.order[0].length], [g.from[1], g.order[1].length]], tilt: t });
   if (t === (p ? -1 : 1)) g.turn = 1 - p;
 }
-// The one whose turn it is loses the round and starts the next.
+// The one whose turn it is loses the round and starts the next. `held` is how many stones each had when the round began.
 export function giveUp(g) {
-  const p = g.turn, w = 1 - p, last = { winner: w, cups: g.cup };
+  const p = g.turn, w = 1 - p, last = { winner: w, cups: g.cup, held: g.hand.map((hand, q) => hand.length + g.cup[q].length) };
   g.won[w]++; g.cup = [[], []]; g.from = [g.order[0].length, g.order[1].length]; g.turn = p; g.round++;
   if (g.won[w] === WIN) g.over = w;
   else if (!g.hand[0].length && !g.hand[1].length) g.over = g.won[0] === g.won[1] ? w : g.won[0] > g.won[1] ? 0 : 1;

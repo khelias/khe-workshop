@@ -325,9 +325,12 @@ function scales({ check, url }) {
       await playOn(page, (what) => page.locator(what).first().click());
       const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
       const rows = await page.locator('.game__rounds tr').count();
+      const lost = /^Öökull/.test(await page.locator('.game__title').textContent());
       await page.locator('[data-game-start]').click();
       await mine(page);
-      return [kept !== '{"khe-blind-scale":"1"}' && `it keeps ${kept}`, (rows < 4 || rows > 7) && `${rows} rows of rounds`, !/0 : 0/.test(await page.locator('[data-game-score]').textContent()) && 'the next game does not begin at 0 : 0'];
+      // A round can be given away only once a stone is on the scale, so the owl laid one before the reader's turn.
+      const owlBegan = await page.locator('[data-game-yield]').isEnabled();
+      return [owlBegan !== lost && 'the next game is not started by the winner', kept !== '{"khe-blind-scale":"1"}' && `it keeps ${kept}`, (rows < 4 || rows > 7) && `${rows} rows of rounds`, !/0 : 0/.test(await page.locator('[data-game-score]').textContent()) && 'the next game does not begin at 0 : 0'];
     }),
     check('a game on the scale by the keyboard alone', { reducedMotion: 'reduce' }, async (page) => {
       await ready(page, url);

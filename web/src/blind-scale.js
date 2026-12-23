@@ -148,11 +148,13 @@ async function startGame(root) {
     draw();
     say('');
     const lines = [];
-    // Three wins need no reason; a game that ended because the stones did does.
+    // Three wins need no reason, unless the last came without a fight; a game that ended because the stones did does.
+    const had = rounds.at(-1).held, spare = had[game.over];
     if (game.won[game.over] < WIN) lines.push(make('p', '', game.won[0] === game.won[1] ? (won ? text.tie_won : text.tie_lost) : text.out_of_stones));
+    else if (!had[1 - game.over]) lines.push(make('p', '', fill(text[`${won ? 'owl' : 'you'}_out${spare === 1 ? '_one' : ''}`], { n: spare })));
     const table = make('table', 'game__rounds');
     const row = (tag, cells) => { const line = document.createElement('tr'); line.append(...cells.map((cell) => make(tag, '', cell))); return line; };
-    table.append(row('th', text.columns), ...rounds.map(({ cups, winner }) => row('td', [...cups.map((cup) => cup.join(' + ') || '-'), text.winners[winner]])));
+    table.append(row('th', text.columns), ...rounds.map(({ cups, held, winner }) => row('td', [...cups.map((cup, p) => cup.join(' + ') || (held[p] ? '-' : text.none)), text.winners[winner]])));
     words.replaceChildren(make('h3', 'game__title', fill(won ? text.won : text.lost, values)), ...lines, table);
     action.textContent = text.again;
     panel.hidden = false;
@@ -169,8 +171,8 @@ async function startGame(root) {
   action.addEventListener('click', () => {
     keyboard = action.matches(':focus-visible');
     panel.hidden = true;
-    // The loser starts the next game.
-    if (rounds.length) { game = newGame(1 - game.over); rounds = []; board.set(game); }
+    // The winner starts the next game: against the owl the one who starts wins less often.
+    if (rounds.length) { game = newGame(game.over); rounds = []; board.set(game); }
     draw();
     status.parentElement.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
     turn();

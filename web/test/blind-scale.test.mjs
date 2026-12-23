@@ -32,6 +32,13 @@ test('three rounds win, and out of stones the more rounds or else the last one',
   assert.deepEqual([more.won, more.over], [[2, 1], 0]);
 });
 
+test('a round given away says how many stones each had when it began', () => {
+  const game = newGame(0);
+  const rounds = [[7, 8, 6, 7, 5, 9, 3], [9], [3, 8, 6, 4], [4], []].map((stones) => giveUp(lay(game, ...stones)));
+  assert.deepEqual([game.won, game.over], [[2, 3], 1]);
+  assert.deepEqual(rounds.map(({ held }) => held), [[7, 7], [3, 4], [2, 4], [0, 2], [0, 1]]);
+});
+
 test('a full cup takes no more, nor does a hand without stones', () => {
   assert.ok(!canAdd({ ...newGame(0), cup: [Array(CUP).fill(3), []] }, 0));
   assert.ok(!canAdd({ ...newGame(0), hand: [[], STONES] }, 0));
