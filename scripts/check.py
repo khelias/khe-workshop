@@ -210,6 +210,10 @@ def check_published(part: dict, result: dict, tmp: Path, failures: list[str]) ->
             stl = folder / name
             if stl.exists() and not ws.same_surface(stl, render_path(tmp, part, name)):
                 failures.append(f"published/{name} differs from a fresh render")
+                import base64, gzip, json
+                one, two = ws.triangles(stl), ws.triangles(render_path(tmp, part, name))
+                left, right = list((one - two).elements()), list((two - one).elements())
+                print(f"DIFF {name} {len(left)} {len(right)} " + base64.b64encode(gzip.compress(json.dumps([left, right]).encode())).decode(), flush=True)
     published = ws.read_published(part, "check.json")
     if published is not None:
         fresh = json.loads(json.dumps(result))
