@@ -293,7 +293,8 @@ def scan_repo(known: set[str], allowed: set[Path]) -> dict[str, list[str]]:
             continue
         if file.suffix.casefold() in PRIVATE_SUFFIXES and file.resolve() not in allowed:
             found.setdefault(owner, []).append(f"{relative} is a slicer file or archive, which stays private")
-        texts = [(b"\0" in member, member.decode("utf-8", "ignore").casefold()) for member in readable(file)]
+        # Replaced, not left out: without the bytes that are no text a packed file's others can join into a term.
+        texts = [(b"\0" in member, member.decode("utf-8", "replace").casefold()) for member in readable(file)]
         if any(term in text for _, text in texts for term in terms):
             found.setdefault(owner, []).append(f"{relative} holds a private term")
         # Binary data (meshes, replays, thumbnails) would match short names by chance, so names are

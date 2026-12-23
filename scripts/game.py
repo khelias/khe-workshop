@@ -1,4 +1,4 @@
-"""A part's page that is also played: the words and the markup of Over the Edge, before web/src/over-the-edge.js takes it up."""
+"""A part's page that is also played: the words and the markup of each game, before its script in web/src/ (its part's id) takes it up."""
 from __future__ import annotations
 
 import html
@@ -8,7 +8,7 @@ from collections.abc import Callable
 import workshop as ws
 
 TALL = 16.4  # how much of the game's world its picture shows from its foot up, in cm
-TEXT = {
+EDGE = {
     "et": {
         "aria": "Mäng", "hint": "Lohista laudu külgedele ja üles-alla. Laud kaalub nii palju, kui ta on pikk, ja majakas sama palju kui 2 cm lauda.",
         "keys": "Nooleklahvid liigutavad lauda.", "noscript": "Mängimiseks on vaja JavaScripti.",
@@ -48,9 +48,95 @@ SKY = """<svg class="game__sky" viewBox="0 0 96 54" preserveAspectRatio="xMidYMi
 </svg>"""
 
 
+SCALE = {
+    "et": {
+        "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "rules": "Reeglid", "yield": "Anna voor ära", "hint": "Vihje",
+        "title": "Kumma kauss on raskem?", "start": "Alusta",
+        "intro": ["Sina ja Öökull panete kaalule kive. Kelle kauss jääb alla, võidab vooru.", "Kes saab enne kolm võitu, võidab mängu."],
+        "play": {
+            "failed": "Mängulauda ei saanud avada. Proovi teist brauserit.", "score": "Sina {mine} : {owls} Öökull", "stone": "Kivi {n}",
+            "first": "Pane kaussi üks kivi. Number on selle kaal, Öökull seda ei näe.", "you_start": "Sina alustad. Pane kaussi üks kivi.", "owl_starts": "Öökull alustab.",
+            "owl_heavier": "Öökulli kauss on raskem. Lisa kivi või anna voor ära.", "level": "Kaal on tasakaalus. Lisa kivi või anna voor ära.",
+            "owl_must": "Sinu kauss on raskem. Öökull peab lisama kivi või vooru ära andma.", "owl_thinks": "Sinu kauss on raskem. Öökull mõtleb.", "level_owl": "Kaal on tasakaalus. Öökull mõtleb.",
+            "owl_full": "Öökulli kauss on täis. Võit sulle!", "owl_empty": "Öökullil said kivid otsa. Võit sulle!",
+            "you_full": "Sinu kauss on täis. Võit läheb Öökullile.", "you_empty": "Sul said kivid otsa. Võit läheb Öökullile.", "you_yield": "Andsid vooru ära. Võit läheb Öökullile.",
+            "owl_yields": "Öökull andis vooru ära. Võit sulle!", "owl_yields_prize": "Öökull andis vooru ära. Võit sulle, auhinnaks ööliblikas!",
+            "gone": "Kaalul olnud kivid on nüüd mängust väljas. Hoia häid kive ka järgmisteks voorudeks.",
+            "won": "Võitsid {mine} : {owls}", "lost": "Öökull võitis, {mine} : {owls}", "again": "Mängi uuesti",
+            "out_of_stones": "Kivid said otsa. Mängu võitis see, kellel on rohkem võidetud voore.",
+            "tie_won": "Kivid said otsa ja voorud jäid viiki. Otsustas viimane voor, mille võitsid sina.",
+            "tie_lost": "Kivid said otsa ja voorud jäid viiki. Otsustas viimane voor, mille võitis Öökull.",
+            "columns": ["Sinu kivid", "Öökulli kivid", "Võitis"], "winners": ["sina", "Öökull"],
+        },
+    },
+    "en": {
+        "aria": "The game", "noscript": "Playing needs JavaScript.", "rules": "Rules", "yield": "Give the round away", "hint": "Hint",
+        "title": "Whose cup is heavier?", "start": "Start",
+        "intro": ["You and the owl lay stones on a scale. Whoever's cup stays down wins the round.", "The first to three wins takes the game."],
+        "play": {
+            "failed": "The board could not be opened. Try another browser.", "score": "You {mine} : {owls} Owl", "stone": "Stone {n}",
+            "first": "Put one stone in your cup. The number is its weight, and the owl cannot see it.", "you_start": "You start. Put one stone in your cup.", "owl_starts": "The owl starts.",
+            "owl_heavier": "The owl's cup is heavier. Add a stone or give the round away.", "level": "The scale is level. Add a stone or give the round away.",
+            "owl_must": "Your cup is heavier. The owl has to add a stone or give the round away.", "owl_thinks": "Your cup is heavier. The owl is thinking.", "level_owl": "The scale is level. The owl is thinking.",
+            "owl_full": "The owl's cup is full. You win the round!", "owl_empty": "The owl is out of stones. You win the round!",
+            "you_full": "Your cup is full. The owl wins the round.", "you_empty": "You are out of stones. The owl wins the round.", "you_yield": "You gave the round away. The owl wins it.",
+            "owl_yields": "The owl gave the round away. You win it!", "owl_yields_prize": "The owl gave the round away. You win it, and a moth as the prize!",
+            "gone": "The stones from the scale are now out of the game. Keep good ones for the next rounds too.",
+            "won": "You won {mine} : {owls}", "lost": "The owl won, {mine} : {owls}", "again": "Play again",
+            "out_of_stones": "Both are out of stones. The one with more rounds won takes the game.",
+            "tie_won": "Both are out of stones with as many rounds won. The last round decided, and you won it.",
+            "tie_lost": "Both are out of stones with as many rounds won. The last round decided, and the owl won it.",
+            "columns": ["Your stones", "The owl's stones", "Won by"], "winners": ["you", "the owl"],
+        },
+    },
+}
+
+
 def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     """The game's part of a page; `picture` gives the URL of a file in web/game/."""
-    t = TEXT[lang]
+    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale}[part["id"]](part, lang, picture)
+
+
+def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = SCALE[lang]
+    rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
+    steps = "\n".join(f'<li><img src="{picture(ws.game_step(step["picture"]))}" alt="" width="960" height="576" loading="lazy"><p>{html.escape(step[lang], quote=False)}</p></li>' for step in rules["steps"])
+    notes = "\n".join(f"<p>{html.escape(note, quote=False)}</p>" for note in rules["notes"][lang])
+    intro = "\n".join(f"<p>{html.escape(line, quote=False)}</p>" for line in t["intro"])
+    return f"""<section class="game game--scale" data-game aria-label="{t['aria']}">
+{ws.config_script("game", {"shapes": picture(ws.GAME_SHAPES), "text": t["play"]})}
+<div class="game__board">
+<canvas data-game-board aria-hidden="true"></canvas>
+<div class="game__over" data-game-over></div>
+<p class="game__score" data-game-score></p>
+<div class="game__panel" data-game-panel>
+<div data-game-words aria-live="polite"><h3 class="game__title">{t['title']}</h3>
+{intro}</div>
+<button type="button" class="game__action game__action--main" data-game-start>{t['start']}</button>
+<noscript><p>{t['noscript']}</p></noscript>
+</div>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-hint disabled>{t['hint']}</button>
+<button type="button" class="game__action game__action--main" data-game-yield disabled>{t['yield']}</button>
+</div>
+</div>
+<details class="game__rules" data-game-rules>
+<summary>{t['rules']}</summary>
+<ol class="game__steps">
+{steps}
+</ol>
+<div class="game__notes">
+{notes}
+</div>
+</details>
+</section>"""
+
+
+def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = EDGE[lang]
     pieces = json.loads((ws.ROOT / ws.GAME_PICTURES / "pieces.json").read_text(encoding="utf-8"))
     tasks = json.loads((part["_dir"] / "tasks.json").read_text(encoding="utf-8"))
     lights = {light: {"scene": picture(f"{light}.webp"), "pieces": picture(f"{light}-pieces.webp")} for light in ws.GAME_LIGHTS}

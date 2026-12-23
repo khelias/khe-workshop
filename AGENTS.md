@@ -88,7 +88,7 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks either room's index
   in Chromium, and with `WEBKIT` in Safari's engine, from 320 to 1920 px: things come to hand, and each failure
   leaves a page that works. The public room's checks, the game's among them, are in `browser-public.mjs`. By hand,
-  after a change to `picture*.js`, `hand.js`, `shelf.js`, `over-the-edge.js`, `main.js`, `first.js` or their styles.
+  after a change to `picture*.js`, `hand.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `main.js`, `first.js` or their styles.
 - `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python
   scripts/shelf_picture.py` - draws the public index's shelf into `web/shelf/`, eight pictures and their
   manifest, in about two minutes; `-- --look <file.png> --shape wide --time day` is a quick look. Each part has
@@ -97,6 +97,9 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   (`blender_parts.py`). The check fails when a part was added, removed or changed since.
 - `python3 parts/over-the-edge/tasks.py`, then `python3 parts/over-the-edge/cards.py` - prove the game's tasks
   and write `tasks.json`, and print the cards into `published/` with Chrome (`npm ci` first). By hand.
+- `python3 scripts/game_shapes.py`, then `PLAYWRIGHT_PATH=... node parts/blind-scale/rules.mjs` - write Blind Scale's shapes for
+  its live game and, from `rules.json` and the game's own board, the pictures of its rules and their PDFs (`npm ci` first).
+  By hand, after a change to the part, its rules or `blind-scale-scene.js`.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -198,10 +201,13 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Over the Edge is the one part with a `game`: `game.py` writes its words and markup, `over-the-edge.js` plays
+- Two parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`. Over the Edge plays
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.
+- Blind Scale is played against an owl in live 3D: `blind-scale-scene.js` draws the shapes in `web/game/blind-scale.json`, only while
+  on the screen, and `blind-scale-rules.js` holds the rules and the owl, who reasons only from what the scale has said. The first
+  game explains itself; that it did is all `localStorage` keeps. Without WebGL the page opens the rules.
 - A plate's `note` shows under the stage in the Print view and while that plate is picked.
 - `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
   part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.

@@ -188,8 +188,8 @@ test('a page says what the part is, then offers it, then tells about it, and end
     const rights = lang === 'et' ? ['Litsents', ' ja allikad'] : ['Licence', ' and sources'];
     const plates = stageConfig(name).plates.length > 1 ? [lang === 'et' ? 'Plaadid' : 'Plates'] : [];
     assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Asjast'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
-    // The game's list of tasks is no table of settings.
-    assert.doesNotMatch(page.replace('<details class="game__all">', ''), /<table|<details/, `${name}: no table of checks or settings`);
+    // A game's list of tasks and its rules are no table of settings.
+    assert.doesNotMatch(page.replace(/<details class="game__(?:all|rules)"/, ''), /<table|<details/, `${name}: no table of checks or settings`);
   }
 });
 
@@ -350,7 +350,7 @@ test('an index whose parts are not those of the shelf\'s picture is a card per p
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
   assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
   const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
-  assert.deepEqual(order, ['over-the-edge', 'estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blocky-ornaments', 'fixture-draft', 'khe-calendar']);
+  assert.deepEqual(order, ['over-the-edge', 'estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blind-scale', 'blocky-ornaments', 'fixture-draft', 'khe-calendar']);
   const card = (page, id) => {
     const at = page.indexOf(`/${id}/"`, page.indexOf('<ul class="cards">'));
     return page.slice(at, page.indexOf('</li>', at));
@@ -408,7 +408,7 @@ test('what a pressed thing needs in hand is in the page: its data, colours, word
     for (const { colour } of part.items) assert.match(colour, /^#[0-9a-f]{6}$/i);
     for (const shape of ['wide', 'narrow']) assert.equal(part.places[shape].thing.length, 4, part.id);
   }
-  assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id).sort(), ['blocky-ornaments', 'khe-calendar']);
+  assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id).sort(), ['blind-scale', 'blocky-ornaments', 'khe-calendar']);
   const bowl = parts.find((part) => part.id === 'yarn-bowl');
   assert.deepEqual(bowl.items.map((item) => item.colour), ['#e8302a', '#FFFFFF'], 'the bowl in its plate\'s colour, its stamp in the one below the replay');
   assert.equal(shelfOf(join('en', 'index.html')).config.parts.find((part) => part.id === 'estonia-puzzle').name, 'Estonia puzzle');
@@ -424,7 +424,24 @@ test('the game is first on its part\'s page, with its tasks, its pieces and its 
   const english = readFileSync(join(out, 'en', 'over-the-edge', 'index.html'), 'utf8');
   assert.match(page, /<h2>Laadi alla<\/h2>\s*<ul class="download__files download__files--first"><li><a href="[^"]*over-the-edge-cards-et\.pdf\?v=[0-9a-f]{10}" download>/);
   assert.match(english, /over-the-edge-cards-en\.pdf\?v=[0-9a-f]{10}" download>/);
-  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['en/over-the-edge/index.html', 'over-the-edge/index.html']);
+  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/over-the-edge/index.html', 'over-the-edge/index.html']);
+});
+
+test('a game played live has its shapes, its rules in pictures and the same words to say in both languages', () => {
+  const said = ['', 'en/'].map((lang) => {
+    const page = readFileSync(join(out, lang, 'blind-scale', 'index.html'), 'utf8');
+    const { shapes, text } = JSON.parse(page.match(/data-game-config>(.*?)<\/script>/s)[1]);
+    assert.ok(resolves(shapes), shapes);
+    const pictures = [...page.matchAll(/<li><img src="([^"]*\/assets\/game\/[^"]+)"/g)].map(([, url]) => url);
+    assert.equal(pictures.length, 6);
+    for (const url of pictures) assert.ok(/\?v=[0-9a-f]{10}$/.test(url) && resolves(url), url);
+    assert.match(page, /blind-scale-rules-(?:et|en)\.pdf\?v=[0-9a-f]{10}" download>/);
+    return text;
+  });
+  const script = readFileSync(join(root, 'web', 'src', 'blind-scale.js'), 'utf8');
+  for (const [, key] of script.matchAll(/\btext\.(?!replace)(\w+)/g)) assert.ok(said[0][key], key);
+  assert.deepEqual(Object.keys(said[0]), Object.keys(said[1]));
+  assert.match(readFileSync(join(out, 'blind-scale', 'index.html'), 'utf8'), /<h2 class="band__next">Prinditav mäng</, 'a draft is not called printed');
 });
 
 test('a published part without its place on the shelf or its data, or with data from another STL or over its budget, fails the build', () => {

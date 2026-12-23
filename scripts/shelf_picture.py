@@ -93,6 +93,27 @@ def over_the_edge(x, z, _):
         cyl(glow("ffd27a", 5), 3.25, 4.9, (55, 0, 74.4 + 44.9), game)
 
 
+def blind_scale(x, z, _):
+    # Turned a little and tipped, as in the middle of a round: two stones in the far player's cup, one in ours.
+    part, scale = "blind-scale", 1.62 / 212
+    whole = empty(None, (x, 0.40, z), (0, 0, 0.16))
+    whole.scale = (scale,) * 3
+    blue, ink, white = pla("2360c4", 0.4), pla(INK, 0.4), pla(WHITE)
+    for name, material in (("ground", blue), ("bar", blue), ("moon", glow("ffd58a", 0.9) if night else pla("f6e7b4", 0.45))):
+        mesh(*read(part, f"assembly-{name}"), material, whole)
+    swing = empty(whole, (0, 0, 50), (0, math.radians(-7.2), 0))
+    for name in ("bats", "cups"):
+        points, faces = read(part, f"assembly-{name}")
+        mesh(points - np.array([0, 0, 50]), faces, ink, swing)
+    for sign, stones in ((-1, (0, 1)), (1, (0,))):
+        for lane in stones:
+            stone = empty(swing, (76 * sign, 12 - 24 * lane, -9.6))
+            box(white, (21, 21, 18.2), (0, 0, 9.1), stone, bevel=3)
+            cyl(ink if sign > 0 else blue, 6, 0.5, (0, 0, 18.2), stone)
+    points, faces = read(part, "assembly-moths")
+    mesh(points, faces, white, whole)
+
+
 def estonia_relief(x, z, _):
     on_wall = empty(None, (x, DEEP - 0.012, z + 0.34), (math.pi / 2, 0, 0))
     stand("estonia-relief", [(f"estonia-relief-small-heart-{name}", material) for name, material in (
@@ -201,12 +222,19 @@ def u6lr_schuko_mount(x, z, _):
 
 
 # Each shape's shelves from the top down: how high a shelf is, and the parts on it with how many places each takes.
-GAME, WALL = [(over_the_edge, 2)], [(estonia_relief, 1), (capsule_tower, 1)]
+GAMES, WALL = [(over_the_edge, 2), (blind_scale, 2)], [(estonia_relief, 1), (capsule_tower, 1)]
 PLAY = [(estonia_puzzle, 1), (soma_egg, 1), (yarn_bowl, 1), (khe_calendar, 1)]
 REST = [(poker_chip, 1), (relief_egg, 1), (blocky_ornaments, 1), (u6lr_schuko_mount, 1)]
+
+
+def wider(parts):
+    """Three parts across a shelf of four places."""
+    return [(arrange, 4 / 3) for arrange, _ in parts]
+
+
 SHELVES = {
-    "wide": [(1.36, GAME + WALL), (1, PLAY), (1, REST)],
-    "narrow": [(1.36, GAME), (1.28, WALL), (1, PLAY[:2]), (1, PLAY[2:]), (1, REST[:2]), (1, REST[2:])],
+    "wide": [(1.36, GAMES), (1.28, WALL + PLAY[:2]), (1, wider(PLAY[2:] + REST[:1])), (1, wider(REST[1:]))],
+    "narrow": [(1.36, GAMES[:1]), (1, GAMES[1:]), (1.28, WALL), (1, PLAY[:2]), (1, PLAY[2:]), (1, REST[:2]), (1, REST[2:])],
 }
 
 

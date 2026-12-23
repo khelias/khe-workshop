@@ -6,6 +6,14 @@ the vendored libraries in web/vendor/, which keep their own licences.
 Each part's licence is named in its parts/<id>/part.json and covers the part's
 OpenSCAD source and the files made from it.
 
+parts/blind-scale
+  Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  Commercial use stays with the author. It covers the rules and the shapes and
+  pictures of the game in web/game/ too. It includes the KHE mark, and its
+  font, Familjen Grotesk, is under the SIL Open Font License in fonts/OFL.txt.
+
 parts/blocky-ornaments
   Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/

@@ -299,7 +299,8 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   -webkit-tap-highlight-color: transparent;
 }
 .shelf__names a > span { flex: 1; place-content: center; height: var(--wn); }
-.shelf__names li:first-child a { font-size: 1.2em; }
+/* The games on top */
+.shelf__names li:nth-child(-n + 2) a { font-size: 1.2em; }
 .shelf__names a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .shelf__names a[aria-busy] { cursor: progress; }
 @media (max-width: 639px) {
@@ -435,8 +436,8 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .game__action--main { min-width: 11.5em; border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
 .game:not([data-ready]) :is(.game__step, .game__action, .game__all) { visibility: hidden; }
 .game__hint { margin: 14px 0 0; max-width: 42rem; font-size: 15px; line-height: 1.5; }
-.game__all { margin-block-start: 8px; }
-.game__all summary { padding-block: 10px; color: var(--obsidian-ink); font-weight: 500; cursor: pointer; }
+.game__all, .game__rules { margin-block-start: 8px; }
+:is(.game__all, .game__rules) summary { padding-block: 10px; color: var(--obsidian-ink); font-weight: 500; cursor: pointer; }
 .game__all .fact { margin-inline-start: 8px; color: var(--obsidian-muted); }
 .game__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; padding-block: 6px; }
 .game__list button { padding: 0; font-variant-numeric: tabular-nums; }
@@ -475,6 +476,39 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   .game__pick { justify-content: space-between; width: 100%; }
   .game__actions { width: 100%; }
   .game__action { flex: 1; }
+}
+
+/* Blind Scale: its board is drawn live, at night by any theme, and its buttons lie over the stones (blind-scale.js). */
+.game__board { position: relative; aspect-ratio: 1.8; margin-block: 0 14px; overflow: hidden; border-radius: 10px; background: #1a2590; color: #f6f3ea; }
+.game__board canvas, .game__over { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.game__over { pointer-events: none; }
+.game__stone { position: absolute; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.game__stone:disabled { pointer-events: none; }
+.game__stone:focus-visible { outline: 3px solid #ffd45c; outline-offset: 1px; }
+.game__tag { position: absolute; padding: 6px 9px; border-radius: 8px; background: #f6f3ea; color: #14181b; font-size: 17px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; translate: -50% 0; }
+.game__tag--owl { background: #2a3fd0; color: #f6f3ea; }
+.game__score { position: absolute; inset: 14px 16px auto; margin: 0; font-size: 17px; font-weight: 600; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+.game__panel { position: absolute; inset: 0; width: min(400px, 100% - 32px); max-height: calc(100% - 24px); height: fit-content; margin: auto; padding: 22px; overflow-y: auto; overscroll-behavior: contain; border-radius: 12px; background: #f6f3ea; color: #26292c; }
+.game__title { margin: 0 0 10px; color: #14181b; font-size: 24px; font-weight: 600; line-height: 1.15; }
+.game__panel p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+.game__panel .game__action { width: 100%; margin-block-start: 10px; border-color: #14181b; background: #14181b; color: #f6f3ea; }
+.game__rounds { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.game__rounds :is(th, td) { padding: 5px 8px 5px 0; font-weight: 400; text-align: start; }
+.game__rounds td { border-block-start: 1px solid #d3d0c6; color: #14181b; font-weight: 600; white-space: nowrap; }
+.game--scale .game__status { min-height: 2.8em; align-content: center; }
+.game--scale .game__actions .game__action { transition: opacity 0.15s; }
+.game--scale .game__actions .game__action:disabled { opacity: 0.3; cursor: default; }
+/* Before a game and after it only its panel has something to press. */
+.game__board:has(.game__panel:not([hidden])) + .game__foot { visibility: hidden; }
+.game[data-failed] .game__board, .game[data-failed] .game__actions { display: none; }
+.game__steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 18px; margin: 8px 0 20px; padding: 0; list-style: none; }
+.game__steps img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.game__steps p, .game__notes p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+.game__steps p { color: var(--obsidian-ink); }
+@media (max-width: 620px) {
+  .game__board { aspect-ratio: 0.86; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  .game__steps { grid-template-columns: 1fr; }
+  .game--scale [data-game-hint] { flex: 0 1 auto; padding-inline: 24px; }
 }
 
 .stage { color: #e6eaec; }

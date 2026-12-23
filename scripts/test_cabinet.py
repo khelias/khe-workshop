@@ -94,9 +94,29 @@ class Cabinet(unittest.TestCase):
             (folder / "day.webp").unlink()
             (folder / "night.webp").write_bytes(bytes(ws.GAME_PICTURE_BUDGET + 1))
             problems = ws.game_problems(part)
-            self.assertIn(f"show older pieces ({name})", problems[0])
+            self.assertIn(f"shows older pieces ({name})", problems[0])
             self.assertIn("day.webp is missing", problems[1])
             self.assertIn("night.webp is over", problems[2])
+
+    def test_a_live_game_s_shapes(self) -> None:
+        part = {**self.part(), "id": Path(ws.GAME_SHAPES).stem, "game": True}
+        name = ws.item_file(part, ws.shelf_items(part)[0])
+        folder = self.folder / ws.GAME_PICTURES
+        folder.mkdir(parents=True)
+
+        def write(digest: str, more: str = "") -> None:
+            (folder / ws.GAME_SHAPES).write_text(ws.json.dumps({"stl": {part["id"]: {name: digest}}, "shapes": more}), encoding="utf-8")
+        with mock.patch.object(ws, "ROOT", self.folder):
+            self.assertIn("run scripts/game_shapes.py", ws.game_problems(part)[0])
+            write(ws.sha256(part["_dir"] / "published" / name))
+            (part["_dir"] / "rules.json").write_text('{"steps": [{"picture": "first"}]}', encoding="utf-8")
+            self.assertIn("blind-scale-first.jpg is missing; run node", ws.game_problems(part)[0])
+            (folder / ws.game_step("first")).write_bytes(b"a picture")
+            self.assertEqual(ws.game_problems(part), [])
+            write("another", "0" * ws.GAME_SHAPES_BUDGET)
+            problems = ws.game_problems(part)
+            self.assertIn(f"shows older pieces ({name})", problems[0])
+            self.assertIn(f"{ws.GAME_SHAPES} is over", problems[1])
 
     def test_documents(self) -> None:
         part = self.part()

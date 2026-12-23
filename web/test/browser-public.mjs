@@ -91,6 +91,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
         return seen.join(' ') !== 'shelf__day shelf__night shelf__day' && `it showed ${seen.join(' ')}`;
       }),
       ...(ids.includes('over-the-edge') ? games({ check: on, url: `${url}over-the-edge/` }) : []),
+      ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
     ];
   };
   await Promise.all([
@@ -265,6 +266,78 @@ function games({ check, url }) {
       const solved = await page.locator('[data-game-list] [data-solved]').count();
       await page.locator('[data-game-go]').click();
       return [swapped !== '5 -5 1,4 -4 0' && `the planks are at ${swapped}`, solved && 'it counted', !/2\/44/.test(await page.locator('[data-game-number]').textContent()) && 'no next task'];
+    }),
+  ];
+}
+
+const free = '.game__stone:not(:disabled)';
+const mine = (page) => page.waitForFunction((stones) => document.querySelector(stones) || !document.querySelector('[data-game-panel]').hidden, free, { timeout: 20000 });
+const over = (page) => page.evaluate(() => !document.querySelector('[data-game-panel]').hidden);
+// Blind Scale, by the mouse or by the keyboard alone, to its end: the first stone there is, and every third turn a round given away.
+async function playOn(page, press) {
+  await press('[data-game-start]');
+  for (let turn = 1; turn < 40; turn += 1) {
+    await mine(page);
+    if (await over(page)) return;
+    const yields = turn % 3 === 0 && await page.locator('[data-game-yield]').isEnabled();
+    await press(yields ? '[data-game-yield]' : free);
+  }
+}
+
+function scales({ check, url }) {
+  return [
+    ...[[320, 568], [390, 844], [820, 1180], [1280, 860]].map(([width, height]) => check(`the scale at ${width} px`, { viewport: { width, height }, reducedMotion: 'reduce' }, async (page) => {
+      await ready(page, url);
+      const problems = [];
+      await page.locator('[data-game-start]').click();
+      await mine(page);
+      problems.push(...await page.evaluate((stones) => {
+        const view = document.querySelector('.game__board').getBoundingClientRect();
+        return [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`,
+          ...[...document.querySelectorAll(stones)].map((stone) => { const { left, right, bottom, width, height } = stone.getBoundingClientRect(); return (left < view.left || right > view.right || bottom > view.bottom || width < 34 || height < 44) && `${stone.ariaLabel} is ${Math.round(width)} by ${Math.round(height)} px or off the board`; })];
+      }, free));
+      return problems;
+    })),
+    check('a game on the scale is played to its end and only its lesson is remembered', { reducedMotion: 'reduce' }, async (page) => {
+      await ready(page, url);
+      await playOn(page, (what) => page.locator(what).first().click());
+      const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+      const rows = await page.locator('.game__rounds tr').count();
+      await page.locator('[data-game-start]').click();
+      await mine(page);
+      return [kept !== '{"khe-blind-scale":"1"}' && `it keeps ${kept}`, (rows < 4 || rows > 7) && `${rows} rows of rounds`, !/0 : 0/.test(await page.locator('[data-game-score]').textContent()) && 'the next game does not begin at 0 : 0'];
+    }),
+    check('a game on the scale by the keyboard alone', { reducedMotion: 'reduce' }, async (page) => {
+      await ready(page, url);
+      await page.keyboard.press('Tab');
+      let lost = 0;
+      await playOn(page, async (what) => {
+        if (what === free) lost += await page.evaluate((stones) => !document.activeElement.matches(stones), free);
+        else await page.locator(what).focus();
+        await page.keyboard.press('Enter');
+      });
+      return [!await over(page) && 'it did not end', lost && `a stone was not in focus ${lost} times`];
+    }),
+    check('without WebGL the scale shows its rules', {}, async (page) => {
+      await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function none(type, ...rest) { return /webgl/.test(type) ? null : get.call(this, type, ...rest); }; });
+      page.removeAllListeners('console');
+      await page.goto(url);
+      await page.waitForSelector('[data-game][data-failed] [data-game-rules][open]');
+      return !await page.locator('[data-game-status]').isVisible() && 'it does not say why';
+    }),
+    check('off the screen the scale draws nothing', {}, async (page) => {
+      await ready(page, url);
+      await page.evaluate(() => scrollTo(0, document.querySelector('[data-game]').getBoundingClientRect().bottom + 200));
+      await page.waitForTimeout(800);
+      const drawn = await page.evaluate(async () => {
+        const context = document.querySelector('[data-game-board]').getContext('webgl2');
+        let count = 0;
+        const draw = context.drawElements;
+        context.drawElements = function counted(...rest) { count += 1; return draw.apply(this, rest); };
+        await new Promise((done) => { setTimeout(done, 500); });
+        return count;
+      });
+      return drawn && `${drawn} draws`;
     }),
   ];
 }

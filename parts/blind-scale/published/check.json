@@ -1,0 +1,354 @@
+{
+ "id": "blind-scale",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "stones-white",
+   "file": "blind-scale-stones-white.stl",
+   "triangles": 29156,
+   "size_mm": [
+    177.007,
+    71.85,
+    18.2
+   ],
+   "volume_cm3": 75.8,
+   "nonmanifold_edges": 0,
+   "sha256": "302af71ed8a5d19a5b64fa0689ec91fcc93aa0c11501506e6fb3f782bb5e6f8c"
+  },
+  {
+   "id": "stones-black",
+   "file": "blind-scale-stones-black.stl",
+   "triangles": 6812,
+   "size_mm": [
+    168.133,
+    14.9,
+    18.2
+   ],
+   "volume_cm3": 0.3,
+   "nonmanifold_edges": 0,
+   "sha256": "66c693b076fad4806c11cf2bcdf28f4e6b1305a29f952e2f27fc2419ef513661"
+  },
+  {
+   "id": "stones-blue",
+   "file": "blind-scale-stones-blue.stl",
+   "triangles": 10620,
+   "size_mm": [
+    169.548,
+    37.855,
+    18.2
+   ],
+   "volume_cm3": 0.4,
+   "nonmanifold_edges": 0,
+   "sha256": "55d8c3ab0349a5fc32e8ae31b8dc604852263fe6d935f98a26fda811b24f0896"
+  },
+  {
+   "id": "bats",
+   "file": "blind-scale-bats.stl",
+   "triangles": 9016,
+   "size_mm": [
+    201.2,
+    150.792,
+    9.4
+   ],
+   "volume_cm3": 47.2,
+   "nonmanifold_edges": 0,
+   "sha256": "c8c8aac060fc82dfe619ad70df200bf70e33dfacf706b0e0b57e42611025a12f"
+  },
+  {
+   "id": "forest-blue",
+   "file": "blind-scale-forest-blue.stl",
+   "triangles": 15048,
+   "size_mm": [
+    180.0,
+    195.503,
+    38.047
+   ],
+   "volume_cm3": 125.8,
+   "nonmanifold_edges": 0,
+   "sha256": "71ba788dd439fb3f5dca6ec41a8233cbb1bd8eee6581af4f27d49d367527c6bd"
+  },
+  {
+   "id": "forest-black",
+   "file": "blind-scale-forest-black.stl",
+   "triangles": 2028,
+   "size_mm": [
+    83.283,
+    28.824,
+    0.4
+   ],
+   "volume_cm3": 0.3,
+   "nonmanifold_edges": 0,
+   "sha256": "c04e0b09949888fac3fa053d98e77bb4f3a45fc0e83a3955be74a6ad956a0440"
+  },
+  {
+   "id": "moon",
+   "file": "blind-scale-moon.stl",
+   "triangles": 3292,
+   "size_mm": [
+    88.0,
+    73.6,
+    8.0
+   ],
+   "volume_cm3": 42.0,
+   "nonmanifold_edges": 0,
+   "sha256": "155c580387d0b4990d811392b324e4bf353ed72ec5456e3154a3ecdc5dac206e"
+  }
+ ],
+ "probes": [
+  {
+   "id": "gap-15",
+   "label": {
+    "et": "0,15 mm küljel",
+    "en": "0.15 mm a side"
+   },
+   "checks": [
+    {
+     "id": "moon-in-hill",
+     "label": {
+      "et": "Kuu läheb künka pilusse",
+      "en": "The moon goes into the slot in the hill"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bar-in-moon",
+     "label": {
+      "et": "Tera läheb läbi kuu",
+      "en": "The bar goes through the moon"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bar-in-bats",
+     "label": {
+      "et": "Nahkhiired puudutavad tera ainult servaga ka lõpuni kaldus",
+      "en": "The bats touch only the ridge of the bar, tilted all the way too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "tips-in-cups",
+     "label": {
+      "et": "Tiivaotsad lähevad kausside piludesse",
+      "en": "The wing tips go into the slots in the cups"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "swings-free",
+     "label": {
+      "et": "Raam ei puuduta teel alla kuud ega küngast",
+      "en": "The frame touches neither the moon nor the hill on its way down"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "landed",
+     "label": {
+      "et": "Kauss jääb kuuskedele pidama, kui kaldub 7,2 kraadi",
+      "en": "A cup is stopped by the spruces when it tilts 7.2 degrees"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "stones-in-cup",
+     "label": {
+      "et": "Neli kivi mahuvad kaussi ka 0,25 mm nihkes",
+      "en": "Four stones fit a cup, 0.25 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "stones-in-rack",
+     "label": {
+      "et": "Seitse kivi mahuvad alusele ka 0,3 mm nihkes",
+      "en": "Seven stones fit a rack, 0.3 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "moth-in-beds",
+     "label": {
+      "et": "Ööliblikas mahub oma pesadesse ka 0,3 mm nihkes",
+      "en": "A moth fits its beds, 0.3 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "colours-apart",
+     "label": {
+      "et": "Värvid ei kattu",
+      "en": "The colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "ground",
+   "file": "assembly-ground.stl",
+   "triangles": 5724,
+   "size_mm": [
+    180.0,
+    68.0,
+    28.352
+   ],
+   "sha256": "8b09dd612c02f6b48ca04dc8c64ce104845e20376c5a594eb9bf5f9eb377e5b0"
+  },
+  {
+   "id": "mark",
+   "file": "assembly-mark.stl",
+   "triangles": 1860,
+   "size_mm": [
+    83.283,
+    28.824,
+    0.4
+   ],
+   "sha256": "5cdad28d9837fd34bb8298495c632bff0d87ced337b89fcf4f7385f48f56af59"
+  },
+  {
+   "id": "moon",
+   "file": "assembly-moon.stl",
+   "triangles": 2524,
+   "size_mm": [
+    88.0,
+    8.0,
+    73.6
+   ],
+   "sha256": "0939e876a60f3a9c77f493f8e9ea509c031b00695786ac671756ca854ef1aece"
+  },
+  {
+   "id": "bar",
+   "file": "assembly-bar.stl",
+   "triangles": 16,
+   "size_mm": [
+    7.0,
+    23.2,
+    11.062
+   ],
+   "sha256": "6e9f32a30d6d31d3cbde42064c0ae1f8c60e2145a3e8183cd00c50cae69cb4a7"
+  },
+  {
+   "id": "bats",
+   "file": "assembly-bats.stl",
+   "triangles": 7096,
+   "size_mm": [
+    176.0,
+    17.2,
+    55.773
+   ],
+   "sha256": "e1cf7ee73760fe2bd54eb3efc828e5f029315a410214521b38ef3a4c0023b5ad"
+  },
+  {
+   "id": "cups",
+   "file": "assembly-cups.stl",
+   "triangles": 632,
+   "size_mm": [
+    176.8,
+    97.2,
+    9.4
+   ],
+   "sha256": "4215f06f3fdeb1a922b9f52a02f7508fba4b801b365ba6cdccac05f51240a5f7"
+  },
+  {
+   "id": "my-rack",
+   "file": "assembly-my-rack.stl",
+   "triangles": 3500,
+   "size_mm": [
+    156.2,
+    51.501,
+    38.04
+   ],
+   "sha256": "7fcbf2ba334c958bd89d2a71e8691e430b2058a822c3827c055745aa87ee2f3a"
+  },
+  {
+   "id": "my-stones",
+   "file": "assembly-my-stones.stl",
+   "triangles": 8280,
+   "size_mm": [
+    150.6,
+    22.601,
+    24.581
+   ],
+   "sha256": "d1a0c9b70ad3c9fe542565533c6783beed3bdca1bbc083606ae0dddc5b10e0b7"
+  },
+  {
+   "id": "my-ink",
+   "file": "assembly-my-ink.stl",
+   "triangles": 5144,
+   "size_mm": [
+    141.747,
+    21.436,
+    16.285
+   ],
+   "sha256": "a907aba47fa5d7fe7ac6126c60a99e1af6211eabd89dddd8fc4c5e4eb5fb6a4c"
+  },
+  {
+   "id": "other-rack",
+   "file": "assembly-other-rack.stl",
+   "triangles": 3500,
+   "size_mm": [
+    156.2,
+    51.501,
+    38.04
+   ],
+   "sha256": "8e865afe39b5de8d562fdf71190ca88b122a3568fc7e2f40f97d269736851d00"
+  },
+  {
+   "id": "other-stones",
+   "file": "assembly-other-stones.stl",
+   "triangles": 8980,
+   "size_mm": [
+    150.6,
+    22.601,
+    24.581
+   ],
+   "sha256": "59df619a708272444c766748f320e4efc3b8a781ae4119fa0322591290410bc4"
+  },
+  {
+   "id": "other-ink",
+   "file": "assembly-other-ink.stl",
+   "triangles": 5844,
+   "size_mm": [
+    142.092,
+    21.127,
+    16.223
+   ],
+   "sha256": "86d7405229ec541ac4a5baa3935a98ce6ceb15eec3bd09c5125b13129649987c"
+  },
+  {
+   "id": "moths",
+   "file": "assembly-moths.stl",
+   "triangles": 1816,
+   "size_mm": [
+    27.013,
+    62.2,
+    2.4
+   ],
+   "sha256": "856f6e70f72d4190ed77eed78a3c0d8983d7b3cb33e98845c5716305da0e7b73"
+  },
+  {
+   "id": "spots",
+   "file": "assembly-spots.stl",
+   "triangles": 736,
+   "size_mm": [
+    20.6,
+    56.4,
+    0.4
+   ],
+   "sha256": "0ab7bb345fb6b5ee164bc498f51f475e5b453dd65ca81416f6c237226c4d0a63"
+  }
+ ]
+}

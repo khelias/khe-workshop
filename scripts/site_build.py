@@ -65,7 +65,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autori.",
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
-        "whole": "Tervik", "printed_game": "Prinditud mäng", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
+        "whole": "Tervik", "printed_game": "Prinditud mäng", "game_to_print": "Prinditav mäng", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
         "draft": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
@@ -97,7 +97,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
-        "whole": "The whole", "printed_game": "The printed game", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
+        "whole": "The whole", "printed_game": "The printed game", "game_to_print": "The game to print", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
         "draft": "Draft, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_model": "Loading the model", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
@@ -725,7 +725,7 @@ class Site:
         photo_html = f'<figure class="photo">{photo}</figure>\n' if photo else ""
         played = part.get("game")
         script = f'<script type="module" src="{self.link(depth, f"assets/src/{part["id"]}.js")}"></script>\n' if played else ""
-        above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES))}\n<h2 class="band__next">{t["printed_game"]}</h2>' if played else ""
+        above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES))}\n<h2 class="band__next">{t["game_to_print" if part.get("draft") else "printed_game"]}</h2>' if played else ""
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>

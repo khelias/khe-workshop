@@ -1,0 +1,776 @@
+{
+  "id": "blind-scale",
+  "title": {
+    "et": "Pime kaal",
+    "en": "Blind Scale"
+  },
+  "summary": {
+    "et": "Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.",
+    "en": "A game for two: lay secret stones on a scale and try to stay the heavier one."
+  },
+  "story": {
+    "et": "Kaal ei ütle, kui palju kivid kaaluvad, vaid ainult seda, kumb pool on raskem. Kõik kivid näevad välja ühesugused, sest kaalu määrab õõnsus nende sees.",
+    "en": "The scale does not say what the stones weigh, only which side is heavier. All stones look the same, since a hollow inside sets the weight."
+  },
+  "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
+  "shelf": {
+    "size": 0.9,
+    "turn": 0.1
+  },
+  "game": true,
+  "documents": [
+    {
+      "title": {
+        "et": "Reeglid ja kokkupanek A4-lehtedel",
+        "en": "Rules and assembly on A4 sheets"
+      },
+      "file": {
+        "et": "blind-scale-rules-et.pdf",
+        "en": "blind-scale-rules-en.pdf"
+      }
+    }
+  ],
+  "credit": null,
+  "source": "blind-scale.scad",
+  "published": true,
+  "draft": true,
+  "exports": [
+    {
+      "id": "stones-white",
+      "file": "blind-scale-stones-white.stl",
+      "defines": {
+        "mode": "stones-white"
+      },
+      "title": {
+        "et": "Kivid ja ööliblikad: valge",
+        "en": "Stones and moths: white"
+      },
+      "object": "stones"
+    },
+    {
+      "id": "stones-black",
+      "file": "blind-scale-stones-black.stl",
+      "defines": {
+        "mode": "stones-black"
+      },
+      "title": {
+        "et": "Kivide numbrid ja kuud: must",
+        "en": "Stones' numbers and moons: black"
+      },
+      "object": "stones"
+    },
+    {
+      "id": "stones-blue",
+      "file": "blind-scale-stones-blue.stl",
+      "defines": {
+        "mode": "stones-blue"
+      },
+      "title": {
+        "et": "Kivide numbrid, tähed ja liblikate täpid: sinine",
+        "en": "Stones' numbers, stars and moths' spots: blue"
+      },
+      "object": "stones"
+    },
+    {
+      "id": "stones",
+      "file": "blind-scale-stones.stl",
+      "defines": {
+        "mode": "stones"
+      },
+      "title": {
+        "et": "Kivid ja ööliblikad tervikuna",
+        "en": "The whole stones and moths"
+      },
+      "check_only": true
+    },
+    {
+      "id": "bats",
+      "file": "blind-scale-bats.stl",
+      "defines": {
+        "mode": "bats"
+      },
+      "title": {
+        "et": "Kaks nahkhiirt ja kausid",
+        "en": "Two bats and the cups"
+      }
+    },
+    {
+      "id": "forest-blue",
+      "file": "blind-scale-forest-blue.stl",
+      "defines": {
+        "mode": "forest-blue"
+      },
+      "title": {
+        "et": "Mets, kivialused ja tera: sinine",
+        "en": "Forest, racks and the bar: blue"
+      },
+      "object": "forest"
+    },
+    {
+      "id": "forest-black",
+      "file": "blind-scale-forest-black.stl",
+      "defines": {
+        "mode": "forest-black"
+      },
+      "title": {
+        "et": "KHE.ee märk põhja all: must",
+        "en": "The KHE.ee mark underneath: black"
+      },
+      "object": "forest"
+    },
+    {
+      "id": "forest",
+      "file": "blind-scale-forest.stl",
+      "defines": {
+        "mode": "forest"
+      },
+      "title": {
+        "et": "Mets, kivialused ja tera tervikuna",
+        "en": "The whole forest, racks and bar"
+      },
+      "check_only": true
+    },
+    {
+      "id": "moon",
+      "file": "blind-scale-moon.stl",
+      "defines": {
+        "mode": "moon"
+      },
+      "title": {
+        "et": "Kuu",
+        "en": "Moon"
+      }
+    }
+  ],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": {
+      "et": "Osad",
+      "en": "Parts"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "ground",
+        "defines": {
+          "mode": "placed",
+          "what": "ground",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0"
+      },
+      {
+        "id": "mark",
+        "defines": {
+          "mode": "placed",
+          "what": "mark",
+          "$fn": 24
+        },
+        "colour": "#2b2b2b"
+      },
+      {
+        "id": "moon",
+        "defines": {
+          "mode": "placed",
+          "what": "moon",
+          "$fn": 24
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            22
+          ]
+        ]
+      },
+      {
+        "id": "bar",
+        "defines": {
+          "mode": "placed",
+          "what": "bar",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0,
+            0
+          ],
+          [
+            0.4,
+            0,
+            -62,
+            0
+          ],
+          [
+            1,
+            0,
+            -62,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "bats",
+        "defines": {
+          "mode": "placed",
+          "what": "bats",
+          "$fn": 24
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.4,
+            0,
+            0,
+            0
+          ],
+          [
+            0.65,
+            0,
+            0,
+            88
+          ],
+          [
+            1,
+            0,
+            0,
+            88
+          ]
+        ]
+      },
+      {
+        "id": "cups",
+        "defines": {
+          "mode": "placed",
+          "what": "cups",
+          "$fn": 24
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.4,
+            0,
+            0,
+            0
+          ],
+          [
+            0.65,
+            0,
+            0,
+            88
+          ],
+          [
+            0.8,
+            0,
+            0,
+            112
+          ],
+          [
+            1,
+            0,
+            0,
+            112
+          ]
+        ]
+      },
+      {
+        "id": "my-rack",
+        "defines": {
+          "mode": "placed",
+          "what": "my-rack",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            -38,
+            0
+          ],
+          [
+            1,
+            0,
+            -38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "my-stones",
+        "defines": {
+          "mode": "placed",
+          "what": "my-stones",
+          "$fn": 24
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            -38,
+            0
+          ],
+          [
+            1,
+            0,
+            -38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "my-ink",
+        "defines": {
+          "mode": "placed",
+          "what": "my-ink",
+          "$fn": 24
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            -38,
+            0
+          ],
+          [
+            1,
+            0,
+            -38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "other-rack",
+        "defines": {
+          "mode": "placed",
+          "what": "other-rack",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            38,
+            0
+          ],
+          [
+            1,
+            0,
+            38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "other-stones",
+        "defines": {
+          "mode": "placed",
+          "what": "other-stones",
+          "$fn": 24
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            38,
+            0
+          ],
+          [
+            1,
+            0,
+            38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "other-ink",
+        "defines": {
+          "mode": "placed",
+          "what": "other-ink",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            38,
+            0
+          ],
+          [
+            1,
+            0,
+            38,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "moths",
+        "defines": {
+          "mode": "placed",
+          "what": "moths",
+          "$fn": 24
+        },
+        "colour": "#f2f0eb"
+      },
+      {
+        "id": "spots",
+        "defines": {
+          "mode": "placed",
+          "what": "spots",
+          "$fn": 24
+        },
+        "colour": "#1f5fe0"
+      }
+    ]
+  },
+  "plates": [
+    {
+      "id": "stones",
+      "title": {
+        "et": "Kivid ja ööliblikad",
+        "en": "Stones and moths"
+      },
+      "colours": [
+        "#f2f0eb",
+        "#2b2b2b",
+        "#1f5fe0"
+      ],
+      "last_layer": 91,
+      "rotate_deg": 0,
+      "note": {
+        "et": "Prindi 100 % täidisega, muidu ei ole kivide kaalud õiged.",
+        "en": "Print with 100 % infill, or the stones weigh wrong."
+      }
+    },
+    {
+      "id": "bats",
+      "title": {
+        "et": "Nahkhiired ja kausid",
+        "en": "Bats and cups"
+      },
+      "colour": "#2b2b2b",
+      "last_layer": 47,
+      "rotate_deg": 0,
+      "note": {
+        "et": "Prindi 100 % täidisega, et mõlemad pooled kaaluksid ühepalju.",
+        "en": "Print with 100 % infill, so that both sides weigh the same."
+      }
+    },
+    {
+      "id": "forest",
+      "title": {
+        "et": "Mets, kivialused ja tera",
+        "en": "Forest, racks and bar"
+      },
+      "colours": [
+        "#f2f0eb",
+        "#2b2b2b",
+        "#1f5fe0"
+      ],
+      "last_layer": 190,
+      "rotate_deg": 0
+    },
+    {
+      "id": "moon",
+      "title": {
+        "et": "Kuu",
+        "en": "Moon"
+      },
+      "colour": "#f2f0eb",
+      "last_layer": 40,
+      "rotate_deg": 0
+    }
+  ],
+  "project_3mf": [
+    {
+      "plate": "stones",
+      "exports": [
+        "stones-white",
+        "stones-black",
+        "stones-blue"
+      ]
+    },
+    {
+      "plate": "bats",
+      "exports": [
+        "bats"
+      ]
+    },
+    {
+      "plate": "forest",
+      "exports": [
+        "forest-blue",
+        "forest-black"
+      ]
+    },
+    {
+      "plate": "moon",
+      "exports": [
+        "moon"
+      ]
+    }
+  ],
+  "probes": {
+    "variant_heading": {
+      "et": "Liimitavate osade lõtk",
+      "en": "Gap of the glued joints"
+    },
+    "value_heading": {
+      "et": "Mõõt",
+      "en": "Measure"
+    },
+    "each": {
+      "et": "Kontrolliti:",
+      "en": "Checked:"
+    },
+    "variants": [
+      {
+        "id": "gap-15",
+        "label": {
+          "et": "0,15 mm küljel",
+          "en": "0.15 mm a side"
+        },
+        "defines": {
+          "gap": 0.15
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "moon-in-hill",
+        "label": {
+          "et": "Kuu läheb künka pilusse",
+          "en": "The moon goes into the slot in the hill"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "moon-in-hill",
+          "slip": 0.05
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "bar-in-moon",
+        "label": {
+          "et": "Tera läheb läbi kuu",
+          "en": "The bar goes through the moon"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "bar-in-moon",
+          "slip": 0.05
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "bar-in-bats",
+        "label": {
+          "et": "Nahkhiired puudutavad tera ainult servaga ka lõpuni kaldus",
+          "en": "The bats touch only the ridge of the bar, tilted all the way too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "bar-in-bats",
+          "slip": 1
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "tips-in-cups",
+        "label": {
+          "et": "Tiivaotsad lähevad kausside piludesse",
+          "en": "The wing tips go into the slots in the cups"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "tips-in-cups",
+          "slip": 0.1
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "swings-free",
+        "label": {
+          "et": "Raam ei puuduta teel alla kuud ega küngast",
+          "en": "The frame touches neither the moon nor the hill on its way down"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "swings-free",
+          "slip": 0.98
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "landed",
+        "label": {
+          "et": "Kauss jääb kuuskedele pidama, kui kaldub 7,2 kraadi",
+          "en": "A cup is stopped by the spruces when it tilts 7.2 degrees"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "landed",
+          "slip": 1.02
+        },
+        "expect": "contact"
+      },
+      {
+        "id": "stones-in-cup",
+        "label": {
+          "et": "Neli kivi mahuvad kaussi ka 0,25 mm nihkes",
+          "en": "Four stones fit a cup, 0.25 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "stones-in-cup",
+          "slip": 0.25
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "stones-in-rack",
+        "label": {
+          "et": "Seitse kivi mahuvad alusele ka 0,3 mm nihkes",
+          "en": "Seven stones fit a rack, 0.3 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "stones-in-rack",
+          "slip": 0.3
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "moth-in-beds",
+        "label": {
+          "et": "Ööliblikas mahub oma pesadesse ka 0,3 mm nihkes",
+          "en": "A moth fits its beds, 0.3 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "moth-in-beds",
+          "slip": 0.3
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "colours-apart",
+        "label": {
+          "et": "Värvid ei kattu",
+          "en": "The colours do not overlap"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "colours-apart"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      }
+    ]
+  },
+  "stage_items": [
+    "ground",
+    "mark",
+    "moon",
+    "bar",
+    "bats",
+    "cups",
+    "my-rack",
+    "my-stones",
+    "my-ink",
+    "other-rack",
+    "other-stones",
+    "other-ink",
+    "moths",
+    "spots"
+  ]
+}
