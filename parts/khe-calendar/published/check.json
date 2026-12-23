@@ -3,82 +3,108 @@
  "openscad": "2026.10.11",
  "exports": [
   {
-   "id": "white",
-   "file": "khe-calendar-white.stl",
-   "triangles": 22044,
+   "id": "board-blue",
+   "file": "khe-calendar-board-blue.stl",
+   "triangles": 29184,
    "size_mm": [
-    117.923,
-    135.238,
-    1.2
+    119.923,
+    137.547,
+    4.6
    ],
-   "volume_cm3": 13.9,
+   "volume_cm3": 27.7,
    "nonmanifold_edges": 0,
-   "sha256": "746d07a9958be2f4bf32db83545201f075cb60e56475a7f160043c15f4c14655"
+   "sha256": "f443a0957600523734f4528bc30c90e43ae86d8e867395e59af0ad6bd2a8558e"
   },
   {
-   "id": "ink",
-   "file": "khe-calendar-ink.stl",
-   "triangles": 21580,
+   "id": "board-white",
+   "file": "khe-calendar-board-white.stl",
+   "triangles": 23680,
    "size_mm": [
-    104.623,
-    120.808,
+    114.417,
+    126.497,
+    3.4
+   ],
+   "volume_cm3": 0.4,
+   "nonmanifold_edges": 0,
+   "sha256": "8dc4511876dac86f895123f7cc0070edcdf3e2c1329af1104e701b62f54fddbc"
+  },
+  {
+   "id": "board-mark",
+   "file": "khe-calendar-board-mark.stl",
+   "triangles": 1088,
+   "size_mm": [
+    41.922,
+    47.89,
     0.4
    ],
-   "volume_cm3": 0.6,
+   "volume_cm3": 0.4,
    "nonmanifold_edges": 0,
-   "sha256": "f9fe19bdd1960297cb0d8303d442980e46909626dd1ed448c93789854dc0a019"
-  },
-  {
-   "id": "rim",
-   "file": "khe-calendar-rim.stl",
-   "triangles": 1276,
-   "size_mm": [
-    113.923,
-    130.619,
-    3.0
-   ],
-   "volume_cm3": 8.3,
-   "nonmanifold_edges": 0,
-   "sha256": "1af5f43f8a70bcd7885571c93837a73627dab083977e529af71588b7522687b3"
-  },
-  {
-   "id": "mark",
-   "file": "khe-calendar-mark.stl",
-   "triangles": 1016,
-   "size_mm": [
-    31.442,
-    35.823,
-    0.4
-   ],
-   "volume_cm3": 0.2,
-   "nonmanifold_edges": 0,
-   "sha256": "0d4cb0482d472dc7730e24419e17b8100c2f96861dbab1452a0ed7f621b742d5"
+   "sha256": "4ac41404652167cd754f8325da49847578f6f3eb8e0e191ba33e730d5ab4bcd6"
   },
   {
    "id": "pieces",
    "file": "khe-calendar-pieces.stl",
-   "triangles": 5528,
+   "triangles": 12144,
    "size_mm": [
-    194.726,
-    110.358,
+    145.314,
+    156.858,
     4.0
    ],
-   "volume_cm3": 30.8,
+   "volume_cm3": 33.7,
    "nonmanifold_edges": 0,
-   "sha256": "fad98ace923030b44206397125549bf1c591cea80fd53c934f2a7ea21778a320"
+   "sha256": "3b1735d8cff425c33e7d6fa40953ee0bbf70dc481ba1e5ca9828ef0867f21f90"
   },
   {
-   "id": "tray-plain",
-   "file": "khe-calendar-tray-plain.stl",
-   "triangles": 23324,
+   "id": "stand-white",
+   "file": "khe-calendar-stand-white.stl",
+   "triangles": 3586,
    "size_mm": [
-    117.923,
-    135.238,
-    4.2
+    84.0,
+    141.547,
+    64.622
    ],
-   "volume_cm3": 22.2,
+   "volume_cm3": 61.5,
    "nonmanifold_edges": 0,
-   "sha256": "c642c517477fa2d9448e0da0bc994ea8d69248afce097b880b83617b8d173b5d"
+   "sha256": "6ec37d6521fb9118f5fe6dcbe3ad135b569f00df35ebda7f35bebb3f60639128"
+  },
+  {
+   "id": "stand-mark",
+   "file": "khe-calendar-stand-mark.stl",
+   "triangles": 2364,
+   "size_mm": [
+    51.693,
+    17.839,
+    0.4
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 0,
+   "sha256": "47222173537969f3c9d386e032aa93b84bd3eb2eec8c317543a3f4c4dee3023c"
+  },
+  {
+   "id": "board-plain",
+   "file": "khe-calendar-board-plain.stl",
+   "triangles": 29594,
+   "size_mm": [
+    119.923,
+    137.547,
+    4.6
+   ],
+   "volume_cm3": 28.2,
+   "nonmanifold_edges": 0,
+   "sha256": "32f1c6cfaeb3cd4a21852eba42e69c652026c9ccf74130190955d06f1f712836"
+  },
+  {
+   "id": "stand",
+   "file": "khe-calendar-stand.stl",
+   "triangles": 1200,
+   "size_mm": [
+    84.0,
+    141.547,
+    64.622
+   ],
+   "volume_cm3": 61.6,
+   "nonmanifold_edges": 0,
+   "sha256": "3fce1231fbca7cfda994227f271b88630110448056674ca2d1f14c833afca353"
   }
  ],
  "probes": [
@@ -99,10 +125,28 @@
      "value": null
     },
     {
+     "id": "studs",
+     "label": {
+      "et": "Iga nupu ümber on tüki lohus vähemalt 0,25 mm ruumi",
+      "en": "At least 0.25 mm of room round every stud in its dimple"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "seated",
+     "label": {
+      "et": "Laud mahub jala soonde",
+      "en": "The board fits the stand's slot"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
      "id": "labels",
      "label": {
-      "et": "Iga kiri jääb oma kolmnurga sisse",
-      "en": "Every label stays inside its own triangle"
+      "et": "Iga kiri jääb oma kolmnurga sisse ja kuubiku joontest eemale",
+      "en": "Every label stays inside its own triangle and clear of the cube's lines"
      },
      "passed": true,
      "value": null
@@ -110,8 +154,8 @@
     {
      "id": "overlap",
      "label": {
-      "et": "Aluse värvid ei kattu",
-      "en": "The tray's colours do not overlap"
+      "et": "Värvid ei kattu",
+      "en": "The colours do not overlap"
      },
      "passed": true,
      "value": null
@@ -128,8 +172,8 @@
     {
      "id": "missing",
      "label": {
-      "et": "Värvid täidavad aluse tervenisti",
-      "en": "The colours fill the tray completely"
+      "et": "Värvid täidavad laua ja jala tervenisti",
+      "en": "The colours fill the board and the stand completely"
      },
      "passed": true,
      "value": null
@@ -137,8 +181,8 @@
     {
      "id": "outside",
      "label": {
-      "et": "Ükski värv ei ulatu alusest välja",
-      "en": "No colour reaches outside the tray"
+      "et": "Ükski värv ei ulatu lauast ega jalast välja",
+      "en": "No colour reaches outside the board or the stand"
      },
      "passed": true,
      "value": null
@@ -162,10 +206,28 @@
      "value": null
     },
     {
+     "id": "studs",
+     "label": {
+      "et": "Iga nupu ümber on tüki lohus vähemalt 0,25 mm ruumi",
+      "en": "At least 0.25 mm of room round every stud in its dimple"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "seated",
+     "label": {
+      "et": "Laud mahub jala soonde",
+      "en": "The board fits the stand's slot"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
      "id": "labels",
      "label": {
-      "et": "Iga kiri jääb oma kolmnurga sisse",
-      "en": "Every label stays inside its own triangle"
+      "et": "Iga kiri jääb oma kolmnurga sisse ja kuubiku joontest eemale",
+      "en": "Every label stays inside its own triangle and clear of the cube's lines"
      },
      "passed": true,
      "value": null
@@ -173,8 +235,8 @@
     {
      "id": "overlap",
      "label": {
-      "et": "Aluse värvid ei kattu",
-      "en": "The tray's colours do not overlap"
+      "et": "Värvid ei kattu",
+      "en": "The colours do not overlap"
      },
      "passed": true,
      "value": null
@@ -191,8 +253,8 @@
     {
      "id": "missing",
      "label": {
-      "et": "Värvid täidavad aluse tervenisti",
-      "en": "The colours fill the tray completely"
+      "et": "Värvid täidavad laua ja jala tervenisti",
+      "en": "The colours fill the board and the stand completely"
      },
      "passed": true,
      "value": null
@@ -200,8 +262,8 @@
     {
      "id": "outside",
      "label": {
-      "et": "Ükski värv ei ulatu alusest välja",
-      "en": "No colour reaches outside the tray"
+      "et": "Ükski värv ei ulatu lauast ega jalast välja",
+      "en": "No colour reaches outside the board or the stand"
      },
      "passed": true,
      "value": null
@@ -211,92 +273,136 @@
  ],
  "assembly": [
   {
+   "id": "up-blue",
+   "file": "assembly-up-blue.stl",
+   "triangles": 27776,
+   "size_mm": [
+    119.923,
+    71.949,
+    120.609
+   ],
+   "sha256": "2d5ab6eae7647717ed8646c51cc8ce92ee13153998db46200a9817f009209bff"
+  },
+  {
+   "id": "up-white",
+   "file": "assembly-up-white.stl",
+   "triangles": 23212,
+   "size_mm": [
+    114.417,
+    61.688,
+    111.25
+   ],
+   "sha256": "b407cde7a02de8ed7c8fec94905ed0d5171cba0698f5a06df1df36b6a840214f"
+  },
+  {
+   "id": "up-mark",
+   "file": "assembly-up-mark.stl",
+   "triangles": 1088,
+   "size_mm": [
+    41.922,
+    24.291,
+    41.674
+   ],
+   "sha256": "40e3c63887d1b12deb4389fa1c2591d880e8c8469d4219894449168084d73788"
+  },
+  {
    "id": "piece-1",
    "file": "assembly-piece-1.stl",
-   "triangles": 656,
+   "triangles": 1004,
    "size_mm": [
-    34.341,
-    38.309,
-    4.0
+    51.662,
+    27.081,
+    43.038
    ],
-   "sha256": "32b3d7a2768bd9597723030c729b004b00fef4faf6881a26a97b4c43d5928cb7"
+   "sha256": "b1e43165fe06d73e0117e0a1b473ac8148569fcf8e291a3efe8c806937f552a3"
   },
   {
    "id": "piece-2",
    "file": "assembly-piece-2.stl",
-   "triangles": 676,
+   "triangles": 1036,
    "size_mm": [
-    33.391,
-    48.858,
-    4.0
+    34.341,
+    27.081,
+    43.038
    ],
-   "sha256": "cbaf2230b50d61d081bebe7ddff43d648615cdcdcf8af4ca9853dc0644483402"
+   "sha256": "f463938f3c53530e6adfc03df5475badfbb6f30799befb10ce56fd6b06b9be97"
   },
   {
    "id": "piece-3",
    "file": "assembly-piece-3.stl",
-   "triangles": 556,
+   "triangles": 1036,
    "size_mm": [
-    51.662,
-    48.309,
-    4.0
+    50.712,
+    22.081,
+    34.652
    ],
-   "sha256": "2506309f9b059f2e36646cdb7f9c7da028e233be053c3d6541bc7fc8c09f1383"
+   "sha256": "c097e0596125b3ff9e761228b6720dcc34de11debc06861c87a24539798c2eb6"
   },
   {
    "id": "piece-4",
    "file": "assembly-piece-4.stl",
-   "triangles": 656,
+   "triangles": 1064,
    "size_mm": [
-    50.712,
-    48.309,
-    4.0
+    34.341,
+    27.081,
+    43.312
    ],
-   "sha256": "844339a73d9761d7c842fcbf014e3e1968fe66931f84bfd6e45c99abd42ac9a4"
+   "sha256": "ae5a3abf006a21bbad10081c7fffb08686dcaa32f64fdab29f8ef04b9361231a"
   },
   {
    "id": "piece-5",
    "file": "assembly-piece-5.stl",
-   "triangles": 756,
+   "triangles": 1036,
    "size_mm": [
-    50.712,
-    38.858,
-    4.0
+    34.341,
+    32.081,
+    51.698
    ],
-   "sha256": "9db15196d966b414e228a34ffd3ccceb165c04f58896c4308765e7206889f41d"
+   "sha256": "a3116e7d6ea5d3f89b9cd9faa81441ef2160b8a80738f90d66c3908bbb7f643f"
   },
   {
    "id": "piece-6",
    "file": "assembly-piece-6.stl",
-   "triangles": 776,
+   "triangles": 1040,
    "size_mm": [
-    50.712,
-    38.858,
-    4.0
+    49.762,
+    27.081,
+    43.312
    ],
-   "sha256": "28ae0077d558fa6df799900e8438f2a94ec752748f255bc63fce32ec93e7609a"
+   "sha256": "29c1a8813de213395402858f984a09db4ab6c8c230f4ea2cba75ab5d96d6e0ac"
   },
   {
    "id": "piece-7",
    "file": "assembly-piece-7.stl",
-   "triangles": 676,
+   "triangles": 1028,
    "size_mm": [
-    33.391,
-    58.858,
-    4.0
+    34.341,
+    22.081,
+    34.927
    ],
-   "sha256": "03cd176c14d3afa16f97a3b844b0aa64a609d1b99729aedeff6f5772eada831f"
+   "sha256": "f1ca75bf7aeaf91ccb30be776f14d9cd3acae4dddb075b80874cfc7c0452a5d0"
   },
   {
    "id": "piece-8",
    "file": "assembly-piece-8.stl",
-   "triangles": 776,
+   "triangles": 920,
    "size_mm": [
-    50.712,
-    38.858,
-    4.0
+    34.341,
+    22.081,
+    34.652
    ],
-   "sha256": "1f278f4852c77a1d852951fa25d1fdd5c659007f51c674d3db61a983592397c7"
+   "sha256": "6f360d8ef9c0b470cfc8e00fd339296b62bc1eabbf8a1c0659727988acccfa79"
+  },
+  {
+   "id": "piece-9",
+   "file": "assembly-piece-9.stl",
+   "triangles": 716,
+   "size_mm": [
+    34.341,
+    22.081,
+    34.378
+   ],
+   "sha256": "7a610645435a323ba8c663825ae61a1c01f04e11b4af38823197a9ede69f3753"
   }
  ]
 }

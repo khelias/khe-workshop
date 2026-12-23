@@ -94,21 +94,52 @@ SCALE = {
         },
     },
 }
+CALENDAR = {
+    "et": {
+        "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "back": "Eelmine päev", "next": "Järgmine päev", "today": "Täna",
+        "flip": "Pööra ümber", "hint": "Vihje", "clear": "Tühjenda",
+        "keys": "Klaviatuuril liigutavad valitud tükki nooleklahvid, R keerab ja F pöörab selle ümber, Enter paneb lauale või võtab ära.",
+        "play": {
+            "how": "Lohista tükid lauale nii, et lahti jäävad ainult kollase äärega kolmnurgad. Puudutus keerab tükki.",
+            "failed": "Mängu ei saanud avada. Proovi teist brauserit.", "date": "{weekday}, {day}. {month}",
+            "weekdays": ["Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"],
+            "months": ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
+            "piece": "Tükk {n}, laua kõrval", "piece_laid": "Tükk {n}, laual", "no_room": "Niipidi see tükk praegu lauale ei mahu.",
+            "lift": "Nii ülejäänud tükid enam ära ei mahu. Võta kollased tükid ära.", "lift_one": "Nii ülejäänud tükid enam ära ei mahu. Võta kollane tükk ära.",
+            "solved": "Valmis! Sel päeval on {n} lahendust.", "solved_one": "Valmis! See on selle päeva ainus lahendus.",
+        },
+    },
+    "en": {
+        "aria": "The game", "noscript": "Playing needs JavaScript.", "back": "The day before", "next": "The day after", "today": "Today",
+        "flip": "Flip", "hint": "Hint", "clear": "Clear",
+        "keys": "On a keyboard the arrow keys move the chosen piece, R turns it, F flips it, and Enter lays it or takes it off.",
+        "play": {
+            "how": "Drag the pieces onto the board so that only the triangles framed in yellow stay open. A tap turns a piece.",
+            "failed": "The game could not be opened. Try another browser.", "date": "{weekday} {day} {month}",
+            "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            "piece": "Piece {n}, beside the board", "piece_laid": "Piece {n}, on the board", "no_room": "Turned this way the piece does not fit on the board now.",
+            "lift": "The other pieces no longer fit this way. Take the yellow ones off.", "lift_one": "The other pieces no longer fit this way. Take the yellow one off.",
+            "solved": "Done! This day has {n} solutions.", "solved_one": "Done! That is this day's only solution.",
+        },
+    },
+}
+BACK, NEXT = (f'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="{path}"/></svg>' for path in ("M10 3L5 8l5 5", "M6 3l5 5-5 5"))
 
 
 def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     """The game's part of a page; `picture` gives the URL of a file in web/game/."""
-    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale}[part["id"]](part, lang, picture)
+    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar}[part["id"]](part, lang, picture)
 
 
 def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = SCALE[lang]
     rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
-    steps = "\n".join(f'<li><img src="{picture(ws.game_step(step["picture"]))}" alt="" width="960" height="576" loading="lazy"><p>{html.escape(step[lang], quote=False)}</p></li>' for step in rules["steps"])
+    steps = "\n".join(f'<li><img src="{picture(ws.game_step(part, step["picture"]))}" alt="" width="960" height="576" loading="lazy"><p>{html.escape(step[lang], quote=False)}</p></li>' for step in rules["steps"])
     notes = "\n".join(f"<p>{html.escape(note, quote=False)}</p>" for note in rules["notes"][lang])
     intro = "\n".join(f"<p>{html.escape(line, quote=False)}</p>" for line in t["intro"])
     return f"""<section class="game game--scale" data-game aria-label="{t['aria']}">
-{ws.config_script("game", {"shapes": picture(ws.GAME_SHAPES), "text": t["play"]})}
+{ws.config_script("game", {"shapes": picture(ws.game_shapes(part)), "text": t["play"]})}
 <div class="game__board">
 <canvas data-game-board aria-hidden="true"></canvas>
 <div class="game__over" data-game-over></div>
@@ -139,6 +170,37 @@ def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 </section>"""
 
 
+def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = CALENDAR[lang]
+    # The board and the pieces are the model's own, so the two cannot differ.
+    config = {"shapes": picture(ws.game_shapes(part)), "lang": lang, "text": t["play"], "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
+    return f"""<section class="game game--calendar" data-game aria-label="{t['aria']}">
+{ws.config_script("game", config)}
+<div class="game__head">
+<p class="game__goal" data-game-date aria-live="polite"></p>
+<div class="game__pick">
+<button type="button" class="game__step" data-game-back aria-label="{t['back']}">{BACK}</button>
+<button type="button" class="game__action" data-game-today>{t['today']}</button>
+<button type="button" class="game__step" data-game-next aria-label="{t['next']}">{NEXT}</button>
+</div>
+</div>
+<div class="game__board">
+<canvas data-game-board aria-hidden="true"></canvas>
+<div class="game__over" data-game-over></div>
+<noscript><p class="game__noscript">{t['noscript']}</p></noscript>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
+<button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
+<button type="button" class="game__action" data-game-hint>{t['hint']}</button>
+</div>
+</div>
+<p class="visually-hidden">{t['keys']}</p>
+</section>"""
+
+
 def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = EDGE[lang]
     pieces = json.loads((ws.ROOT / ws.GAME_PICTURES / "pieces.json").read_text(encoding="utf-8"))
@@ -155,9 +217,9 @@ def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <div class="game__head">
 <p class="game__goal" data-game-goal aria-live="polite">{html.escape(t['play']['goal'].format(cm=first['reach']))}</p>
 <div class="game__pick">
-<button type="button" class="game__step" data-game-back aria-label="{t['back']}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+<button type="button" class="game__step" data-game-back aria-label="{t['back']}">{BACK}</button>
 <span class="game__number" data-game-number>{t['play']['number'].format(n=1, all=len(tasks))}</span>
-<button type="button" class="game__step" data-game-next aria-label="{t['next']}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+<button type="button" class="game__step" data-game-next aria-label="{t['next']}">{NEXT}</button>
 </div>
 </div>
 <div class="game__view" data-game-view data-time="day" style="{'; '.join(f'--{name}: {value}' for name, value in measures.items())}">

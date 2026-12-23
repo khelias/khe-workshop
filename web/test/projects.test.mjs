@@ -208,7 +208,7 @@ test("a draft's plates are not shown a second time under a Print tab while its o
   try {
     cpSync(data, folder, { recursive: true });
     const file = join(folder, 'projects', 'made-up-hook', 'project.json');
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), public_part: 'khe-calendar' }));
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), public_part: 'blind-scale' }));
     execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), join(folder, 'out'), '--projects', folder], { stdio: 'pipe' });
     const page = readFileSync(join(folder, 'out', 'made-up-hook', 'index.html'), 'utf8');
     assert.deepEqual(config(page).plates, []);

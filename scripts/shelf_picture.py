@@ -170,9 +170,10 @@ def yarn_bowl(x, z, _):
 
 
 def khe_calendar(x, z, _):
-    white, ink = pla(WHITE), pla(INK, 0.5)
-    stand("khe-calendar", [("khe-calendar-white", white), ("khe-calendar-ink", ink), ("khe-calendar-rim", pla(BLUE, 0.3)), ("khe-calendar-mark", white),
-                           *((f"assembly-piece-{n}", ink) for n in range(1, 9))], leaning(x, 0.46, z), 0.74 / 135, "y")
+    # Solved for 24 December on its stand, whose feet reach a little into the box's back, where the board hides them.
+    white = pla(WHITE)
+    stand("khe-calendar", [("assembly-up-blue", pla(BLUE, 0.3)), ("assembly-up-white", white), ("khe-calendar-stand-white", white),
+                           *((f"assembly-piece-{n}", white) for n in range(1, 10))], empty(None, (x, 0.47, z)), 0.0061)
 
 
 def poker_chip(x, z, _):

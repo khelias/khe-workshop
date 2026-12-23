@@ -338,7 +338,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 }
 .game__step { display: grid; place-items: center; width: 44px; padding: 0; }
 .game__step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.game__step:disabled { opacity: 0.35; cursor: default; }
+:is(.game__step, .game__action):disabled { opacity: 0.35; cursor: default; }
 .game__view {
   --foot: 2.5;
   /* The middle of the picture, in cm from the edge. */
@@ -437,7 +437,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 .game__status[data-kind="lit"] { color: #ffd45c; }
 .game__status[data-kind="quiet"] { color: var(--obsidian-muted); font-size: 15px; }
 .game__actions { display: flex; gap: 8px; }
-.game__action { padding-inline: 18px; }
+.game__action { padding-inline: 18px; transition: opacity 0.15s; }
 .game__action--main { min-width: 11.5em; border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
 .game:not([data-ready]) :is(.game__step, .game__action, .game__all) { visibility: hidden; }
 .game__hint { margin: 14px 0 0; max-width: 42rem; font-size: 15px; line-height: 1.5; }
@@ -500,9 +500,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 .game__rounds { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .game__rounds :is(th, td) { padding: 5px 8px 5px 0; font-weight: 400; text-align: start; }
 .game__rounds td { border-block-start: 1px solid #d3d0c6; color: #14181b; font-weight: 600; white-space: nowrap; }
-.game--scale .game__status { min-height: 2.8em; align-content: center; }
-.game--scale .game__actions .game__action { transition: opacity 0.15s; }
-.game--scale .game__actions .game__action:disabled { opacity: 0.3; cursor: default; }
+.game__board + .game__foot .game__status { min-height: 2.8em; align-content: center; }
 /* Before a game and after it only its panel has something to press. */
 .game__board:has(.game__panel:not([hidden])) + .game__foot { visibility: hidden; }
 .game[data-failed] .game__board, .game[data-failed] .game__actions { display: none; }
@@ -514,6 +512,21 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
   .game__board { aspect-ratio: 0.86; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
   .game__steps { grid-template-columns: 1fr; }
   .game--scale [data-game-hint] { flex: 0 1 auto; padding-inline: 24px; }
+}
+
+/* The KHE calendar: its board stands on a table (khe-calendar-scene.js), and a button lies over each piece for the keyboard. */
+.game--calendar .game__board { aspect-ratio: 1.62; margin-block: 14px; background: #7d5a3c; touch-action: pan-y pinch-zoom; }
+.game--calendar .game__goal { font-size: 26px; }
+.game--calendar .game__pick { gap: 8px; }
+.game__piece { position: absolute; padding: 0; border: 0; border-radius: 8px; background: transparent; pointer-events: none; }
+.game__piece:focus { outline: none; }
+.game__piece:focus-visible { outline: 3px solid #14181b; outline-offset: 2px; }
+[data-pointer] > .game__piece:focus-visible { outline: none; }
+@media (max-width: 620px) {
+  .game--calendar .game__board { aspect-ratio: 0.7; }
+  .game--calendar .game__pick .game__action { flex: 1; }
+  .game--calendar .game__goal { flex: 1 1 100%; font-size: 23px; }
+  .game--calendar .game__action { padding-inline: 10px; }
 }
 
 .stage { color: #e6eaec; }

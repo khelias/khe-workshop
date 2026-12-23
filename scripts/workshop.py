@@ -42,9 +42,9 @@ SHELF_PICTURE_BUDGET = 200 * 1024  # each of them
 GAME_PICTURES = Path("web/game")  # the pieces a part's page plays with, drawn by scripts/game_picture.py
 GAME_LIGHTS = ("day", "evening", "night")
 GAME_PICTURE_BUDGET = 120 * 1024  # each of them
-GAME_SHAPES = "blind-scale.json"  # the shapes Blind Scale is played with live, by scripts/game_shapes.py
+LIVE_GAMES = ("blind-scale", "khe-calendar")  # played live in 3D with their shapes, web/game/<id>.json, by scripts/game_shapes.py
 GAME_SHAPES_BUDGET = 450 * 1024
-GAME_STEP_BUDGET = 60 * 1024  # a picture of one of its rules, by parts/blind-scale/rules.mjs
+GAME_STEP_BUDGET = 60 * 1024  # a picture of one of Blind Scale's rules, by parts/blind-scale/rules.mjs
 DOCUMENT_BUDGET = 700 * 1024  # a PDF a part offers besides its models
 # A model or a plate whose own colour nobody recorded.
 STL_COLOUR = "#9aa3a8"
@@ -447,17 +447,22 @@ def picture_problems(folder: Path, names: Iterable[str], budget: int, again: str
             *(f"{folder}/{name} is over {budget} bytes" for name, file in files.items() if file.is_file() and file.stat().st_size > budget)]
 
 
-def game_step(name: str) -> str:
+def game_shapes(part: dict) -> str:
+    """The file in web/game/ of the shapes a part is played with live."""
+    return f"{part['id']}.json"
+
+
+def game_step(part: dict, name: str) -> str:
     """The file in web/game/ of a rule's picture."""
-    return f"{Path(GAME_SHAPES).stem}-{name}.jpg"
+    return f"{part['id']}-{name}.jpg"
 
 
 def game_problems(part: dict) -> list[str]:
     """What is wrong with what a part with `game` is played with: its shapes, or its pictures and tasks."""
     if not part.get("game"):
         return []
-    live = part["id"] == Path(GAME_SHAPES).stem
-    name, script = (GAME_SHAPES, "game_shapes.py") if live else ("pieces.json", "game_picture.py")
+    live = part["id"] in LIVE_GAMES
+    name, script = (game_shapes(part), "game_shapes.py") if live else ("pieces.json", "game_picture.py")
     again = f"; run scripts/{script} and commit {GAME_PICTURES}/"
     path = ROOT / GAME_PICTURES / name
     if not path.is_file():
@@ -465,11 +470,17 @@ def game_problems(part: dict) -> list[str]:
     old = older_stls(part, json.loads(path.read_text(encoding="utf-8")))
     stale = [f"the game shows older pieces ({', '.join(old)}){again}"] if old else []
     if live:
-        steps = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))["steps"]
+        rules = part["_dir"] / "rules.json"
+        steps = json.loads(rules.read_text(encoding="utf-8"))["steps"] if rules.is_file() else []
         return [*stale, *picture_problems(GAME_PICTURES, [name], GAME_SHAPES_BUDGET, again),
-                *picture_problems(GAME_PICTURES, [game_step(step["picture"]) for step in steps], GAME_STEP_BUDGET, f"; run node parts/{part['id']}/rules.mjs")]
+                *picture_problems(GAME_PICTURES, [game_step(part, step["picture"]) for step in steps], GAME_STEP_BUDGET, f"; run node parts/{part['id']}/rules.mjs")]
     return [*([] if (part["_dir"] / "tasks.json").is_file() else ["tasks.json is missing"]), *stale,
             *picture_problems(GAME_PICTURES, [f"{light}{what}.webp" for light in GAME_LIGHTS for what in ("", "-pieces")], GAME_PICTURE_BUDGET, again)]
+
+
+def scad_lists(path: Path) -> dict[str, list]:
+    """The lists of a part's layout.scad, which has one JSON list on a line."""
+    return {name: json.loads(value) for name, value in re.findall(r"^(\w+) = (.*);$", path.read_text(encoding="utf-8"), re.M)}
 
 
 def config_script(name: str, config: dict) -> str:

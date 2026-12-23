@@ -1,199 +1,188 @@
 {
   "id": "khe-calendar",
-  "title": { "et": "KHE kalender", "en": "KHE calendar" },
-  "summary": { "et": "Kaheksa tükki katavad laual kõik peale tänase kuu ja päeva.", "en": "Eight pieces cover everything on the board but today's month and day." },
-  "story": { "et": "Iga kuupäeva jaoks on vähemalt üks lahendus, mõne jaoks ongi ainult üks. Tükke võib keerata ja ümber pöörata, täpid jäävad alati tükkide alla.", "en": "Every date has at least one solution, and some have only one. Pieces may be turned and flipped, and the dots always end up covered." },
+  "title": {"et": "KHE kalender", "en": "KHE calendar"},
+  "summary": {"et": "Üheksa tükki katavad laual kõik peale tänase nädalapäeva, päeva ja kuu.", "en": "Nine pieces cover everything on the board but today's weekday, day and month."},
+  "story": {
+    "et": "Iga kuupäeva jaoks on vähemalt üks lahendus, mõne jaoks ongi ainult üks. Tükke võib keerata ja ümber pöörata, täpid jäävad alati tükkide alla.",
+    "en": "Every date has at least one solution, and some have only one. Pieces may be turned and flipped, and the dots always end up covered."
+  },
   "licence": "CC-BY-NC-4.0",
   "kind": "own",
   "card": "card.jpg",
-  "shelf": { "size": 0.72, "lean": true },
+  "shelf": {"size": 0.8},
+  "game": true,
   "credit": {
     "et": "Mõte katta kõik peale tänase kuupäeva on DragonFjordi mängust A-Puzzle-A-Day. Laud ja tükid on meie omad.",
     "en": "The idea of covering all but today's date is from DragonFjord's A-Puzzle-A-Day. The board and the pieces are ours.",
-    "links": [
-      { "label": "DragonFjord, A-Puzzle-A-Day", "url": "https://www.dragonfjord.com/product/a-puzzle-a-day/" }
-    ]
+    "links": [{"label": "DragonFjord, A-Puzzle-A-Day", "url": "https://www.dragonfjord.com/product/a-puzzle-a-day/"}]
   },
   "source": "khe-calendar.scad",
   "published": true,
-  "draft": true,
+  "proof": {"printed": "2026-12-23", "use": {"et": "Tükid istuvad laua nuppudel ja püsivad jalal paigal.", "en": "The pieces sit on the board's studs and stay put on its stand."}},
   "plates": [
-    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 21, "rotate_deg": 0 },
-    { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 }
+    {"id": "board", "title": {"et": "Laud", "en": "Board"}, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 23, "rotate_deg": 0},
+    {"id": "pieces", "title": {"et": "Üheksa tükki", "en": "Nine pieces"}, "colour": "#f2f0eb", "last_layer": 20, "rotate_deg": 0},
+    {"id": "stand", "title": {"et": "Jalg", "en": "Stand"}, "colours": ["#f2f0eb", "#2b2b2b"], "last_layer": 323, "rotate_deg": 0,
+      "note": {"et": "Jala all on neli pesa 8 mm kleebitavatele kummijalgadele.", "en": "Underneath are four seats for 8 mm stick-on rubber feet."}}
   ],
-  "parameters": [
-    { "name": "language", "default": "et", "label": { "et": "Kuude keel, et või en", "en": "The months' language, et or en" } }
-  ],
+  "project_3mf": [{"plate": "board", "exports": ["board-blue", "board-white", "board-mark"]}, {"plate": "pieces", "exports": ["pieces"]}, {"plate": "stand", "exports": ["stand-white", "stand-mark"]}],
+  "parameters": [{"name": "language", "default": "et", "label": {"et": "Kuude ja nädalapäevade keel, et või en", "en": "The language of the months and weekdays, et or en"}}],
   "exports": [
-    { "id": "white", "file": "khe-calendar-white.stl", "defines": { "mode": "white" }, "title": { "et": "Alus: valge põhi", "en": "Tray: white floor" }, "object": "tray" },
-    { "id": "ink", "file": "khe-calendar-ink.stl", "defines": { "mode": "ink" }, "title": { "et": "Alus: kirjad ja jooned, must", "en": "Tray: letters and lines, black" }, "object": "tray" },
-    { "id": "rim", "file": "khe-calendar-rim.stl", "defines": { "mode": "rim" }, "title": { "et": "Alus: sinine äär", "en": "Tray: blue rim" }, "object": "tray" },
-    { "id": "mark", "file": "khe-calendar-mark.stl", "defines": { "mode": "mark" }, "title": { "et": "Alus: valge kuubik", "en": "Tray: white cube" }, "object": "tray" },
-    { "id": "tray", "file": "khe-calendar-tray.stl", "defines": { "mode": "tray" }, "title": { "et": "Alus tervikuna", "en": "The whole tray" }, "check_only": true },
-    { "id": "pieces", "file": "khe-calendar-pieces.stl", "defines": { "mode": "pieces" }, "title": { "et": "Kaheksa tükki", "en": "Eight pieces" } },
-    { "id": "tray-plain", "file": "khe-calendar-tray-plain.stl", "defines": { "mode": "tray-plain" }, "title": { "et": "Ühevärviline alus, kirjad süvendis", "en": "One-colour tray, letters cut in" } }
+    {
+      "id": "board-blue",
+      "file": "khe-calendar-board-blue.stl",
+      "defines": {"mode": "blue"},
+      "title": {"et": "Laud: sinine põhi ja äär", "en": "Board: blue floor and rim"},
+      "object": "board"
+    },
+    {
+      "id": "board-white",
+      "file": "khe-calendar-board-white.stl",
+      "defines": {"mode": "white"},
+      "title": {"et": "Laud: kirjad ja kuubiku jooned, valge", "en": "Board: letters and the cube's lines, white"},
+      "object": "board"
+    },
+    {
+      "id": "board-mark",
+      "file": "khe-calendar-board-mark.stl",
+      "defines": {"mode": "mark"},
+      "title": {"et": "Laud: kuubik taga, must", "en": "Board: the cube on the back, black"},
+      "object": "board"
+    },
+    {"id": "board", "file": "khe-calendar-board.stl", "defines": {"mode": "board"}, "title": {"et": "Laud tervikuna", "en": "The whole board"}, "check_only": true},
+    {"id": "pieces", "file": "khe-calendar-pieces.stl", "defines": {"mode": "pieces"}, "title": {"et": "Üheksa tükki", "en": "Nine pieces"}},
+    {"id": "stand-white", "file": "khe-calendar-stand-white.stl", "defines": {"mode": "stand-white"}, "title": {"et": "Jalg: valge", "en": "Stand: white"}, "object": "stand"},
+    {
+      "id": "stand-mark",
+      "file": "khe-calendar-stand-mark.stl",
+      "defines": {"mode": "stand-mark"},
+      "title": {"et": "Jalg: märk all, must", "en": "Stand: the mark underneath, black"},
+      "object": "stand"
+    },
+    {
+      "id": "board-plain",
+      "file": "khe-calendar-board-plain.stl",
+      "defines": {"mode": "board-plain"},
+      "title": {"et": "Ühevärviline laud, kirjad süvendis", "en": "One-colour board, letters cut in"}
+    },
+    {"id": "stand", "file": "khe-calendar-stand.stl", "defines": {"mode": "stand"}, "title": {"et": "Ühevärviline jalg", "en": "One-colour stand"}}
   ],
-  "stage_export": "tray-plain",
-  "stage_items": ["white", "ink", "rim", "mark"],
+  "stage_export": "board-plain",
+  "stage_items": ["up-blue", "up-white", "up-mark", "stand-white", "stand-mark"],
   "allowed_nonmanifold_edges": 0,
   "assembly": {
-    "label": { "et": "Osad", "en": "Parts" },
+    "label": {"et": "Osad", "en": "Parts"},
     "start": 0,
     "items": [
-      { "id": "white", "export": "white", "colour": "#f2f0eb" },
-      { "id": "ink", "export": "ink", "colour": "#2b2b2b" },
-      { "id": "rim", "export": "rim", "colour": "#1f5fe0" },
-      { "id": "mark", "export": "mark", "colour": "#f2f0eb" },
+      {"id": "up-blue", "defines": {"mode": "leaning", "part": "blue"}, "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 23.0, 39.8]]},
+      {"id": "up-white", "defines": {"mode": "leaning", "part": "white"}, "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 23.0, 39.8]]},
+      {"id": "up-mark", "defines": {"mode": "leaning", "part": "mark"}, "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 23.0, 39.8]]},
+      {"id": "stand-white", "export": "stand-white", "colour": "#f2f0eb"},
+      {"id": "stand-mark", "export": "stand-mark", "colour": "#2b2b2b"},
       {
         "id": "piece-1",
-        "defines": {
-          "mode": "placed",
-          "piece": 0
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.625, 0, 0, 0],
-          [0.656, 0, 0, 12],
-          [0.725, -71.143, -34.861, 12],
-          [0.75, -71.143, -34.861, -1.2],
-          [1, -71.143, -34.861, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 0},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.68, 0, 0, 0], [0.71, 0, -8.7, 5.0], [0.78, 14.3, -46.0, 4.3], [1, 14.3, -46.0, 4.3]]
       },
       {
         "id": "piece-2",
-        "defines": {
-          "mode": "placed",
-          "piece": 1
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.25, 0, 0, 0],
-          [0.281, 0, 0, 12],
-          [0.35, 80.38, -34.861, 12],
-          [0.375, 80.38, -34.861, -1.2],
-          [1, 80.38, -34.861, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 1},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.34, 0, 0, 0], [0.37, 0, -8.7, 5.0], [0.44, 20.6, -35.0, 23.4], [1, 20.6, -35.0, 23.4]]
       },
       {
         "id": "piece-3",
-        "defines": {
-          "mode": "placed",
-          "piece": 2
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.5, 0, 0, 0],
-          [0.531, 0, 0, 12],
-          [0.6, -16.88, -68.475, 12],
-          [0.625, -16.88, -68.475, -1.2],
-          [1, -16.88, -68.475, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 2},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.17, 0, 0, 0], [0.2, 0, -8.7, 5.0], [0.27, 12.2, -28.6, 34.5], [1, 12.2, -28.6, 34.5]]
       },
       {
         "id": "piece-4",
-        "defines": {
-          "mode": "placed",
-          "piece": 3
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.375, 0, 0, 0],
-          [0.406, 0, 0, 12],
-          [0.475, 38.049, -68.475, 12],
-          [0.5, 38.049, -68.475, -1.2],
-          [1, 38.049, -68.475, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 3},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.425, 0, 0, 0], [0.455, 0, -8.7, 5.0], [0.525, 7.9, -38.7, 17.0], [1, 7.9, -38.7, 17.0]]
       },
       {
         "id": "piece-5",
-        "defines": {
-          "mode": "placed",
-          "piece": 4
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.75, 0, 0, 0],
-          [0.781, 0, 0, 12],
-          [0.85, -73.645, 21.194, 12],
-          [0.875, -73.645, 21.194, -1.2],
-          [1, -73.645, 21.194, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 4},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.51, 0, 0, 0], [0.54, 0, -8.7, 5.0], [0.61, -20.6, -42.3, 10.7], [1, -20.6, -42.3, 10.7]]
       },
       {
         "id": "piece-6",
-        "defines": {
-          "mode": "placed",
-          "piece": 5
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.875, 0, 0, 0],
-          [0.906, 0, 0, 12],
-          [0.975, -39.974, 61.808, 12],
-          [1.0, -39.974, 61.808, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 5},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.595, 0, 0, 0], [0.625, 0, -8.7, 5.0], [0.695, -4.8, -45.1, 5.9], [1, -4.8, -45.1, 5.9]]
       },
       {
         "id": "piece-7",
-        "defines": {
-          "mode": "placed",
-          "piece": 6
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0, 0, 0, 0],
-          [0.125, 0, 0, 0],
-          [0.156, 0, 0, 12],
-          [0.225, 63.06, 56.194, 12],
-          [0.25, 63.06, 56.194, -1.2],
-          [1, 63.06, 56.194, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 6},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.255, 0, 0, 0], [0.285, 0, -8.7, 5.0], [0.355, -9.5, -33.6, 25.8], [1, -9.5, -33.6, 25.8]]
       },
       {
         "id": "piece-8",
-        "defines": {
-          "mode": "placed",
-          "piece": 7
-        },
-        "colour": "#2b2b2b",
-        "path": [
-          [0.0, 0, 0, 0],
-          [0.031, 0, 0, 12],
-          [0.1, 13.993, 76.808, 12],
-          [0.125, 13.993, 76.808, -1.2],
-          [1, 13.993, 76.808, -1.2]
-        ]
+        "defines": {"mode": "leaning", "part": "piece", "piece": 7},
+        "colour": "#f2f0eb",
+        "path": [[0.0, 0, 0, 0], [0.03, 0, -8.7, 5.0], [0.1, -0.6, -24.8, 41.0], [1, -0.6, -24.8, 41.0]]
+      },
+      {
+        "id": "piece-9",
+        "defines": {"mode": "leaning", "part": "piece", "piece": 8},
+        "colour": "#f2f0eb",
+        "path": [[0, 0, 0, 0], [0.085, 0, 0, 0], [0.115, 0, -8.7, 5.0], [0.185, -19.1, -28.1, 35.3], [1, -19.1, -28.1, 35.3]]
       }
     ]
   },
   "probes": {
-    "variant_heading": { "et": "Kuude keel", "en": "Months' language" },
-    "value_heading": { "et": "Kuude kiri", "en": "Month letters" },
-    "each": { "et": "Mõlemas keeles kontrolliti:", "en": "Checked in both languages:" },
-    "variants": [
-      { "id": "et", "label": { "et": "Eesti", "en": "Estonian" }, "defines": { "language": "et" } },
-      { "id": "en", "label": { "et": "Inglise", "en": "English" }, "defines": { "language": "en" } }
-    ],
+    "variant_heading": {"et": "Kuude ja nädalapäevade keel", "en": "Language of the months and weekdays"},
+    "value_heading": {"et": "Kuude kiri", "en": "Month letters"},
+    "each": {"et": "Mõlemas keeles kontrolliti:", "en": "Checked in both languages:"},
+    "variants": [{"id": "et", "label": {"et": "Eesti", "en": "Estonian"}, "defines": {"language": "et"}}, {"id": "en", "label": {"et": "Inglise", "en": "English"}, "defines": {"language": "en"}}],
     "checks": [
-      { "id": "gaps", "label": { "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm", "en": "At least 0.28 mm between two pieces and at the rim" }, "defines": { "mode": "gaps" }, "expect": "clear" },
-      { "id": "labels", "label": { "et": "Iga kiri jääb oma kolmnurga sisse", "en": "Every label stays inside its own triangle" }, "defines": { "mode": "labels" }, "expect": "clear" },
-      { "id": "overlap", "label": { "et": "Aluse värvid ei kattu", "en": "The tray's colours do not overlap" }, "defines": { "mode": "overlap" }, "expect": "clear", "max_mm3": 0.001 },
+      {
+        "id": "gaps",
+        "label": {"et": "Tükkide vahel ja ääres on vähemalt 0,28 mm", "en": "At least 0.28 mm between two pieces and at the rim"},
+        "defines": {"mode": "gaps"},
+        "expect": "clear"
+      },
+      {
+        "id": "studs",
+        "label": {"et": "Iga nupu ümber on tüki lohus vähemalt 0,25 mm ruumi", "en": "At least 0.25 mm of room round every stud in its dimple"},
+        "defines": {"mode": "studs"},
+        "expect": "clear"
+      },
+      {"id": "seated", "label": {"et": "Laud mahub jala soonde", "en": "The board fits the stand's slot"}, "defines": {"mode": "seated"}, "expect": "clear"},
+      {
+        "id": "labels",
+        "label": {"et": "Iga kiri jääb oma kolmnurga sisse ja kuubiku joontest eemale", "en": "Every label stays inside its own triangle and clear of the cube's lines"},
+        "defines": {"mode": "labels"},
+        "expect": "clear"
+      },
+      {"id": "overlap", "label": {"et": "Värvid ei kattu", "en": "The colours do not overlap"}, "defines": {"mode": "overlap"}, "expect": "clear", "max_mm3": 0.001},
       {
         "id": "month-letters",
-        "label": { "et": "Kuude suurtähed on vähemalt 2,7 mm kõrged", "en": "The months' capitals are at least 2.7 mm tall" },
-        "defines": { "mode": "sizes" },
+        "label": {"et": "Kuude suurtähed on vähemalt 2,7 mm kõrged", "en": "The months' capitals are at least 2.7 mm tall"},
+        "defines": {"mode": "sizes"},
         "expect": "value",
         "log_key": "month_letters",
         "min": 2.7
       },
-      { "id": "missing", "label": { "et": "Värvid täidavad aluse tervenisti", "en": "The colours fill the tray completely" }, "defines": { "mode": "union_minus_parts" }, "expect": "clear", "max_mm3": 0.001 },
-      { "id": "outside", "label": { "et": "Ükski värv ei ulatu alusest välja", "en": "No colour reaches outside the tray" }, "defines": { "mode": "parts_minus_union" }, "expect": "clear", "max_mm3": 0.001 }
+      {
+        "id": "missing",
+        "label": {"et": "Värvid täidavad laua ja jala tervenisti", "en": "The colours fill the board and the stand completely"},
+        "defines": {"mode": "missing"},
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "outside",
+        "label": {"et": "Ükski värv ei ulatu lauast ega jalast välja", "en": "No colour reaches outside the board or the stand"},
+        "defines": {"mode": "outside"},
+        "expect": "clear",
+        "max_mm3": 0.001
+      }
     ]
   }
 }

@@ -312,13 +312,13 @@ test('a draft may have plates but no proof, and without plates it names a colour
 });
 
 test('a plate without its replay or picture, or with colours named twice, wrongly or unlike its replay, fails the build', () => {
-  const tray = (change) => (part) => ({ ...part, plates: part.plates.map((plate, index) => (index ? plate : { ...plate, ...change })) });
+  const first = (change) => (part) => ({ ...part, plates: part.plates.map((plate, index) => (index ? plate : { ...plate, ...change })) });
   const cases = {
-    replay: [{ tamper: (published) => rmSync(join(published, 'replay-tray.bin.gz')) }, 'replay-tray.bin.gz is missing'],
-    picture: [{ tamper: (published) => rmSync(join(published, 'plate-tray.jpg')) }, 'plate-tray.jpg is missing'],
-    twice: [{ change: tray({ colour: '#2b2b2b' }) }, 'not both'],
-    shape: [{ change: tray({ colours: '#2b2b2b' }) }, 'colours is a list'],
-    stale: [{ change: tray({ colours: ['#ffffff', '#2b2b2b', '#1f5fe0'] }) }, 'made with other colours'],
+    replay: [{ tamper: (published) => rmSync(join(published, 'replay-board.bin.gz')) }, 'replay-board.bin.gz is missing'],
+    picture: [{ tamper: (published) => rmSync(join(published, 'plate-board.jpg')) }, 'plate-board.jpg is missing'],
+    twice: [{ change: first({ colour: '#2b2b2b' }) }, 'not both'],
+    shape: [{ change: first({ colours: '#2b2b2b' }) }, 'colours is a list'],
+    stale: [{ change: first({ colours: ['#ffffff', '#2b2b2b', '#1f5fe0'] }) }, 'made with other colours'],
   };
   for (const [name, [broken, message]] of Object.entries(cases)) failsToBuild('khe-calendar', broken, message, name);
 });
@@ -350,7 +350,7 @@ test('an index whose parts are not those of the shelf\'s picture is a card per p
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
   assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
   const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
-  assert.deepEqual(order, ['over-the-edge', 'estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blind-scale', 'blocky-ornaments', 'fixture-draft', 'khe-calendar']);
+  assert.deepEqual(order, ['khe-calendar', 'over-the-edge', 'estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blind-scale', 'blocky-ornaments', 'fixture-draft']);
   const card = (page, id) => {
     const at = page.indexOf(`/${id}/"`, page.indexOf('<ul class="cards">'));
     return page.slice(at, page.indexOf('</li>', at));
@@ -394,7 +394,7 @@ test('the index is a picture of the shelf with a link over every published part,
   const css = readFileSync(join(root, 'web', 'src', 'room.css'), 'utf8');
   assert.ok(css.includes(`@media ${config.narrow}`), 'the styles turn narrow where the picture does');
   assert.equal([...page.matchAll(/class="card"|first\.js/g)].length, 0);
-  assert.match(page, /data-part="khe-calendar"[^>]*><span>KHE kalender<span class="visually-hidden">, Kavand</, 'a draft says so in its link');
+  assert.match(page, /data-part="blind-scale"[^>]*><span>Pime kaal<span class="visually-hidden">, Kavand</, 'a draft says so in its link');
   assert.match(shelfOf(join('en', 'index.html')).page, /data-part="estonia-puzzle" href="\/workshop\/en\/estonia-puzzle\/"/, 'where its link in hand goes');
 });
 
@@ -408,7 +408,7 @@ test('what a pressed thing needs in hand is in the page: its data, colours, word
     for (const { colour } of part.items) assert.match(colour, /^#[0-9a-f]{6}$/i);
     for (const shape of ['wide', 'narrow']) assert.equal(part.places[shape].thing.length, 4, part.id);
   }
-  assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id).sort(), ['blind-scale', 'blocky-ornaments', 'khe-calendar']);
+  assert.deepEqual(parts.filter((part) => part.draft).map((part) => part.id).sort(), ['blind-scale', 'blocky-ornaments']);
   const bowl = parts.find((part) => part.id === 'yarn-bowl');
   assert.deepEqual(bowl.items.map((item) => item.colour), ['#e8302a', '#FFFFFF'], 'the bowl in its plate\'s colour, its stamp in the one below the replay');
   assert.equal(shelfOf(join('en', 'index.html')).config.parts.find((part) => part.id === 'estonia-puzzle').name, 'Estonia puzzle');
@@ -424,8 +424,14 @@ test('the game is first on its part\'s page, with its tasks, its pieces and its 
   const english = readFileSync(join(out, 'en', 'over-the-edge', 'index.html'), 'utf8');
   assert.match(page, /<h2>Laadi alla<\/h2>\s*<ul class="download__files download__files--first"><li><a href="[^"]*over-the-edge-cards-et\.pdf\?v=[0-9a-f]{10}" download>/);
   assert.match(english, /over-the-edge-cards-en\.pdf\?v=[0-9a-f]{10}" download>/);
-  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/over-the-edge/index.html', 'over-the-edge/index.html']);
+  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/khe-calendar/index.html', 'en/over-the-edge/index.html', 'khe-calendar/index.html', 'over-the-edge/index.html']);
 });
+
+// What a game's script says is there, in both languages.
+function sameWords(id, [estonian, english]) {
+  for (const [, key] of readFileSync(join(root, 'web', 'src', `${id}.js`), 'utf8').matchAll(/\btext\.(\w+)/g)) assert.ok(estonian[key], key);
+  assert.deepEqual(Object.keys(estonian), Object.keys(english));
+}
 
 test('a game played live has its shapes, its rules in pictures and the same words to say in both languages', () => {
   const said = ['', 'en/'].map((lang) => {
@@ -438,10 +444,22 @@ test('a game played live has its shapes, its rules in pictures and the same word
     assert.match(page, /blind-scale-rules-(?:et|en)\.pdf\?v=[0-9a-f]{10}" download>/);
     return text;
   });
-  const script = readFileSync(join(root, 'web', 'src', 'blind-scale.js'), 'utf8');
-  for (const [, key] of script.matchAll(/\btext\.(?!replace)(\w+)/g)) assert.ok(said[0][key], key);
-  assert.deepEqual(Object.keys(said[0]), Object.keys(said[1]));
+  sameWords('blind-scale', said);
   assert.match(readFileSync(join(out, 'blind-scale', 'index.html'), 'utf8'), /<h2 class="band__next">Prinditav mäng</, 'a draft is not called printed');
+});
+
+test('the calendar is played in the page\'s language, on the board its model has', () => {
+  const said = ['et', 'en'].map((lang) => {
+    const page = readFileSync(join(out, lang === 'en' ? 'en' : '', 'khe-calendar', 'index.html'), 'utf8');
+    const { shapes, text, layout, lang: spoken } = JSON.parse(page.match(/data-game-config>(.*?)<\/script>/s)[1]);
+    assert.ok(resolves(shapes), shapes);
+    assert.equal(spoken, lang);
+    assert.deepEqual([layout.cells, layout.pieces, layout.months, layout.days, layout.weekdays].map((list) => list.length), [54, 9, 12, 31, 7]);
+    assert.deepEqual([text.months.length, text.weekdays.length], [12, 7]);
+    assert.doesNotMatch(page, /Kavand|Draft/);
+    return text;
+  });
+  sameWords('khe-calendar', said);
 });
 
 test('a published part without its place on the shelf or its data, or with data from another STL or over its budget, fails the build', () => {
@@ -488,13 +506,13 @@ test('a draft is labelled beside its title and on its index row, with no print v
 });
 
 test('a draft shows its plates and its Print view beside its label, with the time and filament but no date', () => {
-  const page = readFileSync(join(out, 'khe-calendar', 'index.html'), 'utf8');
+  const page = readFileSync(join(out, 'blind-scale', 'index.html'), 'utf8');
   assert.match(page, /Kavand, veel printimata/);
-  assert.match(page, /<h2>Plaadid<\/h2><p class="fact">2 plaati, 1 h 39 min, 44 g<\/p>/);
+  assert.match(page, /<h2>Plaadid<\/h2><p class="fact">4 plaati, 7 h 56 min, 270 g<\/p>/);
   assert.ok(page.includes('data-view="print"'));
-  assert.equal(stageConfig(join('khe-calendar', 'index.html')).plates.length, 2);
-  assert.match(facts(join('khe-calendar', 'index.html')), /^PLA, [\d,]+ x [\d,]+ x [\d,]+ mm$/);
-  assert.match(readFileSync(join(out, 'index.html'), 'utf8'), />Kavand, 2 plaati, 1 h 39 min</);
+  assert.equal(stageConfig(join('blind-scale', 'index.html')).plates.length, 4);
+  assert.match(facts(join('blind-scale', 'index.html')), /^PLA, [\d,]+ x [\d,]+ x [\d,]+ mm$/);
+  assert.match(readFileSync(join(out, 'index.html'), 'utf8'), />Kavand, 4 plaati, 7 h 56 min</);
 });
 
 test('the plate view lays out the copies plate.py prints, for each batch plate', () => {

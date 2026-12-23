@@ -1,9 +1,9 @@
 // Blind Scale's page: a game against the owl. Whose turn it is, the buttons over the stones and what is said; player 0 is the reader.
+import { fill, openBoard } from './game.js';
 import { calm } from './motion.js';
 import { CUP, STONES, WIN, add, canAdd, choose, giveUp, isOpen, newGame, range, sum, tilt } from './blind-scale-rules.js';
 
 const KEY = 'khe-blind-scale';
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 const learned = () => { try { return Boolean(localStorage.getItem(KEY)); } catch { return false; } };
 const learn = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private window */ } };
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
@@ -22,18 +22,8 @@ async function startGame(root) {
   }
 
   const canvas = root.querySelector('[data-game-board]');
-  let board;
-  try {
-    const [{ makeBoard }, data] = await Promise.all([import('./blind-scale-scene.js'), fetch(shapes).then((response) => response.json())]);
-    board = makeBoard(canvas, data.shapes);
-  } catch {
-    fail();
-    return;
-  }
-  // A phone may take the graphics memory of a page behind another; it mostly comes back with the page.
-  let lost;
-  canvas.addEventListener('webglcontextlost', () => { lost = setTimeout(fail, 5000); });
-  canvas.addEventListener('webglcontextrestored', () => clearTimeout(lost));
+  const board = await openBoard(canvas, { shapes, fail, load: () => import('./blind-scale-scene.js'), make: ({ makeBoard }, data) => makeBoard(canvas, data) });
+  if (!board) return;
 
   let game = newGame(0);
   let rounds = []; // as they ended, for the table

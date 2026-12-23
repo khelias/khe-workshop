@@ -5,13 +5,15 @@ Standard library only. Run by scripts/check.py (unittest discover), or alone: py
 """
 from __future__ import annotations
 
-import json
-import re
+import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workshop as ws  # noqa: E402
+
 LAYOUT = Path(__file__).resolve().parent.parent / "parts" / "estonia-puzzle" / "layout.scad"
-LISTS = {name: json.loads(value) for name, value in re.findall(r"^(\w+) = (.*);$", LAYOUT.read_text(), re.M)}
+LISTS = ws.scad_lists(LAYOUT)
 PIECES = [frozenset(map(tuple, piece)) for piece in (*LISTS["pieces"], LISTS["heart"])]
 LAND = sorted(cell for piece in PIECES for cell in piece)
 

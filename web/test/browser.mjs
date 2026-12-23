@@ -28,7 +28,15 @@ if (pictures) mkdirSync(pictures, { recursive: true });
 const engines = { chromium: await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }) };
 if (process.env.WEBKIT) engines.webkit = await webkit.launch({ executablePath: process.env.WEBKIT });
 let failed = 0;
-async function check(name, options, steps, engine = 'chromium') {
+// A few pages at a time, so that a busy machine still draws each within its time.
+const AT_ONCE = 8;
+const waiting = [];
+let open = 0;
+async function check(...one) {
+  if (open >= AT_ONCE) await new Promise((go) => { waiting.push(go); }); else open += 1;
+  try { await checkOne(...one); } finally { if (waiting.length) waiting.shift()(); else open -= 1; }
+}
+async function checkOne(name, options, steps, engine = 'chromium') {
   const context = await engines[engine].newContext({ viewport: { width: 390, height: 844 }, ...options });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);

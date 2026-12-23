@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { calm as calmly } from './motion.js';
 import { STONES, isOpen } from './blind-scale-rules.js';
+import { unpack } from './shapes.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rad = THREE.MathUtils.degToRad;
 const TILT = rad(7.2), STONE = 21, HIGH = 18.2, LANE = [11.75, -11.75, 35.25, -35.25];
@@ -10,18 +11,6 @@ const BLUE = '#2a3fd0', WHITE = '#f6f3ea', BLACK = '#15151c';
 const calm = calmly.matches;
 const ease = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
-function shapes(data) {
-  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer, out = {};
-  for (const [name, m] of Object.entries(data)) {
-    const q = new Uint16Array(bytes(m.points)), p = new Float32Array(q.length);
-    for (let i = 0; i < q.length; i++) p[i] = m.low[i % 3] + q[i] / 65535 * m.size[i % 3];
-    const g = out[name] = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(m.normals)), 3, true));
-    g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(m.index)), 1));
-  }
-  return out;
-}
 function rounded(w, h, r) {
   const s = new THREE.Shape(), a = w / 2, b = h / 2;
   s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2);
@@ -39,7 +28,7 @@ function glowPicture(stops) {
 }
 
 export function makeBoard(canvas, data) {
-  const G = shapes(data), scene = new THREE.Scene(), root = new THREE.Group(), tweens = new Set();
+  const G = unpack(data), scene = new THREE.Scene(), root = new THREE.Group(), tweens = new Set();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;

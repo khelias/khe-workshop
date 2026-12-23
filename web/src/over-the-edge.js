@@ -1,5 +1,6 @@
 // Over the Edge's page: its tasks played with pictures of the printed pieces. Planks are dragged, or moved by the arrow
 // keys, by the centimetre; let go, the tower stands and the lighthouse is lit, or it falls where it fails.
+import { fill } from './game.js';
 import { calm } from './motion.js';
 import { LEFT, RIGHT, judge, lacks, pivotOf } from './over-the-edge-rules.js';
 
@@ -8,7 +9,6 @@ const KEY = 'khe-over-the-edge';
 const TIMES = { 2: 'day', 3: 'evening', 4: 'night', 5: 'aurora' };
 const lightOf = (time) => (time === 'aurora' ? 'night' : time);
 
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 

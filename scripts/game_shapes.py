@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write web/game/blind-scale.json: each printed shape of Blind Scale once, at its own origin, for the live game on its page.
+"""Write web/game/<part>.json for the two games played live, Blind Scale and the KHE calendar: each printed shape once, at its own origin.
 
 By hand after a change to the part, once scripts/build.py has written its STLs; never in the check or CI (ADR-001 point 3):
 
-  python3 scripts/game_shapes.py
+  python3 scripts/game_shapes.py [<part>]
 
 A shape is a render of the source's mode "shape". Its points are 16-bit steps within its box and its normals one byte a side,
 smooth where faces meet at under 40 degrees. The file names the hash of every STL of the part, so the check knows when it is old.
@@ -21,19 +21,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import workshop as ws  # noqa: E402
 
-PART = "blind-scale"
 SMOOTH = math.cos(math.radians(40))
-SHAPES = {name: {"what": name} for name in ("bat", "cup", "bar", "moon", "ground", "rack", "moth", "spots", "moon-sign", "star-sign")}
-SHAPES |= {f"number-{n}": {"what": "number", "n": n} for n in range(3, 10)}
+TOP_ONLY = {"labels-et", "labels-en"}  # lie flat on the board, so only their upper side is seen
+SHAPES = {
+    "blind-scale": {name: {"what": name} for name in ("bat", "cup", "bar", "moon", "ground", "rack", "moth", "spots", "moon-sign", "star-sign")}
+    | {f"number-{n}": {"what": "number", "n": n} for n in range(3, 10)},
+    "khe-calendar": {name: {"part": name, "$fn": 16} for name in ("blue", "edges", "stand")}
+    | {f"labels-{lang}": {"part": "labels", "language": lang} for lang in ("et", "en")}
+    | {f"piece-{k + 1}": {"part": "piece", "piece": k, "$fn": 16} for k in range(9)},
+}
 
 
-def packed(faces: list[tuple]) -> dict:
-    """The faces as indexed points, a point apart for each normal it has."""
+def packed(faces: list[tuple], top: bool = False) -> dict:
+    """The faces as indexed points, a point apart for each normal it has; with `top` only those that face up."""
     normals, solid = [], []
     for a, b, c in faces:
         u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
         normal = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
-        if (area := math.hypot(*normal)) > 1e-9:
+        if (area := math.hypot(*normal)) > 1e-9 and (not top or normal[2] > 0.9 * area):
             solid.append((a, b, c))
             normals.append((normal, area))
     key = lambda p: tuple(round(value * 500) for value in p)  # noqa: E731
@@ -69,21 +74,29 @@ def packed(faces: list[tuple]) -> dict:
             "normals": text("b", (value for _, normal in points for value in normal)), "index": text("H", index)}
 
 
+def write(part: dict) -> None:
+    shapes = {}
+    with tempfile.TemporaryDirectory() as folder:
+        for name, defines in SHAPES[part["id"]].items():
+            stl = Path(folder) / f"{name}.stl"
+            ws.render_or_exit(part, stl, {"mode": "shape", "$fn": 24, **defines}, f"shape {name}")
+            shapes[name] = packed([(t[:3], t[3:6], t[6:]) for t in ws.facets(stl)], name in TOP_ONLY)
+    published = part["_dir"] / "published"
+    names = sorted({ws.item_file(part, item) for item in part["assembly"]["items"]})
+    out = ws.ROOT / ws.GAME_PICTURES / ws.game_shapes(part)
+    out.write_text(json.dumps({"stl": {part["id"]: {name: ws.sha256(published / name) for name in names}}, "shapes": shapes}, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"wrote {out.relative_to(ws.ROOT)}, {out.stat().st_size} bytes")
+
+
 def main() -> int:
     if not ws.require_openscad():
         return 2
-    part = next(part for part in ws.load_parts() if part["id"] == PART)
-    shapes = {}
-    with tempfile.TemporaryDirectory() as folder:
-        for name, defines in SHAPES.items():
-            stl = Path(folder) / f"{name}.stl"
-            ws.render_or_exit(part, stl, {"mode": "shape", "$fn": 24, **defines}, f"shape {name}")
-            shapes[name] = packed([(t[:3], t[3:6], t[6:]) for t in ws.facets(stl)])
-    published = part["_dir"] / "published"
-    names = sorted({ws.item_file(part, item) for item in part["assembly"]["items"]})
-    out = ws.ROOT / ws.GAME_PICTURES / ws.GAME_SHAPES
-    out.write_text(json.dumps({"stl": {PART: {name: ws.sha256(published / name) for name in names}}, "shapes": shapes}, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"wrote {out.relative_to(ws.ROOT)}, {out.stat().st_size} bytes")
+    asked = sys.argv[1:] or list(SHAPES)
+    if unknown := set(asked) - set(SHAPES):
+        raise SystemExit(f"FAIL: no live game in {', '.join(sorted(unknown))}")
+    for part in ws.load_parts():
+        if part["id"] in asked:
+            write(part)
     return 0
 
 

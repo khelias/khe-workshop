@@ -44,8 +44,9 @@ parts/khe-calendar
   Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
   https://creativecommons.org/licenses/by-nc/4.0/
   Copyright (c) 2026 Kaido Henrik Elias
-  Commercial use stays with the author. Its font, Barlow Condensed, is under the
-  SIL Open Font License in fonts/BarlowCondensed-OFL.txt.
+  Commercial use stays with the author. It covers the shapes of the game in web/game/
+  too. Its fonts, Barlow Condensed and the KHE mark's Familjen Grotesk, are under the
+  SIL Open Font License in fonts/BarlowCondensed-OFL.txt and fonts/OFL.txt.
 
 parts/over-the-edge
   Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
