@@ -497,7 +497,7 @@ test('every page asks not to be indexed and links only files the build wrote', (
     const page = read(name);
     assert.ok(page.includes('<meta name="robots" content="noindex">'), name);
     assert.equal((page.match(/<header class="site-header/g) ?? []).length, 1, `${name} has one header`);
-    assert.match(page, name.startsWith('en') ? /site-header__title[^>]*>Projects</ : /site-header__title[^>]*>Projektid</, name);
+    assert.match(page, name.startsWith('en') ? /site-header__title-text">Workshop</ : /site-header__title-text">Töökoda</, name);
     assert.ok(!/<!-- khe:/.test(page) && !page.includes('room__lang'), `${name} has its markers filled and no language link of its own`);
     // The room's CSP is script-src 'self': an inline script runs only as data.
     for (const [tag] of page.matchAll(/<script\b[^>]*>/g)) assert.ok(/\bsrc="|type="application\/json"/.test(tag), `${name}: inline ${tag}`);
@@ -507,6 +507,10 @@ test('every page asks not to be indexed and links only files the build wrote', (
       assert.ok(existsSync(url.endsWith('/') ? join(path, 'index.html') : path), `${name} links ${url}`);
     }
   }
+  // The header's logos and the menu's boxes, from the package's own CSS.
+  const urls = [...read('assets/private/site-header.css').matchAll(/url\('([^']+)'\)/g)].map(([, url]) => url);
+  assert.ok(urls.length > 10);
+  for (const url of urls) assert.ok(existsSync(join(out, 'assets', 'private', url)), url);
 });
 
 test('the public build is the same with and without the private room in the repo', () => {

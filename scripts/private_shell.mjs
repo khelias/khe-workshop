@@ -2,8 +2,8 @@
 // Fills the four khe: markers of every page of a private room build (`site_build.py --projects`)
 // with the family shell from @khelias/ui: the header with the rooms menu, theme toggle and language
 // buttons, and the footer. The room's CSP allows no inline script, so the theme script and the
-// header's behaviour load as files from assets/private/, where this copies the package's font, CSS
-// and theme module (estate ADR-043 point 6).
+// header's behaviour load as files from assets/private/, where this copies the package's font, CSS,
+// menu pictures and theme module (estate ADR-043 point 6).
 import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,14 +18,14 @@ const { renderSiteHeader } = await load('site-header.js');
 const { renderSiteFooter } = await load('site-footer.js');
 
 const COPY = {
-  et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Projektid', links: 'Lehe lingid',
+  et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Töökoda', links: 'Lehe lingid',
         privacy: 'Privaatsus', footer: 'Töötab koduserveris Eestis' },
-  en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Projects', links: 'Page links',
+  en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Workshop', links: 'Page links',
         privacy: 'Privacy', footer: 'Runs on a home server in Estonia' },
 };
 const KHE_EE = { et: 'https://khe.ee/', en: 'https://khe.ee/en/' };
 
-for (const name of ['font.css', 'fonts', 'site-header.css', 'site-footer.css', 'theme.js']) cpSync(join(dist, name), join(out, 'assets', 'private', name), { recursive: true });
+for (const name of ['font.css', 'fonts', 'menu', 'site-header.css', 'site-footer.css', 'theme.js']) cpSync(join(dist, name), join(out, 'assets', 'private', name), { recursive: true });
 
 function shell(lang, root) {
   const copy = COPY[lang];
@@ -44,6 +44,7 @@ function shell(lang, root) {
     'khe:header': renderSiteHeader({
       brand: { href: `${KHE_EE[lang]}?lang=${lang}`, label: copy.home },
       rooms: { current: 'workshop', locale: lang },
+      // The room's own name, but this room's index, not the public workshop.
       context: { title: copy.title, href: lang === 'en' ? `${root}en/` : root || './' },
       themeToggle: { label: copy.theme },
       locales: [{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }],

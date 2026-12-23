@@ -151,7 +151,7 @@ packages (ADR-003).
 - `web/private/` - the private room's extra styles and its family shell, copied only
   into that build: `shell.css` (the room's accent on the header), `theme-init.js` (the package's
   `themeInitScript`, a file since the room's CSP allows no inline script; a test holds
-  them equal) and `shell.js`; the header, its look and the typeface are copied from
+  them equal) and `shell.js`; the header, its look, its pictures and the typeface are copied from
   `@khelias/ui` by `scripts/private_shell.mjs`
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
   files in `lines/` have their import path rewritten, because the page uses no import map
