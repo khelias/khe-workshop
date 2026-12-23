@@ -1,4 +1,5 @@
-// Starts the index's cabinets, or every stage on the page. Without WebGL the index keeps its cards, a part's page its text and photo.
+// Starts the index's shelf or cabinets, or every stage on the page. Without WebGL the public index keeps its links, the private one
+// its tiles, a part's page its text and photo.
 
 function hasWebGL() {
   try {
@@ -25,15 +26,23 @@ if (roots.length && hasWebGL()) {
     const { stl, text } = configOf(root);
     if (stl) showStatus(root, text.loading_model);
   }
-  try {
-    const { startStage } = await import('./stage.js');
-    roots.forEach((root) => startStage(root));
-  } catch {
-    roots.forEach((root) => showStatus(root, configOf(root).text.error));
-  }
+  // One below a game waits until the page comes near it.
+  const near = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) {
+      if (!isIntersecting) continue;
+      near.unobserve(target);
+      import('./stage.js').then(({ startStage }) => startStage(target)).catch(() => showStatus(target, configOf(target).text.error));
+    }
+  }, { rootMargin: '25% 0px' });
+  roots.forEach((root) => near.observe(root));
 } else {
   roots.forEach((root) => { root.dataset.nowebgl = 'true'; });
 }
+
+// With a data saver or a slow connection the public index stays a page of links, as first.js keeps the private one's tiles.
+const { saveData, effectiveType } = navigator.connection ?? {};
+const picture = document.querySelector('[data-shelf-picture]');
+if (picture && !saveData && !/2g|3g/.test(effectiveType) && hasWebGL()) import('./picture.js').then(({ startPicture }) => startPicture(picture));
 
 const [first, ...later] = document.querySelectorAll('[data-shelf]');
 const showsShelf = () => document.documentElement.dataset.view === 'shelf';

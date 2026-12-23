@@ -25,6 +25,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import game  # noqa: E402
 import replay as replay_format  # noqa: E402
 import workshop as ws  # noqa: E402
 
@@ -36,6 +37,8 @@ SOURCE_URL = "https://github.com/khelias/khe-workshop/blob/main/parts"
 REPO_ZIP = "https://github.com/khelias/khe-workshop/archive/refs/heads/main.zip"
 # Rewritten so khe-sites' stamper, which versions only root-relative URLs, reaches every module.
 SPECIFIER = re.compile(r"""(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?/[^'"\s]+)\2""")
+# Below this the public index's shelf is the narrow picture, two things to a shelf; room.css has the same width.
+NARROW_SHELF = "(max-width: 639px)"
 LICENCES = {
     "CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"),
     "CC-BY-NC-4.0": ("CC BY-NC 4.0", "https://creativecommons.org/licenses/by-nc/4.0/"),
@@ -62,7 +65,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autori.",
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
-        "whole": "Tervik", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
+        "whole": "Tervik", "printed_game": "Prinditud mäng", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
         "draft": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
@@ -94,7 +97,7 @@ TEXT = {
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
-        "whole": "The whole", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
+        "whole": "The whole", "printed_game": "The printed game", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
         "draft": "Draft, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_model": "Loading the model", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
@@ -180,7 +183,7 @@ def photo_name(part: dict) -> str | None:
 
 
 def card_name(part: dict) -> str | None:
-    """The index's picture of a part, published/card.jpg, only for a published part."""
+    """The part's own picture, published/card.jpg, only for a published part."""
     return part.get("card") if part.get("published") else None
 
 
@@ -189,7 +192,7 @@ class Site:
     # and shows how to zoom.
     close_up = False
     # The folders of web/ copied into the build's assets.
-    asset_folders = ("src", "vendor", "shelf")
+    asset_folders = ("src", "vendor", "shelf", "game")
     copies_shelves = True
     # A room whose header does not switch language links the page in the other one.
     language_link = True
@@ -212,8 +215,6 @@ class Site:
                 problems = ws.published_problems(part)
                 if problems:
                     raise SystemExit(f"FAIL {part['id']}: {'; '.join(problems)}")
-            if problems := ws.cabinet_problems(self.parts):
-                raise SystemExit(f"FAIL: {'; '.join(problems)}")
 
     def link(self, depth: int, path: str = "") -> str:
         """The URL of a path below the room's root, from a page `depth` folders down."""
@@ -264,6 +265,8 @@ class Site:
         shelf = part["_dir"] / "published" / ws.SHELF_FILE
         if self.copies_shelves and "shelf" in part and shelf.is_file():
             shutil.copyfile(shelf, folder / ws.SHELF_FILE)
+        for name in ws.document_files(part) if part.get("published") else []:
+            shutil.copyfile(part["_dir"] / "published" / name, folder / name)
         for export in ws.published_exports(part):
             target = folder / export["file"]
             if part.get("published"):
@@ -296,6 +299,10 @@ class Site:
         folder = self.out / "data" / part["id"]
         for name in self.stage_meshes(part):
             (folder / f"{name}.gz").write_bytes(gzip.compress((folder / name).read_bytes(), 6, mtime=0))
+
+    def asset_link(self, depth: int, folder: Path, name: str) -> str:
+        """The URL of a picture in one of web/'s folders, versioned here, since khe-sites' stamper reads no srcset and no config."""
+        return self.link(depth, f"assets/{folder.name}/{name}") + (f"?v={version(ws.ROOT / folder / name)}" if self.base else "")
 
     def mesh_link(self, part: dict, depth: int, name: str) -> str:
         return self.data_link(part, depth, f"{name}.gz")
@@ -378,7 +385,7 @@ class Site:
         image = (f'<img src="{esc(picture)}" alt="" width="1120" height="700"{loading}>'
                  if picture else "")
         return f"""<li class="card">
-<a class="card__link" data-part="{part['id']}" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
+<a class="card__link" href="{self.link(depth, f"{PREFIX[lang]}{part['id']}/")}">
 <span class="card__picture">{image}</span>
 <span class="label card__kicker">{esc(kicker)}</span>
 <span class="card__title">{esc(part['title'][lang])}</span>
@@ -393,60 +400,61 @@ class Site:
         # Newest print first, then drafts; a day's prints by id.
         parts = sorted(self.parts, key=lambda part: part["id"])
         parts.sort(key=lambda part: (part.get("proof") or {}).get("printed", ""), reverse=True)
-        cabinet = self.shelf(parts, lang, depth)
-        # Lazy pictures of hidden cards are not fetched.
-        cards = "\n".join(self.card(part, lang, depth, eager=number < 2 and not cabinet) for number, part in enumerate(parts))
-        body = f"""<h1 class="visually-hidden">{t['room']}</h1>
-{cabinet}
-<p class="lead room__lead">{t['lead']}</p>
-<ul class="cards">
-{cards}
-</ul>"""
-        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body, self.first_script(depth))
-
-    def first_script(self, depth: int) -> str:
-        """An index's script that picks its cabinets or its cards before the first paint."""
-        return f'<script src="{self.link(depth, "assets/src/first.js")}"></script>\n'
+        body = f'<h1 class="visually-hidden">{t["room"]}</h1>\n'
+        if problems := ws.shelf_picture_problems(parts):
+            # A preview's parts, or a picture not drawn again yet, which the check refuses.
+            print(f"note: the index shows cards, {'; '.join(problems)}")
+            cards = "\n".join(self.card(part, lang, depth, eager=number < 2) for number, part in enumerate(parts))
+            body += f'<p class="lead room__lead">{t["lead"]}</p>\n<ul class="cards">\n{cards}\n</ul>'
+        else:
+            body += self.shelf(parts, lang, depth)
+        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body)
 
     def shelf(self, parts: list[dict], lang: str, depth: int) -> str:
-        """The index's cabinet, which first.js shows in place of the cards where 3D can run. A part of a
-        preview build that has no cabinet data yet is only among the cards."""
+        """The public index: a picture of the shelf with a link over each thing. picture.js brings a pressed one to hand."""
         t = TEXT[lang]
-        shown = [part for part in parts if (self.out / "data" / part["id"] / ws.SHELF_FILE).is_file()]
-        if not shown:
-            return ""
-        entries = [{
-            "id": part["id"], "name": part["title"][lang], "about": part["summary"][lang],
-            "data": self.data_link(part, depth, ws.SHELF_FILE),
-            "draft": bool(part.get("draft")), **part["shelf"], "items": self.shelf_items(part),
-        } for part in shown]
-        # The empty box as the page opens, a picture for each shape it has.
-        names = [name for _, name in ws.box_pictures(len(shown)).values()]
-        pictures = ""
-        if all((ws.ROOT / "web" / name).is_file() for name in names):
-            # Versioned here, since khe-sites' stamper does not read srcset.
-            wide, middling, narrow = (self.link(depth, f"assets/{name}") + (f"?v={version(ws.ROOT / 'web' / name)}" if self.base else "") for name in names)
-            pictures = (f'<picture><source media="(max-width: 511px)" srcset="{narrow}"><source media="(max-width: 731px)" srcset="{middling}">'
-                        f'<img class="shelf__box" src="{wide}" alt=""></picture>')
-        return self.cabinet("room", t["room"], entries, lang, t["shelf"]["more"], pictures, lead=f'\n<p class="lead room__lead">{t["shelf_lead"]}</p>')
+        shapes = ws.shelf_picture()["shapes"]
+        picture = functools.partial(self.asset_link, depth, ws.SHELF_PICTURES)
+        by_id = {part["id"]: part for part in parts}
+        spots = {shape: {place["id"]: place for place in drawn["places"]} for shape, drawn in shapes.items()}
+        links, entries = [], []
+        for id_ in spots["wide"]:
+            part, places = by_id[id_], {shape: spots[shape][id_] for shape in shapes}
+            sides = "; ".join(f"--{shape[0]}{side}: {value}%" for shape, place in places.items() for side, value in zip("xywhn", (*place["box"], place["name"])))
+            draft = f'<span class="visually-hidden">, {t["draft_short"]}</span>' if part.get("draft") else ""
+            links.append(f'<li><a data-part="{id_}" href="{self.link(depth, f"{PREFIX[lang]}{id_}/")}" style="{sides}"><span>{esc(part["title"][lang])}{draft}</span></a></li>')
+            entries.append({"id": id_, "name": part["title"][lang], "about": part["summary"][lang], "data": self.data_link(part, depth, ws.SHELF_FILE),
+                            "draft": bool(part.get("draft")), **part["shelf"], "items": self.shelf_items(part), "places": places})
+        width, height = shapes["wide"]["size"]
+        # Only the shown one of the two is laid out, so only that is fetched.
+        images = "\n".join(f'<picture class="shelf__{time}"><source media="{NARROW_SHELF}" srcset="{picture(f"narrow-{time}.webp")}">'
+                           f'<img src="{picture(f"wide-{time}.webp")}" alt="" width="{width}" height="{height}" loading="lazy" fetchpriority="high"></picture>'
+                           for time in ("day", "night"))
+        empty = {shape: {time: picture(f"{shape}-{time}-empty.webp") for time in ("day", "night")} for shape in shapes}
+        ratio = "; ".join(f"--{shape}: {drawn['size'][0]} / {drawn['size'][1]}" for shape, drawn in shapes.items())
+        return f"""<section class="shelf shelf--picture" data-shelf-picture aria-label="{t['room']}">
+{self.shelf_config(entries, lang, {"empty": empty, "across": {shape: drawn["across"] for shape, drawn in shapes.items()}, "narrow": NARROW_SHELF})}
+<p class="lead room__lead">{t['shelf_lead']}</p>
+<div class="shelf__view" data-shelf-view style="{ratio}">
+{images}
+<div class="shelf__emptied" data-shelf-emptied aria-hidden="true"><img class="shelf__day" alt="" loading="lazy"><img class="shelf__night" alt="" loading="lazy"></div>
+<ul class="shelf__names" data-shelf-names>
+{chr(10).join(links)}
+</ul>
+<canvas class="shelf__canvas" data-shelf-canvas aria-hidden="true" hidden></canvas>
+</div>
+{self.shelf_hand("room", lang, t["shelf"]["more"])}
+</section>"""
 
     @staticmethod
-    def cabinet(name: str, label: str, entries: list[dict], lang: str, more: str, pictures: str = "", lead: str = "") -> str:
-        """One cabinet of an index, its `name` its own on the page: `entries` are what stands in it (shelf.js), `more`
-        the words of the link to a part's page."""
+    def shelf_config(entries: list[dict], lang: str, more: dict | None = None) -> str:
+        return ws.config_script("shelf", {"text": {key: TEXT[lang]["shelf"][key] for key in ("apart", "together")}, "parts": entries, **(more or {})})
+
+    @staticmethod
+    def shelf_hand(name: str, lang: str, more: str) -> str:
+        """The window with a thing in hand."""
         t = TEXT[lang]
-        config = {"text": {key: t["shelf"][key] for key in ("apart", "together")}, "parts": entries}
-        data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
-        style = "; ".join(f"--rows-{columns}: {shelves}" for columns, (shelves, _) in ws.box_pictures(len(entries)).items())
-        return f"""<section class="shelf" data-shelf aria-label="{label}">
-<script type="application/json" data-shelf-config>{data}</script>{lead}
-<div class="shelf__view" data-shelf-view style="{style}">
-{pictures}
-<canvas class="shelf__canvas" data-shelf-canvas aria-hidden="true"></canvas>
-<ul class="shelf__names" data-shelf-names></ul>
-<p class="shelf__status" role="status">{t['shelf']['loading']}</p>
-</div>
-<dialog class="shelf__hand" data-shelf-hand aria-labelledby="shelf-title-{name}">
+        return f"""<dialog class="shelf__hand" data-shelf-hand aria-labelledby="shelf-title-{name}">
 <div class="shelf__words" data-shelf-words>
 <div class="shelf__about">
 <h2><span id="shelf-title-{name}" data-shelf-title></span> <span class="room__draft" data-shelf-draft>{t['draft']}</span></h2>
@@ -458,8 +466,7 @@ class Site:
 <button type="button" class="shelf__action" data-shelf-back>{t['shelf']['back']}</button>
 </div>
 </div>
-</dialog>
-</section>"""
+</dialog>"""
 
     def shelf_items(self, part: dict) -> list[dict]:
         """How the cabinet draws each of a part's items: its colour, and its path when the part comes apart."""
@@ -584,7 +591,6 @@ class Site:
             views.append(("plate", t["plate"]))
         tabs = "".join(f'<button type="button" class="stage__tab" data-view="{view}" aria-pressed="{str(view == initial).lower()}">{esc(label)}</button>'
                        for view, label in views)
-        data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
         notes = "".join(f"<p data-plate=\"{index}\">{esc(plate['note'][lang])}</p>" for index, (plate, _) in enumerate(metas) if plate.get("note"))
         notes_html = f'\n<div class="stage__notes" data-stage-notes hidden>{notes}</div>' if notes else ""
         # The same limit as `isFlat` in frame.js: written here, so the page does not move when the script starts.
@@ -592,7 +598,7 @@ class Site:
         flat = " data-flat" if z < 0.25 * min(x, y) else ""
         cover_html = f'\n<div class="stage__cover">{cover}</div>' if cover else ""
         return f"""<section class="stage{" stage--beside" if rows else ""}" data-stage{flat} aria-label="{esc(part['title'][lang])}">
-<script type="application/json" data-stage-config>{data}</script>
+{ws.config_script("stage", config)}
 <div class="stage__view">
 <canvas class="stage__canvas"></canvas>{cover_html}
 <div class="stage__fallback">{self.photo(part, lang, depth)}<p>{t['nowebgl']}</p></div>
@@ -628,7 +634,7 @@ class Site:
 </section>"""
 
     def downloads(self, part: dict, lang: str, depth: int) -> str:
-        """The 3MF project of each plate, then the model when it is one STL, every STL in one zip, an STL
+        """The part's documents, the 3MF project of each plate, then the model when it is one STL, every STL in one zip, an STL
         that says `link` for itself, and the sources."""
         t = TEXT[lang]
         mark = ('<svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
@@ -657,6 +663,7 @@ class Site:
         if len(exports) > 1:
             files.append(row(stl_zip(part), t["stls_tests"] if len(models) < len(exports) else t["stls"], "ZIP"))
         files += [row(item["file"], item["title"][lang], "STL") for item in models if item.get("link")]
+        documents = "".join(row(item["file"][lang], item["title"][lang], "PDF") for item in part.get("documents", []))
         rows = [f'<li>{t["project_other"]}</li>'] if several else []
         loaded = ws.source_files(part)
 
@@ -671,7 +678,7 @@ class Site:
             rows.append(f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>')
         return f"""<section class="block download">
 <h2>{t['download']}</h2>
-{"".join(cards)}
+{documents and f'<ul class="download__files download__files--first">{documents}</ul>'}{"".join(cards)}
 <ul class="download__files">{''.join(files)}</ul>
 <ul class="download__rows">{''.join(rows)}</ul>
 </section>"""
@@ -716,12 +723,15 @@ class Site:
         metas = self.plate_metas(part)
         photo = self.photo(part, lang, depth)
         photo_html = f'<figure class="photo">{photo}</figure>\n' if photo else ""
+        played = part.get("game")
+        script = f'<script type="module" src="{self.link(depth, f"assets/src/{part["id"]}.js")}"></script>\n' if played else ""
+        above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES))}\n<h2 class="band__next">{t["printed_game"]}</h2>' if played else ""
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
 <h1>{esc(part['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>
 <p class="part__summary">{esc(part['summary'][lang])}</p>
-</header>
+</header>{above}
 {self.stage(part, lang, depth, metas, rows=self.plate_rows(part, lang, depth, metas))}
 </section>
 <div class="part">
@@ -739,7 +749,7 @@ class Site:
 {self.rights(part, lang)}
 </div>"""
         paths = {code: f"{PREFIX[code]}{part['id']}/" for code in LANGS}
-        return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body)
+        return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body, script)
 
     def build(self) -> None:
         assets = self.out / "assets"

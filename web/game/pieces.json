@@ -1,0 +1,96 @@
+{
+ "rise": 0.9563,
+ "plank": 0.8,
+ "ground": 4.24,
+ "scene": [
+  -16.6,
+  -2.2,
+  27.4,
+  9.4
+ ],
+ "sheet": [
+  14.4,
+  7.0
+ ],
+ "at": {
+  "lighthouse": [
+   12.8,
+   0,
+   1.6,
+   6.8
+  ],
+  "9": [
+   0,
+   0.0,
+   9.4,
+   1.75
+  ],
+  "3": [
+   9.4,
+   0.0,
+   3.4,
+   1.75
+  ],
+  "8": [
+   0,
+   1.75,
+   8.4,
+   1.75
+  ],
+  "4": [
+   8.4,
+   1.75,
+   4.4,
+   1.75
+  ],
+  "7": [
+   0,
+   3.5,
+   7.4,
+   1.75
+  ],
+  "5": [
+   7.4,
+   3.5,
+   5.4,
+   1.75
+  ],
+  "6": [
+   0,
+   5.25,
+   6.4,
+   1.75
+  ]
+ },
+ "piece": [
+  -0.2,
+  -0.45
+ ],
+ "lighthouse": [
+  -0.8,
+  -0.45
+ ],
+ "stl": {
+  "over-the-edge": {
+   "assembly-cliff.stl": "1bda25be958a365aeb501d88c8b30ccef2579cdbb164cfc4d149f9420c437c09",
+   "assembly-lid-cube.stl": "f9ee34e3e5a6dc476610b65b2768c1a29910ee49150cbbbcfe1b9b290ee2729b",
+   "assembly-lid.stl": "18066f565b4d722518baa67990fec44de04fbddee4c445bb258bf87d7f156ec0",
+   "assembly-lighthouse-black.stl": "13d2ce1e7c93bb3b264d66d81258544b88d80dab7f444fe9084dce153ee03b98",
+   "assembly-lighthouse.stl": "f42a4e6aec4d3c6104d70e892ccfbdaf0127370f870e8f2917c02fb35929f4c8",
+   "assembly-number-4.stl": "a3c71594258e0a34f6c0a76d2577e022bb53df3f8aa79edca1acfbf0a87a382c",
+   "assembly-number-7.stl": "b63827ac7d7bfdf371ee7497a3a5546f31cb5a2cf0ebc961a0234d2e91c23a6c",
+   "assembly-number-8.stl": "dc9563ab567e7efd0598f1dd00bf26e51bc7bf43428a9360d219d247b8f6e597",
+   "assembly-number-9.stl": "881bd6538637565f0ec6b3b47eeccb545b4d5862517ca84535feb1a79f6ec7aa",
+   "assembly-pines.stl": "a84a4dd7fdd4e37367e82f38bafd11b9ea010e9ab28589fd853c364644f758ce",
+   "assembly-plank-4.stl": "65d31cb8b9933698008b7a01b037ab50294cbadbed0c4df02d84fe89340c604d",
+   "assembly-plank-7.stl": "abf865f24f40a27c2937f6462b2c5bc3a45802893ac39e7e4f65c6afd454f950",
+   "assembly-plank-8.stl": "890244ab1525810dd0a72d04442685f648aa1f78ca6a0b5f2f654f2457240958",
+   "assembly-plank-9.stl": "92884833f93bc11a316e926348e380581491580df5bfd0dddc9ed5e59e558d7c",
+   "assembly-spare-numbers.stl": "f9a20ff6fe4dad3b981512c19f3b692d0b2f4d3c07fa81abd325836e3b6250a2",
+   "assembly-spare-planks.stl": "2ec9ba9a69882259f790bd5dd56b265ce05a002670ae77d2c67889bdbfc81bc3",
+   "assembly-waterfall.stl": "49ca4757f0a7d53e2a6cc61a07dc753f35ea4f09e5efb6a3af55fce3631d5596",
+   "over-the-edge-sea-blue.stl": "a10a8b01cb64f43ece171c8fb31633fd0bf62bae7f0532f6b15df8628b42501e",
+   "over-the-edge-sea-white.stl": "45d97fbdcffcd439f177894e1dcc7b791bd7d1e53ff12f9b671f7d98a232de8b"
+  }
+ }
+}

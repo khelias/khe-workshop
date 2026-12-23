@@ -18,6 +18,7 @@ import sys
 import zipfile
 import zlib
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,15 +32,17 @@ REPLAYS = BUILD / "replay"
 BED_MM = 260.0
 BRIM_MM = 5.0  # the K2 profile's outer brim, which a plate's copies keep clear of each other
 PUBLISHED_BUDGET = 10 * 1024 * 1024
-CARD_BUDGET = 300 * 1024  # the index's picture of a part, published/card.jpg
+CARD_BUDGET = 300 * 1024  # a part's picture for its plates, for sharing and for an index of cards, published/card.jpg
 PLATE_BUDGET = 40 * 1024  # the picture of one plate beside the stage, published/plate-<id>.jpg
 SHELF_BUDGET = 300 * 1024  # a part as the index's cabinet draws it, published/shelf.bin.gz
-CABINET_BUDGET = 2 * 1024 * 1024  # all of them together, which a visitor loads at once
 SHELF_FILE = "shelf.bin.gz"
 SHELF_MAGIC = b"KHESHLF1"
-BOX_BUDGET = 40 * 1024  # a picture of the empty cabinet, web/shelf/
-# How many parts stand on a shelf: a wide window's, a middling one's and a phone's, as room.css sets --columns.
-SHELF_COLUMNS = (5, 3, 2)
+SHELF_PICTURES = Path("web/shelf")  # the public index's shelf, drawn by scripts/shelf_picture.py
+SHELF_PICTURE_BUDGET = 200 * 1024  # each of them
+GAME_PICTURES = Path("web/game")  # the pieces a part's page plays with, drawn by scripts/game_picture.py
+GAME_LIGHTS = ("day", "evening", "night")
+GAME_PICTURE_BUDGET = 120 * 1024  # each of them
+DOCUMENT_BUDGET = 700 * 1024  # a PDF a part offers besides its models
 # A model or a plate whose own colour nobody recorded.
 STL_COLOUR = "#9aa3a8"
 # The name of a sliced file of one plate; what the room draws of it has the same name before this.
@@ -403,26 +406,82 @@ def shelf_problems(part: dict) -> list[str]:
     return []
 
 
-def box_pictures(count: int) -> dict[int, tuple[int, str]]:
-    """For each number of columns, how many shelves `count` parts fill and the picture of that box, empty."""
-    rows = {columns: math.ceil(count / columns) for columns in SHELF_COLUMNS}
-    return {columns: (shelves, f"shelf/box-{columns}x{shelves}.webp") for columns, shelves in rows.items()}
+def shelf_picture_names(shapes: Iterable[str]) -> list[str]:
+    """The files of the public index's shelf: each shape by day and by night, with its things and without."""
+    return [f"{shape}-{time}{empty}.webp" for shape in shapes for time in ("day", "night") for empty in ("", "-empty")]
 
 
-def box_problems(parts: list[dict]) -> list[str]:
-    """The pictures the index shows before its 3D, by the published parts' number; a build does without a missing one."""
-    names = [name for _, name in box_pictures(sum(bool(part.get("published")) for part in parts)).values()]
-    missing = [name for name in names if not (ROOT / "web" / name).is_file()]
-    heavy = [name for name in names if name not in missing and (ROOT / "web" / name).stat().st_size > BOX_BUDGET]
-    return [*(f"web/{name} is missing; run scripts/card.mjs --box" for name in missing),
-            *(f"web/{name} is over {BOX_BUDGET} bytes" for name in heavy)]
+def shelf_picture() -> dict:
+    """Where each part is on the public index's pictures, and the STLs they were drawn from; empty before there are any."""
+    path = ROOT / SHELF_PICTURES / "shelf.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"shapes": {}, "stl": {}}
 
 
-def cabinet_problems(parts: list[dict]) -> list[str]:
-    """What is wrong with the cabinet as a whole: a visitor loads every part's data at once."""
-    files = [part["_dir"] / "published" / SHELF_FILE for part in parts if part.get("published")]
-    size = sum(path.stat().st_size for path in files if path.is_file())
-    return [f"the parts' {SHELF_FILE} files are {size} bytes together, the budget is {CABINET_BUDGET}"] if size > CABINET_BUDGET else []
+def shelf_picture_problems(parts: list[dict]) -> list[str]:
+    """Why the public index cannot show `parts` on its shelf: the pictures are of other parts or older STLs, or not there."""
+    manifest = shelf_picture()
+    again = f"; run scripts/shelf_picture.py and commit {SHELF_PICTURES}/"
+    if not manifest["shapes"]:
+        return [f"the index has no picture of its shelf{again}"]
+    drawn, wanted = set(manifest["stl"]), {part["id"] for part in parts}
+    problems = [f"the shelf's picture {what} {', '.join(sorted(ids))}{again}"
+                for what, ids in (("lacks", wanted - drawn), ("still shows", drawn - wanted)) if ids]
+    for part in parts:
+        if old := older_stls(part, manifest):
+            problems.append(f"the shelf's picture shows an older {part['id']} ({', '.join(old)}){again}")
+    return problems + picture_problems(SHELF_PICTURES, shelf_picture_names(manifest["shapes"]), SHELF_PICTURE_BUDGET, again)
+
+
+def older_stls(part: dict, manifest: dict) -> list[str]:
+    """The part's STLs that a picture's `manifest` was drawn from and that are others now."""
+    return [name for name, digest in manifest["stl"].get(part["id"], {}).items()
+            if not (file := part["_dir"] / "published" / name).is_file() or sha256(file) != digest]
+
+
+def picture_problems(folder: Path, names: Iterable[str], budget: int, again: str) -> list[str]:
+    files = {name: ROOT / folder / name for name in names}
+    return [*(f"{folder}/{name} is missing{again}" for name, file in files.items() if not file.is_file()),
+            *(f"{folder}/{name} is over {budget} bytes" for name, file in files.items() if file.is_file() and file.stat().st_size > budget)]
+
+
+def game_problems(part: dict) -> list[str]:
+    """What is wrong with the pictures a part with `game` is played with, or with its tasks."""
+    if not part.get("game"):
+        return []
+    again = f"; run scripts/game_picture.py and commit {GAME_PICTURES}/"
+    path = ROOT / GAME_PICTURES / "pieces.json"
+    if not path.is_file():
+        return [f"{GAME_PICTURES}/pieces.json is missing{again}"]
+    old = older_stls(part, json.loads(path.read_text(encoding="utf-8")))
+    return [*([] if (part["_dir"] / "tasks.json").is_file() else ["tasks.json is missing"]),
+            *([f"the game's pictures show older pieces ({', '.join(old)}){again}"] if old else []),
+            *picture_problems(GAME_PICTURES, [f"{light}{what}.webp" for light in GAME_LIGHTS for what in ("", "-pieces")], GAME_PICTURE_BUDGET, again)]
+
+
+def config_script(name: str, config: dict) -> str:
+    """A page's config for one of its scripts, with no text in it that could end the element."""
+    data = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/json" data-{name}-config>{data}</script>'
+
+
+def document_files(part: dict) -> list[str]:
+    return [name for document in part.get("documents", []) for name in document["file"].values()]
+
+
+def document_problems(part: dict) -> list[str]:
+    """`documents` are PDFs in published/, each with its `title` and its `file`, both in et and en."""
+    problems = []
+    for document in part.get("documents", []):
+        if not (_bilingual(document.get("title")) and _bilingual(document.get("file"))):
+            problems.append("a document needs a title and a file, both in et and en")
+            continue
+        for name in document["file"].values():
+            file = part["_dir"] / "published" / name
+            if not name.endswith(".pdf") or not file.is_file():
+                problems.append(f"published/{name} is no PDF that is there")
+            elif file.stat().st_size > DOCUMENT_BUDGET:
+                problems.append(f"published/{name} is over {DOCUMENT_BUDGET} bytes")
+    return problems
 
 
 def item_file(part: dict, item: dict) -> str:
@@ -837,7 +896,7 @@ def published_problems(part: dict) -> list[str]:
             problems.append(f"published/{name} is missing; run scripts/card.mjs {part['id']} --plates")
         elif (folder / name).stat().st_size > PLATE_BUDGET:
             problems.append(f"published/{name} is over {PLATE_BUDGET} bytes")
-    problems += parameter_problems(part) + shelf_problems(part)
+    problems += parameter_problems(part) + shelf_problems(part) + document_problems(part) + game_problems(part)
     build = read_published(part, "build.json")
     if build is None:
         return ["published/build.json is missing or unreadable; run scripts/build.py"]

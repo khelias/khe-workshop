@@ -15,6 +15,9 @@
   --rule: #e2e2db;
   --rule-strong: #c6c6bd;
   --band-edge: transparent;
+  --shelf-day: block;
+  --shelf-night: none;
+  --shelf-shadow: 0 18px 44px rgb(20 16 12 / 0.28);
   --sans: 'Familjen Grotesk', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -36,6 +39,9 @@
     --rule: #252a2d;
     --rule-strong: #3d4448;
     --band-edge: var(--obsidian-rule);
+    --shelf-day: none;
+    --shelf-night: block;
+    --shelf-shadow: none;
   }
 }
 
@@ -52,6 +58,9 @@
   --rule: #252a2d;
   --rule-strong: #3d4448;
   --band-edge: var(--obsidian-rule);
+  --shelf-day: none;
+  --shelf-night: block;
+  --shelf-shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -147,10 +156,10 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 }
 .card__link:hover .card__title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-/* The index's cabinet, or its cards: first.js picks one before the first paint. */
-:root[data-view="shelf"] .room > .lead, :root[data-view="shelf"] .cards, :root:not([data-view="shelf"]) .shelf { display: none; }
+/* The private index's cabinets, or its tiles: first.js picks before the first paint. */
+:root:not([data-view="shelf"]) .shelf:not(.shelf--picture) { display: none; }
 .shelf .room__lead { margin-block: 28px 20px; }
-/* As wide as its places and their frame, as high as its shelves; shelf.js reads --columns, and SHELF_COLUMNS in workshop.py lists them. */
+/* As wide as its places and their frame, as high as its shelves; shelf.js reads --columns, and SHELF_COLUMNS in projects_site.py lists them. */
 .shelf__view {
   --columns: 5;
   position: relative;
@@ -158,8 +167,8 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   aspect-ratio: 5.3 / calc(var(--rows-5) + 0.3);
   margin-inline: auto;
 }
-.shelf__canvas, .shelf__box { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shelf:not([data-ready]) .shelf__canvas, .shelf[data-ready] :is(.shelf__box, .shelf__status) { display: none; }
+.shelf__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelf:not([data-ready]) .shelf__canvas, .shelf[data-ready] .shelf__status { display: none; }
 .shelf__status { position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
 .shelf__names { margin: 0; padding: 0; list-style: none; }
 .shelf__names button {
@@ -176,7 +185,7 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.shelf__names button:focus-visible { outline: 3px solid #f6f6f2; outline-offset: -4px; border-radius: 8px; }
+.shelf__names :is(a, button):focus-visible { outline: 3px solid #f6f6f2; outline-offset: -4px; border-radius: 8px; }
 .shelf__names span { display: grid; place-items: center; padding-inline: 2px; text-align: center; }
 /* The window with a part in hand: the dialog takes every touch, the part itself is drawn on the canvas behind it. */
 .shelf__hand {
@@ -255,6 +264,217 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   .shelf__view { --columns: 2; aspect-ratio: 2.22 / calc(var(--rows-2) + 0.3); }
   .shelf__actions { gap: 6px; }
   .shelf__action { flex: 1 1 auto; justify-content: center; padding-inline: 10px; }
+}
+
+/* The public index: a picture of the shelf, by day or by night, with a link over each thing's place. Each place has its box and
+   its name's share of it in percent, for the wide picture (--wx) and the narrow one (--nx), which site_build.py's NARROW_SHELF picks. */
+.shelf--picture .shelf__view { aspect-ratio: var(--wide); color: var(--ink); font-size: clamp(11px, 1.55vw, 16px); }
+.shelf__day { display: var(--shelf-day); }
+.shelf__night { display: var(--shelf-night); }
+.shelf--picture :is(.shelf__view > picture, .shelf__view img, .shelf__emptied) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelf--picture .shelf__canvas { pointer-events: none; }
+.shelf--picture .shelf__view::before {
+  position: absolute;
+  inset: 3% 2.5% 1.5%;
+  box-shadow: var(--shelf-shadow); /* design-lint-allow shadow: the lit box stands off the page */
+  content: '';
+}
+.shelf__emptied { visibility: hidden; }
+.shelf__view[data-empty] .shelf__emptied { visibility: visible; }
+.shelf--picture .shelf__view :is(picture, .shelf__emptied) { transition: filter 0.4s; }
+.shelf__view[data-held] :is(picture, .shelf__emptied) { filter: brightness(0.5); }
+.shelf__names a {
+  position: absolute;
+  inset: var(--wy) auto auto var(--wx);
+  display: flex;
+  align-items: flex-end;
+  width: var(--ww);
+  height: var(--wh);
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf__names a > span { flex: 1; place-content: center; height: var(--wn); }
+.shelf__names li:first-child a { font-size: 1.2em; }
+.shelf__names a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.shelf__names a[aria-busy] { cursor: progress; }
+@media (max-width: 639px) {
+  .shelf--picture .shelf__view { width: min(var(--column), 480px); aspect-ratio: var(--narrow); font-size: clamp(10.5px, 3.2vw, 15px); }
+  .shelf__names a { inset: var(--ny) auto auto var(--nx); width: var(--nw); height: var(--nh); line-height: 1; }
+  .shelf__names a > span { height: var(--nn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf--picture .shelf__view :is(picture, .shelf__emptied) { transition: none; }
+}
+
+/* A game on its part's page: a picture 16.4 cm high of the printed pieces, everything on it placed by the centimetre from the
+   cliff's edge. Its script (over-the-edge.js) sets each plank's --x and --row, scripts/game.py the measures of the picture. */
+.game, .band__next { width: var(--column); margin-inline: auto; }
+.band__next { margin-block: clamp(40px, 6vw, 64px) 16px; color: var(--obsidian-ink); }
+.game__head, .game__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.game__goal { flex: 1 1 260px; margin: 0; color: var(--obsidian-ink); font-size: 22px; font-weight: 500; line-height: 1.25; }
+.game__pick { display: flex; align-items: center; gap: 4px; }
+.game__number { min-width: 8.5em; color: var(--obsidian-ink); font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.game__step, .game__action, .game__list button {
+  min-height: 44px;
+  border: 1px solid #3c474d;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--obsidian-ink);
+  font: 600 14px/1 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.game__step { display: grid; place-items: center; width: 44px; padding: 0; }
+.game__step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.game__step:disabled { opacity: 0.35; cursor: default; }
+.game__view {
+  --foot: 2.5;
+  /* The middle of the picture, in cm from the edge. */
+  --mid: -1.4;
+  --cm: calc(100cqh / var(--tall));
+  container-type: size;
+  position: relative;
+  aspect-ratio: 1.8;
+  margin-block: 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game__sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.game__scene {
+  position: absolute;
+  inset-inline-start: calc(50% + (var(--left) - var(--mid)) * var(--cm));
+  inset-block-end: calc((var(--bottom) + var(--foot)) * var(--cm));
+  width: calc(var(--width) * var(--cm));
+  max-width: none;
+  height: calc(var(--height) * var(--cm));
+  pointer-events: none;
+}
+/* The mark the tower has to reach, from the sea up. */
+.game__aim {
+  position: absolute;
+  inset-inline-start: calc(50% + (var(--aim, 2) - var(--mid)) * var(--cm));
+  inset-block-end: calc(0.9 * var(--cm));
+  height: calc(14 * var(--cm));
+  border-inline-start: 2px dashed rgb(20 24 27 / 0.55);
+  pointer-events: none;
+}
+.game__aim span {
+  position: absolute;
+  inset-block-end: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f6f6f2;
+  color: #14181b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(calc(-50% - 1px), 50%);
+}
+.game__view:is([data-time="night"], [data-time="aurora"]) .game__aim { border-color: rgb(246 246 242 / 0.6); }
+/* The tower stands on the cliff's top, its zero at the edge. */
+.game__tower {
+  position: absolute;
+  inset-inline-start: calc(50% - var(--mid) * var(--cm));
+  inset-block-end: calc((var(--ground) * var(--rise) + var(--foot)) * var(--cm));
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.game__plank, .game__light {
+  position: absolute;
+  inset-block-end: calc((var(--row) * var(--plank) * var(--rise) + var(--piece-y)) * var(--cm));
+  width: calc(var(--width) * var(--cm));
+  height: calc(var(--height) * var(--cm));
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: calc(var(--left) * -1 * var(--cm)) calc(var(--top) * -1 * var(--cm));
+  background-size: calc(var(--sheet-w) * var(--cm)) calc(var(--sheet-h) * var(--cm));
+}
+.game__plank { inset-inline-start: calc((var(--x) + var(--piece-x)) * var(--cm)); pointer-events: none; }
+/* A plank is taken by its front, a level high, and a little beside it; the top one by its upper face too, the lowest from below. */
+.game__plank::after {
+  position: absolute;
+  inset: 47.3% -14px 9%;
+  border-radius: 4px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  content: '';
+}
+.game__plank[data-top]::after { inset-block-start: 12%; }
+.game__plank[data-lowest]::after { inset-block-end: -20px; }
+.game__plank[data-held] { filter: brightness(1.18); }
+.game__plank[data-held]::after { cursor: grabbing; }
+.game__plank:focus-visible { outline: none; }
+.game__plank:focus-visible::after { outline: 3px solid #ffd45c; }
+.game__light { inset-inline-start: calc((var(--x) + var(--light-x)) * var(--cm)); pointer-events: none; }
+/* The lamp is 4.5 cm up the lighthouse: its glow, and a beam out to sea and one inland. */
+.game__light::before, .game__light::after { position: absolute; inset-inline-start: 50%; inset-block-end: calc((4.5 * var(--rise) - var(--piece-y)) * var(--cm)); opacity: 0; content: ''; }
+.game__light::before { width: calc(40 * var(--cm)); height: calc(5 * var(--cm)); margin-inline-start: calc(-20 * var(--cm)); margin-block-end: calc(-2.5 * var(--cm)); background: #ffe9a8; clip-path: polygon(50% 47%, 100% 0, 100% 100%, 50% 53%, 0 78%, 0 22%); }
+.game__light::after { width: calc(0.56 * var(--cm)); height: calc(0.44 * var(--cm)); margin-inline-start: calc(-0.28 * var(--cm)); margin-block-end: calc(-0.22 * var(--cm)); border-radius: 3px; background: #ffd45c; box-shadow: 0 0 calc(0.5 * var(--cm)) calc(0.25 * var(--cm)) #ffd45c; /* design-lint-allow shadow: the lit lamp */ }
+.game__view[data-lit] .game__light::before { opacity: 0.4; }
+.game__view[data-lit]:is([data-time="night"], [data-time="aurora"]) .game__light::before { opacity: 0.5; }
+.game__view[data-lit] .game__light::after { opacity: 1; }
+.game__noscript { position: absolute; inset: 16px 16px auto; margin: 0; color: #14181b; }
+.game__status { flex: 1 1 260px; min-height: 1.4em; margin: 0; color: var(--obsidian-ink); font-size: 17px; font-weight: 500; line-height: 1.4; }
+.game__status[data-kind="lit"] { color: #ffd45c; }
+.game__status[data-kind="quiet"] { color: var(--obsidian-muted); font-size: 15px; }
+.game__actions { display: flex; gap: 8px; }
+.game__action { padding-inline: 18px; }
+.game__action--main { min-width: 11.5em; border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
+.game:not([data-ready]) :is(.game__step, .game__action, .game__all) { visibility: hidden; }
+.game__hint { margin: 14px 0 0; max-width: 42rem; font-size: 15px; line-height: 1.5; }
+.game__all { margin-block-start: 8px; }
+.game__all summary { padding-block: 10px; color: var(--obsidian-ink); font-weight: 500; cursor: pointer; }
+.game__all .fact { margin-inline-start: 8px; color: var(--obsidian-muted); }
+.game__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; padding-block: 6px; }
+.game__list button { padding: 0; font-variant-numeric: tabular-nums; }
+.game__list button[data-solved] { border-color: #ffd45c; background: #ffd45c; color: #14181b; }
+.game__list button[aria-current] { outline: 2px solid var(--obsidian-ink); outline-offset: 2px; }
+.game__sky-1 { fill: #bfe0f0; }
+.game__sky-2 { fill: #d3eaf4; }
+.game__sky-3 { fill: #e8f4f8; }
+.game__sun { fill: #ffd45c; }
+.game__moon { fill: #f3efd9; }
+.game__stars { fill: #ffffff; }
+.game__northern { fill: #4fd39a; fill-opacity: 0.42; }
+.game__northern path + path { fill: #9ff2c9; fill-opacity: 0.28; }
+.game__northern path + path + path { fill: #8d86e8; fill-opacity: 0.3; }
+.game__view:is([data-time="day"], [data-time="evening"]) :is(.game__moon, .game__stars), .game__view:not([data-time="aurora"]) .game__northern,
+.game__view:is([data-time="night"], [data-time="aurora"]) .game__sun, .game__view[data-time="aurora"] .game__moon { display: none; }
+[data-time="evening"] .game__sky-1 { fill: #7f8fbe; }
+[data-time="evening"] .game__sky-2 { fill: #c79fae; }
+[data-time="evening"] .game__sky-3 { fill: #f3b58c; }
+[data-time="evening"] .game__sun { fill: #ffd9a0; transform: translateY(16px); }
+[data-time="night"] .game__sky-1 { fill: #111b38; }
+[data-time="night"] .game__sky-2 { fill: #1a2849; }
+[data-time="night"] .game__sky-3 { fill: #26385f; }
+[data-time="aurora"] .game__sky-1 { fill: #0d1f33; }
+[data-time="aurora"] .game__sky-2 { fill: #12303f; }
+[data-time="aurora"] .game__sky-3 { fill: #1c4650; }
+@media (prefers-reduced-motion: no-preference) {
+  .game__plank, .game__light { transition: inset-inline-start 0.09s, inset-block-end 0.12s; }
+  .game__light::before { transition: opacity 0.7s 0.15s; }
+  .game__light::after { transition: opacity 0.2s; }
+}
+@media (max-width: 620px) {
+  /* To the window's edges, and closer: a plank is easier to take. */
+  .game__view { --mid: 0; aspect-ratio: 0.96; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  .game__goal { font-size: 20px; }
+  .game__pick { justify-content: space-between; width: 100%; }
+  .game__actions { width: 100%; }
+  .game__action { flex: 1; }
 }
 
 .stage { color: #e6eaec; }
@@ -416,6 +636,7 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 }
 .download__files a span:first-child { flex: 1; }
 .download__files a:hover span:first-child { text-decoration: underline; }
+.download__files--first { margin-block-end: 20px; }
 .download__rows { margin-block-start: 8px; }
 .download__rows li { padding-block: 10px; border-block-end: 1px solid var(--rule); font-size: 15px; }
 .parameters {

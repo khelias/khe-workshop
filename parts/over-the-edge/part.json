@@ -1,0 +1,1006 @@
+{
+  "id": "over-the-edge",
+  "title": {
+    "et": "Üle panga",
+    "en": "Over the Edge"
+  },
+  "summary": {
+    "et": "Nuputamismäng: lao laudadest torn, mis hoiab majakat kaugel üle pangaserva.",
+    "en": "A puzzle: stack planks into a tower that holds the lighthouse far out over the cliff's edge."
+  },
+  "story": {
+    "et": "Pank on ühtlasi karp, kuhu kõik lauad ja majakas ära mahuvad. Laua taga mängimiseks saab samad ülesanded kaartidena välja printida.",
+    "en": "The cliff is also the box that every plank and the lighthouse go into. To play at the table, print the same tasks as cards."
+  },
+  "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
+  "shelf": {
+    "size": 0.9,
+    "turn": 0.1
+  },
+  "game": true,
+  "documents": [
+    {
+      "title": {
+        "et": "Ülesandekaardid ja vastused A4-lehtedel",
+        "en": "Task cards and answers on A4 sheets"
+      },
+      "file": {
+        "et": "over-the-edge-cards-et.pdf",
+        "en": "over-the-edge-cards-en.pdf"
+      }
+    }
+  ],
+  "credit": null,
+  "source": "over-the-edge.scad",
+  "published": true,
+  "proof": {
+    "printed": "2026-12-23",
+    "use": {
+      "et": "Nuputamismäng laual, üksi või mitmekesi.",
+      "en": "A puzzle for the table, alone or together."
+    }
+  },
+  "exports": [
+    {
+      "id": "planks-blue",
+      "file": "over-the-edge-planks-blue.stl",
+      "defines": {
+        "mode": "planks-blue"
+      },
+      "title": {
+        "et": "Lauad ja juga: sinine",
+        "en": "Planks and waterfall: blue"
+      },
+      "object": "planks"
+    },
+    {
+      "id": "planks-white",
+      "file": "over-the-edge-planks-white.stl",
+      "defines": {
+        "mode": "planks-white"
+      },
+      "title": {
+        "et": "Lauad: valged numbrid",
+        "en": "Planks: white numbers"
+      },
+      "object": "planks"
+    },
+    {
+      "id": "planks",
+      "file": "over-the-edge-planks.stl",
+      "defines": {
+        "mode": "planks"
+      },
+      "title": {
+        "et": "Lauad ja juga tervikuna",
+        "en": "The planks and waterfall whole"
+      },
+      "check_only": true
+    },
+    {
+      "id": "lid-white",
+      "file": "over-the-edge-lid-white.stl",
+      "defines": {
+        "mode": "lid-white"
+      },
+      "title": {
+        "et": "Kaas ja majakas: valge",
+        "en": "Lid and lighthouse: white"
+      },
+      "object": "lid"
+    },
+    {
+      "id": "lid-black",
+      "file": "over-the-edge-lid-black.stl",
+      "defines": {
+        "mode": "lid-black"
+      },
+      "title": {
+        "et": "Kaas ja majakas: must",
+        "en": "Lid and lighthouse: black"
+      },
+      "object": "lid"
+    },
+    {
+      "id": "lid",
+      "file": "over-the-edge-lid.stl",
+      "defines": {
+        "mode": "lid"
+      },
+      "title": {
+        "et": "Kaas ja majakas tervikuna",
+        "en": "The lid and lighthouse whole"
+      },
+      "check_only": true
+    },
+    {
+      "id": "cliff",
+      "file": "over-the-edge-cliff.stl",
+      "defines": {
+        "mode": "cliff"
+      },
+      "title": {
+        "et": "Pank, ühtlasi karp",
+        "en": "The cliff, also the box"
+      }
+    },
+    {
+      "id": "sea-blue",
+      "file": "over-the-edge-sea-blue.stl",
+      "defines": {
+        "mode": "sea-blue"
+      },
+      "title": {
+        "et": "Meri: sinine",
+        "en": "Sea: blue"
+      },
+      "object": "sea"
+    },
+    {
+      "id": "sea-white",
+      "file": "over-the-edge-sea-white.stl",
+      "defines": {
+        "mode": "sea-white"
+      },
+      "title": {
+        "et": "Meri: valge vaht ja mõõdud",
+        "en": "Sea: white surf and marks"
+      },
+      "object": "sea"
+    },
+    {
+      "id": "sea",
+      "file": "over-the-edge-sea.stl",
+      "defines": {
+        "mode": "sea"
+      },
+      "title": {
+        "et": "Meri tervikuna",
+        "en": "The whole sea"
+      },
+      "check_only": true
+    },
+    {
+      "id": "pines",
+      "file": "over-the-edge-pines.stl",
+      "defines": {
+        "mode": "pines"
+      },
+      "title": {
+        "et": "Neli mändi",
+        "en": "Four pines"
+      }
+    }
+  ],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": {
+      "et": "Osad",
+      "en": "Parts"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "sea",
+        "colour": "#1f5fe0",
+        "export": "sea-blue"
+      },
+      {
+        "id": "sea-white",
+        "colour": "#f2f0eb",
+        "export": "sea-white"
+      },
+      {
+        "id": "cliff",
+        "defines": {
+          "mode": "placed",
+          "what": "cliff"
+        },
+        "colour": "#f2f0eb"
+      },
+      {
+        "id": "waterfall",
+        "defines": {
+          "mode": "placed",
+          "what": "waterfall"
+        },
+        "colour": "#4d8fe6",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            0.9,
+            0,
+            -30,
+            30
+          ],
+          [
+            1,
+            0,
+            -30,
+            30
+          ]
+        ]
+      },
+      {
+        "id": "spare-planks",
+        "defines": {
+          "mode": "placed",
+          "what": "spare-planks"
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            45
+          ]
+        ]
+      },
+      {
+        "id": "spare-numbers",
+        "defines": {
+          "mode": "placed",
+          "what": "spare-numbers"
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            45
+          ]
+        ]
+      },
+      {
+        "id": "lid",
+        "defines": {
+          "mode": "placed",
+          "what": "lid"
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            75
+          ],
+          [
+            1,
+            0,
+            0,
+            75
+          ]
+        ]
+      },
+      {
+        "id": "lid-cube",
+        "defines": {
+          "mode": "placed",
+          "what": "lid-cube"
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            75
+          ],
+          [
+            1,
+            0,
+            0,
+            75
+          ]
+        ]
+      },
+      {
+        "id": "pines",
+        "defines": {
+          "mode": "placed",
+          "what": "pines"
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            0
+          ],
+          [
+            0.8,
+            0,
+            0,
+            75
+          ],
+          [
+            1,
+            0,
+            0,
+            75
+          ]
+        ]
+      },
+      {
+        "id": "plank-4",
+        "defines": {
+          "mode": "placed",
+          "what": "plank",
+          "item": 0
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.45,
+            0,
+            0,
+            0
+          ],
+          [
+            0.65,
+            0,
+            0,
+            85
+          ],
+          [
+            1,
+            0,
+            0,
+            85
+          ]
+        ]
+      },
+      {
+        "id": "number-4",
+        "defines": {
+          "mode": "placed",
+          "what": "number",
+          "item": 0
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.45,
+            0,
+            0,
+            0
+          ],
+          [
+            0.65,
+            0,
+            0,
+            85
+          ],
+          [
+            1,
+            0,
+            0,
+            85
+          ]
+        ]
+      },
+      {
+        "id": "plank-7",
+        "defines": {
+          "mode": "placed",
+          "what": "plank",
+          "item": 1
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.35,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            99
+          ],
+          [
+            1,
+            0,
+            0,
+            99
+          ]
+        ]
+      },
+      {
+        "id": "number-7",
+        "defines": {
+          "mode": "placed",
+          "what": "number",
+          "item": 1
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.35,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            99
+          ],
+          [
+            1,
+            0,
+            0,
+            99
+          ]
+        ]
+      },
+      {
+        "id": "plank-9",
+        "defines": {
+          "mode": "placed",
+          "what": "plank",
+          "item": 2
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0,
+            0
+          ],
+          [
+            0.45,
+            0,
+            0,
+            113
+          ],
+          [
+            1,
+            0,
+            0,
+            113
+          ]
+        ]
+      },
+      {
+        "id": "number-9",
+        "defines": {
+          "mode": "placed",
+          "what": "number",
+          "item": 2
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0,
+            0
+          ],
+          [
+            0.45,
+            0,
+            0,
+            113
+          ],
+          [
+            1,
+            0,
+            0,
+            113
+          ]
+        ]
+      },
+      {
+        "id": "plank-8",
+        "defines": {
+          "mode": "placed",
+          "what": "plank",
+          "item": 3
+        },
+        "colour": "#1f5fe0",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.15,
+            0,
+            0,
+            0
+          ],
+          [
+            0.35,
+            0,
+            0,
+            127
+          ],
+          [
+            1,
+            0,
+            0,
+            127
+          ]
+        ]
+      },
+      {
+        "id": "number-8",
+        "defines": {
+          "mode": "placed",
+          "what": "number",
+          "item": 3
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.15,
+            0,
+            0,
+            0
+          ],
+          [
+            0.35,
+            0,
+            0,
+            127
+          ],
+          [
+            1,
+            0,
+            0,
+            127
+          ]
+        ]
+      },
+      {
+        "id": "lighthouse",
+        "defines": {
+          "mode": "placed",
+          "what": "lighthouse"
+        },
+        "colour": "#f2f0eb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0,
+            150
+          ],
+          [
+            1,
+            0,
+            0,
+            150
+          ]
+        ]
+      },
+      {
+        "id": "lighthouse-black",
+        "defines": {
+          "mode": "placed",
+          "what": "lighthouse-black"
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0,
+            150
+          ],
+          [
+            1,
+            0,
+            0,
+            150
+          ]
+        ]
+      }
+    ]
+  },
+  "stage_items": [
+    "sea",
+    "sea-white",
+    "cliff",
+    "waterfall",
+    "spare-planks",
+    "spare-numbers",
+    "lid",
+    "lid-cube",
+    "pines",
+    "plank-4",
+    "number-4",
+    "plank-7",
+    "number-7",
+    "plank-9",
+    "number-9",
+    "plank-8",
+    "number-8",
+    "lighthouse",
+    "lighthouse-black"
+  ],
+  "plates": [
+    {
+      "id": "planks",
+      "title": {
+        "et": "Lauad ja juga",
+        "en": "Planks and waterfall"
+      },
+      "colours": [
+        "#f2f0eb",
+        "#2b2b2b",
+        "#1f5fe0"
+      ],
+      "last_layer": 100,
+      "rotate_deg": 0, "note": { "et": "Siin on viilutus, mille järgi lauad prinditakse. Meie laudadel on numbrid veidi teise kujuga.", "en": "This is the slice the planks are printed from. The numbers on ours have a slightly different shape." }
+    },
+    {
+      "id": "lid",
+      "title": {
+        "et": "Kaas ja majakas",
+        "en": "Lid and lighthouse"
+      },
+      "colours": [
+        "#f2f0eb",
+        "#2b2b2b",
+        "#1f5fe0"
+      ],
+      "last_layer": 267,
+      "rotate_deg": 0
+    },
+    {
+      "id": "cliff",
+      "title": {
+        "et": "Pank",
+        "en": "Cliff"
+      },
+      "colour": "#f2f0eb",
+      "last_layer": 182,
+      "rotate_deg": 0
+    },
+    {
+      "id": "sea",
+      "title": {
+        "et": "Meri",
+        "en": "Sea"
+      },
+      "colours": [
+        "#f2f0eb",
+        "#2b2b2b",
+        "#1f5fe0"
+      ],
+      "last_layer": 30,
+      "rotate_deg": 0
+    },
+    {
+      "id": "pines",
+      "title": {
+        "et": "Männid",
+        "en": "Pines"
+      },
+      "colour": "#2b2b2b",
+      "last_layer": 101,
+      "rotate_deg": 0
+    }
+  ],
+  "project_3mf": [
+    {
+      "plate": "planks",
+      "exports": [
+        "planks-blue",
+        "planks-white"
+      ]
+    },
+    {
+      "plate": "lid",
+      "exports": [
+        "lid-white",
+        "lid-black"
+      ]
+    },
+    {
+      "plate": "cliff",
+      "exports": [
+        "cliff"
+      ]
+    },
+    {
+      "plate": "sea",
+      "exports": [
+        "sea-blue",
+        "sea-white"
+      ]
+    },
+    {
+      "plate": "pines",
+      "exports": [
+        "pines"
+      ]
+    }
+  ],
+  "probes": {
+    "variant_heading": {
+      "et": "Hammaste lõtk",
+      "en": "Play of the teeth"
+    },
+    "value_heading": {
+      "et": "Mõõt",
+      "en": "Measure"
+    },
+    "each": {
+      "et": "Kontrolliti:",
+      "en": "Checked:"
+    },
+    "variants": [
+      {
+        "id": "play-25",
+        "label": {
+          "et": "0,25 mm küljel",
+          "en": "0.25 mm a side"
+        },
+        "defines": {
+          "play": 0.25
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "stacked",
+        "label": {
+          "et": "Laud istub laua peal ka 0,2 mm nihkes",
+          "en": "A plank sits on a plank, 0.2 mm aside too"
+        },
+        "defines": {
+          "mode": "stacked",
+          "slip": 0.2
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "teeth-hold",
+        "label": {
+          "et": "0,6 mm nihkes laud jääb hammaste taha kinni",
+          "en": "A plank 0.6 mm aside is stopped by the teeth"
+        },
+        "defines": {
+          "mode": "stacked",
+          "slip": 0.6
+        },
+        "expect": "contact"
+      },
+      {
+        "id": "on-the-lid",
+        "label": {
+          "et": "Laud istub kaane peal",
+          "en": "A plank sits on the lid"
+        },
+        "defines": {
+          "mode": "on-the-lid",
+          "slip": 0.2
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "lighthouse-on",
+        "label": {
+          "et": "Majakas istub laua viimasel sentimeetril",
+          "en": "The lighthouse sits on a plank's last centimetre"
+        },
+        "defines": {
+          "mode": "lighthouse-on",
+          "slip": 0.2
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "closed",
+        "label": {
+          "et": "Kaas läheb panga peale ka 0,25 mm nihkes",
+          "en": "The lid closes the cliff, 0.25 mm aside too"
+        },
+        "defines": {
+          "mode": "closed",
+          "slip": 0.25
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "on-the-sea",
+        "label": {
+          "et": "Pank istub merel ka 0,15 mm nihkes",
+          "en": "The cliff sits on the sea, 0.15 mm aside too"
+        },
+        "defines": {
+          "mode": "on-the-sea",
+          "slip": 0.15
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "waterfall-in",
+        "label": {
+          "et": "Juga mahub panga ja kaane soonde",
+          "en": "The waterfall fits the groove in the cliff and lid"
+        },
+        "defines": {
+          "mode": "waterfall-in"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "pines-in",
+        "label": {
+          "et": "Männid mahuvad kaane aukudesse",
+          "en": "The pines fit the lid's sockets"
+        },
+        "defines": {
+          "mode": "pines-in"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "put-away",
+        "label": {
+          "et": "Kõik lauad ja majakas mahuvad kinnisesse karpi",
+          "en": "Every plank and the lighthouse fit the closed box"
+        },
+        "defines": {
+          "mode": "put-away"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "overlap",
+        "label": {
+          "et": "Värvid ei kattu",
+          "en": "The colours do not overlap"
+        },
+        "defines": {
+          "mode": "overlap"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      }
+    ]
+  }
+}

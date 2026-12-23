@@ -31,6 +31,8 @@ from site_build import LANGS, PREFIX, date_text, duration, esc, grams_text, numb
 GROUPS = (("waiting",), ("test", "draft", "idea"), ("printed", "in_use"), ("dropped",))
 # How a project's picture stands in its cabinet: a frame leaning on the wall.
 FRAMED = {"size": 0.6, "lean": True}
+# How many parts stand on a shelf: a wide window's, a middling one's and a phone's, as room.css sets --columns.
+SHELF_COLUMNS = (5, 3, 2)
 PLA_GRAMS_PER_MM = math.pi * (1.75 / 2) ** 2 * 1.24 / 1000
 SHOWN_PRINTS = 10
 SHOWN_DECISIONS = 3
@@ -395,6 +397,21 @@ class ProjectsSite(site_build.Site):
         source = self.picture_source(project, depth)
         return self.image(*source) if source else ""
 
+    def cabinet(self, name: str, label: str, entries: list[dict], lang: str, more: str) -> str:
+        """One cabinet of the index, its `name` its own on the page: `entries` are what stands in it (shelf.js),
+        `more` the words of the link to a thing's page."""
+        t = site_build.TEXT[lang]
+        style = "; ".join(f"--rows-{columns}: {math.ceil(len(entries) / columns)}" for columns in SHELF_COLUMNS)
+        return f"""<section class="shelf" data-shelf aria-label="{label}">
+{self.shelf_config(entries, lang)}
+<div class="shelf__view" data-shelf-view style="{style}">
+<canvas class="shelf__canvas" data-shelf-canvas aria-hidden="true"></canvas>
+<ul class="shelf__names" data-shelf-names></ul>
+<p class="shelf__status" role="status">{t['shelf']['loading']}</p>
+</div>
+{self.shelf_hand(name, lang, more)}
+</section>"""
+
     def shelf_data(self, project: dict) -> tuple[Path, dict] | None:
         """A project's cabinet data and its place there: its own, else its published part's when that is what the project
         prints. None without either, and when the data was made from something else than the project draws now."""
@@ -593,7 +610,8 @@ class ProjectsSite(site_build.Site):
         body = f"""<h1 class="visually-hidden">{t['room']}</h1>
 {chr(10).join(groups)}
 {self.overview(lang)}"""
-        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body, self.first_script(depth))
+        return self.page(lang, depth, t["room"], t["lead"], PREFIX, body,
+                         f'<script src="{self.link(depth, "assets/src/first.js")}"></script>\n')
 
     def slice_rows(self, project: dict, lang: str, depth: int) -> str:
         """The whole and each plate of a project, waiting ones first and the kept ones folded."""

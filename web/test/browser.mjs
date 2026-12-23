@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// What the index's cabinets do in a real browser, for either room: they stand, fit and open in hand at each width, one theme each, and
-// every failure gives the page back its cards. By hand only, since it needs Playwright and a graphics card:
+// What the index does in a real browser, for either room. The private one's cabinets stand, fit and open in hand at each width, one
+// theme each, and every failure gives the page back its tiles; the public one's shelf and its game are in browser-public.mjs. By hand only, since it needs Playwright and a graphics card:
 //   PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node web/test/browser.mjs <built room> [--pictures <folder>]
 // WEBKIT=<path of Playwright's pw_run.sh> adds Safari's engine for the widths.
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
@@ -44,6 +44,20 @@ async function check(name, options, steps, engine = 'chromium') {
   await context.close();
 }
 
+const first = await engines.chromium.newPage();
+await first.goto(URL_);
+if (await first.locator('[data-shelf-picture]').count()) {
+  await first.close();
+  const { checkPublic } = await import('./browser-public.mjs');
+  await checkPublic({ check, url: URL_, engines, pictures });
+  await finish();
+}
+async function finish() {
+  await Promise.all(Object.values(engines).map((engine) => engine.close()));
+  server.close();
+  process.exit(failed ? 1 : 0);
+}
+
 const stands = (page, number = 0) => page.waitForFunction((at) => {
   const names = document.querySelectorAll('[data-shelf-names]')[at];
   return names && !names.hidden && names.querySelector('button');
@@ -72,8 +86,6 @@ const cardsBack = async (page) => {
   const { cards, boxes, hand } = await shows(page);
   return [!cards && 'no cards', boxes && 'a cabinet still shows', hand && 'a part is still in hand'];
 };
-const first = await engines.chromium.newPage();
-await first.goto(URL_);
 // Each cabinet's first data file, as a pattern for its requests.
 const datas = (await first.locator('[data-shelf-config]').evaluateAll((configs) => configs.map((config) => JSON.parse(config.textContent).parts.find(({ data }) => data).data)))
   .map((data) => `**/${data.replace(/^(\.\/|\/workshop\/)/, '')}*`);
@@ -261,6 +273,4 @@ await Promise.all([
     return [!kept && 'the drag put it back', (await shows(page)).hand && 'the tap did not'];
   }),
 ]);
-await Promise.all(Object.values(engines).map((engine) => engine.close()));
-server.close();
-process.exitCode = failed ? 1 : 0;
+await finish();

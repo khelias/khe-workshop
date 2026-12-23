@@ -37,7 +37,7 @@ export function measure(items, { size, lean }) {
   const scale = size / Math.max(x, up);
   const longest = Math.max(x, y, z);
   return {
-    scale, middle: whole.middle, apartMiddle: apart.middle, longest: longest * scale, high: up * scale, thick: z * scale,
+    scale, middle: whole.middle, apartMiddle: apart.middle, longest: longest * scale, wide: x * scale, high: up * scale, thick: z * scale,
     shrink: Math.min(1, (1.1 * longest) / Math.max(apart.size[0] * 0.6, apart.size[1], apart.size[2])),
   };
 }

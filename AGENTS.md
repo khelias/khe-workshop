@@ -71,8 +71,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   tiles are two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
 - `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
-  writes a published part's card picture, `published/card.jpg`, the index's picture
-  of it: its stage at 1120 x 700 in the Model view unless `--view` names another
+  writes a published part's card picture, `published/card.jpg`, shown beside its plates and on an index without its shelf
+  picture: its stage at 1120 x 700 in the Model view unless `--view` names another
   (ADR-001 point 3). By hand only, never in the check or CI; retake it in the commit
   that changes the part's stage export or its colours. `<id> --plates` writes the pictures of
   its plates instead, each at 320 x 320 (at most 40 KB). With `--projects
@@ -81,16 +81,22 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   `--stl <file>[:#rrggbb]` meshes and turned by `--drag dx,dy`
   (khe-workshop-data `AGENTS.md` "The card").
 - `uv run ... python -I scripts/shelf.py --all | <id>` (the pinned line is in its docstring) - writes
-  `published/shelf.bin.gz`, a part as the index's cabinet draws it, simplified from the published STLs.
+  `published/shelf.bin.gz`, a part as it is drawn in hand and in the private room's cabinet, simplified from the published STLs.
   By hand only; run it again when `check.py` says that it was made from other files. With `--projects <khe-workshop-data> <id>`
   it writes that project's `model/shelf.bin.gz` for the private room instead, from its own `model`, or from its
   public part while that is not published, rendered here.
-- `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks the cabinets of either
-  room in Chromium, and with `WEBKIT` in Safari's engine: they fit from 320 to 1920 px, things come to hand, and each
-  failure brings the cards back. By hand, after a change to `shelf.js`, `main.js`, `first.js` or their styles.
-- `PLAYWRIGHT_PATH=... node scripts/card.mjs --box` - writes `web/shelf/box-<columns>x<shelves>.webp`,
-  the empty cabinet the index shows while its 3D loads, one for each shape. Retake them when the cabinet's look changes or
-  the number of published parts gives it another shelf; the check fails on a missing one, a build does without it.
+- `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks either room's index
+  in Chromium, and with `WEBKIT` in Safari's engine, from 320 to 1920 px: things come to hand, and each failure
+  leaves a page that works. The public room's checks, the game's among them, are in `browser-public.mjs`. By hand,
+  after a change to `picture*.js`, `hand.js`, `shelf.js`, `over-the-edge.js`, `main.js`, `first.js` or their styles.
+- `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python
+  scripts/shelf_picture.py` - draws the public index's shelf into `web/shelf/`, eight pictures and their
+  manifest, in about two minutes; `-- --look <file.png> --shape wide --time day` is a quick look. Each part has
+  a function there that stands it in use on its shelf. `scripts/game_picture.py` draws Over the Edge's pieces
+  into `web/game/` the same way. By hand only, outside the sandbox, with khe-sites beside this checkout
+  (`blender_parts.py`). The check fails when a part was added, removed or changed since.
+- `python3 parts/over-the-edge/tasks.py`, then `python3 parts/over-the-edge/cards.py` - prove the game's tasks
+  and write `tasks.json`, and print the cards into `published/` with Chrome (`npm ci` first). By hand.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -121,7 +127,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   docstring, never in the check or CI; `validate` needs only the standard library.
 
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, except
-`shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), and two
+`shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), the three
+that Blender's own Python runs (`shelf_picture.py`, `game_picture.py`, `blender_parts.py`), and two
 in Node: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
 every `--projects` build runs. A part's `data/prep.py` may use pinned third-party
 packages (ADR-003).
@@ -159,16 +166,22 @@ packages (ADR-003).
 
 ## What the index shows
 
-The landing's workshop box from the inside: `web/src/shelf.js` draws every published part on a shelf,
-in the cards' order (`Site.cabinet()` writes one), and a pressed one comes to hand, turns and comes apart along its `assembly` paths.
-Its numbers are in `shelf-layout.js`, and the light it shares with the stage in `studio.js`; its three shapes
-(5, 3 or 2 parts on a shelf) are `--columns` in `room.css`, `SHELF_COLUMNS` in `workshop.py` and the widths in `Site.shelf()`. The cards stay in the page: `first.js` picks the cabinet before the first
-paint, and the cards show without JavaScript or WebGL 2, with a data saver or a slow connection, on an error, or when it does not stand in
-6 seconds. A part's `shelf` in `part.json` is its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
+The public index is a picture of the landing's workshop box from the inside, every published part in use on its shelves
+(ADR-001 point 3), in the order `SHELVES` in `shelf_picture.py` has them, the newest first in line. `Site.shelf()` lays a link over each thing from `web/shelf/shelf.json`, so the
+page works without JavaScript or WebGL; CSS picks the day's or the night's picture, by the site's theme switch and the system, and the
+narrow one below 640 px (`NARROW_SHELF` in `site_build.py`, the same width in `room.css`). A pressed thing comes to hand in 3D over
+the picture (`picture.js`, `picture-hand.js`), its place emptied behind it, and turns and comes apart along its `assembly` paths; three.js
+and the part's data load then, or when the mouse or the keyboard rests on it, and a press that fails or takes 4 seconds follows the link. A build whose parts are not
+those of the picture, as `--preview`'s are, shows a card per part instead and says so.
+
+A part's `shelf` in `part.json` is how it stands in the private room's cabinet and in hand: its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
 a flat one against the wall, and an optional `turn` in radians. A part's display colours are
 filaments we own but not always its own print's: the operator picked them so that neighbours differ (2026-12-22).
 
-The private room has one cabinet for each group, its tiles in the cards' place. The first opens as the public one does; the others
+The private room has a live cabinet for each group (`shelf.js`, its numbers in `shelf-layout.js`), since its server has no Blender. Its three shapes
+(5, 3 or 2 parts on a shelf) are `--columns` in `room.css` and `SHELF_COLUMNS` in `projects_site.py`. Its tiles stay in the page: `first.js` picks the cabinets
+before the first paint, and the tiles show without JavaScript or WebGL 2, with a data saver or a slow connection, on an error, or when the first does not stand in
+6 seconds. The first opens as the landing's box does; the others
 just stand once the page comes near them, and one far from it gives its graphics memory back. When any of them fails, the whole page goes back to tiles. A project stands as its own
 `model/shelf.bin.gz`, else as its published part unless it has a `model` of its own, else as a framed picture, its card or first plate; data
 made from something else than the project draws now counts as none, and the build says so. In hand it also shows its waiting
@@ -176,7 +189,7 @@ plates with their time and price, and its `builds` link.
 
 ## What a part's page shows
 
-In this order: the name and its one-line `summary`, the stage, the downloads, how to
+In this order: the name and its one-line `summary`, the game of a part with `"game": true`, the stage, the downloads, how to
 make one's own version of a part with `parameters`, the story of at most three sentences, one line of print facts,
 and last the licence with the `credit` and its links. The check's results and `proof.use` stay in
 the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 1).
@@ -184,6 +197,11 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - The downloads are the 3MF per plate, the STL of a part with one model, `<id>-stl.zip` with every
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
+- `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
+- Over the Edge is the one part with a `game`: `game.py` writes its words and markup, `over-the-edge.js` plays
+  `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
+  `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
+  cliff's edge. Solved tasks stay in the browser's `localStorage`.
 - A plate's `note` shows under the stage in the Print view and while that plate is picked.
 - `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
   part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.
@@ -292,7 +310,8 @@ To publish a part: run the check, set `published: true` and fill `proof`
 (`printed` as `YYYY-MM-DD`, `use` in et and en, an optional `photo`;
 [ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md)), write the
 replay, run `scripts/build.py`, `scripts/shelf.py` (with `shelf` in `part.json`) and, for a part with `project_3mf`, `scripts/project3mf.py`,
-write its card picture and, for a part on several plates, their pictures (`card.mjs <id> --plates`), then run the check again.
+write its card picture and, for a part on several plates, their pictures (`card.mjs <id> --plates`),
+give it a place in `scripts/shelf_picture.py` and draw the shelf again, then run the check again.
 
 ## CI and automated writers
 

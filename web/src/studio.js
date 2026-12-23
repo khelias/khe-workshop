@@ -18,6 +18,19 @@ export function geometryOf(part) {
   return geometry;
 }
 
+// What a canvas needs to show the index's things alike, in a cabinet or in hand. The camera sees 26 degrees, `slope` half of that.
+export function thingView(canvas, room, sun) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  const scene = new THREE.Scene();
+  scene.environment = studioLight(renderer);
+  scene.environmentIntensity = room;
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+  return { renderer, scene, camera, slope: Math.tan((camera.fov * Math.PI) / 360), key: new THREE.DirectionalLight('#fff8ef', sun) };
+}
+
 // Soft boxes in a warm room, turned into the light the plastic reflects.
 export function studioLight(renderer) {
   const room = new THREE.Scene();

@@ -1,0 +1,400 @@
+{
+ "id": "over-the-edge",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "planks-blue",
+   "file": "over-the-edge-planks-blue.stl",
+   "triangles": 18260,
+   "size_mm": [
+    184.5,
+    90.0,
+    20.0
+   ],
+   "volume_cm3": 68.1,
+   "nonmanifold_edges": 0,
+   "sha256": "74b27462adcba6c5c387b4634c0c781d956aea5a448ec0fd8c2eb4dea44b7489"
+  },
+  {
+   "id": "planks-white",
+   "file": "over-the-edge-planks-white.stl",
+   "triangles": 15016,
+   "size_mm": [
+    148.951,
+    33.669,
+    20.0
+   ],
+   "volume_cm3": 0.1,
+   "nonmanifold_edges": 0,
+   "sha256": "a7c091e0536aeee6abf1d572f7725bd46c4cabfca665be110bfa3a113dcf97a2"
+  },
+  {
+   "id": "lid-white",
+   "file": "over-the-edge-lid-white.stl",
+   "triangles": 4800,
+   "size_mm": [
+    118.17,
+    86.06,
+    47.4
+   ],
+   "volume_cm3": 31.3,
+   "nonmanifold_edges": 0,
+   "sha256": "48bd72659c1436c758c4c90e960a4b4910386a6f71cadc3ba60dc6843489fa09"
+  },
+  {
+   "id": "lid-black",
+   "file": "over-the-edge-lid-black.stl",
+   "triangles": 2936,
+   "size_mm": [
+    26.901,
+    67.8,
+    53.4
+   ],
+   "volume_cm3": 1.0,
+   "nonmanifold_edges": 0,
+   "sha256": "29a557cb0c0306ed0ad45f2a2b94dd6b4070ed8a4c0f5669afd3cbbd14fede10"
+  },
+  {
+   "id": "cliff",
+   "file": "over-the-edge-cliff.stl",
+   "triangles": 4372,
+   "size_mm": [
+    120.0,
+    62.4,
+    36.4
+   ],
+   "volume_cm3": 69.2,
+   "nonmanifold_edges": 0,
+   "sha256": "46ae5b587a53b20a76955c7461f978b4e0757b03e4f508be96b24509a9b72121"
+  },
+  {
+   "id": "sea-blue",
+   "file": "over-the-edge-sea-blue.stl",
+   "triangles": 17354,
+   "size_mm": [
+    212.0,
+    76.0,
+    6.0
+   ],
+   "volume_cm3": 62.1,
+   "nonmanifold_edges": 0,
+   "sha256": "a10a8b01cb64f43ece171c8fb31633fd0bf62bae7f0532f6b15df8628b42501e"
+  },
+  {
+   "id": "sea-white",
+   "file": "over-the-edge-sea-white.stl",
+   "triangles": 9112,
+   "size_mm": [
+    203.669,
+    69.084,
+    0.6
+   ],
+   "volume_cm3": 1.8,
+   "nonmanifold_edges": 0,
+   "sha256": "45d97fbdcffcd439f177894e1dcc7b791bd7d1e53ff12f9b671f7d98a232de8b"
+  },
+  {
+   "id": "pines",
+   "file": "over-the-edge-pines.stl",
+   "triangles": 6144,
+   "size_mm": [
+    80.4,
+    8.4,
+    20.2
+   ],
+   "volume_cm3": 1.4,
+   "nonmanifold_edges": 0,
+   "sha256": "3be2bea27bc13d1dc3ea970fddc11fc0babfe90803801f7951faec44ad2dafa1"
+  }
+ ],
+ "probes": [
+  {
+   "id": "play-25",
+   "label": {
+    "et": "0,25 mm küljel",
+    "en": "0.25 mm a side"
+   },
+   "checks": [
+    {
+     "id": "stacked",
+     "label": {
+      "et": "Laud istub laua peal ka 0,2 mm nihkes",
+      "en": "A plank sits on a plank, 0.2 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "teeth-hold",
+     "label": {
+      "et": "0,6 mm nihkes laud jääb hammaste taha kinni",
+      "en": "A plank 0.6 mm aside is stopped by the teeth"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "on-the-lid",
+     "label": {
+      "et": "Laud istub kaane peal",
+      "en": "A plank sits on the lid"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "lighthouse-on",
+     "label": {
+      "et": "Majakas istub laua viimasel sentimeetril",
+      "en": "The lighthouse sits on a plank's last centimetre"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "closed",
+     "label": {
+      "et": "Kaas läheb panga peale ka 0,25 mm nihkes",
+      "en": "The lid closes the cliff, 0.25 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "on-the-sea",
+     "label": {
+      "et": "Pank istub merel ka 0,15 mm nihkes",
+      "en": "The cliff sits on the sea, 0.15 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "waterfall-in",
+     "label": {
+      "et": "Juga mahub panga ja kaane soonde",
+      "en": "The waterfall fits the groove in the cliff and lid"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "pines-in",
+     "label": {
+      "et": "Männid mahuvad kaane aukudesse",
+      "en": "The pines fit the lid's sockets"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "put-away",
+     "label": {
+      "et": "Kõik lauad ja majakas mahuvad kinnisesse karpi",
+      "en": "Every plank and the lighthouse fit the closed box"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Värvid ei kattu",
+      "en": "The colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "cliff",
+   "file": "assembly-cliff.stl",
+   "triangles": 4372,
+   "size_mm": [
+    120.0,
+    62.4,
+    36.4
+   ],
+   "sha256": "1bda25be958a365aeb501d88c8b30ccef2579cdbb164cfc4d149f9420c437c09"
+  },
+  {
+   "id": "waterfall",
+   "file": "assembly-waterfall.stl",
+   "triangles": 216,
+   "size_mm": [
+    8.8,
+    12.5,
+    38.4
+   ],
+   "sha256": "49ca4757f0a7d53e2a6cc61a07dc753f35ea4f09e5efb6a3af55fce3631d5596"
+  },
+  {
+   "id": "spare-planks",
+   "file": "assembly-spare-planks.stl",
+   "triangles": 8468,
+   "size_mm": [
+    90.0,
+    41.2,
+    9.2
+   ],
+   "sha256": "2ec9ba9a69882259f790bd5dd56b265ce05a002670ae77d2c67889bdbfc81bc3"
+  },
+  {
+   "id": "spare-numbers",
+   "file": "assembly-spare-numbers.stl",
+   "triangles": 7456,
+   "size_mm": [
+    53.645,
+    41.2,
+    4.874
+   ],
+   "sha256": "f9a20ff6fe4dad3b981512c19f3b692d0b2f4d3c07fa81abd325836e3b6250a2"
+  },
+  {
+   "id": "lid",
+   "file": "assembly-lid.stl",
+   "triangles": 3426,
+   "size_mm": [
+    118.17,
+    59.99,
+    5.6
+   ],
+   "sha256": "18066f565b4d722518baa67990fec44de04fbddee4c445bb258bf87d7f156ec0"
+  },
+  {
+   "id": "lid-cube",
+   "file": "assembly-lid-cube.stl",
+   "triangles": 1016,
+   "size_mm": [
+    26.201,
+    29.828,
+    0.6
+   ],
+   "sha256": "f9ee34e3e5a6dc476610b65b2768c1a29910ee49150cbbbcfe1b9b290ee2729b"
+  },
+  {
+   "id": "pines",
+   "file": "assembly-pines.stl",
+   "triangles": 6144,
+   "size_mm": [
+    68.4,
+    49.4,
+    20.2
+   ],
+   "sha256": "a84a4dd7fdd4e37367e82f38bafd11b9ea010e9ab28589fd853c364644f758ce"
+  },
+  {
+   "id": "plank-4",
+   "file": "assembly-plank-4.stl",
+   "triangles": 1560,
+   "size_mm": [
+    40.0,
+    20.0,
+    9.2
+   ],
+   "sha256": "65d31cb8b9933698008b7a01b037ab50294cbadbed0c4df02d84fe89340c604d"
+  },
+  {
+   "id": "number-4",
+   "file": "assembly-number-4.stl",
+   "triangles": 1264,
+   "size_mm": [
+    3.734,
+    20.0,
+    4.791
+   ],
+   "sha256": "a3c71594258e0a34f6c0a76d2577e022bb53df3f8aa79edca1acfbf0a87a382c"
+  },
+  {
+   "id": "plank-7",
+   "file": "assembly-plank-7.stl",
+   "triangles": 1316,
+   "size_mm": [
+    70.0,
+    20.0,
+    9.2
+   ],
+   "sha256": "abf865f24f40a27c2937f6462b2c5bc3a45802893ac39e7e4f65c6afd454f950"
+  },
+  {
+   "id": "number-7",
+   "file": "assembly-number-7.stl",
+   "triangles": 808,
+   "size_mm": [
+    3.461,
+    20.0,
+    4.791
+   ],
+   "sha256": "b63827ac7d7bfdf371ee7497a3a5546f31cb5a2cf0ebc961a0234d2e91c23a6c"
+  },
+  {
+   "id": "plank-9",
+   "file": "assembly-plank-9.stl",
+   "triangles": 3356,
+   "size_mm": [
+    90.0,
+    20.0,
+    9.2
+   ],
+   "sha256": "92884833f93bc11a316e926348e380581491580df5bfd0dddc9ed5e59e558d7c"
+  },
+  {
+   "id": "number-9",
+   "file": "assembly-number-9.stl",
+   "triangles": 2712,
+   "size_mm": [
+    3.604,
+    20.0,
+    4.874
+   ],
+   "sha256": "881bd6538637565f0ec6b3b47eeccb545b4d5862517ca84535feb1a79f6ec7aa"
+  },
+  {
+   "id": "plank-8",
+   "file": "assembly-plank-8.stl",
+   "triangles": 3340,
+   "size_mm": [
+    80.0,
+    20.0,
+    9.2
+   ],
+   "sha256": "890244ab1525810dd0a72d04442685f648aa1f78ca6a0b5f2f654f2457240958"
+  },
+  {
+   "id": "number-8",
+   "file": "assembly-number-8.stl",
+   "triangles": 2776,
+   "size_mm": [
+    3.71,
+    20.0,
+    4.957
+   ],
+   "sha256": "dc9563ab567e7efd0598f1dd00bf26e51bc7bf43428a9360d219d247b8f6e597"
+  },
+  {
+   "id": "lighthouse",
+   "file": "assembly-lighthouse.stl",
+   "triangles": 1374,
+   "size_mm": [
+    9.6,
+    16.0,
+    47.4
+   ],
+   "sha256": "f42a4e6aec4d3c6104d70e892ccfbdaf0127370f870e8f2917c02fb35929f4c8"
+  },
+  {
+   "id": "lighthouse-black",
+   "file": "assembly-lighthouse-black.stl",
+   "triangles": 1920,
+   "size_mm": [
+    9.6,
+    9.6,
+    35.4
+   ],
+   "sha256": "13d2ce1e7c93bb3b264d66d81258544b88d80dab7f444fe9084dce153ee03b98"
+  }
+ ]
+}
