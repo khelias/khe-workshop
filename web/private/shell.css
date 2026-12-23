@@ -1,25 +1,6 @@
-/* The family shell of the private room, which khe-sites does not serve: Familjen Grotesk, the
-   tokens the header needs beyond room.css's and the --khe-header-* values, copied from khe-sites
-   src/shared/site-header.css (the commit is in AGENTS.md). The footer's values are in room.css. */
-@font-face {
-  font-family: 'Familjen Grotesk';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('fonts/familjen-grotesk-latin-ext-wght-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Familjen Grotesk';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('fonts/familjen-grotesk-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
+/* The family shell of the private room, which khe-sites does not serve: the room's accent. The
+   font, the header and the footer are @khelias/ui's, copied beside this by private_shell.mjs. */
 :root {
-  --chip: #ecece5;
   --workshop: #586914;
   --room: var(--workshop);
   --room-text: var(--workshop);
@@ -27,13 +8,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --chip: #202528;
     --workshop: #bdd05e;
   }
 }
 
 :root[data-theme="dark"] {
-  --chip: #202528;
   --workshop: #bdd05e;
   color-scheme: dark;
 }
@@ -44,35 +23,5 @@
 }
 
 .site-header {
-  --khe-header-font: var(--sans);
-  --khe-header-title-weight: 500;
-  --khe-header-max-width: 1080px;
-  --khe-header-bg: var(--paper);
-  --khe-header-blur: 0px;
-  --khe-header-border: transparent;
-  --khe-header-text: var(--ink);
-  --khe-header-text-muted: var(--muted);
-  --khe-header-focus: var(--room-text);
-
-  --khe-header-brand-radius: 6px;
   --khe-header-suffix: var(--room-text);
-
-  --khe-header-switcher-radius: 999px;
-  --khe-header-switcher-border: transparent;
-  --khe-header-switcher-bg: var(--chip);
-  --khe-header-button-radius: 999px;
-  --khe-header-button-pressed-text: var(--paper);
-  --khe-header-button-pressed-bg: var(--ink);
-  --khe-header-button-pressed-border: var(--ink);
-
-  /* The rooms list floats over the page, so it alone has a soft shadow. */
-  --khe-header-menu-radius: 10px;
-  --khe-header-menu-bg: var(--surface);
-  --khe-header-menu-border: var(--rule-strong);
-  --khe-header-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
-  --khe-header-menu-current-bg: var(--sunken);
-
-  /* A demo's line under the row (estate ADR-035 point 11): neutral, no room accent. */
-  --khe-header-demo-bg: var(--sunken);
-  --khe-header-demo-border: var(--rule);
 }

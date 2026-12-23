@@ -72,10 +72,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 .room { padding-block: 0 64px; }
 .site-footer {
-  --khe-footer-font: var(--sans);
-  --khe-footer-border: var(--rule);
-  --khe-footer-text: var(--muted);
-  --khe-footer-text-hover: var(--ink);
   --khe-footer-focus: var(--room-text);
   width: var(--column);
   margin-inline: auto;

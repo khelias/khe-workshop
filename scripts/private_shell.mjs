@@ -2,9 +2,9 @@
 // Fills the four khe: markers of every page of a private room build (`site_build.py --projects`)
 // with the family shell from @khelias/ui: the header with the rooms menu, theme toggle and language
 // buttons, and the footer. The room's CSP allows no inline script, so the theme script and the
-// header's behaviour load as files from assets/private/, where this copies the package's CSS and
-// theme module (estate ADR-043 point 6).
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// header's behaviour load as files from assets/private/, where this copies the package's font, CSS
+// and theme module (estate ADR-043 point 6).
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -25,7 +25,7 @@ const COPY = {
 };
 const KHE_EE = { et: 'https://khe.ee/', en: 'https://khe.ee/en/' };
 
-for (const name of ['site-header.css', 'site-footer.css', 'theme.js']) copyFileSync(join(dist, name), join(out, 'assets', 'private', name));
+for (const name of ['font.css', 'fonts', 'site-header.css', 'site-footer.css', 'theme.js']) cpSync(join(dist, name), join(out, 'assets', 'private', name), { recursive: true });
 
 function shell(lang, root) {
   const copy = COPY[lang];
@@ -35,6 +35,7 @@ function shell(lang, root) {
       '<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">',
       '<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">',
       `<script src="${assets}theme-init.js"></script>`,
+      `<link rel="stylesheet" href="${assets}font.css">`,
       `<link rel="stylesheet" href="${assets}site-header.css">`,
       `<link rel="stylesheet" href="${assets}site-footer.css">`,
       `<link rel="stylesheet" href="${assets}shell.css">`,

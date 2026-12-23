@@ -149,11 +149,10 @@ packages (ADR-003).
   `e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
 - `web/private/` - the private room's extra styles and its family shell, copied only
-  into that build: `shell.css` (the header's tokens and `--khe-header-*` values, from
-  khe-sites `src/shared/site-header.css` at `7de43cb`), `theme-init.js` (the package's
+  into that build: `shell.css` (the room's accent on the header), `theme-init.js` (the package's
   `themeInitScript`, a file since the room's CSP allows no inline script; a test holds
-  them equal), `shell.js` and `fonts/`: Familjen Grotesk's variable latin and latin-ext
-  woff2 files and `OFL.txt`, from khe-sites `src/shared/fonts/` at `23c415c`
+  them equal) and `shell.js`; the header, its look and the typeface are copied from
+  `@khelias/ui` by `scripts/private_shell.mjs`
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
   files in `lines/` have their import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews
