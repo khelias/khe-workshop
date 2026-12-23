@@ -284,8 +284,8 @@ def same_surface(a: Path, b: Path) -> bool:
     tolerance of the other."""
     first, second = triangles(a), triangles(b)
     one, other = list((first - second).elements()), list((second - first).elements())
-    # a few patches, not a different mesh, which would take minutes to sample
-    if len(one) + len(other) > sum(first.values()) // 20 or _open_edges(one) != _open_edges(other):
+    # A few patches, not a different mesh, which would take minutes to sample; a small mesh may differ in more of its facets.
+    if len(one) + len(other) > max(sum(first.values()) // 20, 500) or _open_edges(one) != _open_edges(other):
         return False
     for patch, against in ((one, other), (other, one)):
         grid = _grid(against)
