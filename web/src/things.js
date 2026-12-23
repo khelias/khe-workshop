@@ -65,7 +65,7 @@ export function makeThing(part, source, things, drawn) {
   const meshes = shapes.map(({ mesh }) => mesh);
   for (const mesh of meshes) mesh.castShadow = mesh.receiveShadow = true;
   const [stand, swing, scaled, body] = Array.from({ length: 4 }, () => new THREE.Group());
-  const is = measure(shapes.map(({ box }, i) => ({ box, path: items[i].path })), part);
+  const is = measure(shapes.map(({ box }, i) => ({ box, path: items[i].path })), { ...part, turn: standing(part).turn });
   body.add(...meshes);
   scaled.scale.setScalar(is.scale);
   // The printer's Z is up; a flat part shows its top.

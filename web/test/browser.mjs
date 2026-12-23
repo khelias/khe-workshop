@@ -239,6 +239,29 @@ await Promise.all([
     await page.goBack();
     await stands(page);
   }),
+  check('Back puts the part back, however the last one was put back', {}, async (page) => {
+    await page.goto(`${URL_}404`);
+    await page.goto(URL_);
+    await stands(page);
+    const buttons = page.locator('[data-shelf-names] button');
+    const inHand = () => page.waitForSelector('dialog[open]', { timeout: 3000 });
+    const putBack = () => page.waitForFunction(() => !document.querySelector('dialog[open]') && !history.state?.kheHand, null, { timeout: 3000 });
+    await buttons.first().click();
+    await inHand();
+    await page.goBack();
+    await putBack();
+    await buttons.first().click();
+    await inHand();
+    await page.keyboard.press('Escape');
+    // Another one, while the step back is on its way.
+    await page.evaluate(() => new Promise((done) => { setTimeout(() => { document.querySelectorAll('[data-shelf-names] button')[1].click(); done(); }); }));
+    await page.waitForFunction(() => document.querySelector('dialog[open]') && history.state?.kheHand, null, { timeout: 3000 });
+    await page.goBack();
+    await putBack();
+    const stayed = page.url() === URL_;
+    await page.goBack();
+    return [!stayed && 'Back left the page', !page.url().endsWith('404') && 'an entry of the hand was left behind'];
+  }),
   check('a swipe scrolls, and nothing is drawn while still', { hasTouch: true, isMobile: true }, async (page, context) => {
     await page.goto(URL_);
     await stands(page);

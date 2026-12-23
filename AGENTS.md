@@ -88,7 +88,7 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks either room's index
   in Chromium, and with `WEBKIT` in Safari's engine, from 320 to 1920 px: things come to hand, and each failure
   leaves a page that works. The public room's checks, the game's among them, are in `browser-public.mjs`. By hand,
-  after a change to `picture*.js`, `hand.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `main.js`, `first.js` or their styles.
+  after a change to `picture*.js`, `hand*.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `main.js`, `first.js` or their styles.
 - `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python
   scripts/shelf_picture.py` - draws the public index's shelf into `web/shelf/`, eight pictures and their
   manifest, in about two minutes; `-- --look <file.png> --shape wide --time day` is a quick look. Each part has
@@ -177,7 +177,7 @@ the picture (`picture.js`, `picture-hand.js`), its place emptied behind it, and 
 and the part's data load then, or when the mouse or the keyboard rests on it, and a press that fails or takes 4 seconds follows the link. A build whose parts are not
 those of the picture, as `--preview`'s are, shows a card per part instead and says so.
 
-A part's `shelf` in `part.json` is how it stands in the private room's cabinet and in hand: its `size` (its longest side, 0.2 to 0.9 of a place), `"lean": true` for
+A part's `shelf` in `part.json` is how it stands in the private room's cabinet and in hand: its `size` (its longest side, 0.2 to 0.9 of a place, less for one too deep to leave its name in sight), `"lean": true` for
 a flat one against the wall, and an optional `turn` in radians. A part's display colours are
 filaments we own but not always its own print's: the operator picked them so that neighbours differ (2026-12-22).
 
@@ -189,6 +189,7 @@ just stand once the page comes near them, and one far from it gives its graphics
 `model/shelf.bin.gz`, else as its published part unless it has a `model` of its own, else as a framed picture, its card or first plate; data
 made from something else than the project draws now counts as none, and the build says so. In hand it also shows its waiting
 plates with their time and price, and its `builds` link.
+In either room a thing in hand is an entry in the browser's history (`kheHand` in `history.state`, `hand-history.js`), so Back puts it back.
 
 ## What a part's page shows
 

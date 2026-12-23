@@ -146,6 +146,28 @@ export async function checkPublic({ check, url, engines, pictures }) {
       const [title, name] = [await page.locator('[data-shelf-title]').textContent(), await link(page, ids[1]).locator('span').first().textContent()];
       return !name.startsWith(title) && `${title} is in hand, not ${name}`;
     }),
+    check('Back puts the thing back', {}, async (page) => {
+      await page.goto(url);
+      await page.waitForSelector('[data-shelf-picture][data-ready]');
+      await link(page, ids[0]).click();
+      await inHand(page);
+      await page.goBack();
+      await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 3000 });
+      return page.url() !== url && `it went to ${page.url()}`;
+    }),
+    check('coming back from a thing\'s page leaves no empty step behind', {}, async (page) => {
+      await page.goto(`${url}404`);
+      await page.goto(url);
+      await page.waitForSelector('[data-shelf-picture][data-ready]');
+      await link(page, ids[0]).click();
+      await inHand(page);
+      await page.locator('[data-shelf-more]').click();
+      await page.waitForURL(`**/${ids[0]}/`);
+      await page.goBack();
+      await page.waitForFunction(() => !history.state?.kheHand && history.scrollRestoration === 'auto', null, { timeout: 3000 });
+      await page.goBack();
+      return !page.url().endsWith('404') && `a second Back was at ${page.url()}`;
+    }),
     check('a drag turns the thing, a tap puts it back, and nothing is drawn while still', { hasTouch: true }, async (page) => {
       await page.goto(url);
       await page.waitForSelector('[data-shelf-picture][data-ready]');

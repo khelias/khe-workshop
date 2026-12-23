@@ -1,5 +1,6 @@
 // The thing in hand: a dialog with its words over the shelf, the thing itself drawn on the shelf's canvas behind it.
 import * as THREE from '../vendor/three/three.module.js';
+import { closed, opened } from './hand-history.js';
 import { calm } from './motion.js';
 import { element, loosen, mix, pose, poseOf } from './things.js';
 
@@ -64,6 +65,7 @@ export function makeHand(root, text, scene) {
     showMore(item);
     names.style.visibility = 'hidden';
     hand.showModal();
+    opened(hand);
     placeWords();
     makeRoom();
     const from = poseOf(item);
@@ -121,7 +123,11 @@ export function makeHand(root, text, scene) {
     move('apart', 1100, (t) => { if (held === item) loosen(item, mix(from, to, smooth(t))); });
   });
   find('back').addEventListener('click', () => hand.close());
-  hand.addEventListener('close', () => { if (held) held.apart = false; putBack(); });
+  hand.addEventListener('close', () => {
+    closed();
+    if (held) held.apart = false;
+    putBack();
+  });
   hand.addEventListener('pointerdown', (event) => {
     if (event.target !== hand || drag) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, far: 0 };

@@ -1,5 +1,6 @@
 // Starts the index's shelf or cabinets, or every stage on the page. Without WebGL the public index keeps its links, the private one
 // its tiles, a part's page its text and photo.
+import './hand-history.js';
 
 function hasWebGL() {
   try {

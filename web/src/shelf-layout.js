@@ -9,6 +9,8 @@ const CREASE = 0.82;
 export const DEEP = 0.62;
 export const BOARD = 0.2;
 export const EDGE = 0.075;
+// How deep a thing may be: a little over the shelf, whose edge has the names.
+const REACH = 0.95;
 
 // The names' size in px for a place this wide: two lines fit the board's edge.
 export const nameSize = (place) => Math.min(15, (place * BOARD) / 2 / 1.1);
@@ -24,8 +26,8 @@ export function cells(count, columns) {
 }
 
 // What a part measures, together and pulled apart, and how it is drawn: `scale` makes its longest side `size`
-// of a cell, `shrink` keeps it in view when its items spread.
-export function measure(items, { size, lean }) {
+// of a cell, or less when it is too deep for the shelf at its `turn`, `shrink` keeps it in view when its items spread.
+export function measure(items, { size, lean, turn = 0 }) {
   const boxAt = (t) => {
     const { min, max } = reach(items.map(({ box, path }) => ({ ...box, path: path && [path.at(t ? -1 : 0)] })));
     return { size: max.map((value, axis) => value - min[axis]), middle: max.map((value, axis) => (value + min[axis]) / 2) };
@@ -34,7 +36,8 @@ export function measure(items, { size, lean }) {
   const apart = boxAt(1);
   const [x, y, z] = whole.size;
   const up = lean ? y : z;
-  const scale = size / Math.max(x, up);
+  const deep = lean ? 0 : x * Math.abs(Math.sin(turn)) + y * Math.abs(Math.cos(turn));
+  const scale = Math.min(size / Math.max(x, up), REACH / deep);
   const longest = Math.max(x, y, z);
   return {
     scale, middle: whole.middle, apartMiddle: apart.middle, longest: longest * scale, wide: x * scale, high: up * scale, thick: z * scale,

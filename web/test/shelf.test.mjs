@@ -37,6 +37,14 @@ test('a standing part is as high as its size, a flat one as wide, and one pulled
   assert.deepEqual([map.longest, map.high, map.thick, map.shrink], [0.8, 0.4, 0.02, 1]);
 });
 
+test('a thing deeper than its shelf is drawn smaller, so it leaves its name in sight', () => {
+  const game = [{ box: box([0, 0, 0], [200, 300, 100]) }];
+  const deep = measure(game, { size: 0.9 });
+  assert.ok(Math.abs(deep.wide * 1.5 - 0.95) < 1e-9);
+  assert.ok(measure(game, { size: 0.9, turn: 0.3 }).wide < deep.wide);
+  assert.equal(measure(game, { size: 0.6 }).wide, 0.6);
+});
+
 test('the cabinet data keeps the box of the STL it came from, with a unit normal at each corner', () => {
   const [bowl] = parseShelf(new Uint8Array(gunzipSync(published('yarn-bowl', 'shelf.bin.gz'))));
   const source = bounds(parseStl(new Uint8Array(published('yarn-bowl', 'yarn-bowl.stl'))).positions);
