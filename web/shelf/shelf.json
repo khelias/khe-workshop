@@ -130,9 +130,9 @@
      "name": 16.96,
      "thing": [
       41.62,
-      57.18,
+      57.19,
       16.75,
-      16.04
+      16.03
      ]
     },
     {
@@ -331,7 +331,7 @@
      "name": 16.98,
      "thing": [
       55.77,
-      60.77,
+      60.78,
       31.86,
       9.99
      ]
@@ -457,7 +457,7 @@
    "assembly-piece-7.stl": "f1ca75bf7aeaf91ccb30be776f14d9cd3acae4dddb075b80874cfc7c0452a5d0",
    "assembly-piece-8.stl": "6f360d8ef9c0b470cfc8e00fd339296b62bc1eabbf8a1c0659727988acccfa79",
    "assembly-piece-9.stl": "7a610645435a323ba8c663825ae61a1c01f04e11b4af38823197a9ede69f3753",
-   "assembly-up-blue.stl": "2d5ab6eae7647717ed8646c51cc8ce92ee13153998db46200a9817f009209bff",
+   "assembly-up-blue.stl": "dd7799d2c49b2826906a60e65878b770b02403df959fa3f76a0e89135b79c58b",
    "assembly-up-white.stl": "b407cde7a02de8ed7c8fec94905ed0d5171cba0698f5a06df1df36b6a840214f",
    "khe-calendar-stand-white.stl": "6ec37d6521fb9118f5fe6dcbe3ad135b569f00df35ebda7f35bebb3f60639128"
   },

@@ -68,13 +68,11 @@ module outline() offset(r = 3) offset(delta = -3) hexagon(outer);
 module inside() offset(delta = clearance) hexagon(field);
 // They reach a little under the rim, so the two never meet along one edge
 module cube_edges() for (t = [60, -60, 180]) rotate(t) translate([-cube_w / 2, 0]) square([cube_w, field + .5]);
-module grid() difference() {
-    intersection() {
-        hexagon(field);
-        for (t = [0, 60, 120], k = [-2 : 2]) rotate(t) translate([k * side * H - grid_w / 2, -field]) square([grid_w, 2 * field]);
-    }
-    cube_edges();
+module grid_lines() intersection() {
+    hexagon(field);
+    for (t = [0, 60, 120], k = [-2 : 2]) rotate(t) translate([k * side * H - grid_w / 2, -field]) square([grid_w, 2 * field]);
 }
+module grid() difference() { grid_lines(); cube_edges(); }
 // Those at the rim reach into it, or stop just short in another colour, so that the two never touch along one edge
 module studs(white, reach = .1) intersection() {
     offset(delta = clearance + reach) hexagon(field);
@@ -130,7 +128,7 @@ module board_mark(h = inlay_h) translate([0, 0, inlay_h - h]) linear_extrude(h) 
 // The grid is a groove, left open. The cuts reach past the surface where it is open, so no skin is left over an inlay
 module floor_cuts() {
     inlay(floor_h, inlay_h) cube_edges();
-    inlay(floor_h, 1) intersection() { hexagon(field); union() { white_2d(); grid(); } }
+    inlay(floor_h, 1) intersection() { hexagon(field); union() { white_2d(); grid_lines(); } }
 }
 module blue() {
     difference() {

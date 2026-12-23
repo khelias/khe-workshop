@@ -5,7 +5,7 @@
   {
    "id": "board-blue",
    "file": "khe-calendar-board-blue.stl",
-   "triangles": 29184,
+   "triangles": 29194,
    "size_mm": [
     119.923,
     137.547,
@@ -13,7 +13,7 @@
    ],
    "volume_cm3": 27.7,
    "nonmanifold_edges": 0,
-   "sha256": "f443a0957600523734f4528bc30c90e43ae86d8e867395e59af0ad6bd2a8558e"
+   "sha256": "93491c00ca8615513d21b277dfb248a25795f8b132d3e6613459405b3ff487f8"
   },
   {
    "id": "board-white",
@@ -83,7 +83,7 @@
   {
    "id": "board-plain",
    "file": "khe-calendar-board-plain.stl",
-   "triangles": 29594,
+   "triangles": 29574,
    "size_mm": [
     119.923,
     137.547,
@@ -91,7 +91,7 @@
    ],
    "volume_cm3": 28.2,
    "nonmanifold_edges": 0,
-   "sha256": "32f1c6cfaeb3cd4a21852eba42e69c652026c9ccf74130190955d06f1f712836"
+   "sha256": "9006c0fa6e195cee9f9340a8af1091f6491d7cea8ca1ed421e39948f37fecd53"
   },
   {
    "id": "stand",
@@ -275,13 +275,13 @@
   {
    "id": "up-blue",
    "file": "assembly-up-blue.stl",
-   "triangles": 27776,
+   "triangles": 27786,
    "size_mm": [
     119.923,
     71.949,
     120.609
    ],
-   "sha256": "2d5ab6eae7647717ed8646c51cc8ce92ee13153998db46200a9817f009209bff"
+   "sha256": "dd7799d2c49b2826906a60e65878b770b02403df959fa3f76a0e89135b79c58b"
   },
   {
    "id": "up-white",
