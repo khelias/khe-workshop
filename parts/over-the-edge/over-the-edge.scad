@@ -8,6 +8,10 @@ use <../../fonts/FamiljenGrotesk-SemiBold.ttf>
 // Play of a tooth in its groove, on each side, mm
 play = 0.25;
 
+/* [Fit] */
+// How far the ribs on the pines' pegs and on the waterfall bite into their sockets, mm: more holds tighter, less goes in easier
+squeeze = 0.08;
+
 /* [Hidden] */
 mode = "game";
 n = 5;
@@ -132,7 +136,11 @@ module lid() difference() {
 }
 
 /* A pine of height h; no neck is under 2.2 mm, so its tip survives handling */
-module pine(h) let(a = 0.22 * h, b = 0.5 * h, c = 0.74 * h)
+module pine(h) { pine_body(h); if (squeeze > 0) for (a = [0, 120, 240]) rotate(a) hull() {   // ribs, so that it needs no glue
+    translate([0, -0.8, -2.2]) cube([1.5, 1.6, 2.2]);
+    translate([0, -0.3, -1.6]) cube([1.8 + squeeze, 0.6, 1]);
+} }
+module pine_body(h) let(a = 0.22 * h, b = 0.5 * h, c = 0.74 * h)
     turned([[0, -2.2], [1.6, -2.2], [1.6, a - 2.6], [4.2, a], [2, b - 1.6], [3.6, b], [1.7, c - 1.2], [2.9, c], [1.1, h], [0, h]]);
 
 /* The waterfall: four strands, [x, width, profile in y and z]; its lip hooks over the box wall and fills the lid's notch */
@@ -142,7 +150,11 @@ strands = [
     [-76.2, 2.8, [[-28, 38.4], [-29.6, 37.6], [-30.4, 36], [-30.6, 29], [-31.4, 27], [-31.6, 5.4], [-33, 2.4], [-34.2, 0]]],
     [-73.4, 1.8, [[-27.6, 38.4], [-29.2, 37.6], [-30, 36], [-30.2, 12], [-31, 10], [-31.2, 7], [-32.6, 4], [-33.8, 0]]],
 ];
-module waterfall() for (i = [0 : 3]) let(s = strands[i])
+module waterfall() { waterfall_body(); if (squeeze > 0) hull() {   // a rib on the side that is up in the print takes up the play of the groove
+    translate([-72, -27.1, 4]) cube([0.4, 1.6, 29]);
+    translate([-72, -26.6, 6]) cube([0.8 + squeeze, 0.6, 25]);
+} }
+module waterfall_body() for (i = [0 : 3]) let(s = strands[i])
     translate([s[0], 0, 0]) rotate([90, 0, 90]) linear_extrude(s[1] + (i < 3 ? eps : 0))
         polygon([[-21.8, 34], [-21.8, 38.4], each s[2], [-25.1, 0], [-25.1, 34]]);
 

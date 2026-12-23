@@ -44,28 +44,28 @@
   {
    "id": "bats",
    "file": "blind-scale-bats.stl",
-   "triangles": 9016,
+   "triangles": 9960,
    "size_mm": [
     201.2,
     150.792,
     9.4
    ],
-   "volume_cm3": 47.2,
+   "volume_cm3": 47.3,
    "nonmanifold_edges": 0,
-   "sha256": "c8c8aac060fc82dfe619ad70df200bf70e33dfacf706b0e0b57e42611025a12f"
+   "sha256": "af79a90b8f68a3fd8216ccec0724ce94ed7ded2bb8b34c47944785acc7621a14"
   },
   {
    "id": "forest-blue",
    "file": "blind-scale-forest-blue.stl",
-   "triangles": 15048,
+   "triangles": 15272,
    "size_mm": [
     180.0,
     195.503,
     38.047
    ],
-   "volume_cm3": 125.8,
+   "volume_cm3": 126.1,
    "nonmanifold_edges": 0,
-   "sha256": "71ba788dd439fb3f5dca6ec41a8233cbb1bd8eee6581af4f27d49d367527c6bd"
+   "sha256": "2450d12d4763e00928830470e4340dad1a94f09b16f337d2f6b093c5ff38e4b3"
   },
   {
    "id": "forest-black",
@@ -83,7 +83,7 @@
   {
    "id": "moon",
    "file": "blind-scale-moon.stl",
-   "triangles": 3292,
+   "triangles": 3396,
    "size_mm": [
     88.0,
     73.6,
@@ -91,7 +91,7 @@
    ],
    "volume_cm3": 42.0,
    "nonmanifold_edges": 0,
-   "sha256": "155c580387d0b4990d811392b324e4bf353ed72ec5456e3154a3ecdc5dac206e"
+   "sha256": "4a8d147fa3ea38afc206dd01da818a46d7aeb53915baf592e17d84a69d4006a7"
   }
  ],
  "probes": [
@@ -112,10 +112,28 @@
      "value": null
     },
     {
+     "id": "moon-held",
+     "label": {
+      "et": "Künka ribid hoiavad kuud, liimi pole vaja",
+      "en": "The hill's ribs hold the moon, so it needs no glue"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
      "id": "bar-in-moon",
      "label": {
       "et": "Tera läheb läbi kuu",
       "en": "The bar goes through the moon"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "bar-held",
+     "label": {
+      "et": "Kuu ribid hoiavad tera, liimi pole vaja",
+      "en": "The moon's ribs hold the bar, so it needs no glue"
      },
      "passed": true,
      "value": null
@@ -139,10 +157,37 @@
      "value": null
     },
     {
+     "id": "tips-held",
+     "label": {
+      "et": "Kausside ribid hoiavad tiivaotsi, liimi pole vaja",
+      "en": "The cups' ribs hold the wing tips, so they need no glue"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
      "id": "swings-free",
      "label": {
       "et": "Raam ei puuduta teel alla kuud ega küngast",
       "en": "The frame touches neither the moon nor the hill on its way down"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "off-the-moon",
+     "label": {
+      "et": "Raam ei puuduta kuud ka 0,75 mm kõrvale nihkes",
+      "en": "The frame stays off the moon, 0.75 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "pads-touch",
+     "label": {
+      "et": "Kaugemale nihkes jääb pidama tera kõrval olev nupp, mitte tiib",
+      "en": "Further aside the pad beside the ridge stops it, not a wing"
      },
      "passed": true,
      "value": null
@@ -199,13 +244,13 @@
   {
    "id": "ground",
    "file": "assembly-ground.stl",
-   "triangles": 5724,
+   "triangles": 5948,
    "size_mm": [
     180.0,
     68.0,
     28.352
    ],
-   "sha256": "8b09dd612c02f6b48ca04dc8c64ce104845e20376c5a594eb9bf5f9eb377e5b0"
+   "sha256": "a519ae81ed570340107c68cf14648132b236b806af099cc41b29ff1b89abf380"
   },
   {
    "id": "mark",
@@ -221,13 +266,13 @@
   {
    "id": "moon",
    "file": "assembly-moon.stl",
-   "triangles": 2524,
+   "triangles": 2628,
    "size_mm": [
     88.0,
     8.0,
     73.6
    ],
-   "sha256": "0939e876a60f3a9c77f493f8e9ea509c031b00695786ac671756ca854ef1aece"
+   "sha256": "86cc094ababeffc18920bf11dc49dd84db3dd331b68dcb28c7300a3a2424955c"
   },
   {
    "id": "bar",
@@ -235,32 +280,32 @@
    "triangles": 16,
    "size_mm": [
     7.0,
-    23.2,
+    27.2,
     11.062
    ],
-   "sha256": "6e9f32a30d6d31d3cbde42064c0ae1f8c60e2145a3e8183cd00c50cae69cb4a7"
+   "sha256": "153e4ef4f1908fb34d2e71068e986463a46bf7357e44b2f5799cb04466762e39"
   },
   {
    "id": "bats",
    "file": "assembly-bats.stl",
-   "triangles": 7096,
+   "triangles": 7288,
    "size_mm": [
     176.0,
-    17.2,
+    21.2,
     55.773
    ],
-   "sha256": "e1cf7ee73760fe2bd54eb3efc828e5f029315a410214521b38ef3a4c0023b5ad"
+   "sha256": "514fa46b2e534e99d9a4df754c2e1e8dfc6f6601bbd95f5278df79f051f0710f"
   },
   {
    "id": "cups",
    "file": "assembly-cups.stl",
-   "triangles": 632,
+   "triangles": 1288,
    "size_mm": [
     176.8,
     97.2,
     9.4
    ],
-   "sha256": "4215f06f3fdeb1a922b9f52a02f7508fba4b801b365ba6cdccac05f51240a5f7"
+   "sha256": "e390fd4ed64940ce5bba760a3971723828275edb9e4c0a3a1093b6ab5d9d7c7d"
   },
   {
    "id": "my-rack",

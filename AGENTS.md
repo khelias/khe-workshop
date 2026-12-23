@@ -242,7 +242,7 @@ A probe is a render whose result is declared in `part.json`: `clear` (nothing
 collides), `contact` (something does) or `value` (an `echo` of `log_key` is at
 least `min`). A `clear` probe with `max_mm3` also passes when the render encloses at
 most that volume: regions cut from one solid touch, and their faces in common leave
-sheets that enclose nothing. A part with non-manifold edges declares how many and why
+sheets that enclose nothing. So a `contact` probe that has to prove a bite, as a joint's ribs', names its `min_mm3`. A part with non-manifold edges declares how many and why
 (`allowed_nonmanifold_edges` and `allowed_nonmanifold_reason`), or one export does in its
 own entry, so the allowance does not reach the part's other exports.
 

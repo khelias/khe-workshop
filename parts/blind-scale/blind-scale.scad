@@ -7,6 +7,8 @@ use <../../fonts/FamiljenGrotesk-SemiBold.ttf>
 /* [Fit] */
 // Gap around the moon in the hill, the bar in the moon and the wing tips in the cups, on each side, mm
 gap = 0.15;
+// How far the ribs in those joints bite into what is pressed in, mm: more holds tighter, less goes in easier
+squeeze = 0.08;
 
 /* [Hidden] */
 mode = "game";
@@ -21,7 +23,7 @@ ridge_z = 50;     // the ridge above the table
 tilt = 7.2;       // a cup lands at this tilt
 side = 21; high = 18.2; corner = 4;   // a stone
 stones = [3 : 9];
-bat_t = 3.6; bat_y = 5;               // a bat's thickness, and its inner face from the middle
+bat_t = 3.6; bat_y = 7; pad = 2.2;               // a bat's thickness, its inner face from the middle, and the pad on it that keeps the wings 0.8 mm or more off the moon
 cup_z = -9.6; cup_floor = 2.4; lip = 7; wall = 1.6; lane = side + 0.6; row = 4 * side + 10;   // from the ridge; four stones in one row, each as far from the ridge
 moon_r = 44; moon_z = 32; moon_t = 8; seat = 2.4;
 
@@ -47,7 +49,7 @@ function arc(a, m, b, k = 16) = let(
 function outline(path, i = 1, done = undef) = let(p = is_undef(done) ? [path[0][0]] : done)
     i == len(path) ? p : outline(path, i + 1, concat(p, len(path[i]) == 1 ? path[i] : arc(p[len(p) - 1], path[i][0], path[i][1])));
 
-/* The bat, from the point where it rests on the ridge; two of them stand 10 mm apart. The wings hang low, so its middle
+/* The bat, from the point where it rests on the ridge; two of them stand 14 mm apart. The wings hang low, so its middle
    lies under the ridge and the empty scale comes back to level. */
 bat_half = [[[0, 17]], [[1.8, 16.4], [3.4, 17.4]], [[4.6, 22.6], [7.6, 28.2]], [[10.6, 23], [10.2, 16.2]], [[10.4, 12.2], [9.2, 9.4]], [[18, 14.6], [31, 18.4]],
     [[36.2, 20]], [[39.6, 25]], [[41.2, 19.6]], [[55.6, 9.4], [62.6, -7.6]], [[62.6, -12]], [[70, -12]], [[70, -9.6]], [[82, -9.6]], [[82, -12]], [[88, -12]], [[88, -14]],
@@ -64,10 +66,20 @@ module bat_plan() {
         for (s = [-1, 1]) translate([4.3 * s, 11.6]) circle(d = 2.8);
     }
 }
-module bat() linear_extrude(bat_t) bat_plan();
+// The pad touches the moon close to the ridge, where rubbing hardly turns the scale
+module bat(padded = true) { linear_extrude(bat_t) bat_plan(); if (padded) translate([0, 3.6, bat_t - eps]) cylinder(d1 = 5, d2 = 4, h = pad + eps); }
+
+/* A rib in a joint, so that nothing needs glue: it stands on the plane x = 0, points along x and runs l up z. Its tip bites
+   `squeeze` into the part across the gap and it fades out at both ends, where that part starts to go in. */
+module rib(l, across = gap, fade = 0.8) if (squeeze > -gap) let(out = across + squeeze, foot = 0.2)
+    hull() { translate([-foot, -0.8, 0]) cube([foot + eps, 1.6, l]); translate([-foot, -0.3, fade]) cube([foot + out, 0.6, l - 2 * fade]); }
 
 /* A cup, z = 0 at its underside */
-module cup() difference() {
+module cup() { cup_body(); for (s = [-1, 1]) translate([0, s * (bat_y + bat_t / 2), 0]) {
+    for (x = [-4, 4], t = [-1, 1]) translate([x, t * (bat_t / 2 + gap), 0]) rotate(-90 * t) rib(cup_floor, fade = 0.6);
+    for (t = [-1, 1]) translate([t * (6 + gap), 0, 0]) rotate(t > 0 ? 180 : 0) rib(cup_floor, fade = 0.6);
+} }
+module cup_body() difference() {
     linear_extrude(cup_floor + lip) box([lane + 2 * wall, row + 2 * wall], 4);
     translate([0, 0, cup_floor]) linear_extrude(lip + 1) box([lane, row], 3);
     translate([0, 0, cup_floor + lip - 0.8]) hull() { linear_extrude(eps) box([lane, row], 3); translate([0, 0, 0.8]) linear_extrude(eps) box([lane + 1.6, row + 1.6], 3.8); }
@@ -81,7 +93,11 @@ bar_l = 2 * (bat_y + bat_t + 3);
 module bar() linear_extrude(bar_l) bar_plan();
 module moon_plan(more = 0) difference() { translate([0, moon_z]) circle(r = moon_r + more, $fn = 160); translate([0, seat - 20]) box([100, 40]); }
 craters = [[-24, 54, 15], [25, 58, 10], [-31, 33, 8], [30, 38, 14], [-8, 69, 8], [13, 66, 6], [-14, 27, 11], [17, 24, 8]];
-module moon() difference() {
+module moon() { moon_body(); translate([0, ridge_z - bar_top, 0]) {
+    for (s = [-1, 1]) translate([s * (bar_w / 2 + gap), -2.5, 0]) rotate(s > 0 ? 180 : 0) rib(moon_t);
+    for (x = [-1.8, 1.8]) translate([x, -5 - gap, 0]) rotate(90) rib(moon_t);
+} }
+module moon_body() difference() {
     intersection() {
         translate([0, moon_z]) hull() { translate([0, 0, 0.8]) cylinder(r = moon_r, h = moon_t - 1.6, $fn = 160); cylinder(r = moon_r - 0.8, h = moon_t, $fn = 160); }
         translate([-60, seat, -1]) cube([120, 100, moon_t + 2]);
@@ -102,7 +118,8 @@ module moth_bed(depth) translate([0, 0, -depth]) linear_extrude(depth + 1) offse
 tree_x = arm - 0.5; tree_y = 19.5; tip = 1.9;
 tree_top = ridge_z + (cup_z - cup_floor) / cos(tilt) - tree_x * tan(tilt) - tip / cos(tilt) + tip;
 module floor_mark(more = 0) translate([0, 0, -more]) mirror([0, 1, 0]) linear_extrude(inlay + more) khe_mark(29, 1);
-module ground() difference() {
+module ground() { ground_body(); for (x = [-25, -9, 9, 25], t = [-1, 1]) translate([x, t * (moon_t / 2 + gap), seat - 0.2]) rotate(-90 * t) rib(10.2, fade = 1.5); }
+module ground_body() difference() {
     union() {
         linear_extrude(2) box([180, 68], 24);
         translate([0, 0, 2 - eps]) hull() { linear_extrude(eps) box([180, 68], 24); translate([0, 0, 1]) linear_extrude(eps) box([178, 66], 23); }
@@ -183,7 +200,7 @@ module moon_plate() translate([moon_r, -seat, 0]) moon();
 /* The game set up: my rack in front, the other player's behind */
 module upright() rotate([90, 0, 0]) children();                // the plane of x and z
 module swing(t = 0) translate([0, 0, ridge_z]) rotate([0, t, 0]) children();
-module frame_bats() for (y = [-bat_y, bat_y + bat_t]) translate([0, y, 0]) upright() bat();
+module frame_bats(padded = true) for (a = [0, 180]) rotate(a) translate([0, bat_y + bat_t, 0]) upright() bat(padded);   // both pads face the moon
 module frame_cups() for (s = [-1, 1]) translate([s * arm, 0, cup_z - cup_floor]) cup();
 module at_racks(which = [0, 1]) for (i = which) rotate(180 * i) translate([0, -122, 0]) children();
 module in_rack(k) translate([(k - 6) * (side + 0.6), rack_a[0] + 0.25 * cos(lean) + side / 2 * sin(lean), rack_a[1] - 0.25 * sin(lean) + side / 2 * cos(lean)]) rotate([-90 - lean, 0, 0]) children();
@@ -228,6 +245,7 @@ module probe(name) {
     if (name == "bar-in-bats") intersection() { swing(tilt * slip) frame_bats(); translate([0, 0, -0.2]) bar_in(); }   // the notch is rounded, so a bat rests 0.15 mm higher
     if (name == "tips-in-cups") intersection() { frame_bats(); translate([slip, 0, 0]) frame_cups(); }
     if (name == "landed") intersection() { swing(tilt * slip) frame_cups(); ground(); }
+    if (name == "off-the-moon") intersection() { translate([0, slip, 0]) swing(tilt) frame_bats(); moon_in(); }
     if (name == "swings-free") intersection() { swing(tilt * slip) { frame_bats(); frame_cups(); } union() { moon_in(); ground(); } }
     if (name == "stones-in-cup") intersection() { cup(); for (i = [0 : 3]) translate([slip, (i - 1.5) * side, cup_floor + 0.02]) block(); }
     if (name == "stones-in-rack") intersection() { rack(); translate([slip, 0, 0]) for (k = stones) in_rack(k) translate([0, 0, 0.02]) block(); }

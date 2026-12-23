@@ -593,8 +593,8 @@
   ],
   "probes": {
     "variant_heading": {
-      "et": "Liimitavate osade lõtk",
-      "en": "Gap of the glued joints"
+      "et": "Kokkupandavate osade lõtk",
+      "en": "Gap of the joints"
     },
     "value_heading": {
       "et": "Mõõt",
@@ -626,10 +626,25 @@
         "defines": {
           "mode": "probe",
           "what": "moon-in-hill",
-          "slip": 0.05
+          "slip": 0.05,
+          "squeeze": -1
         },
         "expect": "clear",
         "max_mm3": 0.001
+      },
+      {
+        "id": "moon-held",
+        "label": {
+          "et": "Künka ribid hoiavad kuud, liimi pole vaja",
+          "en": "The hill's ribs hold the moon, so it needs no glue"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "moon-in-hill",
+          "slip": 0
+        },
+        "expect": "contact",
+        "min_mm3": 3.7
       },
       {
         "id": "bar-in-moon",
@@ -640,10 +655,25 @@
         "defines": {
           "mode": "probe",
           "what": "bar-in-moon",
-          "slip": 0.05
+          "slip": 0.05,
+          "squeeze": -1
         },
         "expect": "clear",
         "max_mm3": 0.001
+      },
+      {
+        "id": "bar-held",
+        "label": {
+          "et": "Kuu ribid hoiavad tera, liimi pole vaja",
+          "en": "The moon's ribs hold the bar, so it needs no glue"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "bar-in-moon",
+          "slip": 0
+        },
+        "expect": "contact",
+        "min_mm3": 1.6
       },
       {
         "id": "bar-in-bats",
@@ -668,10 +698,25 @@
         "defines": {
           "mode": "probe",
           "what": "tips-in-cups",
-          "slip": 0.1
+          "slip": 0.1,
+          "squeeze": -1
         },
         "expect": "clear",
         "max_mm3": 0.001
+      },
+      {
+        "id": "tips-held",
+        "label": {
+          "et": "Kausside ribid hoiavad tiivaotsi, liimi pole vaja",
+          "en": "The cups' ribs hold the wing tips, so they need no glue"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "tips-in-cups",
+          "slip": 0
+        },
+        "expect": "contact",
+        "min_mm3": 2.1
       },
       {
         "id": "swings-free",
@@ -686,6 +731,33 @@
         },
         "expect": "clear",
         "max_mm3": 0.001
+      },
+      {
+        "id": "off-the-moon",
+        "label": {
+          "et": "Raam ei puuduta kuud ka 0,75 mm kõrvale nihkes",
+          "en": "The frame stays off the moon, 0.75 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "off-the-moon",
+          "slip": 0.75
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "pads-touch",
+        "label": {
+          "et": "Kaugemale nihkes jääb pidama tera kõrval olev nupp, mitte tiib",
+          "en": "Further aside the pad beside the ridge stops it, not a wing"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "off-the-moon",
+          "slip": 0.9
+        },
+        "expect": "contact"
       },
       {
         "id": "landed",

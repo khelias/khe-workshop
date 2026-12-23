@@ -151,6 +151,8 @@ def probe_outcome(probe: dict, done: ws.Render, out: Path) -> tuple[bool, float 
     if probe["expect"] == "clear" and "max_mm3" in probe and not done.empty:
         # Regions cut from one solid touch, and their faces in common leave sheets that enclose nothing.
         return out.exists() and ws.read_mesh(out).volume_mm3 <= probe["max_mm3"], None
+    if probe["expect"] == "contact" and "min_mm3" in probe:
+        return not done.empty and out.exists() and ws.read_mesh(out).volume_mm3 >= probe["min_mm3"], None
     return done.empty == {"clear": True, "contact": False}[probe["expect"]], None
 
 

@@ -5,7 +5,7 @@
   {
    "id": "planks-blue",
    "file": "over-the-edge-planks-blue.stl",
-   "triangles": 18260,
+   "triangles": 18276,
    "size_mm": [
     184.5,
     90.0,
@@ -13,7 +13,7 @@
    ],
    "volume_cm3": 68.1,
    "nonmanifold_edges": 0,
-   "sha256": "74b27462adcba6c5c387b4634c0c781d956aea5a448ec0fd8c2eb4dea44b7489"
+   "sha256": "3e02363e1b709626e6f08fe781d013e3dd9d7fd5bb1982d1166fb22ce4fb159a"
   },
   {
    "id": "planks-white",
@@ -96,7 +96,7 @@
   {
    "id": "pines",
    "file": "over-the-edge-pines.stl",
-   "triangles": 6144,
+   "triangles": 7248,
    "size_mm": [
     80.4,
     8.4,
@@ -104,7 +104,7 @@
    ],
    "volume_cm3": 1.4,
    "nonmanifold_edges": 0,
-   "sha256": "3be2bea27bc13d1dc3ea970fddc11fc0babfe90803801f7951faec44ad2dafa1"
+   "sha256": "465d5e71fb2d30518be9c673ac42ef691fe73ca1e218dfd0ebe7b16b6e7a03cb"
   }
  ],
  "probes": [
@@ -188,6 +188,24 @@
      "value": null
     },
     {
+     "id": "waterfall-held",
+     "label": {
+      "et": "Joa ribi surub vastu soone külge, liimi pole vaja",
+      "en": "The waterfall's rib presses on its groove, so it needs no glue"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "pines-held",
+     "label": {
+      "et": "Mändide ribid suruvad vastu augu seina, liimi pole vaja",
+      "en": "The pines' ribs press on their sockets, so they need no glue"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
      "id": "put-away",
      "label": {
       "et": "Kõik lauad ja majakas mahuvad kinnisesse karpi",
@@ -223,13 +241,13 @@
   {
    "id": "waterfall",
    "file": "assembly-waterfall.stl",
-   "triangles": 216,
+   "triangles": 232,
    "size_mm": [
-    8.8,
+    9.28,
     12.5,
     38.4
    ],
-   "sha256": "49ca4757f0a7d53e2a6cc61a07dc753f35ea4f09e5efb6a3af55fce3631d5596"
+   "sha256": "f50e72d1a9348af25f3bfbe30cff42d19ee8ca4edc7e93af71fd5d4159a709d8"
   },
   {
    "id": "spare-planks",
@@ -278,13 +296,13 @@
   {
    "id": "pines",
    "file": "assembly-pines.stl",
-   "triangles": 6144,
+   "triangles": 7104,
    "size_mm": [
     68.4,
     49.4,
     20.2
    ],
-   "sha256": "a84a4dd7fdd4e37367e82f38bafd11b9ea010e9ab28589fd853c364644f758ce"
+   "sha256": "bea41bfcfc5c17437988078665b2f4164baeddb40665a4e928b18168f5ef52c4"
   },
   {
    "id": "plank-4",

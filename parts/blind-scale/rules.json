@@ -15,12 +15,12 @@
   },
   "build": {
     "title": {"et": "Kokkupanek", "en": "Putting it together"},
-    "lead": {"et": "Tehakse üks kord, enne esimest mängu. Vaja on plastiliimi.", "en": "Done once, before the first game. You need glue for plastic."},
+    "lead": {"et": "Tehakse üks kord, enne esimest mängu. Liimi pole vaja: osad käivad tihedalt.", "en": "Done once, before the first game. No glue: the parts fit tightly."},
     "steps": [
-      {"picture": "frame", "et": "Lükka mõlema nahkhiire tiivaotsad altpoolt läbi kausside põhjas olevate pilude, kuni need on põhjaga tasa. Liimi kinni.", "en": "Push the wing tips of both bats up through the slots in the cups' floors until they are level with the floor. Glue them."},
-      {"picture": "moon", "et": "Liimi kuu künka pilusse.", "en": "Glue the moon into the slot in the hill."},
+      {"picture": "frame", "et": "Suru mõlema nahkhiire tiivaotsad altpoolt kausside põhjas olevatesse piludesse, kuni need on põhjaga tasa. Nupud rinnal jäävad vastamisi.", "en": "Push the wing tips of both bats up through the slots in the cups' floors until they are level with the floor. The knobs on their chests face each other."},
+      {"picture": "moon", "et": "Suru kuu künka pilusse, kuni see seisab põhjas.", "en": "Press the moon into the slot in the hill, all the way down."},
       {"picture": "lower", "et": "Lase raam üle kuu alla, nii et üks nahkhiir jääb kuu ette ja teine taha.", "en": "Lower the frame over the moon, one bat in front of it and one behind."},
-      {"picture": "bar", "et": "Lükka sinine tera läbi nahkhiirte ja kuu, teravik ülespoole. Liimi see ainult kuu külge.", "en": "Push the blue bar through the bats and the moon, its edge up. Glue it to the moon only."}
+      {"picture": "bar", "et": "Suru sinine tera läbi nahkhiirte ja kuu, teravik ülespoole. Mõlemalt poolt jääb seda välja ühepalju.", "en": "Press the blue bar through the bats and the moon, its edge up. It sticks out equally on both sides."}
     ],
     "notes": {"et": ["Tühi kaal peab seisma otse. Kui ei seisa, kleebi üleval oleva kausi alla tükk teipi.", "Kivid ja ööliblikad on väikesed. Alla 3-aastasele neid ei anta."], "en": ["The empty scale has to hang level. If it does not, stick a piece of tape under the cup that is up.", "The stones and moths are small parts, not for children under 3."]}
   }

@@ -34,9 +34,9 @@
      "name": 12.45,
      "thing": [
       56.35,
-      15.47,
+      15.44,
       33.68,
-      12.49
+      12.53
      ]
     },
     {
@@ -235,9 +235,9 @@
      "name": 16.98,
      "thing": [
       19.57,
-      22.19,
+      22.17,
       62.26,
-      7.81
+      7.83
      ]
     },
     {
@@ -405,11 +405,11 @@
  },
  "stl": {
   "blind-scale": {
-   "assembly-bar.stl": "6e9f32a30d6d31d3cbde42064c0ae1f8c60e2145a3e8183cd00c50cae69cb4a7",
-   "assembly-bats.stl": "e1cf7ee73760fe2bd54eb3efc828e5f029315a410214521b38ef3a4c0023b5ad",
-   "assembly-cups.stl": "4215f06f3fdeb1a922b9f52a02f7508fba4b801b365ba6cdccac05f51240a5f7",
-   "assembly-ground.stl": "8b09dd612c02f6b48ca04dc8c64ce104845e20376c5a594eb9bf5f9eb377e5b0",
-   "assembly-moon.stl": "0939e876a60f3a9c77f493f8e9ea509c031b00695786ac671756ca854ef1aece",
+   "assembly-bar.stl": "153e4ef4f1908fb34d2e71068e986463a46bf7357e44b2f5799cb04466762e39",
+   "assembly-bats.stl": "514fa46b2e534e99d9a4df754c2e1e8dfc6f6601bbd95f5278df79f051f0710f",
+   "assembly-cups.stl": "e390fd4ed64940ce5bba760a3971723828275edb9e4c0a3a1093b6ab5d9d7c7d",
+   "assembly-ground.stl": "a519ae81ed570340107c68cf14648132b236b806af099cc41b29ff1b89abf380",
+   "assembly-moon.stl": "86cc094ababeffc18920bf11dc49dd84db3dd331b68dcb28c7300a3a2424955c",
    "assembly-moths.stl": "856f6e70f72d4190ed77eed78a3c0d8983d7b3cb33e98845c5716305da0e7b73"
   },
   "blocky-ornaments": {
@@ -471,14 +471,14 @@
    "assembly-number-7.stl": "b63827ac7d7bfdf371ee7497a3a5546f31cb5a2cf0ebc961a0234d2e91c23a6c",
    "assembly-number-8.stl": "dc9563ab567e7efd0598f1dd00bf26e51bc7bf43428a9360d219d247b8f6e597",
    "assembly-number-9.stl": "881bd6538637565f0ec6b3b47eeccb545b4d5862517ca84535feb1a79f6ec7aa",
-   "assembly-pines.stl": "a84a4dd7fdd4e37367e82f38bafd11b9ea010e9ab28589fd853c364644f758ce",
+   "assembly-pines.stl": "bea41bfcfc5c17437988078665b2f4164baeddb40665a4e928b18168f5ef52c4",
    "assembly-plank-4.stl": "65d31cb8b9933698008b7a01b037ab50294cbadbed0c4df02d84fe89340c604d",
    "assembly-plank-7.stl": "abf865f24f40a27c2937f6462b2c5bc3a45802893ac39e7e4f65c6afd454f950",
    "assembly-plank-8.stl": "890244ab1525810dd0a72d04442685f648aa1f78ca6a0b5f2f654f2457240958",
    "assembly-plank-9.stl": "92884833f93bc11a316e926348e380581491580df5bfd0dddc9ed5e59e558d7c",
    "assembly-spare-numbers.stl": "f9a20ff6fe4dad3b981512c19f3b692d0b2f4d3c07fa81abd325836e3b6250a2",
    "assembly-spare-planks.stl": "2ec9ba9a69882259f790bd5dd56b265ce05a002670ae77d2c67889bdbfc81bc3",
-   "assembly-waterfall.stl": "49ca4757f0a7d53e2a6cc61a07dc753f35ea4f09e5efb6a3af55fce3631d5596",
+   "assembly-waterfall.stl": "f50e72d1a9348af25f3bfbe30cff42d19ee8ca4edc7e93af71fd5d4159a709d8",
    "over-the-edge-sea-blue.stl": "a10a8b01cb64f43ece171c8fb31633fd0bf62bae7f0532f6b15df8628b42501e",
    "over-the-edge-sea-white.stl": "45d97fbdcffcd439f177894e1dcc7b791bd7d1e53ff12f9b671f7d98a232de8b"
   },

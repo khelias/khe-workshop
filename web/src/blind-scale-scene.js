@@ -88,7 +88,7 @@ export function makeBoard(canvas, data) {
 
   // The bats and the cups rock together.
   const swing = new THREE.Group(); swing.position.z = 50; root.add(swing);
-  for (const y of [-6.8, 6.8]) mesh(G.bat, black, swing, 0, y, 0);
+  for (const s of [-1, 1]) mesh(G.bat, black, swing, 0, 8.8 * s, 0).rotation.z = s > 0 ? 0 : Math.PI;   // the pads face the moon
   const cups = [1, -1].map((s) => { const c = new THREE.Group(); c.position.set(76 * s, 0, -12); swing.add(c); mesh(G.cup, black, c); return c; });
 
   // My rack in front, the owl's behind.

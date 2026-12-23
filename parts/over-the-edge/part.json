@@ -764,7 +764,11 @@
         "#1f5fe0"
       ],
       "last_layer": 100,
-      "rotate_deg": 0, "note": { "et": "Siin on viilutus, mille järgi lauad prinditakse. Meie laudadel on numbrid veidi teise kujuga.", "en": "This is the slice the planks are printed from. The numbers on ours have a slightly different shape." }
+      "rotate_deg": 0,
+      "note": {
+        "et": "Siin on viilutus, mille järgi lauad prinditakse. Meie laudadel on numbrid veidi teise kujuga ja joal ei ole ribi, mis seda paigal hoiab.",
+        "en": "This is the slice the planks are printed from. The numbers on ours have a slightly different shape, and our waterfall lacks the rib that holds it."
+      }
     },
     {
       "id": "lid",
@@ -812,7 +816,11 @@
       },
       "colour": "#2b2b2b",
       "last_layer": 101,
-      "rotate_deg": 0
+      "rotate_deg": 0,
+      "note": {
+        "et": "Ribid jalal hoiavad mände paigal. Meie mändidel neid veel ei ole.",
+        "en": "Ribs on the pegs hold the pines in place. Ours do not have them yet."
+      }
     }
   ],
   "project_3mf": [
@@ -960,7 +968,8 @@
           "en": "The waterfall fits the groove in the cliff and lid"
         },
         "defines": {
-          "mode": "waterfall-in"
+          "mode": "waterfall-in",
+          "squeeze": 0
         },
         "expect": "clear",
         "max_mm3": 0.001
@@ -972,10 +981,35 @@
           "en": "The pines fit the lid's sockets"
         },
         "defines": {
-          "mode": "pines-in"
+          "mode": "pines-in",
+          "squeeze": 0
         },
         "expect": "clear",
         "max_mm3": 0.001
+      },
+      {
+        "id": "waterfall-held",
+        "label": {
+          "et": "Joa ribi surub vastu soone külge, liimi pole vaja",
+          "en": "The waterfall's rib presses on its groove, so it needs no glue"
+        },
+        "defines": {
+          "mode": "waterfall-in"
+        },
+        "expect": "contact",
+        "min_mm3": 4
+      },
+      {
+        "id": "pines-held",
+        "label": {
+          "et": "Mändide ribid suruvad vastu augu seina, liimi pole vaja",
+          "en": "The pines' ribs press on their sockets, so they need no glue"
+        },
+        "defines": {
+          "mode": "pines-in"
+        },
+        "expect": "contact",
+        "min_mm3": 1
       },
       {
         "id": "put-away",
