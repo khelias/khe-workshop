@@ -1,0 +1,863 @@
+/* The family's typeface (khe-sites DESIGN.md "Typography", estate ADR-049), one variable font
+   in two subsets with Google Fonts' ranges; latin-ext carries š and ž. An app that shows the
+   family's type imports this beside the header; site-header.css loads no font itself.
+   Licence: fonts/OFL.txt. */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/workshop/assets/shell/fonts/familjen-grotesk-latin-ext-wght-normal.woff2?v=c53f18ecf4') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/workshop/assets/shell/fonts/familjen-grotesk-latin-wght-normal.woff2?v=414d5dfe5f') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The KHE site header: anatomy, sizes and states. Every colour, border, radius,
+   font family, width and weight is a --khe-header-* custom property. The defaults are
+   the KHE family's values (khe-sites DESIGN.md, estate ADR-035 point 4), light here and
+   dark below; an app sets its room's accent (--khe-header-suffix) and its own
+   differences on .site-header (and on a standalone .language-switcher, if it has one).
+   Loads no fonts: font.css has them. The :root selectors pick the theme toggle's icon and
+   the dark values, and show the product view (estate ADR-035 point 11). */
+
+/* The defaults sit on the header and on a switcher outside one, not on the switcher
+   inside, so values an app sets on .site-header reach it. */
+:where(.site-header, .language-switcher:not(.site-header *)) {
+  --khe-header-font: 'Familjen Grotesk', system-ui, sans-serif;
+  --khe-header-title-font: var(--khe-header-font);
+  --khe-header-max-width: 1080px;
+  --khe-header-z: 60;
+  --khe-header-bg: #f6f6f2;
+  --khe-header-blur: 0px;
+  --khe-header-border: transparent;
+  --khe-header-text: #111315;
+  --khe-header-text-muted: #666b6e;
+  --khe-header-focus: var(--khe-header-suffix);
+
+  --khe-header-brand-weight: 700;
+  --khe-header-brand-radius: 6px;
+  --khe-header-suffix: #d12839;
+  /* The mark's three faces and the ink of its letters: the same in both themes. */
+  --khe-header-mark-top: #d12839;
+  --khe-header-mark-left: #ab1c2c;
+  --khe-header-mark-right: #7d1220;
+  --khe-header-mark-ink: #f6f6f2;
+
+  --khe-header-title-weight: 500;
+
+  /* The rooms menu floats over the page, so it alone has a soft shadow. */
+  --khe-header-menu-radius: 16px;
+  --khe-header-menu-bg: #ffffff;
+  --khe-header-menu-border: #c6c6bd;
+  --khe-header-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+  --khe-header-menu-current-bg: #eaeae4;
+  /* Over a demo's family link, at the end of the menu. */
+  --khe-header-menu-divider: #e2e2db;
+
+  --khe-header-switcher-radius: 999px;
+  --khe-header-switcher-border: transparent;
+  --khe-header-switcher-bg: #ecece5;
+  --khe-header-button-radius: 999px;
+  --khe-header-button-weight: 600;
+  --khe-header-button-tracking: 0;
+  --khe-header-button-pressed-text: #f6f6f2;
+  --khe-header-button-pressed-bg: var(--khe-header-text);
+  --khe-header-button-pressed-border: var(--khe-header-text);
+}
+
+/* The dark values follow <html data-theme>, else the system setting, like the
+   toggle's icon. Wrapped whole in :where(), so a value an app sets on .site-header wins. */
+:where(:root[data-theme="dark"] :is(.site-header, .language-switcher:not(.site-header *))) {
+  --khe-header-bg: #0c0e0f;
+  --khe-header-text: #f1f2ee;
+  --khe-header-text-muted: #8b928f;
+  --khe-header-suffix: #f65d65;
+  --khe-header-menu-bg: #15181a;
+  --khe-header-menu-border: #3d4448;
+  --khe-header-menu-current-bg: #1d2124;
+  --khe-header-menu-divider: #252a2d;
+  --khe-header-switcher-bg: #202528;
+  --khe-header-button-pressed-text: #0c0e0f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) :is(.site-header, .language-switcher:not(.site-header *))) {
+    --khe-header-bg: #0c0e0f;
+    --khe-header-text: #f1f2ee;
+    --khe-header-text-muted: #8b928f;
+    --khe-header-suffix: #f65d65;
+    --khe-header-menu-bg: #15181a;
+    --khe-header-menu-border: #3d4448;
+    --khe-header-menu-current-bg: #1d2124;
+    --khe-header-menu-divider: #252a2d;
+    --khe-header-switcher-bg: #202528;
+    --khe-header-button-pressed-text: #0c0e0f;
+  }
+}
+
+/* A page's own element reset may not reach the header; this one has no specificity. */
+:where(.site-header, .site-header *, .site-header *::before, .site-header *::after) {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--khe-header-z);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--khe-header-border);
+  background: var(--khe-header-bg);
+  -webkit-backdrop-filter: blur(var(--khe-header-blur));
+  backdrop-filter: blur(var(--khe-header-blur));
+  color: var(--khe-header-text);
+  font-family: var(--khe-header-font);
+  line-height: normal;
+}
+
+/* Over a page laid out with position: fixed, which starts below --host-h. The page's
+   script sets --host-h to the measured height; this is the height until then. */
+.site-header--fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+html:has(.site-header--fixed) {
+  --host-h: calc(4.25rem + 1px + env(safe-area-inset-top));
+}
+
+.site-header__inner {
+  width: min(var(--khe-header-max-width), 100%);
+  min-height: 4.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto;
+  padding: 0.625rem max(1rem, env(safe-area-inset-right)) 0.625rem max(1rem, env(safe-area-inset-left));
+}
+
+.site-header__brand {
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.2rem 0 0;
+  border-radius: var(--khe-header-brand-radius);
+  color: var(--khe-header-text);
+  font-size: 1.875rem;
+  font-weight: var(--khe-header-brand-weight);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.16s, transform 0.16s, color 0.16s;
+}
+
+.site-header__brand:active {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+
+/* The block is the family's mark in every room; the text beside it is the name. */
+.site-header__mark {
+  flex-shrink: 0;
+  width: 2.375rem;
+  height: 2.375rem;
+}
+
+.site-header__mark-top {
+  fill: var(--khe-header-mark-top);
+}
+
+.site-header__mark-left {
+  fill: var(--khe-header-mark-left);
+}
+
+.site-header__mark-right {
+  fill: var(--khe-header-mark-right);
+}
+
+.site-header__mark-letter {
+  fill: none;
+  stroke: var(--khe-header-mark-ink);
+  stroke-width: 0.18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-mark__suffix {
+  display: inline-block;
+  color: var(--khe-header-suffix);
+  font-size: 1em;
+  font-weight: var(--khe-header-brand-weight);
+  line-height: 1;
+}
+
+/* The page's logo and name, after the rooms button. The name ellipsizes, down to the logo alone. */
+.site-header__title {
+  flex: 0 1 auto;
+  min-width: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--khe-header-text);
+  font-family: var(--khe-header-title-font);
+  font-size: 1.25rem;
+  font-weight: var(--khe-header-title-weight);
+  letter-spacing: 0;
+  /* Room for descenders: the name clips its overflow for the ellipsis. */
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.site-header__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An app's icon on a rounded tile, in the row and in a box's corner. */
+.site-header__logo {
+  flex-shrink: 0;
+  width: 1.3em;
+  height: 1.3em;
+  display: block;
+  border-radius: 22.5%;
+  background: center / contain no-repeat;
+}
+
+.site-header__logo[data-khe-logo="house"] { background-image: url('/workshop/assets/shell/menu/house.svg?v=13ce82b1a4'); }
+.site-header__logo[data-khe-logo="workshop"] { background-image: url('/workshop/assets/shell/menu/workshop.svg?v=2319cdb443'); }
+.site-header__logo[data-khe-logo="stories"] { background-image: url('/workshop/assets/shell/menu/stories.svg?v=b70fb9ef35'); }
+.site-header__logo[data-khe-logo="trips"] { background-image: url('/workshop/assets/shell/menu/trips.svg?v=7f40197d7d'); }
+.site-header__logo[data-khe-logo="study"] { background-image: url('/workshop/assets/shell/menu/study.svg?v=234fe675be'); }
+.site-header__logo[data-khe-logo="adventure"] { background-image: url('/workshop/assets/shell/menu/adventure.svg?v=459a6d10d7'); }
+.site-header__logo[data-khe-logo="server"] { background-image: url('/workshop/assets/shell/menu/server.svg?v=27a0b78cc0'); }
+.site-header__logo[data-khe-logo="agents"] { background-image: url('/workshop/assets/shell/menu/agents.svg?v=da4b20457d'); }
+.site-header__logo[data-khe-logo="games"] { background-image: url('/workshop/assets/shell/menu/games.svg?v=fbc6841647'); }
+
+/* The arrow between the mark and the page's name. Its margins hand the empty space of a
+   44px target back to the row; the left one stops short of the mark. */
+.site-header__rooms {
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  margin-inline: -0.6rem -1.1rem;
+  padding: 0 0.35rem;
+  border: 0;
+  border-radius: var(--khe-header-button-radius);
+  background: transparent;
+  color: var(--khe-header-text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.site-header__rooms-chevron {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--khe-header-text-muted);
+  transition: transform 0.16s;
+}
+
+.site-header__rooms:has(+ .site-header__rooms-menu:popover-open) .site-header__rooms-chevron {
+  transform: rotate(180deg);
+}
+
+/* A demo's note under its name (docs/decisions/006): both beside the logo, inside the row's
+   height, so a demo's header is as tall as any other. */
+.site-header__title:has(> .site-header__demo-note) {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.site-header__title:has(> .site-header__demo-note) > .site-header__logo {
+  grid-row: 1 / span 2;
+}
+
+.site-header__demo-note {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--khe-header-text-muted);
+  font-family: var(--khe-header-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the top layer, so the header's own stacking and overflow do not clip it. It opens
+   just below the inner row (whose heights --host-h defaults to), at the row's start;
+   100% is the viewport without its scrollbar, which 100vw would include. */
+.site-header__rooms-menu {
+  position: fixed;
+  inset: auto;
+  top: calc(4.25rem + 1px + env(safe-area-inset-top));
+  left: calc(max(0px, (100% - var(--khe-header-max-width)) / 2) + max(1rem, env(safe-area-inset-left)));
+  width: min(25.5rem, 100% - 2rem);
+  height: auto;
+  max-height: calc(100dvh - 4.25rem - 1px - env(safe-area-inset-top) - 0.75rem);
+  margin: 0;
+  padding: 0.875rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--khe-header-menu-border);
+  border-radius: var(--khe-header-menu-radius);
+  background: var(--khe-header-menu-bg);
+  box-shadow: var(--khe-header-menu-shadow);
+  color: var(--khe-header-text);
+  font-family: var(--khe-header-font);
+}
+
+.site-header--fixed .site-header__rooms-menu {
+  top: var(--host-h);
+  max-height: calc(100dvh - var(--host-h) - 0.75rem);
+}
+
+.site-header__rooms-menu ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.875rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two classes, so a page's own li rules (a margin, a dash or a marker before each
+   item), scoped by a class or not, do not reach the rooms. */
+.site-header__rooms-menu .site-header__rooms-item {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header__rooms-menu .site-header__rooms-item::before,
+.site-header__rooms-menu .site-header__rooms-item::after {
+  content: none;
+}
+
+.site-header__room {
+  display: block;
+  color: var(--khe-header-text);
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The room's box of khe.ee's front page, with its logo in the corner. A closed menu is not
+   rendered, so its pictures load when it first opens. */
+.site-header__room-box {
+  position: relative;
+  aspect-ratio: 1;
+  display: block;
+  margin-bottom: 0.45rem;
+  border-radius: 5px;
+  background: center / cover no-repeat;
+  font-size: 1.5rem;
+  transition: transform 0.16s;
+}
+
+.site-header__room[data-khe-room="house"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/house.webp?v=3cb007a584'); }
+.site-header__room[data-khe-room="workshop"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/workshop.webp?v=e673815027'); }
+.site-header__room[data-khe-room="stories"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/stories.webp?v=2ca8a7f9f0'); }
+.site-header__room[data-khe-room="trips"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/trips.webp?v=2c76195ab0'); }
+.site-header__room[data-khe-room="study"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/study.webp?v=44fd67555b'); }
+.site-header__room[data-khe-room="adventure"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/adventure.webp?v=58cd77c6cc'); }
+.site-header__room[data-khe-room="server"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/server.webp?v=8af1deb466'); }
+.site-header__room[data-khe-room="agents"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/agents.webp?v=b9329d1756'); }
+.site-header__room[data-khe-room="home"] > .site-header__room-box { background-image: url('/workshop/assets/shell/menu/home.svg?v=7569736b1a'); background-size: 84%; }
+
+.site-header__room-box > .site-header__logo {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  /* A gap to the box, and an edge for a dark tile on the dark menu. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 2.5px var(--khe-header-menu-bg);
+}
+
+.site-header__room[aria-current="true"] > .site-header__room-box {
+  outline: 2px solid var(--khe-header-text);
+  outline-offset: 3px;
+}
+
+.site-header__room:active > .site-header__room-box {
+  transform: scale(0.96);
+}
+
+/* The longest name, "Koduautomaatika", fits its column on a 360px phone. */
+.site-header__room-name {
+  display: block;
+  font-size: clamp(0.6875rem, 3.3vw, 0.8125rem);
+  font-weight: var(--khe-header-title-weight);
+  line-height: 1.25;
+}
+
+/* A demo's way on to the real site, for the family. */
+.site-header__demo-link {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.875rem 0 -0.5rem;
+  border-top: 1px solid var(--khe-header-menu-divider);
+  color: var(--khe-header-text);
+  font-size: 0.875rem;
+  font-weight: var(--khe-header-title-weight);
+  text-decoration: none;
+}
+
+/* Under the button rather than at the row's start, where the browser can anchor it;
+   below 521px the row's start is close enough and the list must not run off screen. */
+@supports (anchor-name: --a) {
+  @media (min-width: 521px) {
+    .site-header__rooms {
+      anchor-name: --khe-rooms;
+    }
+
+    .site-header__rooms-menu {
+      position-anchor: --khe-rooms;
+      left: anchor(left);
+    }
+  }
+}
+
+/* Without the Popover API the menu would show inline: no button or menu, and the mark still
+   leads home. */
+@supports not selector(:popover-open) {
+  .site-header__rooms,
+  .site-header__rooms-menu {
+    display: none;
+  }
+}
+
+.site-header__actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* A 44px filled circle, as tall as the switcher beside it. */
+.site-header__theme {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--khe-header-switcher-border);
+  border-radius: 50%;
+  background: var(--khe-header-switcher-bg);
+  color: var(--khe-header-text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s ease-out;
+}
+
+.site-header__theme:active {
+  transform: scale(0.94);
+}
+
+.site-header__theme-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform 0.25s ease;
+}
+
+.site-header__theme-icon path:last-child {
+  fill: currentColor;
+  stroke: none;
+}
+
+.site-header__rooms-chevron {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The contrast disc turns 180deg while dark shows. It follows <html data-theme>,
+   else the system setting, so it is right before any script runs. */
+:root[data-theme="dark"] .site-header__theme-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .site-header__theme-icon {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header__theme-icon,
+  .site-header__room-box {
+    transition: none;
+  }
+}
+
+.language-switcher {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.08rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--khe-header-switcher-border);
+  border-radius: var(--khe-header-switcher-radius);
+  background: var(--khe-header-switcher-bg);
+}
+
+.language-switcher button {
+  position: relative;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--khe-header-switcher-radius) - 0.1875rem);
+  background: transparent;
+  color: var(--khe-header-text-muted);
+  cursor: pointer;
+  font: var(--khe-header-button-weight) 0.75rem/1 var(--khe-header-font);
+  letter-spacing: var(--khe-header-button-tracking);
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s ease-out;
+}
+
+/* The pill is 44px high and each button 36px; the hit area reaches 44px, growing
+   outward only so neither button takes taps from the other or from the toggle. */
+.language-switcher button::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.language-switcher button:first-child::after { left: -8px; }
+.language-switcher button:last-child::after { right: -8px; }
+
+.language-switcher button:active {
+  transform: scale(0.94);
+}
+
+.language-switcher button[aria-pressed="true"] {
+  border-color: var(--khe-header-button-pressed-border);
+  background: var(--khe-header-button-pressed-bg);
+  color: var(--khe-header-button-pressed-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header__brand:hover {
+    opacity: 0.78;
+  }
+
+  .language-switcher button:hover {
+    color: var(--khe-header-text);
+  }
+
+  .site-header__theme:hover {
+    border-color: var(--khe-header-menu-border);
+    background: var(--khe-header-menu-current-bg);
+    color: var(--khe-header-text);
+  }
+
+  .language-switcher button[aria-pressed="true"]:hover {
+    color: var(--khe-header-button-pressed-text);
+  }
+
+  .site-header__rooms:hover .site-header__rooms-chevron {
+    color: var(--khe-header-text);
+  }
+
+  .site-header__room:hover > .site-header__room-box {
+    transform: scale(1.03);
+  }
+
+  .site-header__demo-link:hover {
+    text-decoration: underline;
+  }
+}
+
+.site-header__brand:focus-visible,
+.site-header__rooms:focus-visible,
+.site-header__title:focus-visible,
+.site-header__theme:focus-visible,
+.site-header__demo-link:focus-visible,
+.language-switcher button:focus-visible {
+  outline: 2px solid var(--khe-header-focus);
+  outline-offset: 2px;
+}
+
+.site-header__brand:focus-visible {
+  outline-offset: 3px;
+}
+
+.site-header__room:focus-visible {
+  outline: none;
+}
+
+.site-header__room:focus-visible > .site-header__room-box {
+  outline: 2px solid var(--khe-header-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .site-header__inner {
+    gap: 0.58rem;
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .site-header__title {
+    font-size: 1.125rem;
+  }
+
+  .site-header__rooms {
+    margin-inline: -0.75rem -0.95rem;
+  }
+
+  .site-header__rooms-menu {
+    left: max(0.75rem, env(safe-area-inset-left));
+    width: min(25.5rem, 100% - 1.5rem);
+  }
+}
+
+/* The longest names whole on a 360px phone. */
+@media (max-width: 374px) {
+  .site-header__title {
+    gap: 0.3em;
+    font-size: 1rem;
+  }
+
+  .site-header__demo-note {
+    font-size: 0.6875rem;
+  }
+}
+
+/* On a phone a room's header shows the block alone, so the app's name gets the row. Not
+   without the Popover API, where the rooms button is hidden, so the text stays the name.
+   A header with a title but no rooms button loses the text at this width too. */
+@supports selector(:popover-open) {
+  @media (max-width: 520px) {
+    .site-header:has(.site-header__rooms, .site-header__title) .site-header__brand-text {
+      display: none;
+    }
+  }
+}
+
+/* The product view (estate ADR-035 point 11): the script from @khelias/ui/view sets the attribute
+   before first paint. The app's title leads the row in the mark's place, with its size,
+   weight and tracking; no mark, rooms or demo note. */
+:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note) {
+  display: none;
+}
+
+:root[data-khe-view="product"] .site-header__title {
+  font-size: 1.875rem;
+  font-weight: var(--khe-header-brand-weight);
+  letter-spacing: -0.03em;
+}
+
+/* A taller row on a wide screen. --host-h sits on html, where it cannot read a
+   property of the header, so each height is written out. */
+@media (min-width: 1024px) {
+  html:has(.site-header--fixed) {
+    --host-h: calc(5rem + 1px + env(safe-area-inset-top));
+  }
+
+  .site-header__inner {
+    min-height: 5rem;
+  }
+
+  .site-header__brand {
+    font-size: 2.25rem;
+  }
+
+  .site-header__mark {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .site-header__title {
+    font-size: 1.375rem;
+  }
+
+  .site-header__rooms-menu {
+    top: calc(5rem + 1px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 5rem - 1px - env(safe-area-inset-top) - 0.75rem);
+  }
+
+  :root[data-khe-view="product"] .site-header__title {
+    font-size: 2.25rem;
+  }
+}
+
+/* The KHE site footer: anatomy only. Every colour, font, size and weight is a
+   --khe-footer-* custom property; an app sets its values on .site-footer and
+   places the footer itself (margins, padding, position on the page). The
+   defaults are the family's, as the header's, light and dark. Loads no fonts. The
+   :root selectors set the dark values and show the home link in the product view
+   only (estate ADR-035 point 11). */
+
+:where(.site-footer) {
+  --khe-footer-font: 'Familjen Grotesk', system-ui, sans-serif;
+  --khe-footer-size: 0.75rem;
+  --khe-footer-weight: 400;
+  --khe-footer-border: #e2e2db;
+  --khe-footer-text: #666b6e;
+  --khe-footer-text-hover: #111315;
+  --khe-footer-focus: #d12839;
+  --khe-footer-icon-size: 0.875rem;
+}
+
+:where(:root[data-theme="dark"] .site-footer) {
+  --khe-footer-border: #252a2d;
+  --khe-footer-text: #8b928f;
+  --khe-footer-text-hover: #f1f2ee;
+  --khe-footer-focus: #f65d65;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) .site-footer) {
+    --khe-footer-border: #252a2d;
+    --khe-footer-text: #8b928f;
+    --khe-footer-text-hover: #f1f2ee;
+    --khe-footer-focus: #f65d65;
+  }
+}
+
+/* A page's own element reset may not reach the footer; this one has no specificity. */
+:where(.site-footer *, .site-footer *::before, .site-footer *::after) {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.5rem;
+  border-top: 1px solid var(--khe-footer-border);
+  color: var(--khe-footer-text);
+  font-family: var(--khe-footer-font);
+  font-size: var(--khe-footer-size);
+  font-weight: var(--khe-footer-weight);
+  text-align: start;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  margin-inline-end: auto;
+}
+
+.site-footer__lines {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+  text-align: end;
+}
+
+.site-footer nav a {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--khe-footer-text);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.site-footer__divider {
+  margin: 0 0.5rem;
+}
+
+.site-footer__icon {
+  flex-shrink: 0;
+  width: var(--khe-footer-icon-size);
+  height: var(--khe-footer-icon-size);
+  fill: currentColor;
+}
+
+/* The KHE.ee link and the divider after it, for the product view, whose header has no
+   mark. The selector outweighs .site-footer nav a. */
+:root:not([data-khe-view="product"]) .site-footer__home,
+:root:not([data-khe-view="product"]) .site-footer__home + .site-footer__divider {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-footer nav a:hover {
+    color: var(--khe-footer-text-hover);
+  }
+}
+
+.site-footer nav a:focus-visible {
+  outline: 2px solid var(--khe-footer-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .site-footer nav {
+    width: 100%;
+  }
+
+  .site-footer__lines {
+    text-align: start;
+  }
+}
+
+/* The room's accent on the family shell. scripts/shell.mjs puts @khelias/ui's font, header and footer
+   in front of this. */
+:root {
+  --workshop: #586914;
+  --room: var(--workshop);
+  --room-text: var(--workshop);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --workshop: #bdd05e;
+  }
+}
+
+:root[data-theme="dark"] {
+  --workshop: #bdd05e;
+  color-scheme: dark;
+}
+
+/* A light choice on a dark system: form controls and scrollbars follow the page. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+.site-header {
+  --khe-header-suffix: var(--room-text);
+}

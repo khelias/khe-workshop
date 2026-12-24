@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="et" data-room="workshop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Üle panga | Töökoda | KHE</title>
+<meta name="description" content="Nuputamismäng: lao laudadest torn, mis hoiab majakat kaugel üle pangaserva.">
+<link rel="alternate" hreflang="et" href="/workshop/over-the-edge/">
+<link rel="alternate" hreflang="en" href="/workshop/en/over-the-edge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KHE">
+<meta property="og:url" content="https://khe.ee/workshop/over-the-edge/">
+<meta property="og:locale" content="et_EE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Üle panga | Töökoda | KHE">
+<meta property="og:description" content="Nuputamismäng: lao laudadest torn, mis hoiab majakat kaugel üle pangaserva.">
+<meta property="og:image" content="https://khe.ee/workshop/data/over-the-edge/card.jpg?v=ba8cc4013c">
+<meta property="og:image:width" content="1120">
+<meta property="og:image:height" content="700">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Üle panga | Töökoda | KHE">
+<meta name="twitter:description" content="Nuputamismäng: lao laudadest torn, mis hoiab majakat kaugel üle pangaserva.">
+<meta name="twitter:image" content="https://khe.ee/workshop/data/over-the-edge/card.jpg?v=ba8cc4013c">
+<script>try{const q=new URLSearchParams(location.search);const l=[q.get('lang'),q.get('locale'),localStorage.getItem('app_locale')].find((v)=>v==='et'||v==='en');const a=l&&l!==document.documentElement.lang&&document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(a){q.delete('locale');q.set('lang',l);location.replace(new URL(a.getAttribute('href'),location.href).pathname+'?'+q+location.hash)}}catch(e){}</script>
+<link rel="icon" href="/workshop/assets/shell/mark.svg?v=7569736b1a" type="image/svg+xml" sizes="any">
+<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('khe-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preload" href="/workshop/assets/shell/fonts/familjen-grotesk-latin-wght-normal.woff2?v=414d5dfe5f" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/workshop/assets/shell/theme.js?v=e7b4c5a03a">
+<link rel="stylesheet" href="/workshop/assets/shell/shell.css?v=37cf60e979">
+<script type="module" src="/workshop/assets/shell/shell.js?v=b8c7e5a1a2"></script>
+<link rel="stylesheet" href="/workshop/assets/src/room.css?v=b91a0009d2">
+<script type="module" src="/workshop/assets/src/main.js?v=2389a9c685"></script>
+<script type="module" src="/workshop/assets/src/over-the-edge.js?v=0eb4f2db18"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand brand-mark" href="/?lang=et" aria-label="KHE.ee avaleht">
+      <svg class="site-header__mark" viewBox="0 0 160 160" aria-hidden="true" focusable="false"><path class="site-header__mark-left" d="M80 149.5A3.5 3.5 0 0 1 78.25 149.03L21.05 116.03A3.5 3.5 0 0 1 19.3 113L19.3 47A3.5 3.5 0 0 1 19.77 45.25L140.23 45.25Z"></path><path class="site-header__mark-right" d="M80 80L140.23 45.25A3.5 3.5 0 0 1 140.7 47L140.7 113A3.5 3.5 0 0 1 138.95 116.03L81.75 149.03A3.5 3.5 0 0 1 80 149.5Z"></path><path class="site-header__mark-top" d="M80 80L19.77 45.25A3.5 3.5 0 0 1 21.05 43.97L78.25 10.97A3.5 3.5 0 0 1 81.75 10.97L138.95 43.97A3.5 3.5 0 0 1 140.23 45.25Z"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24L.33 .5L.7 .76" transform="matrix(57.16 -33 57.16 33 22.84 47)"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24V.76M.3 .5H.7" transform="matrix(57.16 33 0 66 22.84 47)"></path><path class="site-header__mark-letter" d="M.32 .24V.76M.32 .24H.7M.32 .5H.62M.32 .76H.7" transform="matrix(57.16 -33 0 66 80 80)"></path></svg>
+      <span class="site-header__brand-text"><span>KHE</span><span class="brand-mark__suffix">.ee</span></span>
+    </a>
+    <button class="site-header__rooms" type="button" popovertarget="khe-rooms" data-khe-room="workshop" aria-label="Töökoda, Toad"><svg class="site-header__rooms-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <nav class="site-header__rooms-menu" id="khe-rooms" popover="" aria-label="Toad">
+      <ul>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="house" href="https://khe.ee/ha/?lang=et" aria-label="Koduautomaatika, Maja juhtimine, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="house" aria-hidden="true"></span></span><span class="site-header__room-name">Koduautomaatika</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et" aria-label="Töökoda, Detailid, mida ise kavandame ja prindime" aria-current="true"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span></span><span class="site-header__room-name">Töökoda</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="stories" href="https://khe.ee/stories/?lang=et" aria-label="Unejänku, Unejutud, ette loetud"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="stories" aria-hidden="true"></span></span><span class="site-header__room-name">Unejänku</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="trips" href="https://khe.ee/trips/?lang=et" aria-label="Retk, Pere reisid, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="trips" aria-hidden="true"></span></span><span class="site-header__room-name">Retk</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="study" href="https://games.khe.ee/study/?lang=et" aria-label="Nupukas, Õppemängud lastele"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="study" aria-hidden="true"></span></span><span class="site-header__room-name">Nupukas</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="adventure" href="https://games.khe.ee/adventure/?lang=et" aria-label="AI Seiklus, Seltskonnamäng"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="adventure" aria-hidden="true"></span></span><span class="site-header__room-name">AI Seiklus</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="server" href="https://khe.ee/architecture/?lang=et" aria-label="Koduserver, Kuidas see kõik töötab"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="server" aria-hidden="true"></span></span><span class="site-header__room-name">Koduserver</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="agents" href="https://khe.ee/agents/?lang=et" aria-label="Agendid, Kuidas seda kõike ehitatakse"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="agents" aria-hidden="true"></span></span><span class="site-header__room-name">Agendid</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="home" href="https://khe.ee/?lang=et" aria-label="Avaleht, khe.ee"><span class="site-header__room-box" aria-hidden="true"></span><span class="site-header__room-name">Avaleht</span></a></li>
+      </ul>
+    </nav>
+    <a class="site-header__title" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span><span class="site-header__title-text">Töökoda</span></a>
+    <div class="site-header__actions">
+      <button class="site-header__theme" type="button" aria-label="Tume teema" aria-pressed="false">
+        <svg class="site-header__theme-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.75a7.25 7.25 0 1 0 0 14.5a7.25 7.25 0 1 0 0-14.5"></path><path d="M10 2.75A7.25 7.25 0 0 0 10 17.25Z"></path></svg>
+      </button>
+      <div class="language-switcher" role="group" aria-label="Keel">
+        <button type="button" data-lang-option="et" aria-pressed="true">ET</button>
+        <button type="button" data-lang-option="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="room">
+<section class="band">
+<header class="room__head part__head">
+<p class="label"><a href="/workshop/">Kõik asjad</a></p>
+<h1>Üle panga</h1>
+<p class="part__summary">Nuputamismäng: lao laudadest torn, mis hoiab majakat kaugel üle pangaserva.</p>
+</header>
+<section class="game" data-game aria-label="Mäng">
+<script type="application/json" data-game-config>{"tasks": [{"number": 1, "planks": [4, 5], "on": null, "reach": 2, "answer": [[5, 1], [4, 2]]}, {"number": 2, "planks": [6, 7], "on": null, "reach": 3, "answer": [[6, 1], [7, 3]]}, {"number": 3, "planks": [5, 7], "on": null, "reach": 3, "answer": [[5, 1], [7, 3]]}, {"number": 4, "planks": [7, 9], "on": null, "reach": 4, "answer": [[7, 1], [9, 4]]}, {"number": 5, "planks": [8, 9], "on": null, "reach": 5, "answer": [[9, 2], [8, 5]]}, {"number": 6, "planks": [4, 5, 6], "on": null, "reach": 3, "answer": [[4, 1], [5, 1], [6, 3]]}, {"number": 7, "planks": [3, 7, 8], "on": 3, "reach": 3, "answer": [[7, 1], [8, 3], [3, 3]]}, {"number": 8, "planks": [6, 7, 9], "on": null, "reach": 5, "answer": [[7, 1], [6, 2], [9, 5]]}, {"number": 9, "planks": [3, 6, 7], "on": 3, "reach": 3, "answer": [[6, 1], [7, 3], [3, 3]]}, {"number": 10, "planks": [4, 6, 8], "on": 6, "reach": 4, "answer": [[4, 1], [8, 2], [6, 4]]}, {"number": 11, "planks": [6, 8, 9], "on": 6, "reach": 5, "answer": [[8, 1], [9, 3], [6, 5]]}, {"number": 12, "planks": [6, 7, 8], "on": null, "reach": 5, "answer": [[7, 1], [6, 2], [8, 5]]}, {"number": 13, "planks": [4, 8, 9], "on": 9, "reach": 5, "answer": [[4, 1], [8, 2], [9, 5]]}, {"number": 14, "planks": [5, 7, 9], "on": null, "reach": 5, "answer": [[7, 1], [5, 2], [9, 5]]}, {"number": 15, "planks": [6, 7, 8, 9], "on": null, "reach": 6, "answer": [[8, 1], [7, 2], [6, 3], [9, 6]]}, {"number": 16, "planks": [3, 6, 7, 8], "on": 3, "reach": 4, "answer": [[6, 1], [8, 2], [7, 4], [3, 4]]}, {"number": 17, "planks": [4, 5, 8, 9], "on": 4, "reach": 5, "answer": [[5, 1], [9, 2], [8, 4], [4, 5]]}, {"number": 18, "planks": [5, 6, 7, 8], "on": 7, "reach": 5, "answer": [[5, 1], [6, 1], [8, 3], [7, 5]]}, {"number": 19, "planks": [5, 7, 8, 9], "on": null, "reach": 6, "answer": [[5, 1], [7, 1], [9, 3], [8, 6]]}, {"number": 20, "planks": [4, 7, 8, 9], "on": null, "reach": 6, "answer": [[4, 1], [7, 1], [9, 3], [8, 6]]}, {"number": 21, "planks": [7, 8, 9], "on": 7, "reach": 5, "answer": [[8, 1], [9, 3], [7, 5]]}, {"number": 22, "planks": [4, 7, 9], "on": 4, "reach": 4, "answer": [[7, 1], [9, 3], [4, 4]]}, {"number": 23, "planks": [5, 8, 9], "on": 9, "reach": 5, "answer": [[5, 1], [8, 2], [9, 5]]}, {"number": 24, "planks": [3, 6, 8], "on": 3, "reach": 3, "answer": [[6, 1], [8, 3], [3, 3]]}, {"number": 25, "planks": [4, 6, 9], "on": 4, "reach": 4, "answer": [[6, 1], [9, 3], [4, 4]]}, {"number": 26, "planks": [5, 7, 8], "on": 5, "reach": 4, "answer": [[7, 1], [8, 3], [5, 4]]}, {"number": 27, "planks": [5, 6, 9], "on": 5, "reach": 4, "answer": [[6, 1], [9, 3], [5, 4]]}, {"number": 28, "planks": [5, 6, 8], "on": 6, "reach": 4, "answer": [[5, 1], [8, 2], [6, 4]]}, {"number": 29, "planks": [3, 8, 9], "on": 3, "reach": 4, "answer": [[9, 2], [8, 4], [3, 4]]}, {"number": 30, "planks": [3, 4, 6], "on": 3, "reach": 2, "answer": [[6, 1], [4, 2], [3, 2]]}, {"number": 31, "planks": [4, 7, 8], "on": 4, "reach": 4, "answer": [[7, 1], [8, 3], [4, 4]]}, {"number": 32, "planks": [3, 5, 8], "on": 3, "reach": 3, "answer": [[5, 1], [8, 3], [3, 3]]}, {"number": 33, "planks": [4, 5, 9], "on": 4, "reach": 4, "answer": [[5, 1], [9, 3], [4, 4]]}, {"number": 34, "planks": [3, 7, 9], "on": 3, "reach": 4, "answer": [[7, 1], [9, 4], [3, 4]]}, {"number": 35, "planks": [5, 7, 8, 9], "on": 5, "reach": 5, "answer": [[7, 1], [9, 2], [8, 4], [5, 5]]}, {"number": 36, "planks": [4, 7, 8, 9], "on": 4, "reach": 5, "answer": [[7, 1], [8, 2], [9, 4], [4, 5]]}, {"number": 37, "planks": [4, 6, 8, 9], "on": 4, "reach": 5, "answer": [[8, 1], [6, 2], [9, 4], [4, 5]]}, {"number": 38, "planks": [5, 6, 8, 9], "on": 5, "reach": 5, "answer": [[8, 1], [6, 2], [9, 4], [5, 5]]}, {"number": 39, "planks": [3, 7, 8, 9], "on": 3, "reach": 5, "answer": [[7, 1], [8, 2], [9, 5], [3, 5]]}, {"number": 40, "planks": [3, 5, 6, 9], "on": 3, "reach": 4, "answer": [[5, 1], [6, 1], [9, 4], [3, 4]]}, {"number": 41, "planks": [5, 6, 7, 8, 9], "on": 7, "reach": 6, "answer": [[5, 1], [6, 1], [9, 2], [8, 4], [7, 6]]}, {"number": 42, "planks": [4, 6, 7, 8, 9], "on": 7, "reach": 6, "answer": [[4, 1], [6, 1], [9, 2], [8, 4], [7, 6]]}, {"number": 43, "planks": [3, 5, 6, 8, 9], "on": 3, "reach": 5, "answer": [[5, 1], [6, 1], [8, 2], [9, 5], [3, 5]]}, {"number": 44, "planks": [4, 5, 6, 7, 8], "on": 4, "reach": 5, "answer": [[5, 1], [6, 1], [7, 2], [8, 4], [4, 5]]}], "text": {"number": "Ülesanne {n}/{all}", "goal": "Vii majakas {cm} cm üle serva.", "goal_on": "Vii majakas {cm} cm üle serva nii, et see seisab laual {on}.", "go": "Lase lahti", "again": "Järgmine ülesanne", "lit": "Torn püsib ja majakas põleb!", "short": "Torn püsib, aga ulatub ainult {cm} cm üle serva.", "dry": "Torn püsib, aga ei ulatu veel mere kohale.", "top": "Torn püsib, aga majakas peab seisma laual {on}.", "fell": "Torn kukkus üle laua {long} otsa.", "fell_back": "Torn kukkus tahapoole, üle laua {long} otsa.", "fell_edge": "Torn kukkus üle panga serva.", "answer_shown": "See on üks õige torn.", "solved": "{n}/{all} lahendatud", "task": "Ülesanne {n}", "task_solved": "Ülesanne {n}, lahendatud", "plank": "Laud {long}, {level}. korrus, {reach}", "over": "{cm} cm üle serva", "edge": "ots täpselt serval", "behind": "{cm} cm servast tagapool"}, "pictures": {"day": {"scene": "/workshop/assets/game/day.webp?v=2c9afc17d2", "pieces": "/workshop/assets/game/day-pieces.webp?v=926468fff6"}, "evening": {"scene": "/workshop/assets/game/evening.webp?v=8869ad36f4", "pieces": "/workshop/assets/game/evening-pieces.webp?v=2e5de468c2"}, "night": {"scene": "/workshop/assets/game/night.webp?v=55a6cf0c76", "pieces": "/workshop/assets/game/night-pieces.webp?v=4b7484fe5e"}}, "pieces": {"tall": 16.4, "rise": 0.9563, "plank": 0.8, "ground": 4.24, "at": {"lighthouse": [12.8, 0, 1.6, 6.8], "9": [0, 0.0, 9.4, 1.75], "3": [9.4, 0.0, 3.4, 1.75], "8": [0, 1.75, 8.4, 1.75], "4": [8.4, 1.75, 4.4, 1.75], "7": [0, 3.5, 7.4, 1.75], "5": [7.4, 3.5, 5.4, 1.75], "6": [0, 5.25, 6.4, 1.75]}}}</script>
+<div class="game__head">
+<p class="game__goal" data-game-goal aria-live="polite">Vii majakas 2 cm üle serva.</p>
+<div class="game__pick">
+<button type="button" class="game__step" data-game-back aria-label="Eelmine ülesanne"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+<span class="game__number" data-game-number>Ülesanne 1/44</span>
+<button type="button" class="game__step" data-game-next aria-label="Järgmine ülesanne"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+</div>
+</div>
+<div class="game__view" data-game-view data-time="day" style="--tall: 16.4; --rise: 0.9563; --plank: 0.8; --ground: 4.24; --sheet-w: 14.4; --sheet-h: 7.0; --piece-x: -0.2; --piece-y: -0.45; --light-x: -0.8">
+<svg class="game__sky" viewBox="0 0 96 54" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path class="game__sky-1" d="M0 0H96V54H0z"/><path class="game__sky-2" d="M0 16C20 11 38 18 58 15S86 11 96 14V54H0z"/><path class="game__sky-3" d="M0 31C16 26 40 32 60 29S84 28 96 30V54H0z"/>
+<circle class="game__sun" cx="74" cy="11" r="4"/>
+<g class="game__stars"><circle cx="30" cy="5" r=".25"/><circle cx="38" cy="12" r=".18"/><circle cx="46" cy="4" r=".2"/><circle cx="57" cy="9" r=".18"/><circle cx="63" cy="3" r=".28"/><circle cx="69" cy="15" r=".2"/><circle cx="82" cy="6" r=".25"/><circle cx="90" cy="13" r=".2"/><circle cx="14" cy="8" r=".22"/><circle cx="6" cy="17" r=".18"/></g>
+<path class="game__moon" d="M72.6 6.6a4 4 0 1 0 3.6 5.9a3.3 3.3 0 0 1 -3.6 -5.9z"/>
+<g class="game__northern"><path d="M0 18C14 3 26 19 44 9S76 1 96 12V17C78 10 62 22 46 20S16 18 0 31z"/><path d="M0 12C18 18 28 1 48 6S80 15 96 4V8C80 22 64 12 48 13S18 27 0 18z"/><path d="M0 32C20 22 34 31 52 23S84 18 96 25V28C82 24 68 32 52 31S18 34 0 37z"/></g>
+</svg>
+<img class="game__scene" data-game-scene src="/workshop/assets/game/day.webp?v=2c9afc17d2" alt="" style="--left: -16.6; --bottom: -2.2; --width: 27.4; --height: 9.4">
+<div class="game__aim" aria-hidden="true"><span data-game-aim>2 cm</span></div>
+<div class="game__tower" data-game-tower><div class="game__light" data-game-light aria-hidden="true"></div></div>
+<noscript><p class="game__noscript">Mängimiseks on vaja JavaScripti.</p></noscript>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-answer>Näita vastust</button>
+<button type="button" class="game__action game__action--main" data-game-go>Lase lahti</button>
+</div>
+</div>
+<p class="game__hint">Lohista laudu külgedele ja üles-alla. Laud kaalub nii palju, kui ta on pikk, ja majakas sama palju kui 2 cm lauda.<span class="visually-hidden"> Nooleklahvid liigutavad lauda.</span></p>
+<details class="game__all">
+<summary>Kõik ülesanded <span class="fact" data-game-solved>0/44 lahendatud</span></summary>
+<div class="game__list" data-game-list></div>
+</details>
+</section>
+<h2 class="band__next">Prinditud mäng</h2>
+<section class="stage stage--beside" data-stage aria-label="Üle panga">
+<script type="application/json" data-stage-config>{"lang": "et", "plates": [{"replay": "/workshop/data/over-the-edge/replay-planks.bin.gz?v=bfa4c160c5", "colour": "#f2f0eb", "rotate": 0, "first": 1, "title": "Lauad ja juga", "stage": false}, {"replay": "/workshop/data/over-the-edge/replay-lid.bin.gz?v=ad0b3eb2b4", "colour": "#2b2b2b", "rotate": 0, "first": 1, "title": "Kaas ja majakas", "stage": false}, {"replay": "/workshop/data/over-the-edge/replay-cliff.bin.gz?v=ee27654c0b", "colour": "#f2f0eb", "rotate": 0, "first": 1, "title": "Pank", "stage": false}, {"replay": "/workshop/data/over-the-edge/replay-sea.bin.gz?v=49ccae1222", "colour": "#1f5fe0", "rotate": 0, "first": 1, "title": "Meri", "stage": false}, {"replay": "/workshop/data/over-the-edge/replay-pines.bin.gz?v=c13786f1e0", "colour": "#2b2b2b", "rotate": 0, "first": 1, "title": "Männid", "stage": false}], "bed": 260.0, "text": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.", "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest", "print": "{time}, kiht {layer}/{layers}", "print_plates": "{time} / {total}, plaat {plate}/{plates}, kiht {layer}/{layers}", "plate_mark": "Järgmine plaat", "colour_change": "Värvivahetus", "apart": "Lahti võetud {pct}%", "zoom_hint": "Suurendamiseks hoia {key} all ja keri", "home": "Algvaade", "batch": "{n} poolikut", "batch_sliced": "{n} poolikut, {time}, {changes} värvivahetust", "slider": {"model": "Pööra detaili", "cut": "Liiguta lõiget", "print": "Keri prinditööd", "parts": "Võta osadeks", "plate": "Mune plaadil"}}, "stl": ["/workshop/data/over-the-edge/over-the-edge-sea-blue.stl.gz?v=c935652c9b", "/workshop/data/over-the-edge/over-the-edge-sea-white.stl.gz?v=123de0df52", "/workshop/data/over-the-edge/assembly-cliff.stl.gz?v=b5de659522", "/workshop/data/over-the-edge/assembly-waterfall.stl.gz?v=0ee89d21a9", "/workshop/data/over-the-edge/assembly-spare-planks.stl.gz?v=9dba32c2f7", "/workshop/data/over-the-edge/assembly-spare-numbers.stl.gz?v=c0b3e17608", "/workshop/data/over-the-edge/assembly-lid.stl.gz?v=4aa2666ed9", "/workshop/data/over-the-edge/assembly-lid-cube.stl.gz?v=896fd5cb32", "/workshop/data/over-the-edge/assembly-pines.stl.gz?v=05ac6eef19", "/workshop/data/over-the-edge/assembly-plank-4.stl.gz?v=98cc742cd2", "/workshop/data/over-the-edge/assembly-number-4.stl.gz?v=de86faf1aa", "/workshop/data/over-the-edge/assembly-plank-7.stl.gz?v=e1a65512b1", "/workshop/data/over-the-edge/assembly-number-7.stl.gz?v=c408619f0f", "/workshop/data/over-the-edge/assembly-plank-9.stl.gz?v=fb1d41b162", "/workshop/data/over-the-edge/assembly-number-9.stl.gz?v=bcd2b14cb8", "/workshop/data/over-the-edge/assembly-plank-8.stl.gz?v=bc4d2ad090", "/workshop/data/over-the-edge/assembly-number-8.stl.gz?v=df2f96fd0a", "/workshop/data/over-the-edge/assembly-lighthouse.stl.gz?v=3e1dd7fb36", "/workshop/data/over-the-edge/assembly-lighthouse-black.stl.gz?v=b48644b80f"], "size": [212.0, 76.0, 127.8], "assembly": {"start": 0, "items": [{"stl": "/workshop/data/over-the-edge/over-the-edge-sea-blue.stl.gz?v=c935652c9b", "colour": "#1f5fe0", "path": null}, {"stl": "/workshop/data/over-the-edge/over-the-edge-sea-white.stl.gz?v=123de0df52", "colour": "#f2f0eb", "path": null}, {"stl": "/workshop/data/over-the-edge/assembly-cliff.stl.gz?v=b5de659522", "colour": "#f2f0eb", "path": null}, {"stl": "/workshop/data/over-the-edge/assembly-waterfall.stl.gz?v=0ee89d21a9", "colour": "#4d8fe6", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [0.9, 0, -30, 30], [1, 0, -30, 30]]}, {"stl": "/workshop/data/over-the-edge/assembly-spare-planks.stl.gz?v=9dba32c2f7", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 0, 45]]}, {"stl": "/workshop/data/over-the-edge/assembly-spare-numbers.stl.gz?v=c0b3e17608", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 0, 45]]}, {"stl": "/workshop/data/over-the-edge/assembly-lid.stl.gz?v=4aa2666ed9", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.55, 0, 0, 0], [0.8, 0, 0, 75], [1, 0, 0, 75]]}, {"stl": "/workshop/data/over-the-edge/assembly-lid-cube.stl.gz?v=896fd5cb32", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.55, 0, 0, 0], [0.8, 0, 0, 75], [1, 0, 0, 75]]}, {"stl": "/workshop/data/over-the-edge/assembly-pines.stl.gz?v=05ac6eef19", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.55, 0, 0, 0], [0.8, 0, 0, 75], [1, 0, 0, 75]]}, {"stl": "/workshop/data/over-the-edge/assembly-plank-4.stl.gz?v=98cc742cd2", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.45, 0, 0, 0], [0.65, 0, 0, 85], [1, 0, 0, 85]]}, {"stl": "/workshop/data/over-the-edge/assembly-number-4.stl.gz?v=de86faf1aa", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.45, 0, 0, 0], [0.65, 0, 0, 85], [1, 0, 0, 85]]}, {"stl": "/workshop/data/over-the-edge/assembly-plank-7.stl.gz?v=e1a65512b1", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.35, 0, 0, 0], [0.55, 0, 0, 99], [1, 0, 0, 99]]}, {"stl": "/workshop/data/over-the-edge/assembly-number-7.stl.gz?v=c408619f0f", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.35, 0, 0, 0], [0.55, 0, 0, 99], [1, 0, 0, 99]]}, {"stl": "/workshop/data/over-the-edge/assembly-plank-9.stl.gz?v=fb1d41b162", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.25, 0, 0, 0], [0.45, 0, 0, 113], [1, 0, 0, 113]]}, {"stl": "/workshop/data/over-the-edge/assembly-number-9.stl.gz?v=bcd2b14cb8", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.25, 0, 0, 0], [0.45, 0, 0, 113], [1, 0, 0, 113]]}, {"stl": "/workshop/data/over-the-edge/assembly-plank-8.stl.gz?v=bc4d2ad090", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.15, 0, 0, 0], [0.35, 0, 0, 127], [1, 0, 0, 127]]}, {"stl": "/workshop/data/over-the-edge/assembly-number-8.stl.gz?v=df2f96fd0a", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.15, 0, 0, 0], [0.35, 0, 0, 127], [1, 0, 0, 127]]}, {"stl": "/workshop/data/over-the-edge/assembly-lighthouse.stl.gz?v=3e1dd7fb36", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.2, 0, 0, 150], [1, 0, 0, 150]]}, {"stl": "/workshop/data/over-the-edge/assembly-lighthouse-black.stl.gz?v=b48644b80f", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.2, 0, 0, 150], [1, 0, 0, 150]]}]}, "stageItems": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]}</script>
+<div class="stage__view">
+<canvas class="stage__canvas"></canvas>
+<div class="stage__fallback"><p>3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></div>
+<noscript><p class="stage__noscript">3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></noscript>
+<p class="stage__status" data-stage-status role="status" hidden></p>
+<p class="stage__hint" data-stage-hint aria-hidden="true"></p>
+<button type="button" class="stage__home" data-stage-home hidden>Algvaade</button>
+</div>
+<div class="stage__controls">
+<div class="stage__tabs" role="group" aria-label="Vaade"><button type="button" class="stage__tab" data-view="model" aria-pressed="true">Mudel</button><button type="button" class="stage__tab" data-view="cut" aria-pressed="false">Lõige</button><button type="button" class="stage__tab" data-view="print" aria-pressed="false">Printimine</button><button type="button" class="stage__tab" data-view="parts" aria-pressed="false">Osad</button></div>
+<div class="stage__timeline">
+<input class="stage__slider" data-stage-slider type="range" min="0" max="1000" step="1" value="0">
+</div>
+<div class="stage__foot">
+<output class="stage__readout" data-stage-readout></output>
+<button type="button" class="stage__play" data-stage-play hidden>Esita</button>
+</div>
+<div class="stage__notes" data-stage-notes hidden><p data-plate="0">Siin on viilutus, mille järgi lauad prinditakse. Meie laudadel on numbrid veidi teise kujuga ja joal ei ole ribi, mis seda paigal hoiab.</p><p data-plate="4">Ribid jalal hoiavad mände paigal. Meie mändidel neid veel ei ole.</p></div>
+</div>
+<div class="stage__plates"><div class="block__head"><h2>Plaadid</h2><p class="fact">5 plaati, 7 h 20 min, 211 g</p></div>
+<ul class="plates"><li><button type="button" class="plate" data-pick="" aria-pressed="true" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/card.jpg?v=ba8cc4013c" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Tervik</span></span></button></li><li><button type="button" class="plate" data-pick="0" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/plate-planks.jpg?v=4a41c8a8e5" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Lauad ja juga</span><span class="fact">2 h 51 min, 83 g</span></span></button></li><li><button type="button" class="plate" data-pick="1" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/plate-lid.jpg?v=591eb83f14" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Kaas ja majakas</span><span class="fact">1 h 33 min, 39 g</span></span></button></li><li><button type="button" class="plate" data-pick="2" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/plate-cliff.jpg?v=b4b5453292" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Pank</span><span class="fact">1 h 27 min, 46 g</span></span></button></li><li><button type="button" class="plate" data-pick="3" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/plate-sea.jpg?v=921815333e" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Meri</span><span class="fact">1 h 10 min, 41 g</span></span></button></li><li><button type="button" class="plate" data-pick="4" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/over-the-edge/plate-pines.jpg?v=cba4b1414f" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Männid</span><span class="fact">16 min, 2 g</span></span></button></li></ul></div>
+</section>
+</section>
+<div class="part">
+<div class="part__column">
+<section class="block download">
+<h2>Laadi alla</h2>
+<ul class="download__files download__files--first"><li><a href="/workshop/data/over-the-edge/over-the-edge-cards-et.pdf?v=99f7450821" download><span>Ülesandekaardid ja vastused A4-lehtedel</span><span class="fact">PDF</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul><a class="download__project" href="/workshop/data/over-the-edge/over-the-edge-planks.3mf?v=ff0150ca05" download><span><strong>Lauad ja juga</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/over-the-edge/over-the-edge-lid.3mf?v=f34032b4e1" download><span><strong>Kaas ja majakas</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/over-the-edge/over-the-edge-cliff.3mf?v=5d13a239e4" download><span><strong>Pank</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/over-the-edge/over-the-edge-sea.3mf?v=fb7fce826e" download><span><strong>Meri</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/over-the-edge/over-the-edge-pines.3mf?v=ac1c3ca681" download><span><strong>Männid</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a>
+<ul class="download__files"><li><a href="/workshop/data/over-the-edge/over-the-edge-stl.zip?v=c5370a11a4" download><span>Kõik STL-id</span><span class="fact">ZIP</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul>
+<ul class="download__rows"><li>Teise printeri programm avab ainult kuju.</li><li>Lähtekood: <a href="https://github.com/khelias/khe-workshop/blob/main/parts/over-the-edge/over-the-edge.scad">over-the-edge.scad</a>, <a href="https://github.com/khelias/khe-workshop/blob/main/parts/over-the-edge/rock.scad">rock.scad</a>, <a href="https://github.com/khelias/khe-workshop/blob/main/parts/khe-calendar/khe-cube.scad">khe-cube.scad</a> <span class="fact">OpenSCAD</span></li></ul>
+</section>
+
+</div>
+<div class="part__column">
+<section class="block">
+<h2>Lähemalt</h2>
+<p>Pank on ühtlasi karp, kuhu kõik lauad ja majakas ära mahuvad. Laua taga mängimiseks saab samad ülesanded kaartidena välja printida.</p>
+<p class="fact part__facts">PLA, 212 x 76 x 128 mm, prinditud 23.12.2026</p>
+</section>
+</div>
+<section class="block part__rights">
+<h2>Litsents</h2>
+<p>Oma kavand, litsents <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <nav aria-label="Lehe lingid">
+    <a href="https://github.com/khelias"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>GitHub</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="https://www.linkedin.com/in/kaido-henrik-elias/"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>LinkedIn</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="/privacy/?lang=et">Privaatsus</a>
+  </nav>
+  <div class="site-footer__lines">
+    <span class="site-footer__line">Töötab koduserveris Eestis</span>
+  </div>
+</footer>
+<script defer src="/assets/analytics-consent.js" data-analytics-token="58734ed4ae1e4b4e8a8f8f7d50ff74f2" data-analytics-privacy-url="/privacy/"></script>
+</body>
+</html>

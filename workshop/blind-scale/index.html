@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="et" data-room="workshop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pime kaal | Töökoda | KHE</title>
+<meta name="description" content="Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.">
+<link rel="alternate" hreflang="et" href="/workshop/blind-scale/">
+<link rel="alternate" hreflang="en" href="/workshop/en/blind-scale/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KHE">
+<meta property="og:url" content="https://khe.ee/workshop/blind-scale/">
+<meta property="og:locale" content="et_EE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Pime kaal | Töökoda | KHE">
+<meta property="og:description" content="Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.">
+<meta property="og:image" content="https://khe.ee/workshop/data/blind-scale/card.jpg?v=194631da95">
+<meta property="og:image:width" content="1120">
+<meta property="og:image:height" content="700">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pime kaal | Töökoda | KHE">
+<meta name="twitter:description" content="Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.">
+<meta name="twitter:image" content="https://khe.ee/workshop/data/blind-scale/card.jpg?v=194631da95">
+<script>try{const q=new URLSearchParams(location.search);const l=[q.get('lang'),q.get('locale'),localStorage.getItem('app_locale')].find((v)=>v==='et'||v==='en');const a=l&&l!==document.documentElement.lang&&document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(a){q.delete('locale');q.set('lang',l);location.replace(new URL(a.getAttribute('href'),location.href).pathname+'?'+q+location.hash)}}catch(e){}</script>
+<link rel="icon" href="/workshop/assets/shell/mark.svg?v=7569736b1a" type="image/svg+xml" sizes="any">
+<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('khe-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preload" href="/workshop/assets/shell/fonts/familjen-grotesk-latin-wght-normal.woff2?v=414d5dfe5f" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/workshop/assets/shell/theme.js?v=e7b4c5a03a">
+<link rel="stylesheet" href="/workshop/assets/shell/shell.css?v=37cf60e979">
+<script type="module" src="/workshop/assets/shell/shell.js?v=b8c7e5a1a2"></script>
+<link rel="stylesheet" href="/workshop/assets/src/room.css?v=b91a0009d2">
+<script type="module" src="/workshop/assets/src/main.js?v=2389a9c685"></script>
+<script type="module" src="/workshop/assets/src/blind-scale.js?v=12286a5a50"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand brand-mark" href="/?lang=et" aria-label="KHE.ee avaleht">
+      <svg class="site-header__mark" viewBox="0 0 160 160" aria-hidden="true" focusable="false"><path class="site-header__mark-left" d="M80 149.5A3.5 3.5 0 0 1 78.25 149.03L21.05 116.03A3.5 3.5 0 0 1 19.3 113L19.3 47A3.5 3.5 0 0 1 19.77 45.25L140.23 45.25Z"></path><path class="site-header__mark-right" d="M80 80L140.23 45.25A3.5 3.5 0 0 1 140.7 47L140.7 113A3.5 3.5 0 0 1 138.95 116.03L81.75 149.03A3.5 3.5 0 0 1 80 149.5Z"></path><path class="site-header__mark-top" d="M80 80L19.77 45.25A3.5 3.5 0 0 1 21.05 43.97L78.25 10.97A3.5 3.5 0 0 1 81.75 10.97L138.95 43.97A3.5 3.5 0 0 1 140.23 45.25Z"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24L.33 .5L.7 .76" transform="matrix(57.16 -33 57.16 33 22.84 47)"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24V.76M.3 .5H.7" transform="matrix(57.16 33 0 66 22.84 47)"></path><path class="site-header__mark-letter" d="M.32 .24V.76M.32 .24H.7M.32 .5H.62M.32 .76H.7" transform="matrix(57.16 -33 0 66 80 80)"></path></svg>
+      <span class="site-header__brand-text"><span>KHE</span><span class="brand-mark__suffix">.ee</span></span>
+    </a>
+    <button class="site-header__rooms" type="button" popovertarget="khe-rooms" data-khe-room="workshop" aria-label="Töökoda, Toad"><svg class="site-header__rooms-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <nav class="site-header__rooms-menu" id="khe-rooms" popover="" aria-label="Toad">
+      <ul>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="house" href="https://khe.ee/ha/?lang=et" aria-label="Koduautomaatika, Maja juhtimine, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="house" aria-hidden="true"></span></span><span class="site-header__room-name">Koduautomaatika</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et" aria-label="Töökoda, Detailid, mida ise kavandame ja prindime" aria-current="true"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span></span><span class="site-header__room-name">Töökoda</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="stories" href="https://khe.ee/stories/?lang=et" aria-label="Unejänku, Unejutud, ette loetud"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="stories" aria-hidden="true"></span></span><span class="site-header__room-name">Unejänku</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="trips" href="https://khe.ee/trips/?lang=et" aria-label="Retk, Pere reisid, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="trips" aria-hidden="true"></span></span><span class="site-header__room-name">Retk</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="study" href="https://games.khe.ee/study/?lang=et" aria-label="Nupukas, Õppemängud lastele"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="study" aria-hidden="true"></span></span><span class="site-header__room-name">Nupukas</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="adventure" href="https://games.khe.ee/adventure/?lang=et" aria-label="AI Seiklus, Seltskonnamäng"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="adventure" aria-hidden="true"></span></span><span class="site-header__room-name">AI Seiklus</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="server" href="https://khe.ee/architecture/?lang=et" aria-label="Koduserver, Kuidas see kõik töötab"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="server" aria-hidden="true"></span></span><span class="site-header__room-name">Koduserver</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="agents" href="https://khe.ee/agents/?lang=et" aria-label="Agendid, Kuidas seda kõike ehitatakse"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="agents" aria-hidden="true"></span></span><span class="site-header__room-name">Agendid</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="home" href="https://khe.ee/?lang=et" aria-label="Avaleht, khe.ee"><span class="site-header__room-box" aria-hidden="true"></span><span class="site-header__room-name">Avaleht</span></a></li>
+      </ul>
+    </nav>
+    <a class="site-header__title" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span><span class="site-header__title-text">Töökoda</span></a>
+    <div class="site-header__actions">
+      <button class="site-header__theme" type="button" aria-label="Tume teema" aria-pressed="false">
+        <svg class="site-header__theme-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.75a7.25 7.25 0 1 0 0 14.5a7.25 7.25 0 1 0 0-14.5"></path><path d="M10 2.75A7.25 7.25 0 0 0 10 17.25Z"></path></svg>
+      </button>
+      <div class="language-switcher" role="group" aria-label="Keel">
+        <button type="button" data-lang-option="et" aria-pressed="true">ET</button>
+        <button type="button" data-lang-option="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="room">
+<section class="band">
+<header class="room__head part__head">
+<p class="label"><a href="/workshop/">Kõik asjad</a></p>
+<h1>Pime kaal <span class="room__draft">Kavand, veel printimata</span></h1>
+<p class="part__summary">Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.</p>
+</header>
+<section class="game game--scale" data-game aria-label="Mäng">
+<script type="application/json" data-game-config>{"shapes": "/workshop/assets/game/blind-scale.json?v=d316771d69", "text": {"failed": "Mängulauda ei saanud avada. Proovi teist brauserit.", "score": "Sina {mine} : {owls} Öökull", "stone": "Kivi {n}", "first": "Pane kaussi üks kivi. Number on selle kaal, Öökull seda ei näe.", "you_start": "Sina alustad. Pane kaussi üks kivi.", "owl_starts": "Öökull alustab.", "owl_heavier": "Öökulli kauss on raskem. Lisa kivi või anna voor ära.", "level": "Kaal on tasakaalus. Lisa kivi või anna voor ära.", "owl_must": "Sinu kauss on raskem. Öökull peab lisama kivi või vooru ära andma.", "owl_thinks": "Sinu kauss on raskem. Öökull mõtleb.", "level_owl": "Kaal on tasakaalus. Öökull mõtleb.", "owl_full": "Öökulli kauss on täis. Võit sulle!", "owl_empty": "Öökullil said kivid otsa. Võit sulle!", "you_full": "Sinu kauss on täis. Võit läheb Öökullile.", "you_empty": "Sul said kivid otsa. Võit läheb Öökullile.", "you_yield": "Andsid vooru ära. Võit läheb Öökullile.", "owl_yields": "Öökull andis vooru ära. Võit sulle!", "owl_yields_prize": "Öökull andis vooru ära. Võit sulle, auhinnaks ööliblikas!", "gone": "Kaalul olnud kivid on nüüd mängust väljas. Hoia häid kive ka järgmisteks voorudeks.", "won": "Võitsid {mine} : {owls}", "lost": "Öökull võitis, {mine} : {owls}", "again": "Mängi uuesti", "out_of_stones": "Kivid said otsa. Mängu võitis see, kellel on rohkem võidetud voore.", "tie_won": "Kivid said otsa ja voorud jäid viiki. Otsustas viimane voor, mille võitsid sina.", "tie_lost": "Kivid said otsa ja voorud jäid viiki. Otsustas viimane voor, mille võitis Öökull.", "you_out": "Sul said kivid otsa, Öökullil oli veel {n} alles.", "you_out_one": "Sul said kivid otsa, Öökullil oli veel üks alles.", "owl_out": "Öökullil said kivid otsa, sul oli veel {n} alles.", "owl_out_one": "Öökullil said kivid otsa, sul oli veel üks alles.", "none": "kivid otsas", "columns": ["Sinu kivid", "Öökulli kivid", "Võitis"], "winners": ["sina", "Öökull"]}}</script>
+<div class="game__board">
+<canvas data-game-board aria-hidden="true"></canvas>
+<div class="game__over" data-game-over></div>
+<p class="game__score" data-game-score></p>
+<div class="game__panel" data-game-panel>
+<div data-game-words aria-live="polite"><h3 class="game__title">Kumma kauss on raskem?</h3>
+<p>Sina ja Öökull panete kaalule kive. Kelle kauss jääb alla, võidab vooru.</p>
+<p>Kes saab enne kolm võitu, võidab mängu.</p></div>
+<button type="button" class="game__action game__action--main" data-game-start>Alusta</button>
+<noscript><p>Mängimiseks on vaja JavaScripti.</p></noscript>
+</div>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-hint disabled>Vihje</button>
+<button type="button" class="game__action game__action--main" data-game-yield disabled>Anna voor ära</button>
+</div>
+</div>
+<details class="game__rules" data-game-rules>
+<summary>Reeglid</summary>
+<ol class="game__steps">
+<li><img src="/workshop/assets/game/blind-scale-rack.jpg?v=c5e783295f" alt="" width="960" height="576" loading="lazy"><p>Pane kõik oma kivid alusele, numbrid enda poole. Number on kivi kaal. Teisele neid ei näita.</p></li>
+<li><img src="/workshop/assets/game/blind-scale-first.jpg?v=728bfe8a83" alt="" width="960" height="576" loading="lazy"><p>Alustaja paneb oma kaussi ühe kivi, number allpool.</p></li>
+<li><img src="/workshop/assets/game/blind-scale-add.jpg?v=9b2b786659" alt="" width="960" height="576" loading="lazy"><p>Kelle kauss on üleval, see lisab ühekaupa kive, kuni tema kauss vajub alla. Siis on teise kord. Kaussi mahub neli kivi.</p></li>
+<li><img src="/workshop/assets/game/blind-scale-prize.jpg?v=72fdc239a2" alt="" width="960" height="576" loading="lazy"><p>Kes ei saa või ei taha kivi lisada, annab vooru ära. Teine saab ööliblika.</p></li>
+<li><img src="/workshop/assets/game/blind-scale-aside.jpg?v=9d54a30159" alt="" width="960" height="576" loading="lazy"><p>Kausis olnud kive enam ei kasutata. Pane need kõrvale, number allpool. Kaotaja alustab uut vooru.</p></li>
+<li><img src="/workshop/assets/game/blind-scale-three.jpg?v=67626187e7" alt="" width="960" height="576" loading="lazy"><p>Kes saab enne kolm ööliblikat, võidab mängu.</p></li>
+</ol>
+<div class="game__notes">
+<p>Kaal on tasakaalus? See pole veel võit: sama mängija lisab veel kivi või annab vooru ära.</p>
+<p>Mõlemal said kivid otsa? Võidab see, kellel on rohkem ööliblikaid. Viigi korral võidab viimase vooru võitja.</p>
+<p>Pane kivi kaussi õrnalt. Kui mõni jääb viltu, sea see otseks.</p>
+</div>
+</details>
+</section>
+<h2 class="band__next">Prinditav mäng</h2>
+<section class="stage stage--beside" data-stage aria-label="Pime kaal">
+<script type="application/json" data-stage-config>{"lang": "et", "plates": [{"replay": "/workshop/data/blind-scale/replay-stones.bin.gz?v=99e9f4ca17", "colour": "#2b2b2b", "rotate": 0, "first": 1, "title": "Kivid ja ööliblikad", "stage": false}, {"replay": "/workshop/data/blind-scale/replay-bats.bin.gz?v=1976b6c8e9", "colour": "#2b2b2b", "rotate": 0, "first": 1, "title": "Nahkhiired ja kausid", "stage": false}, {"replay": "/workshop/data/blind-scale/replay-forest.bin.gz?v=387b1c2caf", "colour": "#1f5fe0", "rotate": 0, "first": 1, "title": "Mets, kivialused ja tera", "stage": false}, {"replay": "/workshop/data/blind-scale/replay-moon.bin.gz?v=0455a3a70f", "colour": "#f2f0eb", "rotate": 0, "first": 1, "title": "Kuu", "stage": false}], "bed": 260.0, "text": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.", "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest", "print": "{time}, kiht {layer}/{layers}", "print_plates": "{time} / {total}, plaat {plate}/{plates}, kiht {layer}/{layers}", "plate_mark": "Järgmine plaat", "colour_change": "Värvivahetus", "apart": "Lahti võetud {pct}%", "zoom_hint": "Suurendamiseks hoia {key} all ja keri", "home": "Algvaade", "batch": "{n} poolikut", "batch_sliced": "{n} poolikut, {time}, {changes} värvivahetust", "slider": {"model": "Pööra detaili", "cut": "Liiguta lõiget", "print": "Keri prinditööd", "parts": "Võta osadeks", "plate": "Mune plaadil"}}, "stl": ["/workshop/data/blind-scale/assembly-ground.stl.gz?v=45aa29afad", "/workshop/data/blind-scale/assembly-mark.stl.gz?v=53e8d8afa3", "/workshop/data/blind-scale/assembly-moon.stl.gz?v=e1312d8438", "/workshop/data/blind-scale/assembly-bar.stl.gz?v=cb96a026e4", "/workshop/data/blind-scale/assembly-bats.stl.gz?v=d430bbbf83", "/workshop/data/blind-scale/assembly-cups.stl.gz?v=16fceaf506", "/workshop/data/blind-scale/assembly-my-rack.stl.gz?v=dcb06adf82", "/workshop/data/blind-scale/assembly-my-stones.stl.gz?v=553c073b5a", "/workshop/data/blind-scale/assembly-my-ink.stl.gz?v=1f64335429", "/workshop/data/blind-scale/assembly-other-rack.stl.gz?v=2e7e985386", "/workshop/data/blind-scale/assembly-other-stones.stl.gz?v=73940efca9", "/workshop/data/blind-scale/assembly-other-ink.stl.gz?v=cc7d89dc36", "/workshop/data/blind-scale/assembly-moths.stl.gz?v=ccf41f6aad", "/workshop/data/blind-scale/assembly-spots.stl.gz?v=1a9decb2bc"], "size": [180.0, 244.0, 77.787], "assembly": {"start": 0, "items": [{"stl": "/workshop/data/blind-scale/assembly-ground.stl.gz?v=45aa29afad", "colour": "#1f5fe0", "path": null}, {"stl": "/workshop/data/blind-scale/assembly-mark.stl.gz?v=53e8d8afa3", "colour": "#2b2b2b", "path": null}, {"stl": "/workshop/data/blind-scale/assembly-moon.stl.gz?v=e1312d8438", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.8, 0, 0, 0], [1, 0, 0, 22]]}, {"stl": "/workshop/data/blind-scale/assembly-bar.stl.gz?v=cb96a026e4", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.2, 0, 0, 0], [0.4, 0, -62, 0], [1, 0, -62, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-bats.stl.gz?v=d430bbbf83", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.4, 0, 0, 0], [0.65, 0, 0, 88], [1, 0, 0, 88]]}, {"stl": "/workshop/data/blind-scale/assembly-cups.stl.gz?v=16fceaf506", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.4, 0, 0, 0], [0.65, 0, 0, 88], [0.8, 0, 0, 112], [1, 0, 0, 112]]}, {"stl": "/workshop/data/blind-scale/assembly-my-rack.stl.gz?v=dcb06adf82", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.2, 0, -38, 0], [1, 0, -38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-my-stones.stl.gz?v=553c073b5a", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.2, 0, -38, 0], [1, 0, -38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-my-ink.stl.gz?v=1f64335429", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.2, 0, -38, 0], [1, 0, -38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-other-rack.stl.gz?v=2e7e985386", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.2, 0, 38, 0], [1, 0, 38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-other-stones.stl.gz?v=73940efca9", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.2, 0, 38, 0], [1, 0, 38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-other-ink.stl.gz?v=cc7d89dc36", "colour": "#1f5fe0", "path": [[0, 0, 0, 0], [0.2, 0, 38, 0], [1, 0, 38, 0]]}, {"stl": "/workshop/data/blind-scale/assembly-moths.stl.gz?v=ccf41f6aad", "colour": "#f2f0eb", "path": null}, {"stl": "/workshop/data/blind-scale/assembly-spots.stl.gz?v=1a9decb2bc", "colour": "#1f5fe0", "path": null}]}, "stageItems": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}</script>
+<div class="stage__view">
+<canvas class="stage__canvas"></canvas>
+<div class="stage__fallback"><p>3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></div>
+<noscript><p class="stage__noscript">3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></noscript>
+<p class="stage__status" data-stage-status role="status" hidden></p>
+<p class="stage__hint" data-stage-hint aria-hidden="true"></p>
+<button type="button" class="stage__home" data-stage-home hidden>Algvaade</button>
+</div>
+<div class="stage__controls">
+<div class="stage__tabs" role="group" aria-label="Vaade"><button type="button" class="stage__tab" data-view="model" aria-pressed="true">Mudel</button><button type="button" class="stage__tab" data-view="cut" aria-pressed="false">Lõige</button><button type="button" class="stage__tab" data-view="print" aria-pressed="false">Printimine</button><button type="button" class="stage__tab" data-view="parts" aria-pressed="false">Osad</button></div>
+<div class="stage__timeline">
+<input class="stage__slider" data-stage-slider type="range" min="0" max="1000" step="1" value="0">
+</div>
+<div class="stage__foot">
+<output class="stage__readout" data-stage-readout></output>
+<button type="button" class="stage__play" data-stage-play hidden>Esita</button>
+</div>
+<div class="stage__notes" data-stage-notes hidden><p data-plate="0">Prindi 100 % täidisega, muidu ei ole kivide kaalud õiged.</p><p data-plate="1">Prindi 100 % täidisega, et mõlemad pooled kaaluksid ühepalju.</p></div>
+</div>
+<div class="stage__plates"><div class="block__head"><h2>Plaadid</h2><p class="fact">4 plaati, 7 h 56 min, 270 g</p></div>
+<ul class="plates"><li><button type="button" class="plate" data-pick="" aria-pressed="true" disabled><span class="plate__picture"><img src="/workshop/data/blind-scale/card.jpg?v=194631da95" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Tervik</span></span></button></li><li><button type="button" class="plate" data-pick="0" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blind-scale/plate-stones.jpg?v=2ed15eb7a7" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Kivid ja ööliblikad</span><span class="fact">3 h 1 min, 92 g</span></span></button></li><li><button type="button" class="plate" data-pick="1" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blind-scale/plate-bats.jpg?v=3a7b081692" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Nahkhiired ja kausid</span><span class="fact">1 h 26 min, 57 g</span></span></button></li><li><button type="button" class="plate" data-pick="2" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blind-scale/plate-forest.jpg?v=1bb994002a" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Mets, kivialused ja tera</span><span class="fact">2 h 53 min, 102 g</span></span></button></li><li><button type="button" class="plate" data-pick="3" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blind-scale/plate-moon.jpg?v=ce1c9ebd50" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Kuu</span><span class="fact">34 min, 20 g</span></span></button></li></ul></div>
+</section>
+</section>
+<div class="part">
+<div class="part__column">
+<section class="block download">
+<h2>Laadi alla</h2>
+<ul class="download__files download__files--first"><li><a href="/workshop/data/blind-scale/blind-scale-rules-et.pdf?v=a3727ea5f8" download><span>Reeglid ja kokkupanek A4-lehtedel</span><span class="fact">PDF</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul><a class="download__project" href="/workshop/data/blind-scale/blind-scale-stones.3mf?v=3cef1e736c" download><span><strong>Kivid ja ööliblikad</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/blind-scale/blind-scale-bats.3mf?v=f18d34273e" download><span><strong>Nahkhiired ja kausid</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/blind-scale/blind-scale-forest.3mf?v=b83da39c5b" download><span><strong>Mets, kivialused ja tera</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a><a class="download__project" href="/workshop/data/blind-scale/blind-scale-moon.3mf?v=b007a0105d" download><span><strong>Kuu</strong><span>3MF meie K2 seadetega</span></span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a>
+<ul class="download__files"><li><a href="/workshop/data/blind-scale/blind-scale-stl.zip?v=984bb7657d" download><span>Kõik STL-id</span><span class="fact">ZIP</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul>
+<ul class="download__rows"><li>Teise printeri programm avab ainult kuju.</li><li>Lähtekood: <a href="https://github.com/khelias/khe-workshop/blob/main/parts/blind-scale/blind-scale.scad">blind-scale.scad</a>, <a href="https://github.com/khelias/khe-workshop/blob/main/parts/khe-calendar/khe-mark.scad">khe-mark.scad</a>, <a href="https://github.com/khelias/khe-workshop/blob/main/parts/khe-calendar/khe-cube.scad">khe-cube.scad</a> <span class="fact">OpenSCAD</span></li></ul>
+</section>
+
+</div>
+<div class="part__column">
+<section class="block">
+<h2>Lähemalt</h2>
+<p>Kaal ei ütle, kui palju kivid kaaluvad, vaid ainult seda, kumb pool on raskem. Kõik kivid näevad välja ühesugused, sest kaalu määrab õõnsus nende sees.</p>
+<p class="fact part__facts">PLA, 180 x 244 x 78 mm</p>
+</section>
+</div>
+<section class="block part__rights">
+<h2>Litsents</h2>
+<p>Oma kavand, litsents <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <nav aria-label="Lehe lingid">
+    <a href="https://github.com/khelias"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>GitHub</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="https://www.linkedin.com/in/kaido-henrik-elias/"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>LinkedIn</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="/privacy/?lang=et">Privaatsus</a>
+  </nav>
+  <div class="site-footer__lines">
+    <span class="site-footer__line">Töötab koduserveris Eestis</span>
+  </div>
+</footer>
+<script defer src="/assets/analytics-consent.js" data-analytics-token="58734ed4ae1e4b4e8a8f8f7d50ff74f2" data-analytics-privacy-url="/privacy/"></script>
+</body>
+</html>

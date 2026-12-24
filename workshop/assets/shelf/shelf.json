@@ -1,0 +1,559 @@
+{
+ "shapes": {
+  "wide": {
+   "size": [
+    2144,
+    2465
+   ],
+   "across": 4.27,
+   "places": [
+    {
+     "id": "over-the-edge",
+     "box": [
+      2.81,
+      2.42,
+      47.19,
+      27.98
+     ],
+     "name": 12.45,
+     "thing": [
+      5.2,
+      5.14,
+      44.05,
+      22.9
+     ]
+    },
+    {
+     "id": "blind-scale",
+     "box": [
+      50.0,
+      2.42,
+      46.98,
+      27.98
+     ],
+     "name": 12.45,
+     "thing": [
+      56.35,
+      15.44,
+      33.68,
+      12.53
+     ]
+    },
+    {
+     "id": "estonia-relief",
+     "box": [
+      3.02,
+      30.4,
+      23.59,
+      26.11
+     ],
+     "name": 13.23,
+     "thing": [
+      7.17,
+      34.16,
+      20.08,
+      11.75
+     ]
+    },
+    {
+     "id": "capsule-tower",
+     "box": [
+      26.51,
+      30.4,
+      23.49,
+      26.11
+     ],
+     "name": 13.23,
+     "thing": [
+      30.98,
+      32.54,
+      15.48,
+      20.45
+     ]
+    },
+    {
+     "id": "estonia-puzzle",
+     "box": [
+      50.0,
+      30.4,
+      23.4,
+      26.11
+     ],
+     "name": 13.23,
+     "thing": [
+      52.23,
+      41.37,
+      17.77,
+      11.58
+     ]
+    },
+    {
+     "id": "soma-egg",
+     "box": [
+      73.49,
+      30.4,
+      23.3,
+      26.11
+     ],
+     "name": 13.23,
+     "thing": [
+      73.39,
+      45.02,
+      20.83,
+      8.01
+     ]
+    },
+    {
+     "id": "yarn-bowl",
+     "box": [
+      3.21,
+      56.51,
+      31.24,
+      20.25
+     ],
+     "name": 16.96,
+     "thing": [
+      10.65,
+      61.37,
+      18.55,
+      11.57
+     ]
+    },
+    {
+     "id": "khe-calendar",
+     "box": [
+      34.4,
+      56.51,
+      31.14,
+      20.25
+     ],
+     "name": 16.96,
+     "thing": [
+      41.62,
+      57.19,
+      16.75,
+      16.03
+     ]
+    },
+    {
+     "id": "poker-chip",
+     "box": [
+      65.6,
+      56.51,
+      31.05,
+      20.25
+     ],
+     "name": 16.96,
+     "thing": [
+      69.87,
+      63.16,
+      18.05,
+      9.95
+     ]
+    },
+    {
+     "id": "relief-egg",
+     "box": [
+      3.36,
+      76.76,
+      23.4,
+      20.13
+     ],
+     "name": 16.96,
+     "thing": [
+      10.69,
+      80.14,
+      11.05,
+      12.13
+     ]
+    },
+    {
+     "id": "blocky-ornaments",
+     "box": [
+      26.68,
+      76.76,
+      23.32,
+      20.13
+     ],
+     "name": 16.96,
+     "thing": [
+      28.99,
+      78.4,
+      19.44,
+      9.74
+     ]
+    },
+    {
+     "id": "u6lr-schuko-mount",
+     "box": [
+      50.0,
+      76.76,
+      23.25,
+      20.13
+     ],
+     "name": 16.96,
+     "thing": [
+      51.75,
+      75.71,
+      18.49,
+      16.69
+     ]
+    },
+    {
+     "id": "windmill",
+     "box": [
+      73.32,
+      76.76,
+      23.17,
+      20.13
+     ],
+     "name": 16.96,
+     "thing": [
+      73.9,
+      81.26,
+      19.47,
+      11.93
+     ]
+    }
+   ]
+  },
+  "narrow": {
+   "size": [
+    1060,
+    4161
+   ],
+   "across": 2.27,
+   "places": [
+    {
+     "id": "over-the-edge",
+     "box": [
+      5.74,
+      1.3,
+      88.45,
+      15.38
+     ],
+     "name": 12.48,
+     "thing": [
+      8.72,
+      2.98,
+      83.56,
+      13.1
+     ]
+    },
+    {
+     "id": "blind-scale",
+     "box": [
+      5.81,
+      16.68,
+      88.34,
+      11.28
+     ],
+     "name": 16.98,
+     "thing": [
+      19.56,
+      19.75,
+      62.29,
+      7.08
+     ]
+    },
+    {
+     "id": "windmill",
+     "box": [
+      5.85,
+      27.96,
+      88.24,
+      11.26
+     ],
+     "name": 16.98,
+     "thing": [
+      31.13,
+      32.55,
+      37.82,
+      5.06
+     ]
+    },
+    {
+     "id": "estonia-relief",
+     "box": [
+      5.9,
+      39.22,
+      44.1,
+      14.37
+     ],
+     "name": 13.27,
+     "thing": [
+      9.42,
+      41.15,
+      38.9,
+      6.65
+     ]
+    },
+    {
+     "id": "capsule-tower",
+     "box": [
+      50.0,
+      39.22,
+      44.04,
+      14.37
+     ],
+     "name": 13.27,
+     "thing": [
+      56.78,
+      40.37,
+      29.54,
+      11.29
+     ]
+    },
+    {
+     "id": "estonia-puzzle",
+     "box": [
+      5.96,
+      53.59,
+      44.04,
+      11.2
+     ],
+     "name": 16.98,
+     "thing": [
+      11.54,
+      56.08,
+      34.2,
+      6.71
+     ]
+    },
+    {
+     "id": "soma-egg",
+     "box": [
+      50.0,
+      53.59,
+      43.99,
+      11.2
+     ],
+     "name": 16.98,
+     "thing": [
+      52.09,
+      58.08,
+      39.9,
+      4.79
+     ]
+    },
+    {
+     "id": "yarn-bowl",
+     "box": [
+      6.01,
+      64.79,
+      43.99,
+      11.18
+     ],
+     "name": 16.98,
+     "thing": [
+      10.92,
+      67.38,
+      35.13,
+      6.48
+     ]
+    },
+    {
+     "id": "khe-calendar",
+     "box": [
+      50.0,
+      64.79,
+      43.94,
+      11.18
+     ],
+     "name": 16.98,
+     "thing": [
+      55.77,
+      65.01,
+      31.84,
+      9.0
+     ]
+    },
+    {
+     "id": "poker-chip",
+     "box": [
+      6.06,
+      75.97,
+      43.94,
+      11.15
+     ],
+     "name": 16.98,
+     "thing": [
+      8.64,
+      79.21,
+      35.4,
+      5.85
+     ]
+    },
+    {
+     "id": "relief-egg",
+     "box": [
+      50.0,
+      75.97,
+      43.9,
+      11.15
+     ],
+     "name": 16.98,
+     "thing": [
+      61.02,
+      77.9,
+      21.02,
+      6.76
+     ]
+    },
+    {
+     "id": "blocky-ornaments",
+     "box": [
+      6.1,
+      87.12,
+      43.9,
+      11.13
+     ],
+     "name": 16.98,
+     "thing": [
+      9.94,
+      87.86,
+      37.07,
+      5.46
+     ]
+    },
+    {
+     "id": "u6lr-schuko-mount",
+     "box": [
+      50.0,
+      87.12,
+      43.85,
+      11.13
+     ],
+     "name": 16.98,
+     "thing": [
+      53.39,
+      86.18,
+      35.14,
+      9.56
+     ]
+    }
+   ]
+  }
+ },
+ "stl": {
+  "blind-scale": {
+   "assembly-bar.stl": "153e4ef4f1908fb34d2e71068e986463a46bf7357e44b2f5799cb04466762e39",
+   "assembly-bats.stl": "514fa46b2e534e99d9a4df754c2e1e8dfc6f6601bbd95f5278df79f051f0710f",
+   "assembly-cups.stl": "e390fd4ed64940ce5bba760a3971723828275edb9e4c0a3a1093b6ab5d9d7c7d",
+   "assembly-ground.stl": "a519ae81ed570340107c68cf14648132b236b806af099cc41b29ff1b89abf380",
+   "assembly-moon.stl": "86cc094ababeffc18920bf11dc49dd84db3dd331b68dcb28c7300a3a2424955c",
+   "assembly-moths.stl": "856f6e70f72d4190ed77eed78a3c0d8983d7b3cb33e98845c5716305da0e7b73"
+  },
+  "blocky-ornaments": {
+   "blocky-ornaments-bauble-red.stl": "f7e01f743a053aca7dd5755287816ac79b7c79191cc6d8e204ae4110078344d4",
+   "blocky-ornaments-bauble-white.stl": "257609a382b4dd6cb6eb7ed7e2a0246d66c53be023195bf8813dd59331204c1b",
+   "blocky-ornaments-bunny-black.stl": "9582bd76e34a69e881fd5c68659a6f0abe9781126d09a307457afb3a6cec7dcf",
+   "blocky-ornaments-bunny-pink.stl": "5af0775878ae7f16ac3ce1e13b7d40a16e6fc89bbd352418a37bc78db4a40cc1",
+   "blocky-ornaments-bunny-red.stl": "6a839fdd05636bf908558a83541c811d8c8b056616b214224b9635d7a4f221eb",
+   "blocky-ornaments-bunny-white.stl": "63f06246b0280e04723afd2314a48a68a9e50be08a8262777ae8aad244140e2e",
+   "blocky-ornaments-tree-green.stl": "5bc24dee382448fb9b17b7461e7cf2f72d4468b6f85d8433c5a7c465c15e3193",
+   "blocky-ornaments-tree-red.stl": "6cfd52e059c169d90cf6ec05128da2910814b5a5aa7f16158bd76f22e5a2c276",
+   "blocky-ornaments-tree-white.stl": "9f7ed7b5104b602a1aaf5ea4a1798b83ad3088d3047e620ccc136c70c8b5187d",
+   "blocky-ornaments-tree-yellow.stl": "f842c24e7989ae887fa22ba5476effeedf6decc2d3a7600439f3998fb93c5d2d"
+  },
+  "capsule-tower": {
+   "capsule-tower-base.stl": "238fe7a6f3f6ce52b3db6bc7cb6719ac16173279daf462d315a9f522c59a93d8",
+   "capsule-tower.stl": "1bb6ddeb0aea93b046f5d1302120c2572f661b4bf313064dfd3f921d1c1cecc2"
+  },
+  "estonia-puzzle": {
+   "assembly-heart-placed.stl": "5ebbfe200da46f567259f33b9c1efe18c65e3c4d4e322974274d47e64ebfd039",
+   "assembly-piece-1.stl": "7474536366950ff3d7712dcd79d18e546902b37bd115bfea6aa838d70a4bff1e",
+   "assembly-piece-2.stl": "2a16c40be30976d0152154a357f0dd1a69ad40f6c73de0d4bf5ab9a2931e861c",
+   "assembly-piece-3.stl": "cdba0b808e54d4acdcd3614c1895a8b9928b373ad4ed83f8c6594beec629a97c",
+   "assembly-piece-4.stl": "42b90e8076f92b89a8ea6d3854b6478b5ddc3710eb02d9d1728df6c5f7f7ecde",
+   "assembly-piece-5.stl": "e06df0d445bb41372ccf3a99789088f587ad192a4a02102dac63ecf44e48be61",
+   "assembly-piece-6.stl": "b407f011755e2bfc5a59a369102f99037ff4e1107bc64280f60c56216440f558",
+   "assembly-piece-7.stl": "25701bdc9eeb17ef3ff3ee2c9d66a67e928a02c1344f709d322fb7e19a9dd04c",
+   "assembly-piece-8.stl": "ec9439f9ae92fff43e3212a999729b09d3e1a230775830fa9500cb52b6a6f15d",
+   "estonia-puzzle-base.stl": "829c71e04262af16211924bef632cb053041276231be27d0f67d01ea4012a16a",
+   "estonia-puzzle-sea.stl": "518c5f67786de9cd4566352d653e7c60d3174b7f6d8e40413789666060deead3"
+  },
+  "estonia-relief": {
+   "estonia-relief-small-heart-base.stl": "5b48247ba79aa75f507bb24db411d44b7c050d2567a73a03749bf39debbaa941",
+   "estonia-relief-small-heart-label.stl": "274203993fc2e676f30e571ad7ade2952f7d6a2c4567c4dc61c15bc0ad7bff61",
+   "estonia-relief-small-heart-land.stl": "0f8a380a63b722c175643bfb2ad08b9a8da0d6e32e2fe35fbd71c2b488224128",
+   "estonia-relief-small-heart-sea.stl": "93e87c95aa69c784289d7629623e3cb114c013e3048df60f35936c479f1c61bf"
+  },
+  "khe-calendar": {
+   "assembly-piece-1.stl": "b1e43165fe06d73e0117e0a1b473ac8148569fcf8e291a3efe8c806937f552a3",
+   "assembly-piece-2.stl": "f463938f3c53530e6adfc03df5475badfbb6f30799befb10ce56fd6b06b9be97",
+   "assembly-piece-3.stl": "c097e0596125b3ff9e761228b6720dcc34de11debc06861c87a24539798c2eb6",
+   "assembly-piece-4.stl": "ae5a3abf006a21bbad10081c7fffb08686dcaa32f64fdab29f8ef04b9361231a",
+   "assembly-piece-5.stl": "a3116e7d6ea5d3f89b9cd9faa81441ef2160b8a80738f90d66c3908bbb7f643f",
+   "assembly-piece-6.stl": "29c1a8813de213395402858f984a09db4ab6c8c230f4ea2cba75ab5d96d6e0ac",
+   "assembly-piece-7.stl": "f1ca75bf7aeaf91ccb30be776f14d9cd3acae4dddb075b80874cfc7c0452a5d0",
+   "assembly-piece-8.stl": "6f360d8ef9c0b470cfc8e00fd339296b62bc1eabbf8a1c0659727988acccfa79",
+   "assembly-piece-9.stl": "7a610645435a323ba8c663825ae61a1c01f04e11b4af38823197a9ede69f3753",
+   "assembly-up-blue.stl": "dd7799d2c49b2826906a60e65878b770b02403df959fa3f76a0e89135b79c58b",
+   "assembly-up-white.stl": "b407cde7a02de8ed7c8fec94905ed0d5171cba0698f5a06df1df36b6a840214f",
+   "khe-calendar-stand-white.stl": "6ec37d6521fb9118f5fe6dcbe3ad135b569f00df35ebda7f35bebb3f60639128"
+  },
+  "over-the-edge": {
+   "assembly-cliff.stl": "1bda25be958a365aeb501d88c8b30ccef2579cdbb164cfc4d149f9420c437c09",
+   "assembly-lid-cube.stl": "f9ee34e3e5a6dc476610b65b2768c1a29910ee49150cbbbcfe1b9b290ee2729b",
+   "assembly-lid.stl": "18066f565b4d722518baa67990fec44de04fbddee4c445bb258bf87d7f156ec0",
+   "assembly-lighthouse-black.stl": "13d2ce1e7c93bb3b264d66d81258544b88d80dab7f444fe9084dce153ee03b98",
+   "assembly-lighthouse.stl": "f42a4e6aec4d3c6104d70e892ccfbdaf0127370f870e8f2917c02fb35929f4c8",
+   "assembly-number-4.stl": "a3c71594258e0a34f6c0a76d2577e022bb53df3f8aa79edca1acfbf0a87a382c",
+   "assembly-number-7.stl": "b63827ac7d7bfdf371ee7497a3a5546f31cb5a2cf0ebc961a0234d2e91c23a6c",
+   "assembly-number-8.stl": "dc9563ab567e7efd0598f1dd00bf26e51bc7bf43428a9360d219d247b8f6e597",
+   "assembly-number-9.stl": "881bd6538637565f0ec6b3b47eeccb545b4d5862517ca84535feb1a79f6ec7aa",
+   "assembly-pines.stl": "bea41bfcfc5c17437988078665b2f4164baeddb40665a4e928b18168f5ef52c4",
+   "assembly-plank-4.stl": "65d31cb8b9933698008b7a01b037ab50294cbadbed0c4df02d84fe89340c604d",
+   "assembly-plank-7.stl": "abf865f24f40a27c2937f6462b2c5bc3a45802893ac39e7e4f65c6afd454f950",
+   "assembly-plank-8.stl": "890244ab1525810dd0a72d04442685f648aa1f78ca6a0b5f2f654f2457240958",
+   "assembly-plank-9.stl": "92884833f93bc11a316e926348e380581491580df5bfd0dddc9ed5e59e558d7c",
+   "assembly-spare-numbers.stl": "f9a20ff6fe4dad3b981512c19f3b692d0b2f4d3c07fa81abd325836e3b6250a2",
+   "assembly-spare-planks.stl": "2ec9ba9a69882259f790bd5dd56b265ce05a002670ae77d2c67889bdbfc81bc3",
+   "assembly-waterfall.stl": "f50e72d1a9348af25f3bfbe30cff42d19ee8ca4edc7e93af71fd5d4159a709d8",
+   "over-the-edge-sea-blue.stl": "a10a8b01cb64f43ece171c8fb31633fd0bf62bae7f0532f6b15df8628b42501e",
+   "over-the-edge-sea-white.stl": "45d97fbdcffcd439f177894e1dcc7b791bd7d1e53ff12f9b671f7d98a232de8b"
+  },
+  "poker-chip": {
+   "assembly-black-text-up.stl": "22373ecd3ffb6b66d496ddbf182daeb547ff5ef4cc64861c0a757183b409cb36",
+   "assembly-black-up.stl": "9b8d0864503754fb60488d9f5d057be7dbec4251409757b8aa3f8e4ad7964a72",
+   "poker-chip-gold-half.stl": "8b30c48922f4cc5aeb2e14dbc9ec17a356eea57c715ac8cf0bcd4249b4e5c478",
+   "poker-chip-gold-text.stl": "6db7f97643b11492801d1eb765d6b22257c2946e639be19e3b88b4e99ac07aef"
+  },
+  "relief-egg": {
+   "relief-egg-base.stl": "e4fcf9dbd62158bfa2a1a17a15168339f99ec2fd7b5c16e2a88c2c273e4fc28a",
+   "relief-egg-cap.stl": "31fb39f01ee954b2eccfab29bb2f3755b72e7752edc540b15e310aeb527700c6"
+  },
+  "soma-egg": {
+   "assembly-piece-a.stl": "5218340baf9e35871fc6a985eceb77b468cd4a367d36671e74657abe320a7caf",
+   "assembly-piece-b.stl": "6dfbd3b0edac430b2796a4828a88bbbe4360e0065527950e20403ff13eb1f0ba",
+   "assembly-piece-l.stl": "6e07875f8c39ed136babb5431edc9db62d287eed9925efe9395772f3fa7ffda4",
+   "assembly-piece-p.stl": "985d4d7a15ee250f58a212d15ee9177c78ef7f8dd7f77ec45a31a71be9ccb430",
+   "assembly-piece-t.stl": "0ed2c84cb474433abcc0aa58ac87c6518a18e77e83753576756678711b9638db",
+   "assembly-piece-v.stl": "13eb79a9139bed606827ef8adeee88b4d327d09c44d1226e31bb68b4d612283c",
+   "assembly-piece-z.stl": "260b7ff3c47ee2a85ff9637a93195a84115684266a1acfd2cb5408f78b88dc63",
+   "soma-egg-base.stl": "92dd984fb0df5f382079ce60dccf65c970953c51d4dd7c33cb79846b94f8bbb7",
+   "soma-egg-cap.stl": "a706ec9816d25894996deec859cf8e0dbf0860fb5aef86c0d1be66075fae5cdf"
+  },
+  "u6lr-schuko-mount": {
+   "u6lr-schuko-mount.stl": "8fb2ad7c7318353e6f26eef0e5e4a2f32c8a6be91d54983444811095efac6e3d"
+  },
+  "windmill": {
+   "assembly-blue-roof.stl": "705625b2fb0264a7a9b755f841efe42081e7577d8b86c684500e53d944701d31",
+   "assembly-board.stl": "d194e858e8c82ada4cd627a64b7bf26c0cefb2c314931b078bb96b19e8504126",
+   "assembly-cloths.stl": "9b877000b226409539c57d100a6a9287c37ec31d232a139a7446f019bd5ef2d7",
+   "assembly-gears.stl": "16886b2ad8ec58cf044f7448a25bda78429f1f6823d7f4821fc195e532431a96",
+   "assembly-handle.stl": "c092a20c83169f33f277dcea81515c9f63ff1f726e7bd85d1c1b76dd0d4ccc22",
+   "assembly-red-roofs.stl": "7b21bf2e736b03d27c7c49fbbb1b3c9a440a48bd8cabc6a16942050bda90c8a0",
+   "assembly-sails.stl": "13d046af2a61f1b49010d1326bba1108d58ee43c35cde72a1bcc31036308c9fe",
+   "assembly-stone.stl": "079bef323d47cc87bf8bf546b1576f12bbcf63b6541ff97a1667666079a62194",
+   "assembly-towers.stl": "15018a172f2d5f37f3fca92da72c5c4e89797672a448001e3229801974ad8f30",
+   "assembly-wheels.stl": "405cfad1c93bfe5a2f435f99811702ce0474e5037e9538d68c191cef156fc264",
+   "windmill-board-brown.stl": "c4d7df9fa2a94da082de7799e6c3f7393cfa1a8946c5dff4cba3ca363c2b9ca3",
+   "windmill-board-white.stl": "463837b44fd1f0ea8e933b87f99d90336752ffbe5d9eebb1c049641f76bf5a96"
+  },
+  "yarn-bowl": {
+   "yarn-bowl.stl": "5794cf600beb9c26343783dd33732b70c75a78e83515d2d0ea7dcf77f0e1473b"
+  }
+ }
+}

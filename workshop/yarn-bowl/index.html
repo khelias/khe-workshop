@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="et" data-room="workshop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lõngakauss | Töökoda | KHE</title>
+<meta name="description" content="Kauss paksu lõnga kerale: keerdus ribid ja konksuga lõngajuhik.">
+<link rel="alternate" hreflang="et" href="/workshop/yarn-bowl/">
+<link rel="alternate" hreflang="en" href="/workshop/en/yarn-bowl/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KHE">
+<meta property="og:url" content="https://khe.ee/workshop/yarn-bowl/">
+<meta property="og:locale" content="et_EE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Lõngakauss | Töökoda | KHE">
+<meta property="og:description" content="Kauss paksu lõnga kerale: keerdus ribid ja konksuga lõngajuhik.">
+<meta property="og:image" content="https://khe.ee/workshop/data/yarn-bowl/card.jpg?v=13f0cc3006">
+<meta property="og:image:width" content="1120">
+<meta property="og:image:height" content="700">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lõngakauss | Töökoda | KHE">
+<meta name="twitter:description" content="Kauss paksu lõnga kerale: keerdus ribid ja konksuga lõngajuhik.">
+<meta name="twitter:image" content="https://khe.ee/workshop/data/yarn-bowl/card.jpg?v=13f0cc3006">
+<script>try{const q=new URLSearchParams(location.search);const l=[q.get('lang'),q.get('locale'),localStorage.getItem('app_locale')].find((v)=>v==='et'||v==='en');const a=l&&l!==document.documentElement.lang&&document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(a){q.delete('locale');q.set('lang',l);location.replace(new URL(a.getAttribute('href'),location.href).pathname+'?'+q+location.hash)}}catch(e){}</script>
+<link rel="icon" href="/workshop/assets/shell/mark.svg?v=7569736b1a" type="image/svg+xml" sizes="any">
+<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('khe-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preload" href="/workshop/assets/shell/fonts/familjen-grotesk-latin-wght-normal.woff2?v=414d5dfe5f" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/workshop/assets/shell/theme.js?v=e7b4c5a03a">
+<link rel="stylesheet" href="/workshop/assets/shell/shell.css?v=37cf60e979">
+<script type="module" src="/workshop/assets/shell/shell.js?v=b8c7e5a1a2"></script>
+<link rel="stylesheet" href="/workshop/assets/src/room.css?v=b91a0009d2">
+<script type="module" src="/workshop/assets/src/main.js?v=2389a9c685"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand brand-mark" href="/?lang=et" aria-label="KHE.ee avaleht">
+      <svg class="site-header__mark" viewBox="0 0 160 160" aria-hidden="true" focusable="false"><path class="site-header__mark-left" d="M80 149.5A3.5 3.5 0 0 1 78.25 149.03L21.05 116.03A3.5 3.5 0 0 1 19.3 113L19.3 47A3.5 3.5 0 0 1 19.77 45.25L140.23 45.25Z"></path><path class="site-header__mark-right" d="M80 80L140.23 45.25A3.5 3.5 0 0 1 140.7 47L140.7 113A3.5 3.5 0 0 1 138.95 116.03L81.75 149.03A3.5 3.5 0 0 1 80 149.5Z"></path><path class="site-header__mark-top" d="M80 80L19.77 45.25A3.5 3.5 0 0 1 21.05 43.97L78.25 10.97A3.5 3.5 0 0 1 81.75 10.97L138.95 43.97A3.5 3.5 0 0 1 140.23 45.25Z"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24L.33 .5L.7 .76" transform="matrix(57.16 -33 57.16 33 22.84 47)"></path><path class="site-header__mark-letter" d="M.3 .24V.76M.7 .24V.76M.3 .5H.7" transform="matrix(57.16 33 0 66 22.84 47)"></path><path class="site-header__mark-letter" d="M.32 .24V.76M.32 .24H.7M.32 .5H.62M.32 .76H.7" transform="matrix(57.16 -33 0 66 80 80)"></path></svg>
+      <span class="site-header__brand-text"><span>KHE</span><span class="brand-mark__suffix">.ee</span></span>
+    </a>
+    <button class="site-header__rooms" type="button" popovertarget="khe-rooms" data-khe-room="workshop" aria-label="Töökoda, Toad"><svg class="site-header__rooms-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <nav class="site-header__rooms-menu" id="khe-rooms" popover="" aria-label="Toad">
+      <ul>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="house" href="https://khe.ee/ha/?lang=et" aria-label="Koduautomaatika, Maja juhtimine, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="house" aria-hidden="true"></span></span><span class="site-header__room-name">Koduautomaatika</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et" aria-label="Töökoda, Detailid, mida ise kavandame ja prindime" aria-current="true"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span></span><span class="site-header__room-name">Töökoda</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="stories" href="https://khe.ee/stories/?lang=et" aria-label="Unejänku, Unejutud, ette loetud"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="stories" aria-hidden="true"></span></span><span class="site-header__room-name">Unejänku</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="trips" href="https://khe.ee/trips/?lang=et" aria-label="Retk, Pere reisid, demo"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="trips" aria-hidden="true"></span></span><span class="site-header__room-name">Retk</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="study" href="https://games.khe.ee/study/?lang=et" aria-label="Nupukas, Õppemängud lastele"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="study" aria-hidden="true"></span></span><span class="site-header__room-name">Nupukas</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="adventure" href="https://games.khe.ee/adventure/?lang=et" aria-label="AI Seiklus, Seltskonnamäng"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="adventure" aria-hidden="true"></span></span><span class="site-header__room-name">AI Seiklus</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="server" href="https://khe.ee/architecture/?lang=et" aria-label="Koduserver, Kuidas see kõik töötab"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="server" aria-hidden="true"></span></span><span class="site-header__room-name">Koduserver</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="agents" href="https://khe.ee/agents/?lang=et" aria-label="Agendid, Kuidas seda kõike ehitatakse"><span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="agents" aria-hidden="true"></span></span><span class="site-header__room-name">Agendid</span></a></li>
+        <li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="home" href="https://khe.ee/?lang=et" aria-label="Avaleht, khe.ee"><span class="site-header__room-box" aria-hidden="true"></span><span class="site-header__room-name">Avaleht</span></a></li>
+      </ul>
+    </nav>
+    <a class="site-header__title" data-khe-room="workshop" href="https://khe.ee/workshop/?lang=et"><span class="site-header__logo" data-khe-logo="workshop" aria-hidden="true"></span><span class="site-header__title-text">Töökoda</span></a>
+    <div class="site-header__actions">
+      <button class="site-header__theme" type="button" aria-label="Tume teema" aria-pressed="false">
+        <svg class="site-header__theme-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.75a7.25 7.25 0 1 0 0 14.5a7.25 7.25 0 1 0 0-14.5"></path><path d="M10 2.75A7.25 7.25 0 0 0 10 17.25Z"></path></svg>
+      </button>
+      <div class="language-switcher" role="group" aria-label="Keel">
+        <button type="button" data-lang-option="et" aria-pressed="true">ET</button>
+        <button type="button" data-lang-option="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="room">
+<section class="band">
+<header class="room__head part__head">
+<p class="label"><a href="/workshop/">Kõik asjad</a></p>
+<h1>Lõngakauss</h1>
+<p class="part__summary">Kauss paksu lõnga kerale: keerdus ribid ja konksuga lõngajuhik.</p>
+</header>
+<section class="stage" data-stage aria-label="Lõngakauss">
+<script type="application/json" data-stage-config>{"lang": "et", "plates": [{"replay": "/workshop/data/yarn-bowl/replay.bin.gz?v=ca02a96071", "colour": "#e8302a", "rotate": 0, "first": 4, "title": "Lõngakauss", "stage": true, "below": {"z": 0.68, "label": "valge tempel"}, "inlay": {"stl": "/workshop/data/yarn-bowl/yarn-bowl-stamp.stl.gz?v=67048a2c8f", "colour": "#FFFFFF"}}], "bed": 260.0, "text": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.", "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest", "print": "{time}, kiht {layer}/{layers}", "print_plates": "{time} / {total}, plaat {plate}/{plates}, kiht {layer}/{layers}", "plate_mark": "Järgmine plaat", "colour_change": "Värvivahetus", "apart": "Lahti võetud {pct}%", "zoom_hint": "Suurendamiseks hoia {key} all ja keri", "home": "Algvaade", "batch": "{n} poolikut", "batch_sliced": "{n} poolikut, {time}, {changes} värvivahetust", "slider": {"model": "Pööra detaili", "cut": "Liiguta lõiget", "print": "Keri prinditööd", "parts": "Võta osadeks", "plate": "Mune plaadil"}}, "stl": ["/workshop/data/yarn-bowl/yarn-bowl.stl.gz?v=1b44fa4bd8"], "size": [200.815, 205.632, 113.2]}</script>
+<div class="stage__view">
+<canvas class="stage__canvas"></canvas>
+<div class="stage__fallback"><p>3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></div>
+<noscript><p class="stage__noscript">3D-vaade vajab JavaScripti ja WebGL-i, mida see brauser ei toeta.</p></noscript>
+<p class="stage__status" data-stage-status role="status" hidden></p>
+<p class="stage__hint" data-stage-hint aria-hidden="true"></p>
+<button type="button" class="stage__home" data-stage-home hidden>Algvaade</button>
+</div>
+<div class="stage__controls">
+<div class="stage__tabs" role="group" aria-label="Vaade"><button type="button" class="stage__tab" data-view="model" aria-pressed="true">Mudel</button><button type="button" class="stage__tab" data-view="cut" aria-pressed="false">Lõige</button><button type="button" class="stage__tab" data-view="print" aria-pressed="false">Printimine</button></div>
+<div class="stage__timeline">
+<input class="stage__slider" data-stage-slider type="range" min="0" max="1000" step="1" value="0">
+</div>
+<div class="stage__foot">
+<output class="stage__readout" data-stage-readout></output>
+<button type="button" class="stage__play" data-stage-play hidden>Esita</button>
+</div>
+<div class="stage__notes" data-stage-notes hidden><p data-plate="0">Siin on päris prinditöö alates 4. kihist. Kolmes alumises kihis oli pere oma tempel, need kihid jäid välja ja nende asemel on avalik tempel.</p></div>
+</div>
+
+</section>
+</section>
+<div class="part">
+<div class="part__column">
+<section class="block download">
+<h2>Laadi alla</h2>
+
+<ul class="download__files"><li><a href="/workshop/data/yarn-bowl/yarn-bowl-stl.zip?v=0aae51e163" download><span>Kõik STL-id</span><span class="fact">ZIP</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul>
+<ul class="download__rows"><li>Lähtekood: <a href="https://github.com/khelias/khe-workshop/blob/main/parts/yarn-bowl/yarn-bowl.scad">yarn-bowl.scad</a> <span class="fact">OpenSCAD</span></li></ul>
+</section>
+
+</div>
+<div class="part__column">
+<section class="block">
+<h2>Lähemalt</h2>
+<p>Lõng jookseb välja pilust, mille konks hoiab otse üles tõmmatud lõnga kausis. Printimise ajal toetavad konksu õhukesed ribid, mis murtakse pärast tangidega ära.</p>
+<p class="fact part__facts">6 h 47 min, 224 g PLA, 201 x 206 x 113 mm, prinditud 19.11.2026</p>
+</section>
+</div>
+<section class="block part__rights">
+<h2>Litsents</h2>
+<p>Oma kavand, litsents <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Võid seda kasutada, muuta ja jagada, kui nimetad autori.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <nav aria-label="Lehe lingid">
+    <a href="https://github.com/khelias"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>GitHub</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="https://www.linkedin.com/in/kaido-henrik-elias/"><svg class="site-footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>LinkedIn</a>
+    <span class="site-footer__divider" aria-hidden="true">·</span>
+    <a href="/privacy/?lang=et">Privaatsus</a>
+  </nav>
+  <div class="site-footer__lines">
+    <span class="site-footer__line">Töötab koduserveris Eestis</span>
+  </div>
+</footer>
+<script defer src="/assets/analytics-consent.js" data-analytics-token="58734ed4ae1e4b4e8a8f8f7d50ff74f2" data-analytics-privacy-url="/privacy/"></script>
+</body>
+</html>
