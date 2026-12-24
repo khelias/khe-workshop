@@ -9,8 +9,8 @@ the Töökoda room. Why the repo is public and how its two rooms are published:
 This repo's own decisions: [docs/decisions/](docs/decisions/).
 
 A push to `main` is live at khe.ee/workshop a few minutes after `ci.yml` has passed: a GitHub-hosted
-job builds the room and commits it to the branch `site`, which only CI writes, and khe.ee's server fetches
-it from there. The way back is a revert commit. The private room takes the newest commit whose whole
+job builds the room, khe-homelab's shared `publish-site.yml`, pinned by commit in `ci.yml`, commits it to the
+branch `site`, and khe.ee's server fetches it from there. The way back is a revert commit. The private room takes the newest commit whose whole
 `ci.yml` run passed, by the next morning (khe-workshop-data).
 
 ## Commands

@@ -104,40 +104,15 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # khe.ee's server looks at the branch `site` every two minutes (estate ADR-056 point 4). This job
-  # may write to the repo, so it runs none of its code and no action: it only commits what the build made.
+  # khe.ee's server fetches the branch `site` every two minutes (estate ADR-001).
   publish:
-    name: Commit the room to the site branch
+    name: Publish
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: write
-      actions: read # the build's artifact
-    steps:
-      - name: Commit it
-        working-directory: ${{ runner.temp }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n workshop -D site
-          [ -f site/workshop/index.html ] || { echo "the build has no workshop/index.html" >&2; exit 1; }
-          [ -z "$(find site -type l)" ] || { echo "the build has a symlink" >&2; exit 1; }
-          gh auth setup-git
-          if git ls-remote --exit-code "$url" refs/heads/site > /dev/null; then
-            git clone -q --bare --depth 1 --branch site "$url" site.git
-            # A re-run of an older push must not put its room over a newer one.
-            last="$(git -C site.git log -1 --format=%s | sed -n 's/.*(run \([0-9]*\))$/\1/p')"
-            if [ "${last:-0}" -gt "$GITHUB_RUN_NUMBER" ]; then echo "Run $last has published a newer room."; exit 0; fi
-          else
-            git init -q --bare -b site site.git
-            git -C site.git remote add origin "$url"
-          fi
-          export GIT_DIR="$RUNNER_TEMP/site.git" GIT_WORK_TREE="$RUNNER_TEMP/site"
-          git add -A -f
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q --allow-empty -m "The room from $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
-          git push -q origin HEAD:refs/heads/site
+      actions: read
+    uses: khelias/khe-homelab/.github/workflows/publish-site.yml@182f8e4eb64748e9f3e5a6abaeb914595bb26f43 # main
+    with:
+      artifact: workshop
+      folders: workshop

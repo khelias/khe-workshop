@@ -66,6 +66,13 @@
         "@khelias/ui"
       ],
       "automerge": false
+    },
+    {
+      "description": "khe-homelab's shared publishing workflow is pinned to a commit and moved by hand: every commit there would raise an update (estate ADR-001).",
+      "matchPackageNames": [
+        "khelias/khe-homelab"
+      ],
+      "enabled": false
     }
   ]
 }
