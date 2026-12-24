@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-12-20); on 2026-12-21 point 1 also covers a draft that is sliced but not printed ([ADR-002](002-the-print-and-its-use-are-the-proof.md) point 3)
 - **Supersedes:** the replay-source sentences of point 1 of [ADR-002](002-the-print-and-its-use-are-the-proof.md) (the replay is made from the kept G-code of the real print)
-- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
+- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md)
 
 ## Context
 

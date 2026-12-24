@@ -1,7 +1,7 @@
 # ADR-004: Relief maps are generated from a spec
 
 - **Status:** Accepted (2026-12-20); on 2026-12-21 point 4 says the `marks` probe checks the marks' inlay and the back text stays out of the room's models and the probes, point 7 how the sheet is made, and the Notes are filled in
-- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-003](003-parts-may-carry-data-prepared-from-open-sources.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
+- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-003](003-parts-may-carry-data-prepared-from-open-sources.md), [estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md)
 
 ## Context
 
@@ -87,7 +87,7 @@ for the Taskukodu launch, so the generator serves gifts now and an order page la
 - The check does not run the generator, so a break shows when a map is built; Poland's
   `.dat` files are compared against the commit before the move, and its spec test and the
   example specs run in the check (`scripts/test_relief_spec.py`).
-- ADR-001 point 2 and 4 and estate ADR-043 are extended in place (see their Status lines).
+- ADR-001 points 2 and 4 are extended in place. Estate ADR-056 point 1 covers the maps.
 
 ## Notes from the build
 

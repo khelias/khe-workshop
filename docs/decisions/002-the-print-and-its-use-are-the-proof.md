@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; on 2026-12-21 point 1 keeps the recorded use in `part.json` and off the page, which shows the print's date, and point 3 gives a sliced draft its plates and Print view; on 2026-12-23 point 3 says how a draft is labelled on the index's shelf; on 2026-12-24 point 3 keeps a draft's plates out while a trial print may still change its shape, for Windmill; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
-- **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
+- **Related:** [estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md)
 
 ## Context
 

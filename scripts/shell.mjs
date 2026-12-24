@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fills the four khe: markers of every page of a built room with the family shell from
 // @khelias/ui: the header with the rooms menu, theme toggle and language buttons, and the footer
-// (estate ADR-043). Its font, styles and behaviour go into assets/shell/.
+// (estate ADR-056). Its font, styles and behaviour go into assets/shell/.
 //
 // With --base it is the public room: a page opens in the language asked for or stored, carries
 // khe.ee's consent banner, and every file it links has its hash in the URL, since the server caches

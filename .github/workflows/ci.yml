@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main is published by its run, so a running one always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -65,3 +66,78 @@ jobs:
 
       - name: Test the room
         run: node --test web/test/*.test.mjs
+
+  # The room at khe.ee/workshop.
+  build:
+    name: Build the room
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Build
+        run: npm ci --ignore-scripts && python3 scripts/site_build.py "$RUNNER_TEMP/site/workshop" --base /workshop/ --shell
+
+      - name: Upload the room
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workshop
+          path: ${{ runner.temp }}/site/
+          retention-days: 1
+          if-no-files-found: error
+
+  # khe.ee's server looks at the branch `site` every two minutes (estate ADR-056 point 4). This job
+  # may write to the repo, so it runs none of its code and no action: it only commits what the build made.
+  publish:
+    name: Commit the room to the site branch
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read # the build's artifact
+    steps:
+      - name: Commit it
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n workshop -D site
+          [ -f site/workshop/index.html ] || { echo "the build has no workshop/index.html" >&2; exit 1; }
+          [ -z "$(find site -type l)" ] || { echo "the build has a symlink" >&2; exit 1; }
+          gh auth setup-git
+          if git ls-remote --exit-code "$url" refs/heads/site > /dev/null; then
+            git clone -q --bare --depth 1 --branch site "$url" site.git
+            # A re-run of an older push must not put its room over a newer one.
+            last="$(git -C site.git log -1 --format=%s | sed -n 's/.*(run \([0-9]*\))$/\1/p')"
+            if [ "${last:-0}" -gt "$GITHUB_RUN_NUMBER" ]; then echo "Run $last has published a newer room."; exit 0; fi
+          else
+            git init -q --bare -b site site.git
+            git -C site.git remote add origin "$url"
+          fi
+          export GIT_DIR="$RUNNER_TEMP/site.git" GIT_WORK_TREE="$RUNNER_TEMP/site"
+          git add -A -f
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q --allow-empty -m "The room from $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
+          git push -q origin HEAD:refs/heads/site

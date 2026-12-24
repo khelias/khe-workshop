@@ -16,9 +16,8 @@ Each part is a parametric OpenSCAD file with a check that proves it: the mesh
 is closed, it fits the printer, and where a part has to fit something else, the
 fit is tested in the model. A part is published once it has been printed and
 used, with its real print recorded; a draft stays in our private copy of the
-room, or is shown here with a label that says it has not been printed. khe-sites builds the room into khe.ee from a checkout of
-this repo
-([estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)).
+room, or is shown here with a label that says it has not been printed. A push to `main` publishes the room
+([estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md)).
 
 Relief maps are generated: a map of a country, a region or a city is a short spec,
 and `parts/relief-map/map.py` builds it from open data into colour parts, checks them

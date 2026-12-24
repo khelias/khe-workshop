@@ -1,7 +1,7 @@
 # ADR-003: A part may carry data prepared from open sources
 
 - **Status:** Accepted (2026-11-21); on 2026-12-20 point 3 extended with the Poland relief map's sources, a surface model at its scale; on 2026-12-20 points 1 and 3 extended for the relief map generator (`parts/relief-map/`, [ADR-004](004-relief-maps-are-generated-from-a-spec.md)): a shared prep, and the tiers' sources, GLO-30 and OpenStreetMap among them; on 2026-12-21 the Context names the generator's use of OpenStreetMap and point 3 says prep refuses admin-2 until a source has a clear licence
-- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-004](004-relief-maps-are-generated-from-a-spec.md), [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
+- **Related:** [ADR-001](001-published-parts-carry-their-proof.md), [ADR-004](004-relief-maps-are-generated-from-a-spec.md), [estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md)
 
 ## Context
 

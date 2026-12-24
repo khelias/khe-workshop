@@ -4,9 +4,14 @@ Workspace-wide rules (push, review, docs, estate ADRs) are in [khe-workspace
 `AGENTS.md`](https://github.com/khelias/khe-workspace/blob/main/AGENTS.md).
 
 The household's 3D-printable parts as public OpenSCAD source, their checks and
-the Töökoda room. Why the repo is public and how khe-sites builds the room:
-[estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md).
+the Töökoda room. Why the repo is public and how its two rooms are published:
+[estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md).
 This repo's own decisions: [docs/decisions/](docs/decisions/).
+
+A push to `main` is live at khe.ee/workshop a few minutes after `ci.yml` has passed: a GitHub-hosted
+job builds the room and commits it to the branch `site`, which only CI writes, and khe.ee's server fetches
+it from there. The way back is a revert commit. The private room takes the newest commit whose whole
+`ci.yml` run passed, by the next morning (khe-workshop-data).
 
 ## Commands
 

@@ -37,7 +37,7 @@ export function makeHand(root, text, scene) {
     item.stand.position.copy(at);
     item.stand.scale.setScalar(scale);
   }
-  // The card's own link, since khe-sites adds the page's language to the links it finds there.
+  // The card's own link, since the shell adds the page's language to the links it finds there.
   const pageOf = ({ id }) => document.querySelector(`a[data-part="${id}"]`).href;
   // What only some things have: rows of two facts under the words, and links of their own beside the page's.
   function showMore({ rows, links = [] }) {

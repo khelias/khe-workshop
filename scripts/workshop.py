@@ -766,7 +766,7 @@ def read_published(part: dict, name: str) -> dict | None:
 
 
 # A slicer project's settings name the printer's preset, never the printer: its host and keys stay
-# private (estate ADR-043 point 2).
+# private (estate ADR-056 point 2).
 IDENTITY_KEY = re.compile(r"host|serial|access_code|api_?key|device|user_id|password|token")
 OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
 # Not a version such as V7.0.1.42: no letter, digit or dot on either side.
