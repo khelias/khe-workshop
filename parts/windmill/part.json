@@ -1,0 +1,711 @@
+{
+  "id": "windmill",
+  "title": {
+    "et": "Tuulik",
+    "en": "Windmill"
+  },
+  "summary": {
+    "et": "Mäng kahele: ühenda tuulikud vändaga nii, et need käiksid sinu poole.",
+    "en": "A game for two: join the windmills to the crank so that they turn your way."
+  },
+  "story": {
+    "et": "Kõrvuti hammasrattad pöörlevad alati eri suunas, nii et iga uus ratas otsustab, kummale poole järgmine tuulik käima hakkab. Mängu jaoks prindi laud, vänt, 32 ratast, viis tuulikut koos tiibadega ning kolm sinist ja kolm punast katust.",
+    "en": "Gears side by side always turn opposite ways, so every new gear decides which way the next mill will turn. For a game print the board, the crank, 32 gears, five mills with their sails, three blue roofs and three red ones."
+  },
+  "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
+  "shelf": {
+    "size": 0.9,
+    "turn": 0.1
+  },
+  "game": true,
+  "documents": [
+    {
+      "title": {
+        "et": "Reeglid A4-lehel",
+        "en": "Rules on an A4 sheet"
+      },
+      "file": {
+        "et": "windmill-rules-et.pdf",
+        "en": "windmill-rules-en.pdf"
+      }
+    }
+  ],
+  "credit": null,
+  "source": "windmill.scad",
+  "published": true,
+  "draft": true,
+  "stage_colour": "#4fae4a",
+  "exports": [
+    {
+      "id": "board-green",
+      "file": "windmill-board-green.stl",
+      "defines": {
+        "mode": "board-green"
+      },
+      "title": {
+        "et": "Laud: roheline",
+        "en": "Board: green"
+      },
+      "object": "board"
+    },
+    {
+      "id": "board-brown",
+      "file": "windmill-board-brown.stl",
+      "defines": {
+        "mode": "board-brown"
+      },
+      "title": {
+        "et": "Laua tee: pruun",
+        "en": "The board's road: brown"
+      },
+      "object": "board"
+    },
+    {
+      "id": "board-white",
+      "file": "windmill-board-white.stl",
+      "defines": {
+        "mode": "board-white"
+      },
+      "title": {
+        "et": "Laua karikakrad: valge",
+        "en": "The board's daisies: white"
+      },
+      "object": "board"
+    },
+    {
+      "id": "board-black",
+      "file": "windmill-board-black.stl",
+      "defines": {
+        "mode": "board-black"
+      },
+      "title": {
+        "et": "KHE.ee märk ja hoiatus laua all: must",
+        "en": "The KHE.ee mark and the warning underneath: black"
+      },
+      "object": "board"
+    },
+    {
+      "id": "board",
+      "file": "windmill-board.stl",
+      "defines": {
+        "mode": "board"
+      },
+      "title": {
+        "et": "Laud tervikuna",
+        "en": "The whole board"
+      },
+      "check_only": true
+    },
+    {
+      "id": "gear",
+      "file": "windmill-gear.stl",
+      "defines": {
+        "mode": "gear"
+      },
+      "title": {
+        "et": "Ratas, 32 tükki",
+        "en": "Gear, print 32"
+      }
+    },
+    {
+      "id": "crank-grey",
+      "file": "windmill-crank-grey.stl",
+      "defines": {
+        "mode": "crank-grey"
+      },
+      "title": {
+        "et": "Vända veskikivi: hall",
+        "en": "The crank's millstone: grey"
+      },
+      "object": "crank"
+    },
+    {
+      "id": "crank-brown",
+      "file": "windmill-crank-brown.stl",
+      "defines": {
+        "mode": "crank-brown"
+      },
+      "title": {
+        "et": "Vända käepide: pruun",
+        "en": "The crank's handle: brown"
+      },
+      "object": "crank"
+    },
+    {
+      "id": "crank",
+      "file": "windmill-crank.stl",
+      "defines": {
+        "mode": "crank"
+      },
+      "title": {
+        "et": "Vänt tervikuna",
+        "en": "The whole crank"
+      },
+      "check_only": true
+    },
+    {
+      "id": "mill-brown",
+      "file": "windmill-mill-brown.stl",
+      "defines": {
+        "mode": "mill-brown"
+      },
+      "title": {
+        "et": "Tuuliku ratas, 5 tükki: pruun",
+        "en": "A mill's gear, print 5: brown"
+      },
+      "object": "mill"
+    },
+    {
+      "id": "mill-white",
+      "file": "windmill-mill-white.stl",
+      "defines": {
+        "mode": "mill-white"
+      },
+      "title": {
+        "et": "Tuuliku torn, 5 tükki: valge",
+        "en": "A mill's tower, print 5: white"
+      },
+      "object": "mill"
+    },
+    {
+      "id": "mill",
+      "file": "windmill-mill.stl",
+      "defines": {
+        "mode": "mill"
+      },
+      "title": {
+        "et": "Tuulik tervikuna",
+        "en": "The whole mill"
+      },
+      "check_only": true
+    },
+    {
+      "id": "sails-white",
+      "file": "windmill-sails-white.stl",
+      "defines": {
+        "mode": "sails-white"
+      },
+      "title": {
+        "et": "Tiibade riie, 5 tükki: valge",
+        "en": "The sails' cloth, print 5: white"
+      },
+      "object": "sails"
+    },
+    {
+      "id": "sails-brown",
+      "file": "windmill-sails-brown.stl",
+      "defines": {
+        "mode": "sails-brown"
+      },
+      "title": {
+        "et": "Tiibade puit, 5 tükki: pruun",
+        "en": "The sails' wood, print 5: brown"
+      },
+      "object": "sails"
+    },
+    {
+      "id": "sails",
+      "file": "windmill-sails.stl",
+      "defines": {
+        "mode": "sails"
+      },
+      "title": {
+        "et": "Tiivad tervikuna",
+        "en": "The whole sails"
+      },
+      "check_only": true
+    },
+    {
+      "id": "roof",
+      "file": "windmill-roof.stl",
+      "defines": {
+        "mode": "roof"
+      },
+      "title": {
+        "et": "Katus, 3 sinist ja 3 punast",
+        "en": "Roof, print 3 blue and 3 red"
+      }
+    },
+    {
+      "id": "trial",
+      "file": "windmill-trial.stl",
+      "defines": {
+        "mode": "trial"
+      },
+      "title": {
+        "et": "Proovitükk: laua keskmine rida",
+        "en": "Test piece: the board's middle row"
+      },
+      "test": true
+    }
+  ],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": {
+      "et": "Osad",
+      "en": "Parts"
+    },
+    "start": 0,
+    "items": [
+      {
+        "id": "board",
+        "defines": {
+          "mode": "placed",
+          "what": "board",
+          "$fn": 24
+        },
+        "colour": "#4fae4a"
+      },
+      {
+        "id": "road",
+        "export": "board-brown",
+        "colour": "#9a5b34"
+      },
+      {
+        "id": "daisies",
+        "export": "board-white",
+        "colour": "#f3f1ea"
+      },
+      {
+        "id": "mark",
+        "export": "board-black",
+        "colour": "#26262a"
+      },
+      {
+        "id": "gears",
+        "defines": {
+          "mode": "placed",
+          "what": "gears",
+          "$fn": 16
+        },
+        "colour": "#f6bf26",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.7,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            26
+          ]
+        ]
+      },
+      {
+        "id": "stone",
+        "defines": {
+          "mode": "placed",
+          "what": "stone",
+          "$fn": 24
+        },
+        "colour": "#9aa0a4",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            34
+          ]
+        ]
+      },
+      {
+        "id": "handle",
+        "defines": {
+          "mode": "placed",
+          "what": "handle",
+          "$fn": 24
+        },
+        "colour": "#9a5b34",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            34
+          ]
+        ]
+      },
+      {
+        "id": "wheels",
+        "defines": {
+          "mode": "placed",
+          "what": "wheels",
+          "$fn": 24
+        },
+        "colour": "#9a5b34",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.4,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            30
+          ]
+        ]
+      },
+      {
+        "id": "towers",
+        "defines": {
+          "mode": "placed",
+          "what": "towers",
+          "$fn": 24
+        },
+        "colour": "#f3f1ea",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.4,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            30
+          ]
+        ]
+      },
+      {
+        "id": "sails",
+        "defines": {
+          "mode": "placed",
+          "what": "sails",
+          "$fn": 24
+        },
+        "colour": "#9a5b34",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            62
+          ]
+        ]
+      },
+      {
+        "id": "cloths",
+        "defines": {
+          "mode": "placed",
+          "what": "cloths",
+          "$fn": 24
+        },
+        "colour": "#f3f1ea",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            62
+          ]
+        ]
+      },
+      {
+        "id": "blue-roof",
+        "defines": {
+          "mode": "placed",
+          "what": "blue-roof",
+          "$fn": 24
+        },
+        "colour": "#2a6fdb",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            90
+          ]
+        ]
+      },
+      {
+        "id": "red-roofs",
+        "defines": {
+          "mode": "placed",
+          "what": "red-roofs",
+          "$fn": 24
+        },
+        "colour": "#dd3b2e",
+        "path": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            90
+          ]
+        ]
+      }
+    ]
+  },
+  "stage_items": [
+    "board",
+    "road",
+    "daisies",
+    "mark",
+    "gears",
+    "stone",
+    "handle",
+    "wheels",
+    "towers",
+    "sails",
+    "cloths",
+    "blue-roof",
+    "red-roofs"
+  ],
+  "probes": {
+    "variant_heading": {
+      "et": "Tihvti ja ava lõtk",
+      "en": "Gap between peg and hole"
+    },
+    "value_heading": {
+      "et": "Mõõt",
+      "en": "Measure"
+    },
+    "each": {
+      "et": "Kontrolliti:",
+      "en": "Checked:"
+    },
+    "variants": [
+      {
+        "id": "gap-20",
+        "label": {
+          "et": "0,2 mm küljel",
+          "en": "0.2 mm a side"
+        },
+        "defines": {
+          "peg": 6.4,
+          "hole": 6.8
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "on-peg",
+        "label": {
+          "et": "Rattad, vänt ja tuulik mahuvad tihvtile ka 0,19 mm nihkes",
+          "en": "Gears, crank and mill fit a peg, 0.19 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "on-peg",
+          "slip": 0.19
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "in-mesh",
+        "label": {
+          "et": "Kõrvuti rattad ei kiilu ka siis, kui mõlemad on lõtku jagu lähemal",
+          "en": "Two gears side by side do not wedge, each the whole gap nearer too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "in-mesh",
+          "slip": 0.4
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "past-the-stone",
+        "label": {
+          "et": "Vända kivi ei puuduta kõrval olevat ratast",
+          "en": "The crank's stone stays off the gear beside it"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "past-the-stone",
+          "slip": 0.4
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "clear-of-the-meadow",
+        "label": {
+          "et": "Rattad mahuvad igale tihvtile puid ja kalda serva puudutamata",
+          "en": "A gear on any peg stays off the trees and the bank"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "clear-of-the-meadow",
+          "slip": 0.2
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "sails-on-square",
+        "label": {
+          "et": "Tiivad lähevad torni otsa",
+          "en": "The sails go onto the tower"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "sails-on-square",
+          "slip": 0.19
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "roof-on-square",
+        "label": {
+          "et": "Katus läheb torni otsa",
+          "en": "The roof goes onto the tower"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "roof-on-square",
+          "slip": 0.05,
+          "squeeze": -0.15
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "roof-held",
+        "label": {
+          "et": "Katuse ribid hoiavad torni, liimi pole vaja",
+          "en": "The roof's ribs hold the tower, so it needs no glue"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "roof-on-square",
+          "slip": 0
+        },
+        "expect": "contact",
+        "min_mm3": 0.03
+      },
+      {
+        "id": "sails-apart",
+        "label": {
+          "et": "Tiivad ei puutu kokku, kui tuulikute vahel on üks tihvt",
+          "en": "Sails do not meet with one peg between their mills"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "sails-apart",
+          "slip": 0.4
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "handle-apart",
+        "label": {
+          "et": "Vända käepide ei ulatu lähima tuuliku tiibadeni",
+          "en": "The crank's handle does not reach the nearest mill's sails"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "handle-apart",
+          "slip": 0.4
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "colours-apart",
+        "label": {
+          "et": "Värvid ei kattu",
+          "en": "The colours do not overlap"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "colours-apart"
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      }
+    ]
+  }
+}

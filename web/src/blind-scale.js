@@ -1,28 +1,19 @@
 // Blind Scale's page: a game against the owl. Whose turn it is, the buttons over the stones and what is said; player 0 is the reader.
-import { fill, openBoard } from './game.js';
+import { fill, make, openBoard, showRules } from './game.js';
 import { calm } from './motion.js';
 import { CUP, STONES, WIN, add, canAdd, choose, giveUp, isOpen, newGame, range, sum, tilt } from './blind-scale-rules.js';
 
 const KEY = 'khe-blind-scale';
 const learned = () => { try { return Boolean(localStorage.getItem(KEY)); } catch { return false; } };
 const learn = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private window */ } };
-const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 
 async function startGame(root) {
   const { text, shapes } = JSON.parse(root.querySelector('[data-game-config]').textContent);
   const [over, panel, words, action, yields, hints, status, score] = ['over', 'panel', 'words', 'start', 'yield', 'hint', 'status', 'score'].map((name) => root.querySelector(`[data-game-${name}]`));
   const say = (message) => { status.textContent = message; };
 
-  // Without WebGL or the shapes the rules are what is left to show.
-  function fail() {
-    root.dataset.failed = '';
-    panel.hidden = true;
-    root.querySelector('[data-game-rules]').open = true;
-    say(text.failed);
-  }
-
   const canvas = root.querySelector('[data-game-board]');
-  const board = await openBoard(canvas, { shapes, fail, load: () => import('./blind-scale-scene.js'), make: ({ makeBoard }, data) => makeBoard(canvas, data) });
+  const board = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('./blind-scale-scene.js'), open: ({ makeBoard }, data) => makeBoard(canvas, data) });
   if (!board) return;
 
   let game = newGame(0);

@@ -1,6 +1,7 @@
 // Blind Scale's board on its page: the printed shapes (web/game/blind-scale.json) at night, lit by the moon. Millimetres, z up inside
 // `root`, as in the part's source.
 import * as THREE from '../vendor/three/three.module.js';
+import { whileSeen } from './game.js';
 import { calm as calmly } from './motion.js';
 import { STONES, isOpen } from './blind-scale-rules.js';
 import { unpack } from './shapes.js';
@@ -49,7 +50,7 @@ export function makeBoard(canvas, data) {
   for (const [x, y, z, s, k] of [[-20, 30, 20, 16, 5], [28, 18, 10, 9, 2], [0, 12, -30, 14, 1.5]]) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(s), new THREE.MeshBasicMaterial({ color: new THREE.Color('#dfe6ff').multiplyScalar(k) })); m.position.set(x, y, z); env.add(m);
   }
-  const light = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.05).texture; };
+  const light = () => { const maker = new THREE.PMREMGenerator(renderer); scene.environment = maker.fromScene(env, 0.05).texture; maker.dispose(); };
   light(); scene.environmentIntensity = 0.42;
   canvas.addEventListener('webglcontextrestored', light);   // three.js brings back the rest itself
 
@@ -169,11 +170,7 @@ export function makeBoard(canvas, data) {
   }
   new ResizeObserver(resize).observe(canvas);
 
-  // Drawn only while it is on the screen. A device that cannot keep up gets fewer pixels, once.
-  let before = 0, frames = 0, spent = 0;
-  function frame(now) {
-    const t = now / 1000, dt = Math.min(0.2, t - before); before = t;
-    if (frames < 90 && dt < 0.2 && ++frames > 30) { spent += dt; if (frames === 90 && spent > 60 / 35) { sharp = 1; resize(); } }
+  function frame(dt, t) {
     for (const w of [...tweens]) { w.t += dt; const k = Math.min(1, w.t / w.d); w.step(k); if (k === 1) { tweens.delete(w); w.done(); } }
     for (let i = 0; i < 8; i++) stepBeam(dt / 8);
     for (const { m, i, free } of moths) if (free) { m.position.copy(hover(i, t)); m.rotation.set(1.15, 0, Math.sin(t * 0.7 + i) * (calm ? 0 : 0.5)); m.children.forEach((c) => { c.scale.x = calm ? 1 : 0.72 + 0.28 * Math.sin(t * 13 + i * 2); }); }
@@ -183,7 +180,7 @@ export function makeBoard(canvas, data) {
     if (dirty) { dirty = false; root.updateWorldMatrix(true, true); onLayout(); }
     renderer.render(scene, camera);
   }
-  new IntersectionObserver((seen) => renderer.setAnimationLoop(seen.at(-1).isIntersecting ? frame : null)).observe(canvas);
+  whileSeen(canvas, renderer, frame, () => { sharp = 1; resize(); });
   resize();
 
   return {

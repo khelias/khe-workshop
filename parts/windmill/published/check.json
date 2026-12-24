@@ -1,0 +1,388 @@
+{
+ "id": "windmill",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "board-green",
+   "file": "windmill-board-green.stl",
+   "triangles": 67274,
+   "size_mm": [
+    245.0,
+    245.0,
+    23.6
+   ],
+   "volume_cm3": 230.5,
+   "nonmanifold_edges": 0,
+   "sha256": "4d99102a13f3ffb0e44d5db4c307f8033d6171406cb42c261adea264db15bba4"
+  },
+  {
+   "id": "board-brown",
+   "file": "windmill-board-brown.stl",
+   "triangles": 1140,
+   "size_mm": [
+    165.6,
+    216.3,
+    0.4
+   ],
+   "volume_cm3": 0.8,
+   "nonmanifold_edges": 0,
+   "sha256": "c4d7df9fa2a94da082de7799e6c3f7393cfa1a8946c5dff4cba3ca363c2b9ca3"
+  },
+  {
+   "id": "board-white",
+   "file": "windmill-board-white.stl",
+   "triangles": 15844,
+   "size_mm": [
+    204.021,
+    185.989,
+    0.4
+   ],
+   "volume_cm3": 0.5,
+   "nonmanifold_edges": 0,
+   "sha256": "463837b44fd1f0ea8e933b87f99d90336752ffbe5d9eebb1c049641f76bf5a96"
+  },
+  {
+   "id": "board-black",
+   "file": "windmill-board-black.stl",
+   "triangles": 7788,
+   "size_mm": [
+    145.686,
+    62.674,
+    0.6
+   ],
+   "volume_cm3": 0.8,
+   "nonmanifold_edges": 0,
+   "sha256": "7e8c57035989fc898bb3b5fdf0b64bcec04c36c4c6e18a70e903600afde978ed"
+  },
+  {
+   "id": "gear",
+   "file": "windmill-gear.stl",
+   "triangles": 2544,
+   "size_mm": [
+    30.993,
+    30.993,
+    6.0
+   ],
+   "volume_cm3": 2.9,
+   "nonmanifold_edges": 0,
+   "sha256": "23c4d8a0646c18c66687b4f1c4bb54ba6c26d399425c26bdf0ee7b5a8275d1d3"
+  },
+  {
+   "id": "crank-grey",
+   "file": "windmill-crank-grey.stl",
+   "triangles": 2520,
+   "size_mm": [
+    30.993,
+    30.993,
+    11.0
+   ],
+   "volume_cm3": 4.7,
+   "nonmanifold_edges": 0,
+   "sha256": "62aabc80e881dab9f5793ee5acb80f514231ac618e48b55bef4818eb3e15600a"
+  },
+  {
+   "id": "crank-brown",
+   "file": "windmill-crank-brown.stl",
+   "triangles": 124,
+   "size_mm": [
+    29.4,
+    11.0,
+    30.0
+   ],
+   "volume_cm3": 3.9,
+   "nonmanifold_edges": 0,
+   "sha256": "41d203af84f92d291ffb01e05745dc2e5668b7371d242fdea429d77f3349c3e6"
+  },
+  {
+   "id": "mill-brown",
+   "file": "windmill-mill-brown.stl",
+   "triangles": 1968,
+   "size_mm": [
+    30.993,
+    30.993,
+    6.0
+   ],
+   "volume_cm3": 2.9,
+   "nonmanifold_edges": 0,
+   "sha256": "511d4e9f9728c271304f842cf377de62357f03998da25936ed48ee6260b60d81"
+  },
+  {
+   "id": "mill-white",
+   "file": "windmill-mill-white.stl",
+   "triangles": 838,
+   "size_mm": [
+    18.0,
+    18.0,
+    27.0
+   ],
+   "volume_cm3": 3.5,
+   "nonmanifold_edges": 0,
+   "sha256": "307bb453404047315e44ba76d60432370d1345e9157fb1bf6ebd6297c3913d80"
+  },
+  {
+   "id": "sails-white",
+   "file": "windmill-sails-white.stl",
+   "triangles": 352,
+   "size_mm": [
+    41.2,
+    41.2,
+    0.8
+   ],
+   "volume_cm3": 0.5,
+   "nonmanifold_edges": 0,
+   "sha256": "ba30e91d557821042aa7585572a71f8063b93d4a0b3eeb5c42c2285840071585"
+  },
+  {
+   "id": "sails-brown",
+   "file": "windmill-sails-brown.stl",
+   "triangles": 688,
+   "size_mm": [
+    41.2,
+    41.2,
+    1.6
+   ],
+   "volume_cm3": 0.6,
+   "nonmanifold_edges": 0,
+   "sha256": "65a0aeb71c5e06e9e431266abee9d476ee87001046b14fc36c6746e710784725"
+  },
+  {
+   "id": "roof",
+   "file": "windmill-roof.stl",
+   "triangles": 1540,
+   "size_mm": [
+    14.0,
+    14.0,
+    12.4
+   ],
+   "volume_cm3": 0.8,
+   "nonmanifold_edges": 0,
+   "sha256": "d612b0f8ab775e43cbf8c2160deaefe832c356b7379a407f6714de43ca1c8ae6"
+  },
+  {
+   "id": "trial",
+   "file": "windmill-trial.stl",
+   "triangles": 8490,
+   "size_mm": [
+    245.0,
+    27.0,
+    12.2
+   ],
+   "volume_cm3": 29.2,
+   "nonmanifold_edges": 0,
+   "sha256": "64961a19d670714f9e10d8e8c543be285a10f7a7a03e7bcc2d810f287ad9472e"
+  }
+ ],
+ "probes": [
+  {
+   "id": "gap-20",
+   "label": {
+    "et": "0,2 mm küljel",
+    "en": "0.2 mm a side"
+   },
+   "checks": [
+    {
+     "id": "on-peg",
+     "label": {
+      "et": "Rattad, vänt ja tuulik mahuvad tihvtile ka 0,19 mm nihkes",
+      "en": "Gears, crank and mill fit a peg, 0.19 mm aside too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "in-mesh",
+     "label": {
+      "et": "Kõrvuti rattad ei kiilu ka siis, kui mõlemad on lõtku jagu lähemal",
+      "en": "Two gears side by side do not wedge, each the whole gap nearer too"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "past-the-stone",
+     "label": {
+      "et": "Vända kivi ei puuduta kõrval olevat ratast",
+      "en": "The crank's stone stays off the gear beside it"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "clear-of-the-meadow",
+     "label": {
+      "et": "Rattad mahuvad igale tihvtile puid ja kalda serva puudutamata",
+      "en": "A gear on any peg stays off the trees and the bank"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "sails-on-square",
+     "label": {
+      "et": "Tiivad lähevad torni otsa",
+      "en": "The sails go onto the tower"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "roof-on-square",
+     "label": {
+      "et": "Katus läheb torni otsa",
+      "en": "The roof goes onto the tower"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "roof-held",
+     "label": {
+      "et": "Katuse ribid hoiavad torni, liimi pole vaja",
+      "en": "The roof's ribs hold the tower, so it needs no glue"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "sails-apart",
+     "label": {
+      "et": "Tiivad ei puutu kokku, kui tuulikute vahel on üks tihvt",
+      "en": "Sails do not meet with one peg between their mills"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "handle-apart",
+     "label": {
+      "et": "Vända käepide ei ulatu lähima tuuliku tiibadeni",
+      "en": "The crank's handle does not reach the nearest mill's sails"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "colours-apart",
+     "label": {
+      "et": "Värvid ei kattu",
+      "en": "The colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "board",
+   "file": "assembly-board.stl",
+   "triangles": 37254,
+   "size_mm": [
+    245.0,
+    245.0,
+    23.6
+   ],
+   "sha256": "d194e858e8c82ada4cd627a64b7bf26c0cefb2c314931b078bb96b19e8504126"
+  },
+  {
+   "id": "gears",
+   "file": "assembly-gears.stl",
+   "triangles": 18304,
+   "size_mm": [
+    206.493,
+    194.23,
+    6.0
+   ],
+   "sha256": "16886b2ad8ec58cf044f7448a25bda78429f1f6823d7f4821fc195e532431a96"
+  },
+  {
+   "id": "stone",
+   "file": "assembly-stone.stl",
+   "triangles": 1692,
+   "size_mm": [
+    30.993,
+    30.993,
+    11.0
+   ],
+   "sha256": "079bef323d47cc87bf8bf546b1576f12bbcf63b6541ff97a1667666079a62194"
+  },
+  {
+   "id": "handle",
+   "file": "assembly-handle.stl",
+   "triangles": 124,
+   "size_mm": [
+    23.026,
+    29.761,
+    30.0
+   ],
+   "sha256": "c092a20c83169f33f277dcea81515c9f63ff1f726e7bd85d1c1b76dd0d4ccc22"
+  },
+  {
+   "id": "wheels",
+   "file": "assembly-wheels.stl",
+   "triangles": 3888,
+   "size_mm": [
+    165.11,
+    147.465,
+    6.0
+   ],
+   "sha256": "405cfad1c93bfe5a2f435f99811702ce0474e5037e9538d68c191cef156fc264"
+  },
+  {
+   "id": "towers",
+   "file": "assembly-towers.stl",
+   "triangles": 1746,
+   "size_mm": [
+    154.316,
+    135.572,
+    27.0
+   ],
+   "sha256": "15018a172f2d5f37f3fca92da72c5c4e89797672a448001e3229801974ad8f30"
+  },
+  {
+   "id": "sails",
+   "file": "assembly-sails.stl",
+   "triangles": 1680,
+   "size_mm": [
+    175.366,
+    157.696,
+    1.6
+   ],
+   "sha256": "13d046af2a61f1b49010d1326bba1108d58ee43c35cde72a1bcc31036308c9fe"
+  },
+  {
+   "id": "cloths",
+   "file": "assembly-cloths.stl",
+   "triangles": 720,
+   "size_mm": [
+    175.366,
+    157.696,
+    0.8
+   ],
+   "sha256": "9b877000b226409539c57d100a6a9287c37ec31d232a139a7446f019bd5ef2d7"
+  },
+  {
+   "id": "blue-roof",
+   "file": "assembly-blue-roof.stl",
+   "triangles": 1092,
+   "size_mm": [
+    14.0,
+    14.0,
+    12.4
+   ],
+   "sha256": "705625b2fb0264a7a9b755f841efe42081e7577d8b86c684500e53d944701d31"
+  },
+  {
+   "id": "red-roofs",
+   "file": "assembly-red-roofs.stl",
+   "triangles": 2184,
+   "size_mm": [
+    150.024,
+    61.789,
+    12.4
+   ],
+   "sha256": "7b21bf2e736b03d27c7c49fbbb1b3c9a440a48bd8cabc6a16942050bda90c8a0"
+  }
+ ]
+}

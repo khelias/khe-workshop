@@ -88,7 +88,7 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 - `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks either room's index
   in Chromium, and with `WEBKIT` in Safari's engine, from 320 to 1920 px: things come to hand, and each failure
   leaves a page that works. The public room's checks, the game's among them, are in `browser-public.mjs`. By hand,
-  after a change to `picture*.js`, `hand*.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `khe-calendar*.js`, `game.js`, `shapes.js`, `main.js`, `first.js` or their styles.
+  after a change to `picture*.js`, `hand*.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `khe-calendar*.js`, `windmill*.js`, `game.js`, `shapes.js`, `main.js`, `first.js` or their styles.
 - `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python
   scripts/shelf_picture.py` - draws the public index's shelf into `web/shelf/`, eight pictures and their
   manifest, in about two minutes; `-- --look <file.png> --shape wide --time day` is a quick look. Each part has
@@ -97,10 +97,10 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   (`blender_parts.py`). The check fails when a part was added, removed or changed since.
 - `python3 parts/over-the-edge/tasks.py`, then `python3 parts/over-the-edge/cards.py` - prove the game's tasks
   and write `tasks.json`, and print the cards into `published/` with Chrome (`npm ci` first). By hand.
-- `python3 scripts/game_shapes.py [<id>]` - writes the shapes of a part played live, Blind Scale or the KHE calendar, from its
-  source's mode `shape`; for Blind Scale then `PLAYWRIGHT_PATH=... node parts/blind-scale/rules.mjs` writes, from `rules.json` and
-  the game's own board, the pictures of its rules and their PDFs (`npm ci` first). By hand, after a change to the part, its rules
-  or `blind-scale-scene.js`.
+- `python3 scripts/game_shapes.py [<id>]` - writes the shapes of a part played live, Blind Scale, the KHE calendar or Windmill, from its
+  source's mode `shape`; for Blind Scale and Windmill then `PLAYWRIGHT_PATH=... node parts/<id>/rules.mjs` writes, from `rules.json` and
+  the game's own board, the pictures of its rules and their PDFs (`npm ci` first; `scripts/printed_rules.mjs` holds what the two share).
+  By hand, after a change to the part, its rules or `<id>-scene.js`.
 - `python3 scripts/test_khe_calendar.py --all` - counts the solutions of all 2604 dates against the calendar's `counts.json`,
   in about two minutes, after a change to its `layout.scad`; the check counts 40.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
@@ -134,8 +134,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, except
 `shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), the three
-that Blender's own Python runs (`shelf_picture.py`, `game_picture.py`, `blender_parts.py`), and two
-in Node: `card.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
+that Blender's own Python runs (`shelf_picture.py`, `game_picture.py`, `blender_parts.py`), and three
+in Node: `card.mjs` and `printed_rules.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
 every `--projects` build runs. A part's `data/prep.py` may use pinned third-party
 packages (ADR-003).
 
@@ -205,7 +205,7 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Three parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. Over the Edge plays
+- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. Over the Edge plays
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.
@@ -215,6 +215,9 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - The KHE calendar opens on the device's own date. Its board and pieces come from the part's `layout.scad` through the page's config,
   `khe-calendar-rules.js` finds the ways a piece lies and the hints, and `khe-calendar-scene.js` draws, a frame only when something
   moves. A touch that starts on a piece holds it and any other scrolls the page. `localStorage` keeps the pieces of ten days.
+- Windmill is played against a miller or by two at one screen. `windmill-rules.js` holds the rules and the miller, who plays games on in
+  his head, `windmill-scene.js` draws the board in a meadow, only while on the screen, and the mills start where `layouts.json` in the part
+  puts them, places that were even when programs played them. A drag turns the board. Nothing is kept in the browser.
 - A plate's `note` shows under the stage in the Print view and while that plate is picked.
 - `Site.stage()` gives the stage its `size`, the box of the `stage_items`, before they load: a flat
   part opens seen from above (`startAngles` in `frame.js`) and is square on a phone.
@@ -304,7 +307,7 @@ published as a draft only on the operator's word
 ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 3):
 `"draft": true` beside `published: true` and no `proof`. Once it is sliced it has its `plates` or
 `replay` as a printed part does, from the slice of its published exports, and so a Print view; before
-that it needs a `stage_colour` for its model. Its page carries the draft label; it leaves
+that, or while a trial print may still change its shape, it needs a `stage_colour` for its model. Its page carries the draft label; it leaves
 draft when the proof is added and `draft` removed. A re-slice of its exports makes its replay and plate
 pictures again. While a project's slices wait, the private room shows those, not the draft's `plates`.
 

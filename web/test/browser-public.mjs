@@ -93,6 +93,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       }),
       ...(ids.includes('over-the-edge') ? games({ check: on, url: `${url}over-the-edge/` }) : []),
       ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
+      ...(ids.includes('windmill') ? mills({ check: on, url: `${url}windmill/` }) : []),
       ...(ids.includes('khe-calendar') ? calendar({ check: on, url: `${url}khe-calendar/`, engine }) : []),
     ];
   };
@@ -308,6 +309,22 @@ const draws = (page) => page.evaluate(async () => {
   await new Promise((done) => { setTimeout(done, 500); });
   return count;
 });
+// What holds for a game drawn live, whichever it is.
+const playedLive = ({ check, url }, game) => [
+  check(`without WebGL ${game} only has its rules`, {}, async (page) => {
+    await withoutWebGL(page);
+    await page.goto(url);
+    await page.waitForSelector('[data-game][data-failed] [data-game-rules][open]');
+    return !await page.locator('[data-game-status]').isVisible() && 'it does not say why';
+  }),
+  check(`off the screen nothing of ${game} is drawn`, {}, async (page) => {
+    await ready(page, url);
+    await page.evaluate(() => scrollTo(0, document.querySelector('[data-game]').getBoundingClientRect().bottom + 200));
+    await page.waitForTimeout(800);
+    const drawn = await draws(page);
+    return drawn && `${drawn} draws`;
+  }),
+];
 
 const free = '.game__stone:not(:disabled)';
 const mine = (page) => page.waitForFunction((stones) => document.querySelector(stones) || !document.querySelector('[data-game-panel]').hidden, free, { timeout: 20000 });
@@ -360,19 +377,79 @@ function scales({ check, url }) {
       });
       return [!await over(page) && 'it did not end', lost && `a stone was not in focus ${lost} times`];
     }),
-    check('without WebGL the scale shows its rules', {}, async (page) => {
-      await withoutWebGL(page);
-      await page.goto(url);
-      await page.waitForSelector('[data-game][data-failed] [data-game-rules][open]');
-      return !await page.locator('[data-game-status]').isVisible() && 'it does not say why';
-    }),
-    check('off the screen the scale draws nothing', {}, async (page) => {
+    ...playedLive({ check, url }, 'the scale'),
+  ];
+}
+
+const turnOf = (page, side) => page.waitForFunction((k) => document.querySelectorAll('[data-game-side]')[k].hasAttribute('data-turn') || document.querySelector('[data-game]').dataset.state === 'choose', side, { timeout: 20000 });
+const choosing = (page) => page.evaluate(() => document.querySelector('[data-game]').dataset.state === 'choose');
+const ended = (page) => page.waitForFunction(() => document.querySelector('[data-game]').dataset.state === 'choose', null, { timeout: 8000 });
+const won = (page) => page.locator('[data-game-words] h3').textContent();
+// Lays a gear by the keyboard: the canvas marks the peg an arrow finds.
+async function layByKeys(page, turn) {
+  for (let k = 0; k < 8; k += 1) {
+    await page.keyboard.press(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'][(turn + (k >> 1)) % 4]);
+    if (k >= turn % 3 && await page.locator('[data-game-board][data-free]').count()) break;
+  }
+  await page.keyboard.press('Enter');
+}
+
+function mills({ check, url }) {
+  return [
+    ...[[320, 568], [390, 844], [820, 1180], [1280, 860]].map(([width, height]) => check(`the windmills at ${width} px`, { viewport: { width, height }, reducedMotion: 'reduce' }, (page) => ready(page, url).then(() => page.evaluate(() => {
+      const view = document.querySelector('.game__board').getBoundingClientRect(), panel = document.querySelector('[data-game-panel]');
+      return [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`,
+        panel.scrollHeight > panel.clientHeight + 1 && `the panel hides ${panel.scrollHeight - panel.clientHeight} px`,
+        ...[...panel.querySelectorAll('button, label')].map((one) => { const { left, right, bottom, width: w, height: h } = one.getBoundingClientRect(); return (left < view.left || right > view.right || bottom > view.bottom || w < 44 || h < 40) && `${one.textContent} is ${Math.round(w)} by ${Math.round(h)} px or off the board`; })];
+    })))),
+    check('a game against the miller by the keyboard alone, and nothing is remembered', { reducedMotion: 'reduce' }, async (page) => {
       await ready(page, url);
-      await page.evaluate(() => scrollTo(0, document.querySelector('[data-game]').getBoundingClientRect().bottom + 200));
-      await page.waitForTimeout(800);
-      const drawn = await draws(page);
-      return drawn && `${drawn} draws`;
+      await page.locator('[data-game-start]').first().focus();
+      await page.keyboard.press('Enter');
+      let strayed = 0, scrolled = 0;
+      for (let turn = 0; turn < 32 && !await choosing(page); turn += 1) {
+        await turnOf(page, 0);
+        if (await choosing(page)) break;
+        strayed += await page.evaluate(() => !document.activeElement.matches('[data-game-board]'));
+        await layByKeys(page, turn);
+        if (turn < 3) { // while the miller thinks
+          const at = await page.evaluate(() => scrollY);
+          await page.keyboard.press('Space');
+          scrolled += await page.evaluate((was) => scrollY !== was, at);
+        }
+        await page.waitForTimeout(50);
+      }
+      await ended(page);
+      const kept = await page.evaluate(() => localStorage.length);
+      return [!/^(?:Sina võitsid!|Mölder võitis\.) \d : \d$/.test(await won(page)) && `it ended with ${await won(page)}`, strayed && `the board was not in focus ${strayed} times`, scrolled && `Space scrolled the page ${scrolled} times`, kept && `it keeps ${kept} things`];
     }),
+    check('two play by the mouse, a gear is taken back, and the loser starts the next game', { reducedMotion: 'reduce' }, async (page) => {
+      await ready(page, url);
+      await page.locator('[data-game-start]').nth(1).click();
+      const board = page.locator('[data-game-board]'), box = await board.boundingBox();
+      let turns = 0, tries = 0;
+      const press = async () => { // points spread evenly over the board, until one finds a free peg
+        for (let k = 0; k < 400 && !await choosing(page); k += 1) {
+          tries += 1;
+          await page.mouse.move(box.x + box.width * (0.06 + 0.88 * (tries * 0.7549 % 1)), box.y + box.height * (0.15 + 0.8 * (tries * 0.5698 % 1)));
+          if (await page.locator('[data-game-board][data-free]').count()) { await page.mouse.down(); await page.mouse.up(); turns += 1; return; }
+        }
+        if (!await choosing(page)) throw new Error(`no free peg found after ${turns} gears`);
+      };
+      await turnOf(page, 0);
+      await press();
+      await turnOf(page, 1);
+      const aimed = await board.evaluate((one) => one.hasAttribute('data-free'));
+      await page.locator('[data-game-undo]').click();
+      const back = await page.evaluate(() => [document.querySelector('[data-game-side]').hasAttribute('data-turn'), document.querySelector('[data-game-undo]').disabled].join());
+      while (turns < 40 && !await choosing(page)) await press();
+      await ended(page);
+      const winner = /^Sinine/.test(await won(page)) ? 0 : 1;
+      await page.locator('[data-game-start]').nth(1).click();
+      const starts = await page.locator('[data-game-side]').first().evaluate((side) => (side.hasAttribute('data-turn') ? 0 : 1));
+      return [aimed && 'the peg just taken is still offered', back !== 'true,true' && `taken back: ${back}`, starts === winner && 'the winner starts again'];
+    }),
+    ...playedLive({ check, url }, 'the windmills'),
   ];
 }
 

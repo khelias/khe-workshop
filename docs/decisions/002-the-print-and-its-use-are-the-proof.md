@@ -1,6 +1,6 @@
 # ADR-002: The real print and its use are the proof, a photo is optional
 
-- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; on 2026-12-21 point 1 keeps the recorded use in `part.json` and off the page, which shows the print's date, and point 3 gives a sliced draft its plates and Print view; on 2026-12-23 point 3 says how a draft is labelled on the index's shelf; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
+- **Status:** Accepted (2026-11-24); point 1 extended to a part printed on several plates on 2026-11-24; point 3, the draft, added on 2026-11-24 for the star egg; on 2026-12-11 point 1 extended to say where the date comes from and point 3 narrowed to a draft on the operator's word; on 2026-12-13 point 1 counts a print with other colours, or with a private mark in layers the replay leaves out, for the relief egg; on 2026-12-21 point 1 keeps the recorded use in `part.json` and off the page, which shows the print's date, and point 3 gives a sliced draft its plates and Print view; on 2026-12-23 point 3 says how a draft is labelled on the index's shelf; on 2026-12-24 point 3 keeps a draft's plates out while a trial print may still change its shape, for Windmill; from 2026-12-20 the replay's source is also decided by [ADR-005](005-the-replay-may-be-the-slice-of-the-published-version.md)
 - **Supersedes:** point 1 of [ADR-001](001-published-parts-carry-their-proof.md)
 - **Related:** [estate ADR-043](https://github.com/khelias/khe-architecture/blob/main/decisions/043-household-parts-are-public-source-built-into-khe-sites.md)
 
@@ -43,7 +43,9 @@ printer really ran. That shows the print layer by layer, which a photo does not.
    Once it is sliced, its replay is made from that slice of its published exports, and
    the page has the Print view and its plates as a printed part's does, with their time
    and filament and no date; the label is what says that nothing has been printed (amended
-   2026-12-21, when three drafts were sliced and nothing showed it). It
+   2026-12-21, when three drafts were sliced and nothing showed it). A draft whose first
+   plates are a trial that may still change its shape has neither until the trial is over:
+   the plates shown would be of a part nobody should print yet (amended 2026-12-24). It
    leaves draft when its proof is added and `draft` is removed; the check refuses a
    draft with a proof.
 

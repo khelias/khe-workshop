@@ -42,9 +42,9 @@ SHELF_PICTURE_BUDGET = 200 * 1024  # each of them
 GAME_PICTURES = Path("web/game")  # the pieces a part's page plays with, drawn by scripts/game_picture.py
 GAME_LIGHTS = ("day", "evening", "night")
 GAME_PICTURE_BUDGET = 120 * 1024  # each of them
-LIVE_GAMES = ("blind-scale", "khe-calendar")  # played live in 3D with their shapes, web/game/<id>.json, by scripts/game_shapes.py
+LIVE_GAMES = ("blind-scale", "khe-calendar", "windmill")  # played live in 3D with their shapes, web/game/<id>.json, by scripts/game_shapes.py
 GAME_SHAPES_BUDGET = 450 * 1024
-GAME_STEP_BUDGET = 60 * 1024  # a picture of one of Blind Scale's rules, by parts/blind-scale/rules.mjs
+GAME_STEP_BUDGET = 60 * 1024  # a picture of a step of a live game's rules, by its parts/<id>/rules.mjs
 DOCUMENT_BUDGET = 700 * 1024  # a PDF a part offers besides its models
 # A model or a plate whose own colour nobody recorded.
 STL_COLOUR = "#9aa3a8"
@@ -479,7 +479,7 @@ def game_problems(part: dict) -> list[str]:
 
 
 def scad_lists(path: Path) -> dict[str, list]:
-    """The lists of a part's layout.scad, which has one JSON list on a line."""
+    """The lists and numbers of a part's layout.scad, each JSON on a line of its own."""
     return {name: json.loads(value) for name, value in re.findall(r"^(\w+) = (.*);$", path.read_text(encoding="utf-8"), re.M)}
 
 

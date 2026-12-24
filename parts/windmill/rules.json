@@ -1,0 +1,52 @@
+{
+  "title": {"et": "Tuulik", "en": "Windmill"},
+  "goal": {"et": "2 mängijat. Võidab see, kes saab enamiku tuulikuid enda poole käima.", "en": "2 players. Whoever gets most of the mills to turn their way wins."},
+  "start": {
+    "title": {"et": "Alustamine", "en": "Setting up"},
+    "et": [
+      "Pange vänt laua keskmisele tihvtile ja tiivad tuulikutele, pruun pool üles. Katused jätke laua kõrvale.",
+      "Üks mängija paneb lauale kolm tuulikut. Tuuliku ja vända vahele peab jääma vähemalt kaks tihvti, kahe tuuliku vahele vähemalt üks.",
+      "Teine valib värvi. Päripäeva käivad tuulikud on sinise omad, vastupäeva käivad punase omad.",
+      "Alustab see, kes tuulikud pani."
+    ],
+    "en": [
+      "Put the crank on the middle peg and the sails on the mills, brown side up. Leave the roofs beside the board.",
+      "One player puts three mills on the board, with at least two pegs between a mill and the crank and at least one between two mills.",
+      "The other picks a colour. Mills that turn clockwise are blue's, those that turn anticlockwise are red's.",
+      "The one who put the mills starts."
+    ]
+  },
+  "turn": {
+    "title": {"et": "Käik", "en": "A turn"},
+    "et": [
+      "Pange kordamööda üks ratas ükskõik millisele vabale tihvtile. Pandud ratas jääb paigale.",
+      "Kohta, kus rattad kinni jookseksid, uut ratast panna ei tohi. Kui kahtlete, proovige vänta ja võtke ratas vajadusel tagasi.",
+      "Kui tuulik saab vändaga ühendatud, võtke sõrmed ratastelt ja keerake vänta päripäeva. Tuulik saab selle mängija värvi katuse, kelle poole ta käib."
+    ],
+    "en": [
+      "Take turns to put one gear on any free peg. A gear that is on stays where it is.",
+      "A gear may not go where the gears would jam. If in doubt, try the crank and take the gear back if you have to.",
+      "When a mill gets joined to the crank, take your fingers off the gears and turn the crank clockwise. The mill gets the roof of the player whose way it turns."
+    ]
+  },
+  "steps": [
+    {"picture": "ways", "et": "Kõrvuti rattad pöörlevad alati eri suunas.", "en": "Gears side by side always turn opposite ways."},
+    {"picture": "jam", "et": "Kolm ratast, mis kõik üksteist puudutavad, jooksevad kinni. Tuulik ja vänt on ka rattad.", "en": "Three gears that all touch each other jam. The mills and the crank are gears too."},
+    {"picture": "count", "et": "Lugege rattaid vända ja tuuliku vahel: kahega käib tuulik vastupäeva, kolmega päripäeva, neljaga jälle vastupäeva.", "en": "Count the gears between the crank and a mill: with two it turns anticlockwise, with three clockwise, with four anticlockwise again."}
+  ],
+  "win": {
+    "title": {"et": "Võit", "en": "Winning"},
+    "et": "Võiduks on vaja kaht katust. Kui ühtegi ratast enam panna ei saa, võidab see, kellel on rohkem katuseid. Viigi korral võidab viimase ratta panija. Järgmises mängus paneb tuulikud ja alustab kaotaja.",
+    "en": "Two roofs win. If no gear can go anywhere, the one with more roofs wins, and with as many the one who put the last gear. The loser puts the mills and starts the next game."
+  },
+  "harder": {
+    "title": {"et": "Raskemaks", "en": "Harder"},
+    "et": "Mängige viie tuulikuga, siis on võiduks vaja kolme katust. Kui üks mängijatest on tugevam, laske teisel alati alustada.",
+    "en": "Play with five mills, then it takes three roofs to win. If one of you is stronger, let the other always start."
+  },
+  "warning": {"et": "Ei sobi alla 3-aastasele: väikesed osad, lämbumisoht.", "en": "Not for children under three: small parts, choking hazard."},
+  "box": {
+    "et": "Kui vänt ei liigu, ärge suruge, vaid otsige koht, kus rattad kinni jooksevad. Karbis on laud, vänt, 32 ratast, 5 tuulikut, 5 komplekti tiibu ning 3 sinist ja 3 punast katust.",
+    "en": "If the crank will not move, do not force it but look for the place where the gears jam. The box holds the board, the crank, 32 gears, 5 mills, 5 sets of sails, 3 blue roofs and 3 red ones."
+  }
+}

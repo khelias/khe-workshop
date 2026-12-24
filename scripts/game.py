@@ -124,20 +124,77 @@ CALENDAR = {
         },
     },
 }
+MILLS = {
+    "et": {
+        "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "rules": "Reeglid", "undo": "Võta tagasi",
+        "board": "Mängulaud. Vali tihvt nooleklahvidega ja pane ratas sisestusklahviga.",
+        "title": "Pane tuulikud enda poole käima", "level": "Möldri tugevus", "levels": ["Kerge", "Keskmine", "Raske"], "mills": "Tuulikuid laual", "mill": "{n} tuulikut",
+        "starts": ["Mängi möldriga", "Mängi kahekesi"],
+        "intro": ["Pange kordamööda rattaid tihvtidele. Kõrvuti rattad pöörlevad eri suunas.",
+                  "Vändaga ühendatud tuulik hakkab käima. Päripäeva käiv on sinise oma, vastupäeva käiv punase oma.",
+                  "Kes saab enamiku tuulikuid, võidab. Möldri vastu oled sina sinine."],
+        "play": {
+            "failed": "Mängulauda ei saanud avada. Proovi teist brauserit.", "new": "Uus mäng", 
+            "alone": {"names": ["Sina", "Mölder"], "whose": ["See on sinu oma.", "See on möldri oma."], "won": ["Sina võitsid!", "Mölder võitis."]},
+            "pair": {"names": ["Sinine", "Punane"], "whose": ["See on sinise oma.", "See on punase oma."], "won": ["Sinine võitis!", "Punane võitis!"]},
+            "ways": ["päripäeva", "vastupäeva"], "side": "{name}, {way}, tuulikuid {n}",
+            "first": "Sina alustad. Pane ratas ükskõik millisele vabale tihvtile.", "first_pair": "{name} alustab. Pane ratas ükskõik millisele vabale tihvtile.",
+            "yours": "Sinu kord.", "thinks": "Mölder mõtleb.", "turn": "{name} on käigul.", "jams": "Siin jookseks masin kinni. Vali teine tihvt.",
+            "joined": "Tuulik hakkas käima {way}. {whose}", "several": "Mitu tuulikut hakkas korraga käima!", "result": "{won} {a} : {b}",
+            "stuck": "Ühtegi ratast enam panna ei saanud.", "no_gears": "Rattad said otsa.", "more": "Võitis see, kellel oli rohkem tuulikuid.", "tie": "Tuulikuid oli võrdselt, võitis viimase ratta panija.",
+        },
+    },
+    "en": {
+        "aria": "The game", "noscript": "Playing needs JavaScript.", "rules": "Rules", "undo": "Take back",
+        "board": "The board. Choose a peg with the arrow keys and lay a gear with Enter.",
+        "title": "Make the mills turn your way", "level": "The miller's strength", "levels": ["Easy", "Medium", "Hard"], "mills": "Mills on the board", "mill": "{n} mills",
+        "starts": ["Play the miller", "Play for two"],
+        "intro": ["Take turns to put gears on the pegs. Gears side by side turn opposite ways.",
+                  "A mill joined to the crank starts to turn. Clockwise it is blue's, anticlockwise it is red's.",
+                  "Whoever gets most of the mills wins. Against the miller you are blue."],
+        "play": {
+            "failed": "The board could not be opened. Try another browser.", "new": "New game", 
+            "alone": {"names": ["You", "Miller"], "whose": ["It is yours.", "It is the miller's."], "won": ["You won!", "The miller won."]},
+            "pair": {"names": ["Blue", "Red"], "whose": ["It is blue's.", "It is red's."], "won": ["Blue won!", "Red won!"]},
+            "ways": ["clockwise", "anticlockwise"], "side": "{name}, {way}, mills: {n}",
+            "first": "You start. Put a gear on any free peg.", "first_pair": "{name} starts. Put a gear on any free peg.",
+            "yours": "Your turn.", "thinks": "The miller is thinking.", "turn": "{name}'s turn.", "jams": "The machine would jam here. Choose another peg.",
+            "joined": "A mill started to turn {way}. {whose}", "several": "Several mills started to turn at once!", "result": "{won} {a} : {b}",
+            "stuck": "No gear could go anywhere any more.", "no_gears": "The gears ran out.", "more": "The one with more mills won.", "tie": "Both had as many mills, so the one who put the last gear won.",
+        },
+    },
+}
+# Which way a side's mills turn, drawn beside its name.
+CLOCKWISE, ANTICLOCKWISE = (f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{path}"/></svg>' for path in ("M20 12a8 8 0 1 1-2.6-5.9M18 2v4.6h-4.6", "M4 12a8 8 0 1 0 2.6-5.9M6 2v4.6h4.6"))
 BACK, NEXT = (f'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="{path}"/></svg>' for path in ("M10 3L5 8l5 5", "M6 3l5 5-5 5"))
 
 
 def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     """The game's part of a page; `picture` gives the URL of a file in web/game/."""
-    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar}[part["id"]](part, lang, picture)
+    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[part["id"]](part, lang, picture)
+
+
+def paragraphs(lines: list[str]) -> str:
+    return "\n".join(f"<p>{html.escape(line, quote=False)}</p>" for line in lines)
+
+
+def rules_block(part: dict, lang: str, picture: Callable[[str], str], title: str, high: int, steps: list[dict], notes: list[str]) -> str:
+    """The rules under a game: the steps, each with its picture (`high` for 960 wide), and the notes after them."""
+    shown = "\n".join(f'<li><img src="{picture(ws.game_step(part, step["picture"]))}" alt="" width="960" height="{high}" loading="lazy"><p>{html.escape(step[lang], quote=False)}</p></li>' for step in steps)
+    return f"""<details class="game__rules" data-game-rules>
+<summary>{title}</summary>
+<ol class="game__steps">
+{shown}
+</ol>
+<div class="game__notes">
+{paragraphs(notes)}
+</div>
+</details>"""
 
 
 def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = SCALE[lang]
     rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
-    steps = "\n".join(f'<li><img src="{picture(ws.game_step(part, step["picture"]))}" alt="" width="960" height="576" loading="lazy"><p>{html.escape(step[lang], quote=False)}</p></li>' for step in rules["steps"])
-    notes = "\n".join(f"<p>{html.escape(note, quote=False)}</p>" for note in rules["notes"][lang])
-    intro = "\n".join(f"<p>{html.escape(line, quote=False)}</p>" for line in t["intro"])
     return f"""<section class="game game--scale" data-game aria-label="{t['aria']}">
 {ws.config_script("game", {"shapes": picture(ws.game_shapes(part)), "text": t["play"]})}
 <div class="game__board">
@@ -146,7 +203,7 @@ def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <p class="game__score" data-game-score></p>
 <div class="game__panel" data-game-panel>
 <div data-game-words aria-live="polite"><h3 class="game__title">{t['title']}</h3>
-{intro}</div>
+{paragraphs(t['intro'])}</div>
 <button type="button" class="game__action game__action--main" data-game-start>{t['start']}</button>
 <noscript><p>{t['noscript']}</p></noscript>
 </div>
@@ -158,15 +215,51 @@ def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <button type="button" class="game__action game__action--main" data-game-yield disabled>{t['yield']}</button>
 </div>
 </div>
-<details class="game__rules" data-game-rules>
-<summary>{t['rules']}</summary>
-<ol class="game__steps">
-{steps}
-</ol>
-<div class="game__notes">
-{notes}
+{rules_block(part, lang, picture, t['rules'], 576, rules["steps"], rules["notes"][lang])}
+</section>"""
+
+
+def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = MILLS[lang]
+    rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
+    # The page draws what is printed, so where things lie and their colours are the model's own.
+    model = {**ws.scad_lists(part["_dir"] / "layout.scad"), "daisies": ws.scad_lists(part["_dir"] / "meadow.scad")["daisies"],
+             "colours": {item["id"]: item["colour"] for item in part["assembly"]["items"]}}
+    config = {"shapes": picture(ws.game_shapes(part)), "model": model,
+              "places": json.loads((part["_dir"] / "layouts.json").read_text(encoding="utf-8")), "text": t["play"]}
+
+    def choice(name: str, title: str, options: dict[int, str]) -> str:
+        picks = "".join(f'<label><input type="radio" name="{name}" value="{value}" data-game-{name}{" checked" if i == 0 else ""}><span>{words}</span></label>' for i, (value, words) in enumerate(options.items()))
+        return f'<fieldset class="game__choice"><legend class="visually-hidden">{title}</legend>{picks}</fieldset>'
+    sides = "\n".join(f'<p class="game__side" data-game-side role="group">{way}<span></span><span class="game__score-dots" aria-hidden="true"></span></p>' for way in (CLOCKWISE, ANTICLOCKWISE))
+    starts = "\n".join(f'<button type="button" class="game__action{" game__action--main" if i == 0 else ""}" data-game-start>{words}</button>' for i, words in enumerate(t["starts"]))
+    return f"""<section class="game game--mills" data-game aria-label="{t['aria']}">
+{ws.config_script("game", config)}
+<div class="game__board">
+<canvas data-game-board tabindex="0" role="application" aria-label="{t['board']}"></canvas>
+<div class="game__sides">
+{sides}
 </div>
-</details>
+<div class="game__panel" data-game-panel>
+<div data-game-words aria-live="polite"><h3 class="game__title">{t['title']}</h3>
+{paragraphs(t['intro'])}</div>
+{choice("level", t['level'], dict(enumerate(t['levels'])))}
+{choice("mills", t['mills'], {n: t['mill'].format(n=n) for n in (3, 5)})}
+<div class="game__starts">
+{starts}
+</div>
+<noscript><p>{t['noscript']}</p></noscript>
+</div>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-undo disabled>{t['undo']}</button>
+<button type="button" class="game__action" data-game-new>{t['play']['new']}</button>
+</div>
+</div>
+<p class="game__warning">{rules['warning'][lang]}</p>
+{rules_block(part, lang, picture, t['rules'], 686, rules["steps"], [*rules["start"][lang], *rules["turn"][lang], rules["win"][lang], rules["harder"][lang]])}
 </section>"""
 
 

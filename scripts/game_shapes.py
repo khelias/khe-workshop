@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write web/game/<part>.json for the two games played live, Blind Scale and the KHE calendar: each printed shape once, at its own origin.
+"""Write web/game/<part>.json for each game played live: each printed shape once, at its own origin.
 
 By hand after a change to the part, once scripts/build.py has written its STLs; never in the check or CI (ADR-001 point 3):
 
@@ -22,14 +22,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import workshop as ws  # noqa: E402
 
 SMOOTH = math.cos(math.radians(40))
-TOP_ONLY = {"labels-et", "labels-en"}  # lie flat on the board, so only their upper side is seen
+TOP_ONLY = {"labels-et", "labels-en", "road", "daisy"}  # lie flat on the board, so only their upper side is seen
 SHAPES = {
     "blind-scale": {name: {"what": name} for name in ("bat", "cup", "bar", "moon", "ground", "rack", "moth", "spots", "moon-sign", "star-sign")}
     | {f"number-{n}": {"what": "number", "n": n} for n in range(3, 10)},
     "khe-calendar": {name: {"part": name, "$fn": 16} for name in ("blue", "edges", "stand")}
     | {f"labels-{lang}": {"part": "labels", "language": lang} for lang in ("et", "en")}
     | {f"piece-{k + 1}": {"part": "piece", "piece": k, "$fn": 16} for k in range(9)},
+    "windmill": {name: {"what": name} for name in ("board", "peg", "road", "daisy", "gear", "stone", "handle", "wheel", "tower", "sails", "cloth", "roof")},
 }
+assert set(SHAPES) == set(ws.LIVE_GAMES)
 
 
 def packed(faces: list[tuple], top: bool = False) -> dict:

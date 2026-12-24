@@ -6,7 +6,7 @@ The things we 3D print, designed here or adapted from openly licensed models, as
 source code, and
 **Töökoda**, the room at [khe.ee/workshop](https://khe.ee/workshop/) that lets
 a visitor take a part off the shelf, turn each published part, cut it open, scrub through its
-print layer by layer and download it. Three of them, the puzzle Over the Edge, the game Blind Scale and the KHE calendar, are also played there.
+print layer by layer and download it. Four of them, the puzzle Over the Edge, the games Blind Scale and Windmill and the KHE calendar, are also played there.
 
 [![Töökoda at khe.ee/workshop, the printed parts on the shelves of a red box](docs/screenshot.png)](https://khe.ee/workshop/)
 
@@ -48,4 +48,4 @@ The tools are under the [MIT licence](LICENSE). Each model has its own licence,
 listed in [LICENSE-MODELS](LICENSE-MODELS). The U6-LR holder is non-commercial,
 because its twist-lock is measured from another maker's model, and so are the star
 egg and the relief egg, whose prints we sell, and the KHE calendar, the Estonia
-puzzle, Over the Edge and Blind Scale, which others may print but not sell. The poker chip is CC BY-SA, as the model it adapts is.
+puzzle, Over the Edge, Blind Scale and Windmill, which others may print but not sell. The poker chip is CC BY-SA, as the model it adapts is.

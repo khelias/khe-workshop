@@ -22,7 +22,7 @@ async function startGame(root) {
 
   // The rules are worked out while the scene and the shapes load.
   const opening = openBoard(canvas, { shapes, fail, load: () => import('./khe-calendar-scene.js'),
-    make: ({ makeBoard }, data) => makeBoard(canvas, data, { lang, homes: rules.homes, middles: rules.middles }) });
+    open: ({ makeBoard }, data) => makeBoard(canvas, data, { lang, homes: rules.homes, middles: rules.middles }) });
   const rules = makeRules(layout);
   const scene = await opening;
   if (!scene) return;

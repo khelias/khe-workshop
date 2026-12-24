@@ -114,6 +114,18 @@ def blind_scale(x, z, _):
     mesh(points, faces, white, whole)
 
 
+def windmill(x, z, _):
+    # Tipped towards us on a block, or the board would hide all but the first row of what stands on it.
+    scale, tip = 0.88 / 245, math.radians(30)
+    whole = empty(None, (x, 0.43, z + 122.5 * scale * math.sin(tip)), (tip, 0, 0.12))
+    whole.scale = (scale,) * 3
+    source = json.loads((ws.PARTS / "windmill/part.json").read_text(encoding="utf-8"))
+    for item in source["assembly"]["items"]:
+        if item["id"] != "mark":
+            mesh(*read("windmill", ws.item_file(source, item).removesuffix(".stl")), pla(item["colour"].lstrip("#"), 0.42), whole)
+    box(pla("8a5230", 0.6), (0.5, 0.1, 0.3), (x, 0.6, z + 0.15), None, bevel=0.01)
+
+
 def estonia_relief(x, z, _):
     on_wall = empty(None, (x, DEEP - 0.012, z + 0.34), (math.pi / 2, 0, 0))
     stand("estonia-relief", [(f"estonia-relief-small-heart-{name}", material) for name, material in (
@@ -226,6 +238,7 @@ def u6lr_schuko_mount(x, z, _):
 GAMES, WALL = [(over_the_edge, 2), (blind_scale, 2)], [(estonia_relief, 1), (capsule_tower, 1)]
 PLAY = [(estonia_puzzle, 1), (soma_egg, 1), (yarn_bowl, 1), (khe_calendar, 1)]
 REST = [(poker_chip, 1), (relief_egg, 1), (blocky_ornaments, 1), (u6lr_schuko_mount, 1)]
+MILLS = [(windmill, 1)]
 
 
 def wider(parts):
@@ -234,8 +247,8 @@ def wider(parts):
 
 
 SHELVES = {
-    "wide": [(1.36, GAMES), (1.28, WALL + PLAY[:2]), (1, wider(PLAY[2:] + REST[:1])), (1, wider(REST[1:]))],
-    "narrow": [(1.36, GAMES[:1]), (1, GAMES[1:]), (1.28, WALL), (1, PLAY[:2]), (1, PLAY[2:]), (1, REST[:2]), (1, REST[2:])],
+    "wide": [(1.36, GAMES), (1.28, WALL + PLAY[:2]), (1, wider(PLAY[2:] + REST[:1])), (1, REST[1:] + MILLS)],
+    "narrow": [(1.36, GAMES[:1]), (1, GAMES[1:]), (1, [(windmill, 2)]), (1.28, WALL), (1, PLAY[:2]), (1, PLAY[2:]), (1, REST[:2]), (1, REST[2:])],
 }
 
 
