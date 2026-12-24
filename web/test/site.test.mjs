@@ -194,7 +194,7 @@ test('a page says what the part is, then offers it, then tells about it, and end
     const own = part.parameters ? [lang === 'et' ? 'Tee oma versioon' : 'Make your own version'] : [];
     const rights = lang === 'et' ? ['Litsents', ' ja allikad'] : ['Licence', ' and sources'];
     const plates = stageConfig(name).plates.length > 1 ? [lang === 'et' ? 'Plaadid' : 'Plates'] : [];
-    assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Asjast'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
+    assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Lähemalt'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
     // A game's list of tasks and its rules are no table of settings.
     assert.doesNotMatch(page.replace(/<details class="game__(?:all|rules)"/, ''), /<table|<details/, `${name}: no table of checks or settings`);
   }
@@ -203,7 +203,7 @@ test('a page says what the part is, then offers it, then tells about it, and end
 test('the downloads are each 3MF project, a lone model as its STL, and every STL in one zip', () => {
   const chip = downloadsOf('poker-chip');
   assert.match(chip, /<a class="download__project" href="\/workshop\/data\/poker-chip\/poker-chip\.3mf\?v=[0-9a-f]{10}" download><span><strong>3MF meie K2 seadetega<\/strong>/);
-  assert.match(chip, /Allika mudel: .*SOURCE\.md/);
+  assert.match(chip, /Algmudel: .*SOURCE\.md/);
   assert.match(downloadsOf('estonia-relief'), /estonia-relief\.3mf\?v=[0-9a-f]{10}" download>/);
   assert.deepEqual(downloadRows(downloadsOf('estonia-relief')), [['estonia-relief-stl.zip', 'Kõik STL-id', 'ZIP']]);
   const egg = downloadsOf('soma-egg');
