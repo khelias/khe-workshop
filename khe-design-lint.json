@@ -2,6 +2,7 @@
   "include": [
     "web/src/**",
     "web/private/**",
+    "web/shell/**",
     "scripts/site_build.py",
     "scripts/projects_site.py"
   ],

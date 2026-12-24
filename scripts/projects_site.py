@@ -17,7 +17,6 @@ import math
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import zoneinfo
 from pathlib import Path
@@ -201,7 +200,7 @@ class ProjectsSite(site_build.Site):
     asset_folders = ("src", "vendor", "private")
     # Its cabinets load a file for each project (copy_files), not one for each part.
     copies_shelves = False
-    # The family header switches language (scripts/private_shell.mjs).
+    # The family header switches language (scripts/shell.mjs).
     language_link = False
 
     def __init__(self, out: Path, data: Path, base: str | None = None) -> None:
@@ -796,15 +795,7 @@ class ProjectsSite(site_build.Site):
 
     def build(self) -> None:
         super().build()
-        node, ui = shutil.which("node"), ws.ROOT / "node_modules" / "@khelias" / "ui"
-        if not node:
-            raise SystemExit("FAIL: the private room's header needs Node, which is not on PATH")
-        if not (ui / "dist" / "site-header.js").is_file():
-            raise SystemExit(f"FAIL: the private room's header needs @khelias/ui; run npm ci in {ws.ROOT}")
-        done = subprocess.run([node, str(ws.ROOT / "scripts" / "private_shell.mjs"), str(self.out), "--ui", str(ui)],
-                              capture_output=True, text=True)
-        if done.returncode:
-            raise SystemExit(f"FAIL: the private room's header: {done.stderr.strip()}")
+        self.fill_shell()
 
     def pages(self, lang: str):
         for project in self.projects:

@@ -6,7 +6,9 @@ import { board } from '../src/khe-calendar-rules.js';
 const SIZES = [[320, 568], [390, 844], [600, 900], [640, 900], [820, 1180], [1280, 860], [1920, 1080]];
 const link = (page, id) => page.locator(`[data-shelf-names] a[data-part="${id}"]`);
 const inHand = (page) => page.waitForFunction(() => document.querySelector('dialog[open]'), null, { timeout: 8000 });
-const followed = (page, id) => page.waitForURL(`**/${id}/`, { timeout: 8000 }).then(() => null, () => `the press did not go to ${id}`);
+// The links carry ?lang in a room with khe.ee's shell.
+const pageOf = (id) => (address) => address.pathname.endsWith(`/${id}/`);
+const followed = (page, id) => page.waitForURL(pageOf(id), { timeout: 8000 }).then(() => null, () => `the press did not go to ${id}`);
 
 export async function checkPublic({ check, url, engines, pictures }) {
   const page = await engines.chromium.newPage();
@@ -50,7 +52,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
           return left < 0 || right > innerWidth || top < 0 || bottom > innerHeight || height < 44;
         });
         return [outside && `${name}: a button does not fit`, Math.min(view.bottom, words.top) - Math.max(0, view.top) < 200 && `${name}: the words hide it`,
-          !document.querySelector('[data-shelf-more]').href.endsWith('/') && `${name}: no page`];
+          !new URL(document.querySelector('[data-shelf-more]').href).pathname.endsWith('/') && `${name}: no page`];
       }));
       await page.locator('[data-shelf-back]').click();
       const back = await page.waitForFunction((part) => document.activeElement.dataset.part === part && !document.querySelector('[data-shelf-view]').dataset.empty, id, { timeout: 2000 }).catch(() => null);
@@ -166,7 +168,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       await link(page, ids[0]).click();
       await inHand(page);
       await page.locator('[data-shelf-more]').click();
-      await page.waitForURL(`**/${ids[0]}/`);
+      await page.waitForURL(pageOf(ids[0]));
       await page.goBack();
       await page.waitForFunction(() => !history.state?.kheHand && history.scrollRestoration === 'auto', null, { timeout: 3000 });
       await page.goBack();

@@ -3,8 +3,9 @@
 
 Without --preview only published parts are built, each verified first, and the build fails when
 there are none. With --base the pages and modules use root-relative URLs under that path, and
-data URLs carry a content version, for a site that caches by URL. With --projects it writes the
-private room instead, from a khe-workshop-data checkout (projects_site.py).
+data URLs carry a content version, for a site that caches by URL; --shell then adds khe.ee's header,
+footer, share cards and sitemap (shell.mjs), the room as khe.ee serves it. With --projects it writes
+the private room instead, from a khe-workshop-data checkout (projects_site.py).
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import posixpath
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import zipfile
 from collections.abc import Sequence
@@ -30,12 +32,14 @@ import replay as replay_format  # noqa: E402
 import workshop as ws  # noqa: E402
 
 LANGS = ("et", "en")
+OG_LOCALES = {"et": "et_EE", "en": "en_US"}
 PREFIX = {"et": "", "en": "en/"}
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December")
+SITE = "https://khe.ee"
 SOURCE_URL = "https://github.com/khelias/khe-workshop/blob/main/parts"
 REPO_ZIP = "https://github.com/khelias/khe-workshop/archive/refs/heads/main.zip"
-# Rewritten so khe-sites' stamper, which versions only root-relative URLs, reaches every module.
+# Rewritten so shell.mjs, which versions only root-relative URLs, reaches every module.
 SPECIFIER = re.compile(r"""(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?/[^'"\s]+)\2""")
 # Below this the public index's shelf is the narrow picture, two things to a shelf; room.css has the same width.
 NARROW_SHELF = "(max-width: 639px)"
@@ -196,8 +200,11 @@ class Site:
     copies_shelves = True
     # A room whose header does not switch language links the page in the other one.
     language_link = True
+    # The room as khe.ee serves it, with its header, share cards and sitemap.
+    shell = False
 
-    def __init__(self, out: Path, preview: bool, base: str | None = None) -> None:
+    def __init__(self, out: Path, preview: bool, base: str | None = None, shell: bool = False) -> None:
+        self.shell = shell
         self.out = out
         self.base = base
         self.preview = preview
@@ -301,7 +308,7 @@ class Site:
             (folder / f"{name}.gz").write_bytes(gzip.compress((folder / name).read_bytes(), 6, mtime=0))
 
     def asset_link(self, depth: int, folder: Path, name: str) -> str:
-        """The URL of a picture in one of web/'s folders, versioned here, since khe-sites' stamper reads no srcset and no config."""
+        """The URL of a picture in one of web/'s folders, versioned here, since shell.mjs reads no srcset and no config."""
         return self.link(depth, f"assets/{folder.name}/{name}") + (f"?v={version(ws.ROOT / folder / name)}" if self.base else "")
 
     def mesh_link(self, part: dict, depth: int, name: str) -> str:
@@ -331,8 +338,9 @@ class Site:
         return ""
 
     def page(self, lang: str, depth: int, title: str, description: str, paths: dict[str, str], body: str,
-             extra: str = "") -> str:
-        """`paths` holds the page's path below the room's root in each language, `extra` its own lines in <head>."""
+             extra: str = "", card: str | None = None) -> str:
+        """`paths` holds the page's path below the room's root in each language, `extra` its own lines in <head>,
+        `card` the URL of the picture that a part is shared with."""
         t = TEXT[lang]
         other = "en" if lang == "et" else "et"
         alternates = "\n".join(f'<link rel="alternate" hreflang="{code}" href="{esc(self.link(depth, paths[code]))}">' for code in LANGS)
@@ -346,7 +354,7 @@ class Site:
 <title>{esc(title)} | KHE</title>
 <meta name="description" content="{esc(description)}">
 {alternates}
-<!-- khe:head -->
+{self.share_tags(lang, f"{title} | KHE", description, paths, card) if self.shell else ""}<!-- khe:head -->
 <link rel="stylesheet" href="{self.link(depth, 'assets/src/room.css')}">
 <script type="module" src="{self.link(depth, 'assets/src/main.js')}"></script>
 {extra}{self.head_extra(depth)}</head>
@@ -360,6 +368,39 @@ class Site:
 </body>
 </html>
 """
+
+    def share_tags(self, lang: str, title: str, description: str, paths: dict[str, str], card: str | None) -> str:
+        """A part is shared with its own card, the index with the room's picture, one of khe.ee's."""
+        image, width, height = (SITE + card, 1120, 700) if card else (f"{SITE}/share/workshop.jpg", 1200, 630)
+        other = next(code for code in LANGS if code != lang)
+        tags = [("property", "og:type", "website"), ("property", "og:site_name", "KHE"),
+                ("property", "og:url", SITE + self.link(0, paths[lang])),
+                ("property", "og:locale", OG_LOCALES[lang]), ("property", "og:locale:alternate", OG_LOCALES[other]),
+                ("property", "og:title", title), ("property", "og:description", description),
+                ("property", "og:image", image), ("property", "og:image:width", width), ("property", "og:image:height", height),
+                ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", title),
+                ("name", "twitter:description", description), ("name", "twitter:image", image)]
+        return "".join(f'<meta {kind}="{name}" content="{esc(str(value))}">\n' for kind, name, value in tags)
+
+    def drop_unlinked_stls(self) -> None:
+        """The stage reads gzipped copies and a zip holds the downloads, so most plain STLs would only be copied to the server."""
+        for part in self.parts:
+            page = (self.out / part["id"] / "index.html").read_text(encoding="utf-8")
+            for stl in (self.out / "data" / part["id"]).glob("*.stl"):
+                if f"data/{part['id']}/{stl.name}?" not in page:
+                    stl.unlink()
+
+    def write_sitemap(self) -> None:
+        """Every page in both languages, each naming the other."""
+        def url(lang: str, path: str) -> str:
+            return SITE + self.link(0, PREFIX[lang] + path)
+        entries = []
+        for path in ["", *(f"{part['id']}/" for part in self.parts)]:
+            links = "".join(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{url(code, path)}"/>\n' for code in LANGS)
+            entries += [f"  <url>\n    <loc>{url(lang, path)}</loc>\n{links}  </url>\n" for lang in LANGS]
+        (self.out / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{"".join(entries)}</urlset>\n', encoding="utf-8")
 
     def published_picture(self, part: dict, depth: int, name: str | None) -> str | None:
         """The URL of a picture of a part, or None before scripts/card.mjs has made it."""
@@ -749,7 +790,8 @@ class Site:
 {self.rights(part, lang)}
 </div>"""
         paths = {code: f"{PREFIX[code]}{part['id']}/" for code in LANGS}
-        return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body, script)
+        return self.page(lang, depth, f"{part['title'][lang]} | {t['room']}", part["summary"][lang], paths, body, script,
+                         self.card_link(part, depth))
 
     def build(self) -> None:
         assets = self.out / "assets"
@@ -768,6 +810,22 @@ class Site:
                 folder = base / name
                 folder.mkdir(exist_ok=True)
                 (folder / "index.html").write_text(page, encoding="utf-8")
+        if self.shell:
+            self.drop_unlinked_stls()
+            self.write_sitemap()
+            self.fill_shell("--base", self.base)
+
+    def fill_shell(self, *options: str) -> None:
+        """Put the family header and footer into the built pages (shell.mjs)."""
+        node = shutil.which("node")
+        if not node:
+            raise SystemExit("FAIL: the room's header needs Node, which is not on PATH")
+        if not (ws.ROOT / "node_modules" / "@khelias" / "ui").is_dir():
+            raise SystemExit(f"FAIL: the room's header needs @khelias/ui; run npm ci in {ws.ROOT}")
+        done = subprocess.run([node, str(ws.ROOT / "scripts" / "shell.mjs"), str(self.out), *options],
+                              capture_output=True, text=True)
+        if done.returncode:
+            raise SystemExit(f"FAIL: the room's header: {done.stderr.strip()}")
 
     def copy_files(self) -> None:
         """What the pages link besides the assets."""
@@ -788,10 +846,16 @@ def main() -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("--preview", action="store_true", help="include parts that are not published")
     parser.add_argument("--base", help="the root-relative path the room is served at, such as /workshop/")
+    parser.add_argument("--shell", action="store_true", help="add khe.ee's header, footer, share cards and sitemap; needs --base")
     parser.add_argument("--projects", type=Path, help="write the private room from this khe-workshop-data checkout")
     args = parser.parse_args()
     if args.base is not None and not re.fullmatch(r"/(?:[\w-]+/)*", args.base):
         parser.error("--base is a root-relative path that starts and ends with /")
+    if args.shell and (not args.base or args.preview or args.projects):
+        parser.error("--shell is for the published room, with --base")
+    if args.shell and args.out.exists() and any(args.out.iterdir()):
+        # An earlier build's page of a part that has left would go out with this one.
+        parser.error(f"--shell needs an empty folder, and {args.out} is not")
     if (args.preview or args.projects) and not ws.require_openscad():
         return 2
     if args.projects:
@@ -800,7 +864,7 @@ def main() -> int:
         private.build()
         print(f"built {len(private.projects)} project(s) into {args.out}")
         return 0
-    site = Site(args.out, args.preview, args.base)
+    site = Site(args.out, args.preview, args.base, args.shell)
     if not site.parts:
         print("FAIL: no part is published, so there is nothing to build", file=sys.stderr)
         return 1

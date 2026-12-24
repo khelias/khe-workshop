@@ -37,15 +37,18 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   printer's identity left out (ADR-001 point 3). Each entry of `project_3mf` is
   `{"exports": [...]}`, with the `plate` it is when there are several and `"layer_tools": true`
   for a colour change at a layer.
-- `python3 scripts/site_build.py <out> [--preview] [--base /workshop/]` - writes the
+- `python3 scripts/site_build.py <out> [--preview] [--base /workshop/ [--shell]]` - writes the
   room's pages. `--preview` includes unpublished parts that have a replay and
   names the ones it leaves out; without it the build verifies
-  each published part's files and proof and fails when none is published. `--base`
-  is how khe-sites builds the room: root-relative URLs in the pages and the modules'
-  imports, so its stamper versions them, `?v=` on the data files, and no language
-  link of its own, since the site header switches language. Marker comments
-  (`khe:head`, `khe:header`, `khe:footer`, `khe:consent`) are where khe-sites adds
-  the family shell.
+  each published part's files and proof and fails when none is published. `--base` gives
+  root-relative URLs in the pages and the modules' imports, `?v=` on the data files, and no
+  language link, since the site header switches language. `--shell` is the room as khe.ee
+  serves it: `scripts/shell.mjs`, run with Node, fills the marker comments (`khe:head`, `khe:header`,
+  `khe:footer`, `khe:consent`) with the family header and footer from the repo's own
+  `node_modules/@khelias/ui` (`npm ci` first), the language redirect and khe.ee's consent
+  banner, and gives every linked file its hash, since the server caches them for 30 days. Each page has its share card,
+  `sitemap.xml` lists them, and an STL no page links stays out. From
+  khe.ee it uses `/assets/analytics-consent.js` and `/share/workshop.jpg`, which khe-sites builds. `<out>` must be empty.
 - `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
   private room instead: every project there grouped by state, each with its model
   (its own `model` in colours with a Parts view, else its public part, else the biggest
@@ -61,10 +64,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   ("eeldatav", summed only when every slice has a price), and the index ends with the Kulu overview (`#kulu`): the total of every job not
   ignored, month by month, and its filament and electricity with their prices, the wattage called
   an estimate while `costs.json` lists it in `estimated`. Without the file there is no euro text. An unpublished part is rendered with OpenSCAD. The public build
-  never reads that repo. The build then fills the four `khe:` markers with the family
-  header and footer through `scripts/private_shell.mjs`, run with Node from the repo's
-  own `node_modules/@khelias/ui` (`npm ci` first; estate ADR-043 point 6), and fails
-  naming what is missing. Its index is "Ootab printerit" (every project with waiting slices),
+  never reads that repo. `scripts/shell.mjs` gives it the same header and footer, without
+  inline scripts, which its CSP refuses. Its index is "Ootab printerit" (every project with waiting slices),
   "Pooleli ja ideed", "Valmis" and "Loobutud", with how many plates wait at its head and on each project.
   All but the last stand in a cabinet each ("What the index shows"); where 3D cannot run a project is a
   square tile of its `card.jpg`, else of its first plate. One with neither is a plain row under them. The
@@ -115,10 +116,10 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
   the repo, so ADR-001 does not apply to it.
 - `node --test web/test/*.test.mjs` - the decoder, the slider, the loaders, the parts
   view's paths, the camera fit, the pinch zoom, a `--base` build of the published parts
-  (plus a made-up draft part in `web/test/fixtures/draft-part/`), the private room of
+  (plus a made-up draft part in `web/test/fixtures/draft-part/`), the room as khe.ee serves it, the private room of
   made-up projects in `web/test/fixtures/data/` and a preview of an external part.
-- `npm run -s lint` - the family design check over both rooms (`web/src/`, `web/private/` and
-  their builders), against an empty baseline.
+- `npm run -s lint` - the family design check over both rooms (`web/src/`, `web/shell/`, `web/private/`
+  and their builders), against an empty baseline.
 - `parts/<id>/data/prep.py` - prepares a part's data from open sources, by hand, with
   the pinned `uv run` command in its docstring; never part of the check or CI
   ([ADR-003](docs/decisions/003-parts-may-carry-data-prepared-from-open-sources.md)).
@@ -135,8 +136,8 @@ This repo's own decisions: [docs/decisions/](docs/decisions/).
 The scripts in `scripts/` use the Python standard library and OpenSCAD only, except
 `shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), the three
 that Blender's own Python runs (`shelf_picture.py`, `game_picture.py`, `blender_parts.py`), and three
-in Node: `card.mjs` and `printed_rules.mjs`, run by hand with Playwright, and `private_shell.mjs`, which
-every `--projects` build runs. A part's `data/prep.py` may use pinned third-party
+in Node: `card.mjs` and `printed_rules.mjs`, run by hand with Playwright, and `shell.mjs`, which
+every `--shell` and `--projects` build runs. A part's `data/prep.py` may use pinned third-party
 packages (ADR-003).
 
 ## Layout
@@ -161,11 +162,10 @@ packages (ADR-003).
   `BarlowCondensed-OFL.txt`, from `github.com/google/fonts` `ofl/barlowcondensed` at `89f5431f`, SHA-256
   `e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
-- `web/private/` - the private room's extra styles and its family shell, copied only
-  into that build: `shell.css` (the room's accent on the header), `theme-init.js` (the package's
-  `themeInitScript`, a file since the room's CSP allows no inline script; a test holds
-  them equal) and `shell.js`; the header, its look, its pictures and the typeface are copied from
-  `@khelias/ui` by `scripts/private_shell.mjs`
+- `web/shell/` - what both rooms add to the family header: `shell.css` (the room's accent) and
+  `shell.js` (the theme toggle and the languages); `scripts/shell.mjs` writes them into `assets/shell/`
+  with the package's header, footer, pictures and typeface
+- `web/private/` - the private room's extra styles, copied only into that build
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
   files in `lines/` have their import path rewritten, because the page uses no import map
 - `build/` - generated and ignored: check results, replays, previews

@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Fills the four khe: markers of every page of a built room with the family shell from
+// @khelias/ui: the header with the rooms menu, theme toggle and language buttons, and the footer
+// (estate ADR-043). Its font, styles and behaviour go into assets/shell/.
+//
+// With --base it is the public room: a page opens in the language asked for or stored, carries
+// khe.ee's consent banner, and every file it links has its hash in the URL, since the server caches
+// them for 30 days. Without it, it is the private room, whose CSP allows no inline script, so its
+// theme script is a file.
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { renderSiteFooter } from '@khelias/ui/site-footer';
+import { renderSiteHeader } from '@khelias/ui/site-header';
+import { themeInitScript } from '@khelias/ui/theme';
+
+const { values: { base }, positionals: [out] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' } } });
+if (!out) throw new Error('usage: scripts/shell.mjs <out> [--base /workshop/]');
+const dist = dirname(fileURLToPath(import.meta.resolve('@khelias/ui/site-header')));
+
+const COPY = {
+  et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Töökoda', links: 'Lehe lingid',
+        privacy: 'Privaatsus', footer: 'Töötab koduserveris Eestis' },
+  en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Workshop', links: 'Page links',
+        privacy: 'Privacy', footer: 'Runs on a home server in Estonia' },
+};
+const PREFIX = { et: '', en: 'en/' };
+// khe.ee's pages in a language; the public room is on the same host.
+const kheEe = (lang) => `${base ? '' : 'https://khe.ee'}/${PREFIX[lang]}`;
+const themeInit = themeInitScript('khe-theme');
+// khe.ee's Cloudflare Web Analytics token, public in each of its pages.
+const ANALYTICS_TOKEN = '58734ed4ae1e4b4e8a8f8f7d50ff74f2';
+// Opens the page in the language asked for, else the stored one, before it loads anything: the first
+// script in <head>, after the alternates it reads. By pathname, so a local preview stays local.
+const REDIRECT = `<script>try{const q=new URLSearchParams(location.search);const l=[q.get('lang'),q.get('locale'),localStorage.getItem('app_locale')].find((v)=>v==='et'||v==='en');const a=l&&l!==document.documentElement.lang&&document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(a){q.delete('locale');q.set('lang',l);location.replace(new URL(a.getAttribute('href'),location.href).pathname+'?'+q+location.hash)}}catch(e){}</script>`;
+
+const read = (...path) => readFileSync(join(...path), 'utf8');
+// As site_build.py's version().
+const hash = (content) => createHash('sha256').update(content).digest('hex').slice(0, 10);
+
+const assets = join(out, 'assets', 'shell');
+const own = join(dirname(dirname(fileURLToPath(import.meta.url))), 'web', 'shell');
+// Relative URLs become root-relative under the base, where the hashes below reach them.
+const rooted = (text) => (base ? text.replace(/(['"])\.\//g, `$1${base}assets/shell/`) : text);
+mkdirSync(assets, { recursive: true });
+for (const name of ['fonts', 'menu', 'mark.svg', 'theme.js']) cpSync(join(dist, name), join(assets, name), { recursive: true });
+writeFileSync(join(assets, 'shell.css'), rooted([...['font.css', 'site-header.css', 'site-footer.css'].map((name) => read(dist, name)), read(own, 'shell.css')].join('\n')));
+writeFileSync(join(assets, 'shell.js'), rooted(read(own, 'shell.js')));
+if (!base) writeFileSync(join(assets, 'theme-init.js'), `${themeInit}\n`);
+
+function shell(lang, root) {
+  const copy = COPY[lang];
+  const folder = `${root}assets/shell/`;
+  return {
+    'khe:head': [
+      ...(base ? [REDIRECT] : []),
+      `<link rel="icon" href="${folder}mark.svg" type="image/svg+xml" sizes="any">`,
+      '<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">',
+      '<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">',
+      base ? `<script>${themeInit}</script>` : `<script src="${folder}theme-init.js"></script>`,
+      `<link rel="preload" href="${folder}fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>`,
+      `<link rel="modulepreload" href="${folder}theme.js">`,
+      `<link rel="stylesheet" href="${folder}shell.css">`,
+      `<script type="module" src="${folder}shell.js"></script>`,
+    ].join('\n'),
+    'khe:header': renderSiteHeader({
+      brand: { href: `${kheEe(lang)}?lang=${lang}`, label: copy.home },
+      rooms: { current: 'workshop', locale: lang },
+      // The private room's name leads to its own index, not to the public workshop.
+      ...(!base && { context: { title: copy.title, href: `${root}${PREFIX[lang]}` || './' } }),
+      themeToggle: { label: copy.theme },
+      locales: [{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }],
+      activeLocale: lang,
+      languageLabel: copy.language,
+    }).trimEnd(),
+    'khe:footer': renderSiteFooter({
+      label: copy.links,
+      links: [
+        { label: 'GitHub', href: 'https://github.com/khelias', icon: 'github' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaido-henrik-elias/', icon: 'linkedin' },
+        { label: copy.privacy, href: `${kheEe(lang)}privacy/?lang=${lang}` },
+      ],
+      lines: [{ text: copy.footer }],
+    }).trimEnd(),
+    // khe.ee's own banner and file (estate ADR-019 point 5). The private room counts no visits.
+    'khe:consent': base ? `<script defer src="/assets/analytics-consent.js" data-analytics-token="${ANALYTICS_TOKEN}" data-analytics-privacy-url="${kheEe(lang)}privacy/"></script>` : '',
+  };
+}
+
+// Gives every file under the base that a page, a stylesheet or a module links ?v=<its hash>, unless
+// site_build.py gave it one. A file that links others is filled first, so its hash covers theirs; a
+// module graph with a cycle has no such order.
+const LINKED = /(?<=["'(])\/[\w./-]+\.(?:css|js|json|webp|png|jpg|svg|woff2)(?=["')])/g;
+const versions = new Map();
+function version(path, from) {
+  if (versions.has(path)) {
+    if (!versions.get(path)) throw new Error(`${from} links ${path}, which links back to it`);
+    return versions.get(path);
+  }
+  const file = join(out, path.slice(base.length));
+  if (!existsSync(file)) throw new Error(`${from} links ${path}, which the build did not write`);
+  versions.set(path, null);
+  if (/\.(?:css|js)$/.test(path)) writeFileSync(file, versioned(read(file), path));
+  versions.set(path, hash(readFileSync(file)));
+  return versions.get(path);
+}
+const versioned = (text, from) => text.replace(LINKED, (path) => (path.startsWith(base) ? `${path}?v=${version(path, from)}` : path));
+
+const paths = readdirSync(out, { recursive: true }).map((name) => String(name).split(sep).join('/')).filter((name) => /(?:^|\/)index\.html$/.test(name)).map((name) => name.slice(0, -'index.html'.length));
+for (const path of paths) {
+  const file = join(out, path, 'index.html');
+  let html = read(file);
+  const lang = html.match(/<html\b[^>]*\slang="(et|en)"/)?.[1];
+  if (!lang) throw new Error(`${path}index.html has no <html lang="et|en">`);
+  const root = base ?? '../'.repeat(path.split('/').length - 1);
+  for (const [marker, content] of Object.entries(shell(lang, root))) {
+    const comment = `<!-- ${marker} -->`;
+    if (html.split(comment).length !== 2) throw new Error(`${path}index.html has no single ${comment}`);
+    html = html.replace(comment, () => content);
+  }
+  writeFileSync(file, base ? versioned(html, `${path}index.html`) : html);
+}
+
+console.log(`filled the shell of ${paths.length} page(s)`);

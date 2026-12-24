@@ -508,9 +508,9 @@ test('every page asks not to be indexed and links only files the build wrote', (
     }
   }
   // The header's logos and the menu's boxes, from the package's own CSS.
-  const urls = [...read('assets/private/site-header.css').matchAll(/url\('([^']+)'\)/g)].map(([, url]) => url);
+  const urls = [...read('assets/shell/shell.css').matchAll(/url\('([^']+)'\)/g)].map(([, url]) => url);
   assert.ok(urls.length > 10);
-  for (const url of urls) assert.ok(existsSync(join(out, 'assets', 'private', url)), url);
+  for (const url of urls) assert.ok(existsSync(join(out, 'assets', 'shell', url)), url);
 });
 
 test('the public build is the same with and without the private room in the repo', () => {
@@ -529,9 +529,4 @@ test('the public build is the same with and without the private room in the repo
   } finally {
     [published, without, bare].forEach((folder) => rmSync(folder, { recursive: true, force: true }));
   }
-});
-
-test('the theme script the room loads as a file is the one the package makes', async () => {
-  const { themeInitScript } = await import('@khelias/ui/theme');
-  assert.equal(readFileSync(join(root, 'web', 'private', 'theme-init.js'), 'utf8'), `${themeInitScript('khe-theme')}\n`);
 });

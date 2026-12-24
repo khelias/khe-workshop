@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -30,6 +31,12 @@ rmSync(join(copy, 'parts', 'fixture-draft'), { recursive: true });
 execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), shelved, '--base', BASE], { stdio: 'pipe' });
 cpSync(join(root, 'web', 'test', 'fixtures', 'draft-part'), join(copy, 'parts', 'fixture-draft'), { recursive: true });
 const files = readdirSync(out, { recursive: true }).map(String);
+
+function publishedIds() {
+  const ids = readdirSync(join(root, 'parts')).filter((id) => existsSync(join(root, 'parts', id, 'part.json')) && JSON.parse(readFileSync(join(root, 'parts', id, 'part.json'), 'utf8')).published);
+  assert.ok(ids.length > 0);
+  return ids;
+}
 
 function pathOf(url) {
   return url.slice(BASE.length).split('?')[0];
@@ -379,7 +386,7 @@ test('the index is a picture of the shelf with a link over every published part,
   const { page, config } = shelfOf('index.html');
   const manifest = JSON.parse(readFileSync(join(root, 'web', 'shelf', 'shelf.json'), 'utf8'));
   const links = [...page.matchAll(/<a data-part="([\w-]+)" href="([^"]+)" style="([^"]+)"><span>([^<]+)</g)];
-  const ids = readdirSync(join(root, 'parts')).filter((id) => existsSync(join(root, 'parts', id, 'part.json')) && JSON.parse(readFileSync(join(root, 'parts', id, 'part.json'), 'utf8')).published);
+  const ids = publishedIds();
   assert.deepEqual(links.map(([, id]) => id).sort(), ids.sort());
   assert.equal(links[0][1], 'over-the-edge', 'the newest first');
   for (const [, id, href, style] of links) {
@@ -539,4 +546,47 @@ test('the plate view lays out the copies plate.py prints, for each batch plate',
   const page = readFileSync(join(out, 'en', 'fixture-draft', 'index.html'), 'utf8');
   assert.match(page, /data-view="plate"[^>]*>Plate</);
   assert.equal(stageConfig(join('en', 'fixture-draft', 'index.html')).text.slider.plate, 'Eggs on the plate');
+});
+
+test('the room as khe.ee serves it: every page in both languages with its header, share card and sitemap entries, and every file it links under its hash', () => {
+  const site = mkdtempSync(join(tmpdir(), 'workshop-khe-ee-'));
+  try {
+    execFileSync('python3', [join(root, 'scripts', 'site_build.py'), site, '--base', BASE, '--shell'], { stdio: 'pipe' });
+    assert.throws(() => execFileSync('python3', [join(root, 'scripts', 'site_build.py'), site, '--base', BASE, '--shell'], { stdio: 'pipe' }),
+      (error) => String(error.stderr).includes('needs an empty folder'), 'an earlier build stays out of a new one');
+    const ids = publishedIds();
+    const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+    const sitemap = readFileSync(join(site, 'sitemap.xml'), 'utf8');
+    const paths = ['', 'en/'].flatMap((lang) => ['', ...ids.map((id) => `${id}/`)].map((path) => `${lang}${path}`));
+    assert.deepEqual([...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url).sort(), paths.map((path) => `https://khe.ee${BASE}${path}`).sort());
+    const pages = readdirSync(site, { recursive: true }).map(String).filter((name) => name.endsWith('.html'));
+    assert.equal(pages.length, paths.length);
+
+    for (const path of paths) {
+      const page = readFileSync(join(site, path, 'index.html'), 'utf8');
+      assert.ok(!/<!-- khe:|noindex/.test(page), `${path} has its markers filled and may be indexed`);
+      assert.match(page, path.startsWith('en/') ? /site-header__title-text">Workshop</ : /site-header__title-text">Töökoda</, path);
+      assert.equal((page.match(/data-analytics-token=/g) ?? []).length, 1, `${path} has the consent banner`);
+      const part = path.replace(/^en\//, '');
+      const card = part && `${BASE}data/${part}card.jpg?v=${hash(join(site, 'data', part, 'card.jpg'))}`;
+      for (const name of ['property="og:image"', 'name="twitter:image"']) assert.ok(page.includes(`<meta ${name} content="https://khe.ee${card || '/share/workshop.jpg'}">`), `${path} ${name}`);
+      assert.ok(page.includes(`<meta property="og:url" content="https://khe.ee${BASE}${path}">`), path);
+    }
+
+    const three = new Set();
+    const linked = pages.concat(readdirSync(site, { recursive: true }).map(String).filter((name) => /\.(?:js|css)$/.test(name) && !name.includes('vendor')));
+    for (const name of linked) {
+      const text = readFileSync(join(site, name), 'utf8').replaceAll('&amp;', '&');
+      // Anywhere in the text, srcset and the pages' JSON too: the server caches both folders for 30 days.
+      for (const [, url, given] of text.matchAll(/(\/workshop\/(?:assets|data)\/[\w./-]+\.\w+)(?:\?v=(\w+))?/g)) {
+        const file = join(site, url.slice(BASE.length));
+        assert.ok(existsSync(file), `${name} links ${url}`);
+        assert.equal(given, hash(file), `${name} links ${url} under its hash`);
+      }
+      for (const [url] of text.matchAll(/[\w./-]*three\.module\.js(?:\?v=\w+)?/g)) three.add(url);
+    }
+    assert.equal(three.size, 1, `one three.js for the whole room, not ${[...three].join(', ')}`);
+  } finally {
+    rmSync(site, { recursive: true, force: true });
+  }
 });

@@ -1,5 +1,5 @@
-/* The family shell of the private room, which khe-sites does not serve: the room's accent. The
-   font, the header and the footer are @khelias/ui's, copied beside this by private_shell.mjs. */
+/* The room's accent on the family shell. scripts/shell.mjs puts @khelias/ui's font, header and footer
+   in front of this. */
 :root {
   --workshop: #586914;
   --room: var(--workshop);
