@@ -407,7 +407,8 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
   background-position: calc(var(--left) * -1 * var(--cm)) calc(var(--top) * -1 * var(--cm));
   background-size: calc(var(--sheet-w) * var(--cm)) calc(var(--sheet-h) * var(--cm));
 }
-.game__plank { inset-inline-start: calc((var(--x) + var(--piece-x)) * var(--cm)); pointer-events: none; }
+/* touch-action is read from the plank, not from its ::after, or a finger's drag scrolls the page. */
+.game__plank { inset-inline-start: calc((var(--x) + var(--piece-x)) * var(--cm)); pointer-events: none; touch-action: none; }
 /* A plank is taken by its front, a level high, and a little beside it; the top one by its upper face too, the lowest from below. */
 .game__plank::after {
   position: absolute;
@@ -415,7 +416,6 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
   border-radius: 4px;
   cursor: grab;
   pointer-events: auto;
-  touch-action: none;
   content: '';
 }
 .game__plank[data-top]::after { inset-block-start: 12%; }

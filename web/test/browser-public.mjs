@@ -93,7 +93,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
         for (const theme of ['dark', 'light']) { await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme); seen.push(await shown(page)); }
         return seen.join(' ') !== 'shelf__day shelf__night shelf__day' && `it showed ${seen.join(' ')}`;
       }),
-      ...(ids.includes('over-the-edge') ? games({ check: on, url: `${url}over-the-edge/` }) : []),
+      ...(ids.includes('over-the-edge') ? games({ check: on, url: `${url}over-the-edge/`, engine }) : []),
       ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
       ...(ids.includes('windmill') ? mills({ check: on, url: `${url}windmill/` }) : []),
       ...(ids.includes('khe-calendar') ? calendar({ check: on, url: `${url}khe-calendar/`, engine }) : []),
@@ -212,9 +212,17 @@ export async function checkPublic({ check, url, engines, pictures }) {
 
 const status = (page) => page.locator('[data-game-status]').textContent();
 const ready = async (page, url) => { await page.goto(url); await page.waitForSelector('[data-game][data-ready]'); };
+// A finger's, as the browser gets it: a mouse's drag is never taken for the page's scrolling. Chromium only.
+async function stroke(session, x, y, { dx = 0, dy = 0 }) {
+  const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', { x, y });
+  for (let i = 1; i <= 10; i += 1) await touch('touchMove', { x: x + dx * i / 10, y: y + dy * i / 10 });
+  await touch('touchEnd');
+}
+const cmOf = (page) => page.evaluate(() => document.querySelector('[data-game-view]').clientHeight / JSON.parse(document.querySelector('[data-game-config]').textContent).pieces.tall);
 const ends = (page) => page.locator('.game__plank').evaluateAll((planks) => planks.map((plank) => [plank.getAttribute('aria-label').match(/\d+/)[0], getComputedStyle(plank).getPropertyValue('--x'), getComputedStyle(plank).getPropertyValue('--row')].join(' ')).join());
 
-function games({ check, url }) {
+function games({ check, url, engine }) {
   return [
     ...[[320, 568], [390, 844], [820, 1180], [1280, 860]].map(([width, height]) => check(`the game at ${width} px`, { viewport: { width, height } }, async (page) => {
       await ready(page, url);
@@ -233,7 +241,7 @@ function games({ check, url }) {
     check('the first task solved by hand lights the lighthouse and is remembered', { reducedMotion: 'reduce', hasTouch: true }, async (page) => {
       await ready(page, url);
       await page.locator('[data-game-view]').scrollIntoViewIfNeeded();
-      const cm = await page.evaluate(() => document.querySelector('[data-game-view]').clientHeight / JSON.parse(document.querySelector('[data-game-config]').textContent).pieces.tall);
+      const cm = await cmOf(page);
       // Its answer: plank 5 a cm over the edge and plank 4 two.
       for (const [at, far] of [[0, 1], [1, 2]]) {
         const box = await page.locator('.game__plank').nth(at).boundingBox();
@@ -250,6 +258,14 @@ function games({ check, url }) {
       const solved = await page.locator('[data-game-list] [data-solved]').count();
       return solved !== 1 && `${solved} tasks are remembered`;
     }),
+    ...(engine === 'chromium' ? [check('a finger drags a plank all the way', { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, async (page, context) => {
+      await ready(page, url);
+      await page.locator('[data-game-view]').scrollIntoViewIfNeeded();
+      const box = await page.locator('.game__plank').nth(1).boundingBox();
+      await stroke(await context.newCDPSession(page), box.x + box.width / 2, box.y + box.height * 0.7, { dx: 3 * await cmOf(page) });
+      const at = await ends(page);
+      return at !== '5 -5 0,4 -1 1' && `the planks are at ${at}`;
+    })] : []),
     check('a tower too far falls, comes back as it was and says over what', {}, async (page) => {
       await ready(page, url);
       await page.locator('.game__plank').nth(1).focus();
@@ -599,18 +615,16 @@ function calendar({ check, url, engine }) {
     ...(engine === 'chromium' ? [check('a finger on a piece holds it, and beside it scrolls the page', { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, async (page, context) => {
       await openCalendar(page, url);
       const touch = await context.newCDPSession(page);
-      const stroke = async (x, y, dy) => {
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-        for (let i = 1; i <= 10; i += 1) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * i / 10 }] });
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      const scrolled = async (x, y) => {
+        await stroke(touch, x, y, { dy: -140 });
         await page.waitForTimeout(250);
         return page.evaluate(() => scrollY);
       };
       const start = await page.evaluate(() => scrollY);
       const [x, y] = (await boxes(page))[7];
-      const held = await stroke(x, y, -140);
+      const held = await scrolled(x, y);
       const { left, top } = await page.locator('.game__board').evaluate((one) => one.getBoundingClientRect().toJSON());
-      const beside = await stroke(left + 14, top + 300, -140);
+      const beside = await scrolled(left + 14, top + 300);
       return [held !== start && `the page went ${held - start} px with a piece`, beside === held && 'the page did not scroll beside one'];
     })] : []),
     check('without WebGL the calendar says so', {}, async (page) => {
