@@ -30,9 +30,9 @@
 <link rel="modulepreload" href="/workshop/assets/shell/theme.js?v=e7b4c5a03a">
 <link rel="stylesheet" href="/workshop/assets/shell/shell.css?v=37cf60e979">
 <script type="module" src="/workshop/assets/shell/shell.js?v=b8c7e5a1a2"></script>
-<link rel="stylesheet" href="/workshop/assets/src/room.css?v=223c7f805f">
-<script type="module" src="/workshop/assets/src/main.js?v=2389a9c685"></script>
-<script type="module" src="/workshop/assets/src/blind-scale.js?v=12286a5a50"></script>
+<link rel="stylesheet" href="/workshop/assets/src/room.css?v=a576475375">
+<script type="module" src="/workshop/assets/src/main.js?v=57fb6b5ba3"></script>
+<script type="module" src="/workshop/assets/src/blind-scale.js?v=aa50ca9672"></script>
 </head>
 <body>
 <header class="site-header">
@@ -74,7 +74,7 @@
 <h1>Blind Scale <span class="room__draft">Draft, not printed yet</span></h1>
 <p class="part__summary">A game for two: lay secret stones on a scale and try to stay the heavier one.</p>
 </header>
-<section class="game game--scale" data-game aria-label="The game">
+<section class="game game--scale" id="game" data-game aria-label="The game">
 <script type="application/json" data-game-config>{"shapes": "/workshop/assets/game/blind-scale.json?v=d316771d69", "text": {"failed": "The board could not be opened. Try another browser.", "score": "You {mine} : {owls} Owl", "stone": "Stone {n}", "first": "Put one stone in your cup. The number is its weight, and the owl cannot see it.", "you_start": "You start. Put one stone in your cup.", "owl_starts": "The owl starts.", "owl_heavier": "The owl's cup is heavier. Add a stone or give the round away.", "level": "The scale is level. Add a stone or give the round away.", "owl_must": "Your cup is heavier. The owl has to add a stone or give the round away.", "owl_thinks": "Your cup is heavier. The owl is thinking.", "level_owl": "The scale is level. The owl is thinking.", "owl_full": "The owl's cup is full. You win the round!", "owl_empty": "The owl is out of stones. You win the round!", "you_full": "Your cup is full. The owl wins the round.", "you_empty": "You are out of stones. The owl wins the round.", "you_yield": "You gave the round away. The owl wins it.", "owl_yields": "The owl gave the round away. You win it!", "owl_yields_prize": "The owl gave the round away. You win it, and a moth as the prize!", "gone": "The stones from the scale are now out of the game. Keep good ones for the next rounds too.", "won": "You won {mine} : {owls}", "lost": "The owl won, {mine} : {owls}", "again": "Play again", "out_of_stones": "Both are out of stones. The one with more rounds won takes the game.", "tie_won": "Both are out of stones with as many rounds won. The last round decided, and you won it.", "tie_lost": "Both are out of stones with as many rounds won. The last round decided, and the owl won it.", "you_out": "You ran out of stones, and the owl had {n} left.", "you_out_one": "You ran out of stones, and the owl had one left.", "owl_out": "The owl ran out of stones, and you had {n} left.", "owl_out_one": "The owl ran out of stones, and you had one left.", "none": "out of stones", "columns": ["Your stones", "The owl's stones", "Won by"], "winners": ["you", "the owl"]}}</script>
 <div class="game__board">
 <canvas data-game-board aria-hidden="true"></canvas>

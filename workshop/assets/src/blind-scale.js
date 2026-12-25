@@ -1,5 +1,5 @@
 // Blind Scale's page: a game against the owl. Whose turn it is, the buttons over the stones and what is said; player 0 is the reader.
-import { fill, make, openBoard, showRules } from '/workshop/assets/src/game.js?v=6eab504970';
+import { fill, make, openBoard, showRules, stayAtGame } from '/workshop/assets/src/game.js?v=98f96c6ed6';
 import { calm } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { CUP, STONES, WIN, add, canAdd, choose, giveUp, isOpen, newGame, range, sum, tilt } from '/workshop/assets/src/blind-scale-rules.js?v=129684c544';
 
@@ -13,7 +13,7 @@ async function startGame(root) {
   const say = (message) => { status.textContent = message; };
 
   const canvas = root.querySelector('[data-game-board]');
-  const board = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/blind-scale-scene.js?v=0c9a39ce41'), open: ({ makeBoard }, data) => makeBoard(canvas, data) });
+  const board = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/blind-scale-scene.js?v=530a7bc095'), open: ({ makeBoard }, data) => makeBoard(canvas, data) });
   if (!board) return;
 
   let game = newGame(0);
@@ -164,4 +164,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) startGame(root);
+for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }

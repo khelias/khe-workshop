@@ -1,6 +1,6 @@
 // Windmill's page: a game against the miller or for two at one screen. Player 0's mills turn with the crank; against the miller that is
 // the reader.
-import { fill, make, openBoard, showRules } from '/workshop/assets/src/game.js?v=6eab504970';
+import { fill, make, openBoard, showRules, stayAtGame } from '/workshop/assets/src/game.js?v=98f96c6ed6';
 import { calm } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { Board, CRANK, Miller, deal } from '/workshop/assets/src/windmill-rules.js?v=36010ad194';
 
@@ -13,7 +13,7 @@ async function startGame(root) {
   const say = (message) => { status.textContent = message; };
   const picked = (name) => Number(root.querySelector(`[data-game-${name}]:checked`).value);
 
-  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=072f458c95'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
+  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=bc3a223b83'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
   if (!scene) return;
 
   let board;
@@ -215,4 +215,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) startGame(root);
+for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }

@@ -43,7 +43,7 @@ if (roots.length && hasWebGL()) {
 // With a data saver or a slow connection the public index stays a page of links, as first.js keeps the private one's tiles.
 const { saveData, effectiveType } = navigator.connection ?? {};
 const picture = document.querySelector('[data-shelf-picture]');
-if (picture && !saveData && !/2g|3g/.test(effectiveType) && hasWebGL()) import('/workshop/assets/src/picture.js?v=4b41d05a0a').then(({ startPicture }) => startPicture(picture));
+if (picture && !saveData && !/2g|3g/.test(effectiveType) && hasWebGL()) import('/workshop/assets/src/picture.js?v=019bfddc0a').then(({ startPicture }) => startPicture(picture));
 
 const [first, ...later] = document.querySelectorAll('[data-shelf]');
 const showsShelf = () => document.documentElement.dataset.view === 'shelf';
@@ -58,7 +58,7 @@ async function openShelf(root, still = false) {
     const config = JSON.parse(root.querySelector('[data-shelf-config]').textContent);
     // The parts load beside the drawing, not after it.
     const parts = import('/workshop/assets/src/shelf-layout.js?v=9983965320').then(({ loadParts }) => loadParts(config.parts));
-    const [{ startShelf }, loaded] = await Promise.all([import('/workshop/assets/src/shelf.js?v=cd7173a593'), parts]);
+    const [{ startShelf }, loaded] = await Promise.all([import('/workshop/assets/src/shelf.js?v=98f7b46b40'), parts]);
     // first.js may have given up on it meanwhile.
     if (showsShelf()) await startShelf(root, config, loaded, { showCards, still });
   } catch {

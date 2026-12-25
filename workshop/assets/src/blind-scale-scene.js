@@ -1,7 +1,7 @@
 // Blind Scale's board on its page: the printed shapes (web/game/blind-scale.json) at night, lit by the moon. Millimetres, z up inside
 // `root`, as in the part's source.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
-import { whileSeen } from '/workshop/assets/src/game.js?v=6eab504970';
+import { whileSeen } from '/workshop/assets/src/game.js?v=98f96c6ed6';
 import { calm as calmly } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { STONES, isOpen } from '/workshop/assets/src/blind-scale-rules.js?v=129684c544';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';

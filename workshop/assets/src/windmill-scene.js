@@ -2,7 +2,7 @@
 // `root` and 0 where the gears lie, as in the part's source.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { fitPoints } from '/workshop/assets/src/frame.js?v=e8e4f30714';
-import { whileSeen } from '/workshop/assets/src/game.js?v=6eab504970';
+import { whileSeen } from '/workshop/assets/src/game.js?v=98f96c6ed6';
 import { calm as calmly } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 import { CRANK, NEAR, PEGS } from '/workshop/assets/src/windmill-rules.js?v=36010ad194';
@@ -220,7 +220,7 @@ export async function makeBoard(canvas, data, model) {
   ghost.add(ghostMark);
   for (const turn of [Math.PI / 4, -Math.PI / 4]) mesh(new THREE.BoxGeometry(15, 3, 1.2), lit('#fff7e6'), cross).rotation.z = turn;
   root.add(ghost, cross);
-  const spots = instances(new THREE.CircleGeometry(2.7, 20), lit('#fff3bf', { transparent: true, opacity: 0.9 }), PEGS.length, () => {}), spot = new THREE.Matrix4();
+  const spots = instances(new THREE.CircleGeometry(4.2, 28), lit('#ffd21f'), PEGS.length, () => {}), spot = new THREE.Matrix4();
   spots.frustumCulled = false; root.add(spots);
   const halo = mesh(new THREE.TorusGeometry(16.6, 0.7, 8, 60), lit('#fff3bf', { transparent: true }));
   for (const hidden of [ghost, cross, halo, spots]) hidden.visible = false;

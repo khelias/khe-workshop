@@ -10,6 +10,18 @@ export function showRules(root, why) {
   root.querySelector('[data-game-status]').textContent = why;
 }
 
+// "Play" brings the reader to #game, and then khe.ee's statistics question makes room for itself over it and pushes it down.
+export function stayAtGame(root) {
+  if (location.hash !== '#game') return;
+  const back = () => {
+    if (!document.querySelector('.khe-analytics-consent')) return false;
+    const pushed = root.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollMarginBlockStart);
+    if (pushed > 1 && pushed <= parseFloat(getComputedStyle(root.closest('main')).paddingBlockStart) + 1) root.scrollIntoView({ behavior: 'instant' });
+    return true;
+  };
+  if (!back()) new MutationObserver((_, seen) => { if (back()) seen.disconnect(); }).observe(document.body, { childList: true });
+}
+
 // The board of a game played live: `load` imports its scene, `shapes` is the URL of its shapes and `open` puts the two together.
 // Without WebGL or the shapes, or when the graphics memory is gone for good, it calls `fail`.
 export async function openBoard(canvas, { load, shapes, open, fail }) {
