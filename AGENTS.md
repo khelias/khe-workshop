@@ -211,7 +211,9 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`). Over the Edge plays
+- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
+  For a finger each has a button beside its status line that gives it the whole window (`fullWindow` in `game.js`, `data-big` in `room.css`), and the
+  whole screen too where the browser allows it, which Safari on an iPhone does not. Over the Edge plays
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.

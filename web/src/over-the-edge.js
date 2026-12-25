@@ -1,6 +1,6 @@
 // Over the Edge's page: its tasks played with pictures of the printed pieces. Planks are dragged, or moved by the arrow
 // keys, by the centimetre; let go, the tower stands and the lighthouse is lit, or it falls where it fails.
-import { fill, stayAtGame } from './game.js';
+import { fill, play } from './game.js';
 import { calm } from './motion.js';
 import { LEFT, RIGHT, judge, lacks, pivotOf } from './over-the-edge-rules.js';
 
@@ -41,6 +41,8 @@ function startGame(root) {
     for (const [name, value] of Object.entries({ left, top, width, height })) element.style.setProperty(`--${name}`, value);
     element.style.backgroundImage = `url("${sheet}")`;
   };
+  // How many pixels a centimetre is now, by the mark's height.
+  const pixels = () => find('aim').parentElement.getBoundingClientRect().height / pieces.mark;
   const reachText = ({ end }) => fill(end > 0 ? text.over : end ? text.behind : text.edge, { cm: Math.abs(end) });
 
   function draw() {
@@ -127,14 +129,13 @@ function startGame(root) {
     let drag = null;
     button.addEventListener('pointerdown', (event) => {
       if (state === 'busy' || event.button || drag) return;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, end: plank.end, row: planks.indexOf(plank) };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, end: plank.end, row: planks.indexOf(plank), cm: pixels() };
       button.setPointerCapture(event.pointerId);
       button.dataset.held = '';
     });
     button.addEventListener('pointermove', (event) => {
       if (state === 'busy' || drag?.id !== event.pointerId) return;
-      const cm = view.clientHeight / pieces.tall;
-      put(plank, drag.end + Math.round((event.clientX - drag.x) / cm), drag.row + Math.round((drag.y - event.clientY) / (step * cm)));
+      put(plank, drag.end + Math.round((event.clientX - drag.x) / drag.cm), drag.row + Math.round((drag.y - event.clientY) / (step * drag.cm)));
     });
     for (const kind of ['pointerup', 'pointercancel']) button.addEventListener(kind, () => { drag = null; delete button.dataset.held; });
     button.addEventListener('keydown', (event) => {
@@ -147,7 +148,7 @@ function startGame(root) {
 
   // The tower from plank `i` up turns over the end it failed on, then drops.
   async function fall(from, pivot) {
-    const cm = view.clientHeight / pieces.tall;
+    const cm = pixels();
     const way = pivot.outward ? 1 : -1;
     const about = { x: pivot.x, y: ground + from * step };
     const loose = [...planks.slice(from).map(({ button, long, end }, i) => ({ element: button, x: end - long / 2, y: about.y + (i + 0.5) * step })),
@@ -246,4 +247,4 @@ function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }
+play(startGame);

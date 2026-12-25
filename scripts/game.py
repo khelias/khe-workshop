@@ -8,6 +8,7 @@ from collections.abc import Callable
 import workshop as ws
 
 TALL = 16.4  # how much of the game's world its picture shows from its foot up, in cm
+MARK = 14  # and how high the mark is that the tower has to reach
 EDGE = {
     "et": {
         "aria": "Mäng", "hint": "Lohista laudu külgedele ja üles-alla. Laud kaalub nii palju, kui ta on pikk, ja majakas sama palju kui 2 cm lauda.",
@@ -167,6 +168,18 @@ MILLS = {
 # Which way a side's mills turn, drawn beside its name.
 CLOCKWISE, ANTICLOCKWISE = (f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{path}"/></svg>' for path in ("M20 12a8 8 0 1 1-2.6-5.9M18 2v4.6h-4.6", "M4 12a8 8 0 1 0 2.6-5.9M6 2v4.6h4.6"))
 BACK, NEXT = (f'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="{path}"/></svg>' for path in ("M10 3L5 8l5 5", "M6 3l5 5-5 5"))
+FULL = {"et": "Täisekraan", "en": "Full screen"}
+
+
+def foot(lang: str, actions: str) -> str:
+    """What stands under every board: the status line, the button that gives the game the whole window (`fullWindow` in game.js) and the game's own."""
+    return f"""<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<button type="button" class="game__step game__big" data-game-big aria-pressed="false" aria-label="{FULL[lang]}"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="game__big-in" d="M6 2H2v4M10 2h4v4M14 10v4h-4M2 10v4h4"/><path class="game__big-out" d="M2 6h4V2M14 6h-4V2M10 14v-4h4M6 14v-4H2"/></svg></button>
+<div class="game__actions">
+{actions}
+</div>
+</div>"""
 
 
 def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
@@ -195,6 +208,8 @@ def rules_block(part: dict, lang: str, picture: Callable[[str], str], title: str
 def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = SCALE[lang]
     rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
+    actions = f"""<button type="button" class="game__action" data-game-hint disabled>{t['hint']}</button>
+<button type="button" class="game__action game__action--main" data-game-yield disabled>{t['yield']}</button>"""
     return f"""<section class="game game--scale" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", {"shapes": picture(ws.game_shapes(part)), "text": t["play"]})}
 <div class="game__board">
@@ -208,13 +223,7 @@ def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <noscript><p>{t['noscript']}</p></noscript>
 </div>
 </div>
-<div class="game__foot">
-<p class="game__status" data-game-status role="status"></p>
-<div class="game__actions">
-<button type="button" class="game__action" data-game-hint disabled>{t['hint']}</button>
-<button type="button" class="game__action game__action--main" data-game-yield disabled>{t['yield']}</button>
-</div>
-</div>
+{foot(lang, actions)}
 {rules_block(part, lang, picture, t['rules'], 576, rules["steps"], rules["notes"][lang])}
 </section>"""
 
@@ -233,6 +242,8 @@ def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
         return f'<fieldset class="game__choice"><legend class="visually-hidden">{title}</legend>{picks}</fieldset>'
     sides = "\n".join(f'<p class="game__side" data-game-side role="group">{way}<span></span><span class="game__score-dots" aria-hidden="true"></span></p>' for way in (CLOCKWISE, ANTICLOCKWISE))
     starts = "\n".join(f'<button type="button" class="game__action{" game__action--main" if i == 0 else ""}" data-game-start>{words}</button>' for i, words in enumerate(t["starts"]))
+    actions = f"""<button type="button" class="game__action" data-game-undo disabled>{t['undo']}</button>
+<button type="button" class="game__action" data-game-new>{t['play']['new']}</button>"""
     return f"""<section class="game game--mills" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__board">
@@ -251,13 +262,7 @@ def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <noscript><p>{t['noscript']}</p></noscript>
 </div>
 </div>
-<div class="game__foot">
-<p class="game__status" data-game-status role="status"></p>
-<div class="game__actions">
-<button type="button" class="game__action" data-game-undo disabled>{t['undo']}</button>
-<button type="button" class="game__action" data-game-new>{t['play']['new']}</button>
-</div>
-</div>
+{foot(lang, actions)}
 <p class="game__warning">{rules['warning'][lang]}</p>
 {rules_block(part, lang, picture, t['rules'], 686, rules["steps"], [*rules["start"][lang], *rules["turn"][lang], rules["win"][lang], rules["harder"][lang]])}
 </section>"""
@@ -267,6 +272,9 @@ def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = CALENDAR[lang]
     # The board and the pieces are the model's own, so the two cannot differ.
     config = {"shapes": picture(ws.game_shapes(part)), "lang": lang, "text": t["play"], "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
+    actions = f"""<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
+<button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
+<button type="button" class="game__action" data-game-hint>{t['hint']}</button>"""
     return f"""<section class="game game--calendar" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__head">
@@ -282,14 +290,7 @@ def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <div class="game__over" data-game-over></div>
 <noscript><p class="game__noscript">{t['noscript']}</p></noscript>
 </div>
-<div class="game__foot">
-<p class="game__status" data-game-status role="status"></p>
-<div class="game__actions">
-<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
-<button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
-<button type="button" class="game__action" data-game-hint>{t['hint']}</button>
-</div>
-</div>
+{foot(lang, actions)}
 <p class="visually-hidden">{t['keys']}</p>
 </section>"""
 
@@ -300,11 +301,13 @@ def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     tasks = json.loads((part["_dir"] / "tasks.json").read_text(encoding="utf-8"))
     lights = {light: {"scene": picture(f"{light}.webp"), "pieces": picture(f"{light}-pieces.webp")} for light in ws.GAME_LIGHTS}
     config = {"tasks": [{key: task[key] for key in ("number", "planks", "on", "reach", "answer")} for task in tasks], "text": t["play"],
-              "pictures": lights, "pieces": {"tall": TALL, **{key: pieces[key] for key in ("rise", "plank", "ground", "at")}}}
+              "pictures": lights, "pieces": {"mark": MARK, **{key: pieces[key] for key in ("rise", "plank", "ground", "at")}}}
     first = tasks[0]
     left, bottom, width, height = pieces["scene"]
-    measures = {"tall": TALL, "rise": pieces["rise"], "plank": pieces["plank"], "ground": pieces["ground"], "sheet-w": pieces["sheet"][0], "sheet-h": pieces["sheet"][1],
+    measures = {"tall": TALL, "mark": MARK, "rise": pieces["rise"], "plank": pieces["plank"], "ground": pieces["ground"], "sheet-w": pieces["sheet"][0], "sheet-h": pieces["sheet"][1],
                 "piece-x": pieces["piece"][0], "piece-y": pieces["piece"][1], "light-x": pieces["lighthouse"][0]}
+    actions = f"""<button type="button" class="game__action" data-game-answer>{t['answer']}</button>
+<button type="button" class="game__action game__action--main" data-game-go>{t['play']['go']}</button>"""
     return f"""<section class="game" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__head">
@@ -322,13 +325,7 @@ def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 <div class="game__tower" data-game-tower><div class="game__light" data-game-light aria-hidden="true"></div></div>
 <noscript><p class="game__noscript">{t['noscript']}</p></noscript>
 </div>
-<div class="game__foot">
-<p class="game__status" data-game-status role="status"></p>
-<div class="game__actions">
-<button type="button" class="game__action" data-game-answer>{t['answer']}</button>
-<button type="button" class="game__action game__action--main" data-game-go>{t['play']['go']}</button>
-</div>
-</div>
+{foot(lang, actions)}
 <p class="game__hint">{t['hint']}<span class="visually-hidden"> {t['keys']}</span></p>
 <details class="game__all">
 <summary>{t['all']} <span class="fact" data-game-solved>{t['play']['solved'].format(n=0, all=len(tasks))}</span></summary>

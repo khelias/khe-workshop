@@ -1,5 +1,5 @@
 // Blind Scale's page: a game against the owl. Whose turn it is, the buttons over the stones and what is said; player 0 is the reader.
-import { fill, make, openBoard, showRules, stayAtGame } from './game.js';
+import { fill, make, openBoard, play, showRules } from './game.js';
 import { calm } from './motion.js';
 import { CUP, STONES, WIN, add, canAdd, choose, giveUp, isOpen, newGame, range, sum, tilt } from './blind-scale-rules.js';
 
@@ -164,4 +164,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }
+play(startGame);

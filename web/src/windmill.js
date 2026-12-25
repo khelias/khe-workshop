@@ -1,6 +1,6 @@
 // Windmill's page: a game against the miller or for two at one screen. Player 0's mills turn with the crank; against the miller that is
 // the reader.
-import { fill, make, openBoard, showRules, stayAtGame } from './game.js';
+import { fill, make, openBoard, play, showRules } from './game.js';
 import { calm } from './motion.js';
 import { Board, CRANK, Miller, deal } from './windmill-rules.js';
 
@@ -215,4 +215,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }
+play(startGame);

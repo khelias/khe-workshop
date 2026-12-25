@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { board } from '../src/khe-calendar-rules.js';
 
 const SIZES = [[320, 568], [390, 844], [600, 900], [640, 900], [820, 1180], [1280, 860], [1920, 1080]];
+const GAMES = ['over-the-edge', 'blind-scale', 'khe-calendar', 'windmill'];
+const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 const link = (page, id) => page.locator(`[data-shelf-names] a[data-part="${id}"]`);
 const inHand = (page) => page.waitForFunction(() => document.querySelector('dialog[open]'), null, { timeout: 8000 });
 // The links carry ?lang in a room with khe.ee's shell.
@@ -99,10 +101,71 @@ export async function checkPublic({ check, url, engines, pictures }) {
       ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
       ...(ids.includes('windmill') ? mills({ check: on, url: `${url}windmill/` }) : []),
       ...(ids.includes('khe-calendar') ? calendar({ check: on, url: `${url}khe-calendar/`, engine }) : []),
+      ...GAMES.map((id) => on(`${id} takes the whole window, on its side too, and Back gives the page back`, PHONE, async (page, context) => {
+        const asked = [];
+        page.on('request', (request) => { if (/\/stage\.js/.test(request.url())) asked.push(request.url()); });
+        await ready(page, `${url}${id}/#game`);
+        const found = [];
+        const look = async (how) => found.push(...await page.evaluate((name) => {
+          const [board, foot, leave] = ['.game__board, .game__view', '.game__actions', '[data-game-big]'].map((part) => document.querySelector(part).getBoundingClientRect());
+          const outside = [board, foot, leave].some(({ left, right, top, bottom }) => left < 0 || right > innerWidth || top < 0 || bottom > innerHeight);
+          const covers = document.elementFromPoint(innerWidth / 2, 4).closest('[data-game]');
+          return [outside && `${name}: something is outside the window`, !covers && `${name}: the page's header is over it`, board.height < innerHeight * 0.55 && `${name}: the board is only ${board.height} px high`].filter(Boolean);
+        }, how));
+        const pressed = () => page.evaluate(() => document.querySelector('[data-game]').hasAttribute('data-big'));
+        asked.length = 0;
+        await page.locator('[data-game-big]').tap();
+        await look('upright');
+        const heights = await page.evaluate(() => {
+          const line = document.querySelector('[data-game-status]'), said = line.textContent;
+          const words = Object.values(JSON.parse(document.querySelector('[data-game-config]').textContent).text).filter((one) => typeof one === 'string');
+          const all = words.map((one) => { line.textContent = one; return Math.round(document.querySelector('.game__board, .game__view').getBoundingClientRect().height); });
+          line.textContent = said;
+          return new Set(all).size;
+        });
+        if (heights > 1) found.push(`its words give the board ${heights} heights`);
+        if (id === 'over-the-edge') {
+          found.push(...await inPicture(page));
+          if (engine === 'chromium') {
+            const before = await ends(page), box = await page.locator('.game__plank').first().boundingBox();
+            await stroke(await context.newCDPSession(page), box.x + box.width / 2, box.y + box.height * 0.7, { dx: 60 });
+            if (before === await ends(page)) found.push('a finger does not move a plank');
+          }
+        }
+        if (engine === 'chromium') await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 3000 }).catch(() => found.push('the browser keeps its bars'));
+        if (asked.length) found.push('the 3D stage below loads behind it');
+        await page.goBack();
+        await page.waitForFunction(() => !document.querySelector('[data-game]').hasAttribute('data-big') && !document.fullscreenElement, null, { timeout: 3000 });
+        if (!page.url().includes(id)) found.push(`Back went to ${page.url()}`);
+        await page.waitForTimeout(200);
+        const top = await page.evaluate(() => document.querySelector('[data-game]').getBoundingClientRect().top);
+        if (Math.abs(top - 77) > 2) found.push(`the game is left at ${top} px`);
+        // The window itself is a moment later out of the full screen, and only then takes another size.
+        if (engine === 'chromium') await page.waitForTimeout(800);
+        await page.setViewportSize({ width: 750, height: 340 });
+        await page.locator('[data-game-big]').tap();
+        await page.waitForTimeout(200);
+        await look('on its side');
+        await page.locator('[data-game-big]').tap();
+        await page.waitForFunction(() => !history.state?.kheHand, null, { timeout: 3000 });
+        return [...found, await pressed() && 'its button does not end it'];
+      })),
     ];
   };
   await Promise.all([
     ...Object.keys(engines).filter((engine) => engines[engine]).flatMap(either),
+    check('a mouse in a narrow window finds the way back from the full screen', { viewport: { width: 600, height: 700 } }, async (page) => {
+      await ready(page, `${url}windmill/`);
+      await page.locator('[data-game-big]').click();
+      await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 3000 });
+      // Pressed twice at once it ends as it was.
+      await page.evaluate(() => { const button = document.querySelector('[data-game-big]'); button.click(); button.click(); });
+      await page.waitForTimeout(1000);
+      const kept = await page.evaluate(() => document.querySelector('[data-game]').hasAttribute('data-big'));
+      await page.addStyleTag({ content: '@media all { .game__big { display: none; } }' });
+      await page.locator('[data-game-big]').click({ timeout: 3000 });
+      return [!kept && 'the late end of the full screen closed it', await page.evaluate(() => document.querySelector('[data-game]').hasAttribute('data-big')) && 'it stays'];
+    }),
     check('nothing in 3D loads before a thing is pointed at', {}, async (page) => {
       const asked = [];
       page.on('request', (request) => { if (/three|\.bin\.gz/.test(request.url())) asked.push(request.url()); });
@@ -154,7 +217,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       const [title, name] = [await page.locator('[data-shelf-title]').textContent(), await link(page, ids[1]).locator('span').first().textContent()];
       return !name.startsWith(title) && `${title} is in hand, not ${name}`;
     }),
-    ...['over-the-edge', 'blind-scale', 'khe-calendar', 'windmill'].map((id) => check(`${id} is played from the shelf, whole in a phone's window`, { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }, async (page) => {
+    ...GAMES.map((id) => check(`${id} is played from the shelf, whole in a phone's window`, PHONE, async (page) => {
       await page.goto(url);
       // Over the Edge at a task whose goal takes two lines.
       await page.evaluate(() => localStorage.setItem('khe-over-the-edge', '{"last":7}'));
@@ -236,24 +299,26 @@ async function stroke(session, x, y, { dx = 0, dy = 0 }) {
   for (let i = 1; i <= 10; i += 1) await touch('touchMove', { x: x + dx * i / 10, y: y + dy * i / 10 });
   await touch('touchEnd');
 }
-const cmOf = (page) => page.evaluate(() => document.querySelector('[data-game-view]').clientHeight / JSON.parse(document.querySelector('[data-game-config]').textContent).pieces.tall);
+const cmOf = (page) => page.evaluate(() => document.querySelector('.game__aim').getBoundingClientRect().height / JSON.parse(document.querySelector('[data-game-config]').textContent).pieces.mark);
 const ends = (page) => page.locator('.game__plank').evaluateAll((planks) => planks.map((plank) => [plank.getAttribute('aria-label').match(/\d+/)[0], getComputedStyle(plank).getPropertyValue('--x'), getComputedStyle(plank).getPropertyValue('--row')].join(' ')).join());
+// Every task's tower and mark are in Over the Edge's picture.
+const inPicture = (page) => page.evaluate(() => {
+  const found = [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`];
+  for (const button of document.querySelectorAll('[data-game-list] button')) {
+    button.click();
+    const view = document.querySelector('[data-game-view]').getBoundingClientRect();
+    const [light, aim] = ['[data-game-light]', '[data-game-aim]'].map((name) => document.querySelector(name).getBoundingClientRect());
+    if (light.top < view.top - light.height * 0.25) found.push(`task ${button.textContent}: the tower is over the picture`);
+    if (aim.right > view.right) found.push(`task ${button.textContent}: the aim is cut`);
+  }
+  return found;
+});
 
 function games({ check, url, engine }) {
   return [
     ...[[320, 568], [390, 844], [820, 1180], [1280, 860]].map(([width, height]) => check(`the game at ${width} px`, { viewport: { width, height } }, async (page) => {
       await ready(page, url);
-      return page.evaluate(() => {
-        const found = [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`];
-        for (const button of document.querySelectorAll('[data-game-list] button')) {
-          button.click();
-          const view = document.querySelector('[data-game-view]').getBoundingClientRect();
-          const [light, aim] = ['[data-game-light]', '[data-game-aim]'].map((name) => document.querySelector(name).getBoundingClientRect());
-          if (light.top < view.top - light.height * 0.25) found.push(`task ${button.textContent}: the tower is over the picture`);
-          if (aim.right > view.right) found.push(`task ${button.textContent}: the aim is cut`);
-        }
-        return found;
-      });
+      return inPicture(page);
     })),
     check('the first task solved by hand lights the lighthouse and is remembered', { reducedMotion: 'reduce', hasTouch: true }, async (page) => {
       await ready(page, url);
