@@ -1,35 +1,34 @@
-// The KHE calendar's page: nine pieces cover all but the day's weekday, date and month. Pieces are dragged with a finger or the
+// The KHE calendar's page, of either version: the pieces cover all but the day's own cells. Pieces are dragged with a finger or the
 // mouse and turned by a tap; each is a button too, for the keyboard.
 import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=b764991390';
-import { board as makeRules, joined, meets, setOf } from '/workshop/assets/src/khe-calendar-rules.js?v=ace3ff7d0f';
+import { board as makeRules, joined, meets, setOf } from '/workshop/assets/src/khe-calendar-rules.js?v=ca8e916748';
 
-const KEY = 'khe-calendar';
 const KEPT = 10; // days whose pieces are remembered
 const NEAR = 13; // mm, how far a dropped piece slides to a place it fits
 const STILL = 7; // px, how far a tap may move
 const nameOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 const today = () => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12); };
 
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } }
-
 async function startGame(root) {
-  const { text, lang, shapes, layout } = JSON.parse(root.querySelector('[data-game-config]').textContent);
+  // `id` is the version's: how it looks, and where the browser keeps its days.
+  const { id, text, lang, shapes, layout } = JSON.parse(root.querySelector('[data-game-config]').textContent);
   const find = (name) => root.querySelector(`[data-game-${name}]`);
   const [canvas, over, title, status, flipIt, hintIt, clear, now] = ['board', 'over', 'date', 'status', 'flip', 'hint', 'clear', 'today'].map(find);
+  const load = () => { try { return JSON.parse(localStorage.getItem(id)) ?? {}; } catch { return {}; } };
   // With nothing to say it tells how to play.
   const say = (message, kind = '') => { status.textContent = message || text.how; status.dataset.kind = message ? kind : 'quiet'; };
   function fail() { failed(root); say(text.failed); }
 
   // The rules are worked out while the scene and the shapes load.
-  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=f905cabbbd'),
-    open: ({ makeBoard }, data) => makeBoard(canvas, data, { lang, homes: rules.homes, middles: rules.middles }) });
+  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=2fd9c3f9dc'),
+    open: ({ makeBoard }, data) => makeBoard(canvas, data, { id, lang, homes: rules.homes, middles: rules.middles }) });
   const rules = makeRules(layout);
   const scene = await opening;
   if (!scene) return;
 
   let date = today();
   let current = nameOf(date); // the day that `today` was when last looked at
-  let open = []; // the day's three cells
+  let open = []; // the day's own cells
   let pieces = []; // each its flip and turn, and its `way` when it lies on the board
   let laid = []; // the pieces on the board, in the order they were laid
   let chosen = -1;
@@ -87,7 +86,7 @@ async function startGame(root) {
     delete kept[name];
     if (laid.length) kept[name] = laid.map((k) => [k, rules.ways[k].indexOf(pieces[k].way)]);
     const last = Object.entries(kept).slice(-KEPT);
-    try { if (last.length) localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(last))); else localStorage.removeItem(KEY); } catch { /* private window */ }
+    try { if (last.length) localStorage.setItem(id, JSON.stringify(Object.fromEntries(last))); else localStorage.removeItem(id); } catch { /* private window */ }
   }
 
   // Lays piece k on `way`, or puts it back on the table.

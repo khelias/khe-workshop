@@ -71,6 +71,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://khe.ee/workshop/en/khe-calendar/"/>
   </url>
   <url>
+    <loc>https://khe.ee/workshop/khe-calendar-v1/</loc>
+    <xhtml:link rel="alternate" hreflang="et" href="https://khe.ee/workshop/khe-calendar-v1/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khe.ee/workshop/en/khe-calendar-v1/"/>
+  </url>
+  <url>
+    <loc>https://khe.ee/workshop/en/khe-calendar-v1/</loc>
+    <xhtml:link rel="alternate" hreflang="et" href="https://khe.ee/workshop/khe-calendar-v1/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khe.ee/workshop/en/khe-calendar-v1/"/>
+  </url>
+  <url>
     <loc>https://khe.ee/workshop/over-the-edge/</loc>
     <xhtml:link rel="alternate" hreflang="et" href="https://khe.ee/workshop/over-the-edge/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://khe.ee/workshop/en/over-the-edge/"/>
