@@ -124,7 +124,7 @@ def pack_project(folder: Path, parts: dict[str, dict]) -> bytes:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("ids", nargs="*", metavar="id")
-    parser.add_argument("--all", action="store_true", help="every published part")
+    parser.add_argument("--all", action="store_true", help="every published part on the shelf")
     parser.add_argument("--projects", type=Path, metavar="DATA", help="the ids are projects of this khe-workshop-data checkout")
     args = parser.parse_args()
     parts = {part["id"]: part for part in ws.load_parts()}
@@ -133,12 +133,12 @@ def main() -> int:
         jobs = {path.parent.name: (path.parent / "model", lambda folder=path.parent: pack_project(folder, parts))
                 for path in args.projects.glob("projects/*/project.json")}
     else:
-        jobs = {name: (part["_dir"] / "published", lambda part=part: pack_part(part)) for name, part in parts.items() if part.get("published")}
+        jobs = {name: (part["_dir"] / "published", lambda part=part: pack_part(part)) for name, part in parts.items() if part.get("published") and ws.on_shelf(part)}
     ids = list(jobs) if args.all and not args.projects else args.ids
     if not ids:
-        parser.error("name the ids, or --all for every published part")
+        parser.error("name the ids, or --all for every published part on the shelf")
     if unknown := [name for name in ids if name not in jobs]:
-        parser.error(f"not a {'project' if args.projects else 'published part'}: {', '.join(unknown)}")
+        parser.error(f"not a {'project' if args.projects else 'published part on the shelf'}: {', '.join(unknown)}")
     failed = False
     for name in ids:
         folder, make = jobs[name]

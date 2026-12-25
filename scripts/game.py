@@ -125,6 +125,11 @@ CALENDAR = {
         },
     },
 }
+# What a version says otherwise: the first has no weekdays, and its open triangles are yellow all over, since its floor is white.
+CALENDAR_VERSIONS = {"khe-calendar-v1": {
+    "et": {"date": "{day}. {month}", "how": "Lohista tükid lauale nii, et lahti jäävad ainult kollased kolmnurgad. Puudutus keerab tükki."},
+    "en": {"date": "{day} {month}", "how": "Drag the pieces onto the board so that only the yellow triangles stay open. A tap turns a piece."},
+}}
 MILLS = {
     "et": {
         "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "rules": "Reeglid", "undo": "Võta tagasi",
@@ -184,7 +189,7 @@ def foot(lang: str, actions: str) -> str:
 
 def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     """The game's part of a page; `picture` gives the URL of a file in web/game/."""
-    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[part["id"]](part, lang, picture)
+    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[ws.newest_id(part)](part, lang, picture)
 
 
 def paragraphs(lines: list[str]) -> str:
@@ -271,7 +276,8 @@ def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = CALENDAR[lang]
     # The board and the pieces are the model's own, so the two cannot differ.
-    config = {"shapes": picture(ws.game_shapes(part)), "lang": lang, "text": t["play"], "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
+    text = t["play"] | CALENDAR_VERSIONS.get(part["id"], {}).get(lang, {})
+    config = {"id": part["id"], "shapes": picture(ws.game_shapes(part)), "lang": lang, "text": text, "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
     actions = f"""<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
 <button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
 <button type="button" class="game__action" data-game-hint>{t['hint']}</button>"""

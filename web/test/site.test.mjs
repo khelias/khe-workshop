@@ -32,8 +32,12 @@ execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), shelved, '--bas
 cpSync(join(root, 'web', 'test', 'fixtures', 'draft-part'), join(copy, 'parts', 'fixture-draft'), { recursive: true });
 const files = readdirSync(out, { recursive: true }).map(String);
 
-function publishedIds() {
-  const ids = readdirSync(join(root, 'parts')).filter((id) => existsSync(join(root, 'parts', id, 'part.json')) && JSON.parse(readFileSync(join(root, 'parts', id, 'part.json'), 'utf8')).published);
+function publishedIds(also = () => true) {
+  const ids = readdirSync(join(root, 'parts')).filter((id) => {
+    if (!existsSync(join(root, 'parts', id, 'part.json'))) return false;
+    const part = JSON.parse(readFileSync(join(root, 'parts', id, 'part.json'), 'utf8'));
+    return part.published && also(part);
+  });
   assert.ok(ids.length > 0);
   return ids;
 }
@@ -386,7 +390,7 @@ test('the index is a picture of the shelf with a link over every published part,
   const { page, config } = shelfOf('index.html');
   const manifest = JSON.parse(readFileSync(join(root, 'web', 'shelf', 'shelf.json'), 'utf8'));
   const links = [...page.matchAll(/<li style="([^"]+)"><a data-part="([\w-]+)" href="([^"]+)"><span>([^<]+)</g)].map(([all, style, ...rest]) => [all, ...rest.slice(0, 2), style, rest[2]]);
-  const ids = publishedIds();
+  const ids = publishedIds((part) => !part.version_of);
   assert.deepEqual(links.map(([, id]) => id).sort(), ids.sort());
   assert.equal(links[0][1], 'over-the-edge', 'the newest first');
   for (const [, id, href, style] of links) {
@@ -434,7 +438,7 @@ test('the game is first on its part\'s page, with its tasks, its pieces and its 
   const english = readFileSync(join(out, 'en', 'over-the-edge', 'index.html'), 'utf8');
   assert.match(page, /<h2>Laadi alla<\/h2>\s*<ul class="download__files download__files--first"><li><a href="[^"]*over-the-edge-cards-et\.pdf\?v=[0-9a-f]{10}" download>/);
   assert.match(english, /over-the-edge-cards-en\.pdf\?v=[0-9a-f]{10}" download>/);
-  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/khe-calendar/index.html', 'en/over-the-edge/index.html', 'en/windmill/index.html', 'khe-calendar/index.html', 'over-the-edge/index.html', 'windmill/index.html']);
+  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/khe-calendar-v1/index.html', 'en/khe-calendar/index.html', 'en/over-the-edge/index.html', 'en/windmill/index.html', 'khe-calendar-v1/index.html', 'khe-calendar/index.html', 'over-the-edge/index.html', 'windmill/index.html']);
 });
 
 // What a game's script says is there, in both languages.
@@ -471,17 +475,35 @@ test('the windmills start from even places, and the page says who the game is no
 });
 
 test('the calendar is played in the page\'s language, on the board its model has', () => {
-  const said = ['et', 'en'].map((lang) => {
-    const page = readFileSync(join(out, lang === 'en' ? 'en' : '', 'khe-calendar', 'index.html'), 'utf8');
-    const { shapes, text, layout, lang: spoken } = JSON.parse(page.match(/data-game-config>(.*?)<\/script>/s)[1]);
-    assert.ok(resolves(shapes), shapes);
-    assert.equal(spoken, lang);
-    assert.deepEqual([layout.cells, layout.pieces, layout.months, layout.days, layout.weekdays].map((list) => list.length), [54, 9, 12, 31, 7]);
-    assert.deepEqual([text.months.length, text.weekdays.length], [12, 7]);
-    assert.doesNotMatch(page, /Kavand|Draft/);
-    return text;
-  });
-  sameWords('khe-calendar', said);
+  for (const [name, sizes] of [['khe-calendar', [54, 9, 12, 31, 7]], ['khe-calendar-v1', [48, 8, 12, 31, undefined]]]) {
+    const said = ['et', 'en'].map((lang) => {
+      const page = readFileSync(join(out, lang === 'en' ? 'en' : '', name, 'index.html'), 'utf8');
+      const { id, shapes, text, layout, lang: spoken } = JSON.parse(page.match(/data-game-config>(.*?)<\/script>/s)[1]);
+      assert.ok(resolves(shapes) && shapes.includes(`/${name}.json`), shapes);
+      assert.deepEqual([id, spoken], [name, lang]);
+      assert.deepEqual([layout.cells, layout.pieces, layout.months, layout.days, layout.weekdays].map((list) => list?.length), sizes);
+      assert.deepEqual([text.months.length, text.weekdays.length], [12, 7]);
+      assert.match(page, /<script type="module" src="[^"]*\/assets\/src\/khe-calendar\.js/);
+      assert.doesNotMatch(page, /Kavand|Draft/);
+      return text;
+    });
+    sameWords('khe-calendar', said);
+  }
+});
+
+test('an earlier version is off the index, and it and the newest one lead to each other', () => {
+  for (const [lang, folder, names, title] of [['et', '', ['Versioon 2', 'Versioon 1'], 'KHE kalender'], ['en', 'en/', ['Version 2', 'Version 1'], 'KHE calendar']]) {
+    for (const room of [out, shelved]) assert.doesNotMatch(readFileSync(join(room, folder, 'index.html'), 'utf8'), /khe-calendar-v1/);
+    for (const here of [0, 1]) {
+      const page = readFileSync(join(shelved, folder, ['khe-calendar', 'khe-calendar-v1'][here], 'index.html'), 'utf8');
+      const links = [...page.match(/<nav class="part__versions"[^>]*>(.*?)<\/nav>/s)[1].matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)];
+      assert.deepEqual(links.map(([, href, , name]) => [href, name]), [[`/workshop/${folder}khe-calendar/`, names[0]], [`/workshop/${folder}khe-calendar-v1/`, names[1]]], lang);
+      assert.deepEqual(links.map(([, , current]) => Boolean(current)), [here === 0, here === 1]);
+      assert.ok(page.includes(`<h1>${title}</h1>`));
+    }
+  }
+  assert.doesNotMatch(readFileSync(join(out, 'soma-egg', 'index.html'), 'utf8'), /part__versions/);
+  failsToBuild('khe-calendar-v1', { change: (part) => ({ ...part, version_of: 'no-such-part' }) }, 'names no published part that is the newest');
 });
 
 test('a published part without its place on the shelf or its data, or with data from another STL or over its budget, fails the build', () => {

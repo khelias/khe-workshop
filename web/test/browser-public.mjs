@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { board } from '../src/khe-calendar-rules.js';
 
 const SIZES = [[320, 568], [390, 844], [600, 900], [640, 900], [820, 1180], [1280, 860], [1920, 1080]];
-const GAMES = ['over-the-edge', 'blind-scale', 'khe-calendar', 'windmill'];
+const GAMES = ['over-the-edge', 'blind-scale', 'khe-calendar', 'khe-calendar-v1', 'windmill'];
 const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 const link = (page, id) => page.locator(`[data-shelf-names] a[data-part="${id}"]`);
 const inHand = (page) => page.waitForFunction(() => document.querySelector('dialog[open]'), null, { timeout: 8000 });
@@ -100,7 +100,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       ...(ids.includes('over-the-edge') ? games({ check: on, url: `${url}over-the-edge/`, engine }) : []),
       ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
       ...(ids.includes('windmill') ? mills({ check: on, url: `${url}windmill/` }) : []),
-      ...(ids.includes('khe-calendar') ? calendar({ check: on, url: `${url}khe-calendar/`, engine }) : []),
+      ...(ids.includes('khe-calendar') ? CALENDARS.flatMap((version) => calendar({ check: on, url: `${url}${version.id}/`, engine, version })) : []),
       ...GAMES.map((id) => on(`${id} takes the whole window, on its side too, and Back gives the page back`, PHONE, async (page, context) => {
         const asked = [];
         page.on('request', (request) => { if (/\/stage\.js/.test(request.url())) asked.push(request.url()); });
@@ -239,7 +239,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       const [title, name] = [await page.locator('[data-shelf-title]').textContent(), await link(page, ids[1]).locator('span').first().textContent()];
       return !name.startsWith(title) && `${title} is in hand, not ${name}`;
     }),
-    ...GAMES.map((id) => check(`${id} is played from the shelf, whole in a phone's window`, PHONE, async (page) => {
+    ...GAMES.filter((id) => ids.includes(id)).map((id) => check(`${id} is played from the shelf, whole in a phone's window`, PHONE, async (page) => {
       await page.goto(url);
       // Over the Edge at a task whose goal takes two lines.
       await page.evaluate(() => localStorage.setItem('khe-over-the-edge', '{"last":7}'));
@@ -575,36 +575,40 @@ function mills({ check, url }) {
   ];
 }
 
-// The calendar on Thursday 24 December 2026, which has one solution.
-const DAY = '2026-12-24';
-const laidOn = (page, day = DAY) => page.evaluate((name) => JSON.parse(localStorage.getItem('khe-calendar') ?? '{}')[name] ?? [], day);
+// Each version of the calendar on a day of December 2026 that has one solution, and what it calls that day and the next.
+const CALENDARS = [
+  { id: 'khe-calendar', day: 24, pieces: 9, today: 'Neljapäev, 24. detsember', tomorrow: 'Reede, 25. detsember', white: true },
+  { id: 'khe-calendar-v1', day: 27, pieces: 8, today: '27. detsember', tomorrow: '28. detsember', white: false },
+];
 const boxes = (page) => page.locator('.game__piece').evaluateAll((all) => all.map((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width / 2, top + height / 2, width, height]; }));
 const middle = (page) => page.locator('.game__board').evaluate((one) => one.scrollIntoView({ block: 'center' }));
-async function openCalendar(page, url) {
-  await page.clock.setFixedTime(new Date(2026, 11, 24, 9));
-  await ready(page, url);
-  await middle(page);
-}
 
-function calendar({ check, url, engine }) {
+function calendar({ check: on, url, engine, version: { id, day, pieces, today, tomorrow, white } }) {
+  const check = (name, ...rest) => on(`${id}: ${name}`, ...rest);
+  const laidOn = (page) => page.evaluate(([key, name]) => JSON.parse(localStorage.getItem(key) ?? '{}')[name] ?? [], [id, `2026-12-${day}`]);
+  const openCalendar = async (page) => {
+    await page.clock.setFixedTime(new Date(2026, 11, day, 9));
+    await ready(page, url);
+    await middle(page);
+  };
   const solved = async (page) => {
     // It counts the ways once the last piece lies still.
     await page.waitForSelector('[data-game-status][data-kind="lit"]', { timeout: 5000 }).catch(() => {});
-    return [!/ainus lahendus/.test(await status(page)) && `it says ${await status(page)}`, (await laidOn(page)).length !== 9 && `${(await laidOn(page)).length} pieces are kept`];
+    return [!/ainus lahendus/.test(await status(page)) && `it says ${await status(page)}`, (await laidOn(page)).length !== pieces && `${(await laidOn(page)).length} pieces are kept`];
   };
   return [
     ...[[320, 568], [390, 844], [820, 1180], [1280, 860]].map(([width, height]) => check(`the calendar at ${width} px`, { viewport: { width, height } }, async (page) => {
-      await openCalendar(page, url);
-      return page.evaluate(() => {
+      await openCalendar(page);
+      return page.evaluate((name) => {
         const view = document.querySelector('.game__board').getBoundingClientRect();
         return [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`,
-          document.querySelector('[data-game-date]').textContent !== 'Neljapäev, 24. detsember' && 'it is another day',
+          document.querySelector('[data-game-date]').textContent !== name && 'it is another day',
           ...[...document.querySelectorAll('.game__piece')].map((one) => { const { left, right, top, bottom, width: wide, height: high } = one.getBoundingClientRect(); return (left < view.left || right > view.right || top < view.top || bottom > view.bottom || wide < 34 || high < 26) && `${one.ariaLabel} is at ${left}, ${top}, ${wide} x ${high}`; })];
-      });
+      }, today);
     })),
     check('the calendar solved by dragging', { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
-      for (let i = 0; i < 9; i += 1) await page.locator('[data-game-hint]').click();
+      await openCalendar(page);
+      for (let i = 0; i < pieces; i += 1) await page.locator('[data-game-hint]').click();
       const hinted = await solved(page);
       const goals = await boxes(page);
       await page.locator('[data-game-clear]').click();
@@ -618,28 +622,28 @@ function calendar({ check, url, engine }) {
       return [...hinted, ...await solved(page)];
     }),
     ...[[390, 844], [1280, 900]].map(([width, height]) => check(`a piece just picked up stays in sight at ${width} px`, { viewport: { width, height }, reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
-      // The share of white near a point of the page.
-      const white = async (x, y) => {
+      await openCalendar(page);
+      // The share of the pieces' colour near a point of the page.
+      const share = async (x, y) => {
         const picture = await page.screenshot({ clip: { x: Math.max(0, x - 30), y: Math.max(0, y - 30), width: 60, height: 60 } });
-        return page.evaluate(async (data) => {
+        return page.evaluate(async ([data, light]) => {
           const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
           const pen = new OffscreenCanvas(image.width, image.height).getContext('2d');
           pen.drawImage(image, 0, 0);
           const dots = pen.getImageData(0, 0, image.width, image.height).data;
           let count = 0;
-          for (let i = 0; i < dots.length; i += 4) count += dots[i + 2] > 130 && dots[i] > 150;
+          for (let i = 0; i < dots.length; i += 4) count += light ? dots[i + 2] > 130 && dots[i] > 150 : dots[i] < 80 && dots[i + 1] < 80;
           return count / dots.length * 4;
-        }, picture.toString('base64'));
+        }, [picture.toString('base64'), white]);
       };
       const lost = [];
       for (const [k, [x, y]] of (await boxes(page)).entries()) {
-        const lying = await white(x, y);
+        const lying = await share(x, y);
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x, y - 10, { steps: 3 });
         await page.waitForTimeout(250);
-        const held = await white(x, y - 10);
+        const held = await share(x, y - 10);
         await page.mouse.up();
         await page.waitForTimeout(50);
         if (held < lying * 0.9) lost.push(`piece ${k + 1} goes from ${lying.toFixed(2)} to ${held.toFixed(2)}`);
@@ -647,7 +651,7 @@ function calendar({ check, url, engine }) {
       return lost;
     })),
     check('a drag the browser takes away puts the piece back where it lay', { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       await page.locator('[data-game-hint]').click();
       const [before, [[k]]] = [JSON.stringify(await boxes(page)), await laidOn(page)];
       await page.evaluate(() => document.querySelector('[data-game-board]').addEventListener('pointerdown', (event) => { window.pointer = event.pointerId; }));
@@ -661,18 +665,18 @@ function calendar({ check, url, engine }) {
       return [(await laidOn(page)).length !== 1 && 'it is no longer kept', JSON.stringify(await boxes(page)) !== before && 'it lies elsewhere'];
     }),
     check('a page left open overnight goes on to the new day', { reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       const back = async (date) => { await page.clock.setFixedTime(date); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); return page.locator('[data-game-date]').textContent(); };
-      const next = await back(new Date(2026, 11, 25, 8));
+      const next = await back(new Date(2026, 11, day + 1, 8));
       await page.locator('[data-game-back]').click();
-      const kept = await back(new Date(2026, 11, 26, 8));
-      return [next !== 'Reede, 25. detsember' && `it shows ${next}`, kept !== 'Neljapäev, 24. detsember' && `it left a day picked by hand for ${kept}`, await page.locator('[data-game-today]').isDisabled() && 'today cannot be pressed'];
+      const kept = await back(new Date(2026, 11, day + 2, 8));
+      return [next !== tomorrow && `it shows ${next}`, kept !== today && `it left a day picked by hand for ${kept}`, await page.locator('[data-game-today]').isDisabled() && 'today cannot be pressed'];
     }),
     check('the calendar solved by the keyboard', { reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       const { layout } = await page.evaluate(() => JSON.parse(document.querySelector('[data-game-config]').textContent));
       const rules = board(layout);
-      for (const { piece, way } of rules.solve(rules.openOn(new Date(2026, 11, 24)), [])) {
+      for (const { piece, way } of rules.solve(rules.openOn(new Date(2026, 11, day)), [])) {
         await page.locator('.game__piece').nth(piece).focus();
         const at = async () => { const found = (await laidOn(page)).find(([k]) => k === piece); return found && rules.ways[piece][found[1]]; };
         const there = (one) => String(one?.cells) === String(way.cells);
@@ -690,7 +694,7 @@ function calendar({ check, url, engine }) {
       return solved(page);
     }),
     check('a hint takes a wrong piece off before it lays a right one', { reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       await page.locator('.game__piece').first().focus();
       await page.keyboard.press('Enter');
       const hint = page.locator('[data-game-hint]');
@@ -699,11 +703,11 @@ function calendar({ check, url, engine }) {
       await page.locator('.game__piece').first().focus();
       await page.keyboard.press('Enter');
       const left = await laidOn(page);
-      for (let i = 0; i < 9; i += 1) await hint.click();
+      for (let i = 0; i < pieces; i += 1) await hint.click();
       return [!/Võta kollane tükk ära/.test(said) && `it said ${said}`, left.length && 'the piece stayed', ...await solved(page), !await hint.isDisabled() && 'it still offers a hint'];
     }),
     check('a day left and opened again is as it was, and after a reload too', { reducedMotion: 'reduce' }, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       for (let i = 0; i < 2; i += 1) await page.locator('[data-game-hint]').click();
       const before = JSON.stringify(await boxes(page));
       const on = () => page.locator('.game__piece').evaluateAll((all) => all.filter((one) => /laual$/.test(one.ariaLabel)).length);
@@ -714,10 +718,10 @@ function calendar({ check, url, engine }) {
       await page.reload();
       await page.waitForSelector('[data-game][data-ready]');
       await middle(page);
-      return [other !== '0,Reede, 25. detsember' && `the next day is ${other}`, back !== 2 && `${back} pieces when back`, JSON.stringify(await boxes(page)) !== before && 'a reload moved them'];
+      return [other !== `0,${tomorrow}` && `the next day is ${other}`, back !== 2 && `${back} pieces when back`, JSON.stringify(await boxes(page)) !== before && 'a reload moved them'];
     }),
     ...(engine === 'chromium' ? [check('a finger on a piece holds it, and beside it scrolls the page', { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, async (page, context) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       const touch = await context.newCDPSession(page);
       const scrolled = async (x, y) => {
         await stroke(touch, x, y, { dy: -140 });
@@ -738,7 +742,7 @@ function calendar({ check, url, engine }) {
       return [!/brauserit/.test(await status(page)) && 'it does not say why', await page.locator('.game__board').isVisible() && 'the empty board stays'];
     }),
     check('at rest the calendar draws nothing', {}, async (page) => {
-      await openCalendar(page, url);
+      await openCalendar(page);
       await page.waitForTimeout(600);
       const drawn = await draws(page);
       return drawn && `${drawn} draws`;

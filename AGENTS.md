@@ -108,7 +108,7 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   the game's own board, the pictures of its rules and their PDFs (`npm ci` first; `scripts/printed_rules.mjs` holds what the two share).
   By hand, after a change to the part, its rules or `<id>-scene.js`.
 - `python3 scripts/test_khe_calendar.py --all` - counts the solutions of all 2604 dates against the calendar's `counts.json`,
-  in about two minutes, after a change to its `layout.scad`; the check counts 40.
+  in about two minutes, after a change to its `layout.scad`; the check counts 40, and all 372 of version 1.
 - `python3 scripts/preview.py <dir>/part.json --out <file>.html [--lang en]` - one
   self-contained page of the room's stage for a part from outside the repo: a
   `part.json` of ready STL `items`, each with an `id` and a `colour`, an optional
@@ -177,7 +177,7 @@ packages (ADR-003).
 
 ## What the index shows
 
-The public index is a picture of the landing's workshop box from the inside, every published part in use on its shelves
+The public index is a picture of the landing's workshop box from the inside, every published part but earlier versions in use on its shelves
 (ADR-001 point 3), in the order `SHELVES` in `shelf_picture.py` has them, the newest first in line. `Site.shelf()` lays a link over each thing from `web/shelf/shelf.json`, so the
 page works without JavaScript or WebGL; CSS picks the day's or the night's picture, by the site's theme switch and the system, and the
 narrow one below 640 px (`NARROW_SHELF` in `site_build.py`, the same width in `room.css`). A pressed thing comes to hand in 3D over
@@ -202,7 +202,7 @@ In either room a thing in hand is an entry in the browser's history (`kheHand` i
 
 ## What a part's page shows
 
-In this order: the name and its one-line `summary`, the game of a part with `"game": true`, the stage, the downloads, how to
+In this order: the name, the links between its versions if it has several, its one-line `summary`, the game of a part with `"game": true`, the stage, the downloads, how to
 make one's own version of a part with `parameters`, the story of at most three sentences, one line of print facts,
 and last the licence with the `credit` and its links. The check's results and `proof.use` stay in
 the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) point 1).
@@ -211,7 +211,7 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
+- Five parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, for an earlier version the newest one's, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
   For a finger each has a button beside its status line that gives it the whole window (`fullWindow` in `game.js`, `data-big` in `room.css`), and the
   whole screen too where the browser allows it, which no browser on an iPhone does. There the room is put on the home screen, where it opens without the browser's bars: `scripts/shell.mjs` writes its manifest for each
   language, with the icons in `web/shell/`. It has no service worker, so it needs the network. Over the Edge plays
@@ -221,9 +221,10 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - Blind Scale is played against an owl in live 3D: `blind-scale-scene.js` draws the shapes in `web/game/blind-scale.json`, only while
   on the screen, and `blind-scale-rules.js` holds the rules and the owl, who reasons only from what the scale has said. The first
   game explains itself; that it did is all `localStorage` keeps. Without WebGL the page opens the rules.
-- The KHE calendar opens on the device's own date. Its board and pieces come from the part's `layout.scad` through the page's config,
+- The KHE calendar opens on the device's own date. Both versions are played with the same code: `VERSIONS` in
+  `khe-calendar-scene.js` says how each stands and looks, the rest follows from its board. The board and pieces come from the part's `layout.scad` through the page's config,
   `khe-calendar-rules.js` finds the ways a piece lies and the hints, and `khe-calendar-scene.js` draws, a frame only when something
-  moves. A touch that starts on a piece holds it and any other scrolls the page. `localStorage` keeps the pieces of ten days.
+  moves. A touch that starts on a piece holds it and any other scrolls the page. `localStorage` keeps the pieces of ten days, under the part's id.
 - Windmill is played against a miller or by two at one screen. `windmill-rules.js` holds the rules and the miller, who plays games on in
   his head, `windmill-scene.js` draws the board in a meadow, only while on the screen, and the mills start where `layouts.json` in the part
   puts them, places that were even when programs played them. A drag turns the board. Nothing is kept in the browser.
@@ -310,6 +311,10 @@ once sliced, `sliced: {seconds, changes}`, copied by hand from the sliced file
 (ADR-001 point 3). `plate_layout` in `workshop.py` is the one layout, a centred grid
 at the pitch with as many copies as fit on the bed with their brims, which the check
 keeps inside the bed and apart, and which the room and `plate.py` both use.
+
+An earlier version of a published part names that part in `"version_of": "<id>"` (ADR-001 point 3). It is published as any part is, but has no
+`shelf`, no `shelf.bin.gz` and no place in `shelf_picture.py`. The pages of all the versions link to each other under the newest one's name,
+numbered in the order of their ids, the newest last.
 
 Drafts are private: the private room shows them. A part not printed yet is
 published as a draft only on the operator's word

@@ -1,0 +1,201 @@
+{
+  "id": "khe-calendar-v1",
+  "version_of": "khe-calendar",
+  "title": { "et": "KHE kalender, versioon 1", "en": "KHE calendar, version 1" },
+  "summary": { "et": "Kaheksa tükki katavad laual kõik peale tänase kuu ja päeva.", "en": "Eight pieces cover everything on the board but today's month and day." },
+  "story": { "et": "Iga kuupäeva jaoks on vähemalt üks lahendus, mõne jaoks ongi ainult üks. Tükke võib keerata ja ümber pöörata, täpid jäävad alati tükkide alla.", "en": "Every date has at least one solution, and some have only one. Pieces may be turned and flipped, and the dots always end up covered." },
+  "licence": "CC-BY-NC-4.0",
+  "kind": "own",
+  "card": "card.jpg",
+  "game": true,
+  "credit": {
+    "et": "Mõte katta kõik peale tänase kuupäeva on DragonFjordi mängust A-Puzzle-A-Day. Laud ja tükid on meie omad.",
+    "en": "The idea of covering all but today's date is from DragonFjord's A-Puzzle-A-Day. The board and the pieces are ours.",
+    "links": [
+      { "label": "DragonFjord, A-Puzzle-A-Day", "url": "https://www.dragonfjord.com/product/a-puzzle-a-day/" }
+    ]
+  },
+  "source": "khe-calendar-v1.scad",
+  "published": true,
+  "proof": { "printed": "2026-12-21", "use": { "et": "Tükid mahuvad alusele ja kuud ning päevad on hästi loetavad.", "en": "The pieces fit the tray, and the months and days read well." } },
+  "plates": [
+    { "id": "tray", "title": { "et": "Alus", "en": "Tray" }, "colours": ["#f2f0eb", "#2b2b2b", "#1f5fe0"], "last_layer": 21, "rotate_deg": 0 },
+    { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 }
+  ],
+  "project_3mf": [{ "plate": "tray", "exports": ["white", "ink", "rim", "mark"] }, { "plate": "pieces", "exports": ["pieces"] }],
+  "parameters": [
+    { "name": "language", "default": "et", "label": { "et": "Kuude keel, et või en", "en": "The months' language, et or en" } }
+  ],
+  "exports": [
+    { "id": "white", "file": "khe-calendar-v1-white.stl", "defines": { "mode": "white" }, "title": { "et": "Alus: valge põhi", "en": "Tray: white floor" }, "object": "tray" },
+    { "id": "ink", "file": "khe-calendar-v1-ink.stl", "defines": { "mode": "ink" }, "title": { "et": "Alus: kirjad ja jooned, must", "en": "Tray: letters and lines, black" }, "object": "tray" },
+    { "id": "rim", "file": "khe-calendar-v1-rim.stl", "defines": { "mode": "rim" }, "title": { "et": "Alus: sinine äär", "en": "Tray: blue rim" }, "object": "tray" },
+    { "id": "mark", "file": "khe-calendar-v1-mark.stl", "defines": { "mode": "mark" }, "title": { "et": "Alus: valge kuubik", "en": "Tray: white cube" }, "object": "tray" },
+    { "id": "tray", "file": "khe-calendar-v1-tray.stl", "defines": { "mode": "tray" }, "title": { "et": "Alus tervikuna", "en": "The whole tray" }, "check_only": true },
+    { "id": "pieces", "file": "khe-calendar-v1-pieces.stl", "defines": { "mode": "pieces" }, "title": { "et": "Kaheksa tükki", "en": "Eight pieces" } },
+    { "id": "tray-plain", "file": "khe-calendar-v1-tray-plain.stl", "defines": { "mode": "tray-plain" }, "title": { "et": "Ühevärviline alus, kirjad süvendis", "en": "One-colour tray, letters cut in" } }
+  ],
+  "stage_export": "tray-plain",
+  "stage_items": ["white", "ink", "rim", "mark"],
+  "allowed_nonmanifold_edges": 0,
+  "assembly": {
+    "label": { "et": "Osad", "en": "Parts" },
+    "start": 0,
+    "items": [
+      { "id": "white", "export": "white", "colour": "#f2f0eb" },
+      { "id": "ink", "export": "ink", "colour": "#2b2b2b" },
+      { "id": "rim", "export": "rim", "colour": "#1f5fe0" },
+      { "id": "mark", "export": "mark", "colour": "#f2f0eb" },
+      {
+        "id": "piece-1",
+        "defines": {
+          "mode": "placed",
+          "piece": 0
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.625, 0, 0, 0],
+          [0.656, 0, 0, 12],
+          [0.725, -71.143, -34.861, 12],
+          [0.75, -71.143, -34.861, -1.2],
+          [1, -71.143, -34.861, -1.2]
+        ]
+      },
+      {
+        "id": "piece-2",
+        "defines": {
+          "mode": "placed",
+          "piece": 1
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.25, 0, 0, 0],
+          [0.281, 0, 0, 12],
+          [0.35, 80.38, -34.861, 12],
+          [0.375, 80.38, -34.861, -1.2],
+          [1, 80.38, -34.861, -1.2]
+        ]
+      },
+      {
+        "id": "piece-3",
+        "defines": {
+          "mode": "placed",
+          "piece": 2
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.5, 0, 0, 0],
+          [0.531, 0, 0, 12],
+          [0.6, -16.88, -68.475, 12],
+          [0.625, -16.88, -68.475, -1.2],
+          [1, -16.88, -68.475, -1.2]
+        ]
+      },
+      {
+        "id": "piece-4",
+        "defines": {
+          "mode": "placed",
+          "piece": 3
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.375, 0, 0, 0],
+          [0.406, 0, 0, 12],
+          [0.475, 38.049, -68.475, 12],
+          [0.5, 38.049, -68.475, -1.2],
+          [1, 38.049, -68.475, -1.2]
+        ]
+      },
+      {
+        "id": "piece-5",
+        "defines": {
+          "mode": "placed",
+          "piece": 4
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.75, 0, 0, 0],
+          [0.781, 0, 0, 12],
+          [0.85, -73.645, 21.194, 12],
+          [0.875, -73.645, 21.194, -1.2],
+          [1, -73.645, 21.194, -1.2]
+        ]
+      },
+      {
+        "id": "piece-6",
+        "defines": {
+          "mode": "placed",
+          "piece": 5
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.875, 0, 0, 0],
+          [0.906, 0, 0, 12],
+          [0.975, -39.974, 61.808, 12],
+          [1.0, -39.974, 61.808, -1.2]
+        ]
+      },
+      {
+        "id": "piece-7",
+        "defines": {
+          "mode": "placed",
+          "piece": 6
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0, 0, 0, 0],
+          [0.125, 0, 0, 0],
+          [0.156, 0, 0, 12],
+          [0.225, 63.06, 56.194, 12],
+          [0.25, 63.06, 56.194, -1.2],
+          [1, 63.06, 56.194, -1.2]
+        ]
+      },
+      {
+        "id": "piece-8",
+        "defines": {
+          "mode": "placed",
+          "piece": 7
+        },
+        "colour": "#2b2b2b",
+        "path": [
+          [0.0, 0, 0, 0],
+          [0.031, 0, 0, 12],
+          [0.1, 13.993, 76.808, 12],
+          [0.125, 13.993, 76.808, -1.2],
+          [1, 13.993, 76.808, -1.2]
+        ]
+      }
+    ]
+  },
+  "probes": {
+    "variant_heading": { "et": "Kuude keel", "en": "Months' language" },
+    "value_heading": { "et": "Kuude kiri", "en": "Month letters" },
+    "each": { "et": "Mõlemas keeles kontrolliti:", "en": "Checked in both languages:" },
+    "variants": [
+      { "id": "et", "label": { "et": "Eesti", "en": "Estonian" }, "defines": { "language": "et" } },
+      { "id": "en", "label": { "et": "Inglise", "en": "English" }, "defines": { "language": "en" } }
+    ],
+    "checks": [
+      { "id": "gaps", "label": { "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm", "en": "At least 0.28 mm between two pieces and at the rim" }, "defines": { "mode": "gaps" }, "expect": "clear" },
+      { "id": "labels", "label": { "et": "Iga kiri jääb oma kolmnurga sisse", "en": "Every label stays inside its own triangle" }, "defines": { "mode": "labels" }, "expect": "clear" },
+      { "id": "overlap", "label": { "et": "Aluse värvid ei kattu", "en": "The tray's colours do not overlap" }, "defines": { "mode": "overlap" }, "expect": "clear", "max_mm3": 0.001 },
+      {
+        "id": "month-letters",
+        "label": { "et": "Kuude suurtähed on vähemalt 2,7 mm kõrged", "en": "The months' capitals are at least 2.7 mm tall" },
+        "defines": { "mode": "sizes" },
+        "expect": "value",
+        "log_key": "month_letters",
+        "min": 2.7
+      },
+      { "id": "missing", "label": { "et": "Värvid täidavad aluse tervenisti", "en": "The colours fill the tray completely" }, "defines": { "mode": "union_minus_parts" }, "expect": "clear", "max_mm3": 0.001 },
+      { "id": "outside", "label": { "et": "Ükski värv ei ulatu alusest välja", "en": "No colour reaches outside the tray" }, "defines": { "mode": "parts_minus_union" }, "expect": "clear", "max_mm3": 0.001 }
+    ]
+  }
+}

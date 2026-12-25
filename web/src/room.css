@@ -108,6 +108,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .band h1, .band a { color: var(--obsidian-ink); }
 .band .lead, .band .label { color: var(--obsidian-muted); }
 .part__head h1 { margin-block-end: 8px; }
+.part__versions { display: flex; gap: 6px; margin-block: 14px; }
 .part__summary { margin: 0; max-width: 40rem; color: var(--obsidian-muted); font-size: 17px; line-height: 1.5; }
 .room__draft {
   display: inline-block;
@@ -227,7 +228,7 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .shelf__words [hidden] { display: none; }
 .shelf__about p { margin: 0; max-width: 34rem; line-height: 1.45; }
 .shelf__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.shelf__action {
+.shelf__action, .part__versions a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -241,8 +242,8 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.shelf__action--main { border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
-.shelf__action:focus-visible { outline: 2px solid #bdd05e; outline-offset: 2px; }
+.shelf__action--main, .band .part__versions a[aria-current] { border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
+:is(.shelf__action, .part__versions a):focus-visible { outline: 2px solid #bdd05e; outline-offset: 2px; }
 /* What the private room's things have besides: how many plates wait, and in hand each of them; a long list scrolls in its own place. */
 .shelf__badge {
   position: absolute;
@@ -849,6 +850,7 @@ html:has(.game--mills[data-big]) { background: #5f9c3f; }
   .part__head .label { grid-column: 1 / -1; }
   .part__head h1 { margin: 0; }
   .part__summary { justify-self: end; }
+  .part__versions { grid-column: 1; margin-block: 14px 0; }
   .part__rights { grid-column: 1 / -1; }
   .stage .stage__controls { grid-template-columns: auto 1fr auto; align-items: center; }
   .stage .stage__tab { flex: 0 0 auto; }
