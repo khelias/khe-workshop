@@ -6,12 +6,12 @@ deck = json.loads((HERE / 'tasks.json').read_text()); FONTS = (HERE.parents[1] /
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 WORDS = {
     'et': dict(title='Üle panga', size=9.4, cards='ülesandekaardid', rules='Mängureeglid', steps=[
-        ['Võta kaart ja sellel näidatud lauad.'], ['Lao lauad panga servale üksteise peale, igale korrusele üks,', 'nii et torn ulatub mere kohale. Kasuta ära kõik lauad.'],
+        ['Võta kaart ja sellel näidatud lauad.'], ['Lao lauad panga servale üksteise peale, igale korrusele üks,', 'nii et torn ulatuks mere kohale. Kasuta ära kõik lauad.'],
         ['Pane majakas kõige ülemise laua merepoolsele otsale.'], ['Kui torn jääb püsti ja ülemise laua ots on õige numbri kohal,', 'on ülesanne lahendatud. Vastused on eraldi lehel.']],
-        example=[('Pane laud 5 pangale', 'nii, et see ulatub', '1 cm üle serva.'), ('Pane laud 4 selle', 'peale nii, et see ulatub', '2 cm üle serva.'), ('Pane majakas laua 4', 'otsale. Esimene kaart', 'on lahendatud.')],
+        example=[('Pane laud 5 pangale', 'nii, et see ulatuks', '1 cm üle serva.'), ('Pane laud 4 selle', 'peale nii, et see ulatuks', '2 cm üle serva.'), ('Pane majakas laua 4', 'otsale. Esimene kaart', 'on lahendatud.')],
         reading='Kuidas kaarti lugeda', read=[['Number merel näitab, mitu sentimeetrit peab torn', 'üle panga serva ulatuma.'], ['Kui majakas on kaardil juba laua peal, peab see laud', 'olema tornis kõige ülemine.'],
         ['Päevastel kaartidel on kaks lauda, õhtustel kolm ja', 'öistel neli. Virmalistega kaartidel on viis lauda.']],
-        answers='Vastused', one='Iga kaardi kohta on näidatud üks õige torn. Mõnel kaardil on neid rohkem.'),
+        answers='Vastused', one='Iga kaardi kohta on näidatud üks õige torn. Mõnel kaardil on õigeid torne rohkem.'),
     'en': dict(title='Over the Edge', size=8.2, cards='task cards', rules='How to play', steps=[
         ['Take a card and the planks it shows.'], ['Stack the planks at the edge of the cliff, one on each level,', 'so that the tower reaches out over the sea. Use every plank.'],
         ['Stand the lighthouse on the sea end of the top plank.'], ['If the tower stands and the top plank ends above the right', 'number, the task is solved. The answers are on a sheet apart.']],
@@ -68,6 +68,8 @@ def cube(x, y, size, ink=INK, paper='#fff'):   # the family's mark in one ink, a
     k = size/142
     return (f'<g transform="translate({x} {y}) scale({k}) translate(-9 -9)"><path d="M80 9L142 45V115L80 151L18 115V45z" fill="{paper}"/><path d="M78 145.5L22.6 113.5V50L78 82z M82 82L137.4 50V113.5L82 145.5z M80 78.2L25 46.4L80 14.6L135 46.4z" fill="{ink}" stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>'
             f'<g fill="none" stroke="{paper}" stroke-width=".18" stroke-linecap="round" stroke-linejoin="round"><path d="M.3 .24V.76M.7 .24L.33 .5L.7 .76" transform="matrix(57.16 -33 57.16 33 22.84 47)"/><path d="M.3 .24V.76M.7 .24V.76M.3 .5H.7" transform="matrix(57.16 33 0 66 22.84 47)"/><path d="M.32 .24V.76M.32 .24H.7M.32 .5H.62M.32 .76H.7" transform="matrix(57.16 -33 0 66 80 80)"/></g></g>')
+def logo(y, ink=INK, paper='#fff'):   # the cube and the name beside it, ending 5 mm from the card's right edge
+    return cube(W-26.2, y, 7.4, ink, paper) + text(W-5, y+5.1, 4.2, 'KHE.ee', ink, 700, 'end')
 def front(c):
     i, k, edge, reach = c['number'], len(c['planks']), 22, c['reach']; y = TOP - k*LAYER; x = edge + (reach-.5)*S
     left = [n for n in c['planks'] if n != c['on']]
@@ -85,9 +87,9 @@ def solved(k, reach, answer, edge=44, light=True):
 def back(c): return solved(len(c['planks']), c['reach'], c['answer'], 41.5) + text(92.6, 38.9, 5, c['number'], '#fff', 700, 'end')
 def cover():   # not a tower of any card
     y = TOP - 4*LAYER; edge = 30; ans = [(9, 1), (8, 2), (7, 3), (6, 4)]
-    a = scene(4, edge, None, (edge+3.5*S, y-9.3))
+    a = scene(4, edge, None, (edge+3.5*S, y-9.3)).replace('<circle cx="91" cy="6" r="0.22" fill="#fff"/>', '')   # a star the name would touch
     for j, (n, e) in enumerate(ans): a += rect(edge+(e-n)*S, TOP-(j+1)*LAYER, n*S, LAYER, BLUE, 'rx=".45" stroke="#fff" stroke-width=".28"') + rect(edge+(e-n)*S+.3, TOP-(j+1)*LAYER+.25, n*S-.6, LAYER*.16, '#6fa3da', 'rx=".2"')
-    return a + lighthouse(edge+3.5*S, y) + text(92, 32, T['size'], T['title'], '#fff', 700, 'end') + cube(86, 3.2, 7.2, '#111b38')
+    return a + lighthouse(edge+3.5*S, y) + text(92, 32, T['size'], T['title'], '#fff', 700, 'end') + logo(3.6, '#fff', '#111b38')
 def lines(rows, x, y, size=3.05, lead=3.8, gap=.9):
     a = ''
     for num, ls in rows:
@@ -96,7 +98,7 @@ def lines(rows, x, y, size=3.05, lead=3.8, gap=.9):
         y += gap
     return a
 def rules():
-    return rect(0, 0, W, H, '#fff') + text(5, 8, 4.8, T['rules'], INK, 700, 'start') + lines([(str(n), step) for n, step in enumerate(T['steps'], 1)], 5, 13.6) + cube(84.5, 4, 7.4)
+    return rect(0, 0, W, H, '#fff') + text(5, 8, 4.8, T['rules'], INK, 700, 'start') + lines([(str(n), step) for n, step in enumerate(T['steps'], 1)], 5, 13.6) + logo(3)
 def example():
     def step(n): return ('<svg x="{x}" y="4.4" width="28.4" height="22.2" viewBox="20 6 45 35">' + solved(2, 2, deck[0]['answer'][:min(n, 2)], 44, n == 3).replace(f'{pine(4, TOP, 7.6)}{pine(7.7, TOP, 5.4)}', '') + '</svg>').format(x=3.2+30.6*(n-1))
     a = rect(0, 0, W, H, '#fff') + ''.join(step(n) for n in (1, 2, 3))
