@@ -1,0 +1,302 @@
+{
+ "id": "khe-calendar-v1",
+ "openscad": "2026.10.11",
+ "exports": [
+  {
+   "id": "white",
+   "file": "khe-calendar-v1-white.stl",
+   "triangles": 22044,
+   "size_mm": [
+    117.923,
+    135.238,
+    1.2
+   ],
+   "volume_cm3": 13.9,
+   "nonmanifold_edges": 0,
+   "sha256": "746d07a9958be2f4bf32db83545201f075cb60e56475a7f160043c15f4c14655"
+  },
+  {
+   "id": "ink",
+   "file": "khe-calendar-v1-ink.stl",
+   "triangles": 21580,
+   "size_mm": [
+    104.623,
+    120.808,
+    0.4
+   ],
+   "volume_cm3": 0.6,
+   "nonmanifold_edges": 0,
+   "sha256": "f9fe19bdd1960297cb0d8303d442980e46909626dd1ed448c93789854dc0a019"
+  },
+  {
+   "id": "rim",
+   "file": "khe-calendar-v1-rim.stl",
+   "triangles": 1276,
+   "size_mm": [
+    113.923,
+    130.619,
+    3.0
+   ],
+   "volume_cm3": 8.3,
+   "nonmanifold_edges": 0,
+   "sha256": "1af5f43f8a70bcd7885571c93837a73627dab083977e529af71588b7522687b3"
+  },
+  {
+   "id": "mark",
+   "file": "khe-calendar-v1-mark.stl",
+   "triangles": 1016,
+   "size_mm": [
+    31.442,
+    35.823,
+    0.4
+   ],
+   "volume_cm3": 0.2,
+   "nonmanifold_edges": 0,
+   "sha256": "0d4cb0482d472dc7730e24419e17b8100c2f96861dbab1452a0ed7f621b742d5"
+  },
+  {
+   "id": "pieces",
+   "file": "khe-calendar-v1-pieces.stl",
+   "triangles": 5528,
+   "size_mm": [
+    194.726,
+    110.358,
+    4.0
+   ],
+   "volume_cm3": 30.8,
+   "nonmanifold_edges": 0,
+   "sha256": "fad98ace923030b44206397125549bf1c591cea80fd53c934f2a7ea21778a320"
+  },
+  {
+   "id": "tray-plain",
+   "file": "khe-calendar-v1-tray-plain.stl",
+   "triangles": 23324,
+   "size_mm": [
+    117.923,
+    135.238,
+    4.2
+   ],
+   "volume_cm3": 22.2,
+   "nonmanifold_edges": 0,
+   "sha256": "c642c517477fa2d9448e0da0bc994ea8d69248afce097b880b83617b8d173b5d"
+  }
+ ],
+ "probes": [
+  {
+   "id": "et",
+   "label": {
+    "et": "Eesti",
+    "en": "Estonian"
+   },
+   "checks": [
+    {
+     "id": "gaps",
+     "label": {
+      "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm",
+      "en": "At least 0.28 mm between two pieces and at the rim"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "labels",
+     "label": {
+      "et": "Iga kiri jääb oma kolmnurga sisse",
+      "en": "Every label stays inside its own triangle"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Aluse värvid ei kattu",
+      "en": "The tray's colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "month-letters",
+     "label": {
+      "et": "Kuude suurtähed on vähemalt 2,7 mm kõrged",
+      "en": "The months' capitals are at least 2.7 mm tall"
+     },
+     "passed": true,
+     "value": 2.8
+    },
+    {
+     "id": "missing",
+     "label": {
+      "et": "Värvid täidavad aluse tervenisti",
+      "en": "The colours fill the tray completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "outside",
+     "label": {
+      "et": "Ükski värv ei ulatu alusest välja",
+      "en": "No colour reaches outside the tray"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  },
+  {
+   "id": "en",
+   "label": {
+    "et": "Inglise",
+    "en": "English"
+   },
+   "checks": [
+    {
+     "id": "gaps",
+     "label": {
+      "et": "Tükkide vahel ja ääres on vähemalt 0,28 mm",
+      "en": "At least 0.28 mm between two pieces and at the rim"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "labels",
+     "label": {
+      "et": "Iga kiri jääb oma kolmnurga sisse",
+      "en": "Every label stays inside its own triangle"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "overlap",
+     "label": {
+      "et": "Aluse värvid ei kattu",
+      "en": "The tray's colours do not overlap"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "month-letters",
+     "label": {
+      "et": "Kuude suurtähed on vähemalt 2,7 mm kõrged",
+      "en": "The months' capitals are at least 2.7 mm tall"
+     },
+     "passed": true,
+     "value": 2.8
+    },
+    {
+     "id": "missing",
+     "label": {
+      "et": "Värvid täidavad aluse tervenisti",
+      "en": "The colours fill the tray completely"
+     },
+     "passed": true,
+     "value": null
+    },
+    {
+     "id": "outside",
+     "label": {
+      "et": "Ükski värv ei ulatu alusest välja",
+      "en": "No colour reaches outside the tray"
+     },
+     "passed": true,
+     "value": null
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "id": "piece-1",
+   "file": "assembly-piece-1.stl",
+   "triangles": 656,
+   "size_mm": [
+    34.341,
+    38.309,
+    4.0
+   ],
+   "sha256": "32b3d7a2768bd9597723030c729b004b00fef4faf6881a26a97b4c43d5928cb7"
+  },
+  {
+   "id": "piece-2",
+   "file": "assembly-piece-2.stl",
+   "triangles": 676,
+   "size_mm": [
+    33.391,
+    48.858,
+    4.0
+   ],
+   "sha256": "cbaf2230b50d61d081bebe7ddff43d648615cdcdcf8af4ca9853dc0644483402"
+  },
+  {
+   "id": "piece-3",
+   "file": "assembly-piece-3.stl",
+   "triangles": 556,
+   "size_mm": [
+    51.662,
+    48.309,
+    4.0
+   ],
+   "sha256": "2506309f9b059f2e36646cdb7f9c7da028e233be053c3d6541bc7fc8c09f1383"
+  },
+  {
+   "id": "piece-4",
+   "file": "assembly-piece-4.stl",
+   "triangles": 656,
+   "size_mm": [
+    50.712,
+    48.309,
+    4.0
+   ],
+   "sha256": "844339a73d9761d7c842fcbf014e3e1968fe66931f84bfd6e45c99abd42ac9a4"
+  },
+  {
+   "id": "piece-5",
+   "file": "assembly-piece-5.stl",
+   "triangles": 756,
+   "size_mm": [
+    50.712,
+    38.858,
+    4.0
+   ],
+   "sha256": "9db15196d966b414e228a34ffd3ccceb165c04f58896c4308765e7206889f41d"
+  },
+  {
+   "id": "piece-6",
+   "file": "assembly-piece-6.stl",
+   "triangles": 776,
+   "size_mm": [
+    50.712,
+    38.858,
+    4.0
+   ],
+   "sha256": "28ae0077d558fa6df799900e8438f2a94ec752748f255bc63fce32ec93e7609a"
+  },
+  {
+   "id": "piece-7",
+   "file": "assembly-piece-7.stl",
+   "triangles": 676,
+   "size_mm": [
+    33.391,
+    58.858,
+    4.0
+   ],
+   "sha256": "03cd176c14d3afa16f97a3b844b0aa64a609d1b99729aedeff6f5772eada831f"
+  },
+  {
+   "id": "piece-8",
+   "file": "assembly-piece-8.stl",
+   "triangles": 776,
+   "size_mm": [
+    50.712,
+    38.858,
+    4.0
+   ],
+   "sha256": "1f278f4852c77a1d852951fa25d1fdd5c659007f51c674d3db61a983592397c7"
+  }
+ ]
+}

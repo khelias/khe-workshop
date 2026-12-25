@@ -1,4 +1,4 @@
-// The KHE calendar on its page: the printed shapes (web/game/khe-calendar.json) on a table. Millimetres, z up inside `root`, as in
+// The KHE calendar on its page: the printed shapes (web/game/<version>.json) on a table. Millimetres, z up inside `root`, as in
 // the part's source. A piece lies on the table or on the board, or is held just above the board; nothing here knows the rules.
 import * as THREE from '../vendor/three/three.module.js';
 import { fitPoints } from './frame.js';
@@ -6,19 +6,28 @@ import { keepClear } from './game.js';
 import { motions } from './motion.js';
 import { unpack } from './shapes.js';
 
-const BLUE = '#1f5fe0', DEEP = '#0f3a96', WHITE = '#f4f3f0', GOLD = '#ffc93c';
-const LEAN = Math.PI / 3; // the board's own plane, turned up from the table
-const OUTER = 60 + 8 / (Math.sqrt(3) / 2), FLOOR = 1.6, THICK = 4, HELD = 12, SMALL = 0.72;
-const CLEAR = 36; // the least height of a held piece's middle over the table, mm: the longest reaches 33 down when it leans
+const BLUE = '#1f5fe0', DEEP = '#0f3a96', WHITE = '#f4f3f0', INK = '#2b2b2b', SOOT = '#3f4043', GOLD = '#ffc93c';
+const THICK = 4, HELD = 12, SMALL = 0.72;
 const TOUCH = 15; // how far above a finger a piece is held, mm
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const leaning = new THREE.Quaternion().setFromAxisAngle(X, LEAN), flat = new THREE.Quaternion();
-const onBoard = (x, y, z) => V(x, y + OUTER, z).applyQuaternion(leaning).add(V(0, 0, 4)); // 4 mm is the stand's `lift`
+const flat = new THREE.Quaternion();
 // Where the pieces wait: at both sides of the calendar, or in front of it where the picture is narrow.
 const BESIDE = [[-94, -22], [-94, 42], [94, -22], [94, 42], [-146, 10], [146, 10], [-94, 106], [94, 106], [-146, 74]];
 // There they lie close, in an order in which none touches another however they are turned.
 const BEFORE = [[-76, -38], [38, -38], [-69, -82], [-38, -38], [-23, -82], [76, -38], [0, -38], [23, -82], [69, -82]];
+// How each version stands and looks. `lean` turns the board's own plane up from the table, in degrees, `lift` holds it off the table
+// and `edge` is how far it reaches past its cells; `floor` is the height of the cells' floor. `clear` is the least height of a held piece's
+// middle over the table: the longest reaches 33 mm down when it leans. `solid` shapes have thickness, `flush` ones lie on them.
+// `tilt` is how steeply the camera looks down, narrow and wide. The day's cells are framed, or filled where the floor is white.
+const VERSIONS = {
+  'khe-calendar': { lean: 60, lift: 4, edge: 8, floor: 1.6, clear: 36, solid: { blue: BLUE, edges: WHITE }, flush: { labels: '#ffffff' }, grooves: true,
+    piece: WHITE, ghost: ['#ffffff', 0.38], chosen: '#3a2a00', frame: 1.7, tilt: [48, 46], beside: BESIDE, before: BEFORE },
+  'khe-calendar-v1': { lean: 0, lift: 0, edge: 7, floor: 1.2, clear: 0, solid: { floor: WHITE, rim: BLUE }, flush: { lines: INK, mark: WHITE, days: INK, months: INK },
+    piece: SOOT, ghost: [INK, 0.45], chosen: '#0b2a78', tilt: [64, 60],
+    beside: [[-88, -6], [88, -6], [-88, 42], [88, 42], [-88, 90], [88, 90], [-88, 138], [88, 138]],
+    before: [[-74, -38], [-25, -38], [74, -84], [25, -38], [74, -38], [25, -84], [-25, -84], [-74, -84]] },
+};
 
 // A table top of oak: boards from side to side with their grain, a little different each.
 function wood() {
@@ -40,7 +49,10 @@ function wood() {
   return picture;
 }
 
-export function makeBoard(canvas, data, { lang, homes, middles }) {
+export function makeBoard(canvas, data, { id, lang, homes, middles }) {
+  const look = VERSIONS[id], FLOOR = look.floor, OUTER = 60 + look.edge / (Math.sqrt(3) / 2);
+  const leaning = new THREE.Quaternion().setFromAxisAngle(X, THREE.MathUtils.degToRad(look.lean));
+  const onBoard = (x, y, z) => V(x, y + OUTER, z).applyQuaternion(leaning).add(V(0, 0, look.lift));
   const shapes = unpack(data), scene = new THREE.Scene(), root = new THREE.Group();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -69,34 +81,35 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
   const over = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
   const oak = wood(); oak.repeat.set(5, 5);
   const table = mesh(new THREE.PlaneGeometry(2400, 2400), plastic('#ffffff', { map: oak, roughness: 0.7 }), root, false); table.position.set(0, 40, -0.05);
-  mesh(shapes.stand, plastic(WHITE), root);
+  if (shapes.stand) mesh(shapes.stand, plastic(WHITE), root);
   const board = new THREE.Group(); board.quaternion.copy(leaning); board.position.copy(onBoard(0, 0, 0)); root.add(board);
-  mesh(shapes.blue, plastic(BLUE, { roughness: 0.42 }), board);
-  // The grid is a groove in the print; here its bottom is a deeper blue, to be seen on a small screen.
-  const deep = mesh(new THREE.CircleGeometry(60, 6, Math.PI / 6), plastic(DEEP), board, false); deep.position.z = FLOOR - 0.3;
-  mesh(shapes.edges, plastic(WHITE), board);
-  mesh(shapes[`labels-${lang}`], plastic('#ffffff', over), board, false);
+  for (const [name, colour] of Object.entries(look.solid)) mesh(shapes[name], plastic(colour, colour === BLUE ? { roughness: 0.42 } : {}), board);
+  if (look.grooves) {
+    // The grid is a groove in the print; here its bottom is a deeper blue, to be seen on a small screen.
+    const deep = mesh(new THREE.CircleGeometry(60, 6, Math.PI / 6), plastic(DEEP), board, false); deep.position.z = FLOOR - 0.3;
+  }
+  for (const [name, colour] of Object.entries(look.flush)) mesh(shapes[name] ?? shapes[`${name}-${lang}`], plastic(colour, over), board, false);
 
-  // The three cells that stay open are framed in gold.
+  // The cells that stay open are gold.
   const triangle = (half, inset) => { const tip = (half ? -1 : 1) * (20 / Math.sqrt(3) - 2 * inset); return [0, 1, 2].map((i) => new THREE.Vector2(tip * Math.cos(i * 2 * Math.PI / 3), tip * Math.sin(i * 2 * Math.PI / 3))); };
-  const frames = [0, 1].map((half) => { const shape = new THREE.Shape(triangle(half, 0.5)); shape.holes.push(new THREE.Path(triangle(half, 1.7).reverse())); return new THREE.ShapeGeometry(shape); });
-  const gold = new THREE.MeshBasicMaterial({ color: GOLD, toneMapped: false });
+  const frames = [0, 1].map((half) => { const shape = new THREE.Shape(triangle(half, 0.5)); if (look.frame) shape.holes.push(new THREE.Path(triangle(half, look.frame).reverse())); return new THREE.ShapeGeometry(shape); });
+  const gold = new THREE.MeshBasicMaterial({ color: GOLD, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); // over the floor and under the letters
   const open = [0, 1, 2].map(() => { const frame = new THREE.Mesh(frames[0], gold); frame.visible = false; board.add(frame); return frame; });
 
   // Each piece turns round its middle, and its shape is drawn where it lies on 24 December. Its shadow of light says where it would fall.
   const pieces = homes.map(([x, y], k) => {
-    const group = new THREE.Group(), material = plastic(WHITE), body = mesh(shapes[`piece-${k + 1}`], material, group);
+    const group = new THREE.Group(), material = plastic(look.piece), body = mesh(shapes[`piece-${k + 1}`], material, group);
     body.position.set(-x, -y, -THICK / 2); body.userData.piece = k; root.add(group);
     return { group, body, material };
   });
-  const ghost = new THREE.Mesh(shapes['piece-1'], new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.38, depthWrite: false }));
+  const ghost = new THREE.Mesh(shapes['piece-1'], new THREE.MeshBasicMaterial({ color: look.ghost[0], transparent: true, opacity: look.ghost[1], depthWrite: false }));
   const ghostly = new THREE.Group(); ghostly.add(ghost); ghostly.visible = false; root.add(ghostly);
 
   const turned = (base, { flip, turn }) => {
     const all = base.clone().multiply(new THREE.Quaternion().setFromAxisAngle(Z, turn * Math.PI / 3));
     return flip ? all.multiply(new THREE.Quaternion().setFromAxisAngle(Y, Math.PI)) : all;
   };
-  let slots = BESIDE;
+  let slots = look.beside;
   // Where a piece belongs: `way` on the board, or its own place on the table.
   const spot = (k, piece) => (piece.way ? { at: onBoard(piece.way.x, piece.way.y, FLOOR + THICK / 2), turn: turned(leaning, piece), size: 1 }
     : { at: V(...slots[k], THICK / 2 * SMALL), turn: turned(flat, piece), size: SMALL });
@@ -131,7 +144,7 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
     const middle = [Math.max(-150, Math.min(150, spotted[0] + off[0])), Math.max(-200, Math.min(90, spotted[1] + off[1] + up * hand.rise))];
     group.position.copy(onBoard(...middle, FLOOR + HELD));
     // In front of the stand the board's plane runs under the table, so there the piece comes towards the eye, and looks the same.
-    const eye = root.worldToLocal(camera.position.clone()), near = Math.min(1, (eye.z - CLEAR) / (eye.z - group.position.z));
+    const eye = root.worldToLocal(camera.position.clone()), near = Math.min(1, (eye.z - look.clear) / (eye.z - group.position.z));
     group.position.sub(eye).multiplyScalar(near).add(eye);
     group.quaternion.slerpQuaternions(hand.from.turn, turned(leaning, piece), hand.rise); group.scale.setScalar(hand.from.size + (near - hand.from.size) * hand.rise);
     motion.wake();
@@ -148,11 +161,11 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     size = [w, h]; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
     const [clear, under] = keepClear(canvas), free = w - clear, low = h - under;
-    const narrow = free / low < 1.15, was = slots; slots = narrow ? BEFORE : BESIDE;
+    const narrow = free / low < 1.15, was = slots; slots = narrow ? look.before : look.beside;
     camera.setViewOffset(free, low, -clear, 0, w, h);
     const aim = V(0, 30, 0), reach = 21;
     const points = [onBoard(0, OUTER, 5), ...[-60, 60].flatMap((x) => [onBoard(x, 35, 5), onBoard(x, -35, 5)]), ...slots.flatMap(([x, y]) => [-reach, reach].flatMap((dx) => [-reach, reach].map((dy) => V(x + dx, y + dy, 0))))].map((point) => root.localToWorld(point).sub(aim).toArray());
-    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(narrow ? 48 : 46), camera.fov, free / low, Math.min(1 - 20 / free, 1 - 28 / low));
+    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(look.tilt[narrow ? 0 : 1]), camera.fov, free / low, Math.min(1 - 20 / free, 1 - 28 / low));
     aim.addScaledVector(V(...up), lift);
     camera.position.copy(aim).addScaledVector(V(...back), distance); camera.lookAt(aim); camera.updateMatrixWorld();
     if (was !== slots) for (const [k, piece] of where.entries()) put(k, piece, 0);
@@ -202,14 +215,14 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
     },
     open(cells, layout) {
       for (const [i, cell] of cells.entries()) {
-        open[i].geometry = frames[layout[cell][2]]; open[i].position.set(...middles[cell], FLOOR + 0.12); open[i].visible = true;
+        open[i].geometry = frames[layout[cell][2]]; open[i].position.set(...middles[cell], FLOOR); open[i].visible = true;
       }
       motion.wake();
     },
     // The pieces to lift are gold, and the chosen one a little.
     tint(lift, chosen) {
       for (const [k, { material }] of pieces.entries()) {
-        material.color.set(lift.includes(k) ? GOLD : WHITE); material.emissive.set(k === chosen && !lift.includes(k) ? '#3a2a00' : '#000000');
+        material.color.set(lift.includes(k) ? GOLD : look.piece); material.emissive.set(k === chosen && !lift.includes(k) ? look.chosen : '#000000');
       }
       motion.wake();
     },

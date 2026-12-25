@@ -42,7 +42,7 @@ SHELF_PICTURE_BUDGET = 200 * 1024  # each of them
 GAME_PICTURES = Path("web/game")  # the pieces a part's page plays with, drawn by scripts/game_picture.py
 GAME_LIGHTS = ("day", "evening", "night")
 GAME_PICTURE_BUDGET = 120 * 1024  # each of them
-LIVE_GAMES = ("blind-scale", "khe-calendar", "windmill")  # played live in 3D with their shapes, web/game/<id>.json, by scripts/game_shapes.py
+LIVE_GAMES = ("blind-scale", "khe-calendar", "khe-calendar-v1", "windmill")  # played live in 3D with their shapes, web/game/<id>.json, by scripts/game_shapes.py
 GAME_SHAPES_BUDGET = 450 * 1024
 GAME_STEP_BUDGET = 60 * 1024  # a picture of a step of a live game's rules, by its parts/<id>/rules.mjs
 DOCUMENT_BUDGET = 700 * 1024  # a PDF a part offers besides its models
@@ -388,6 +388,29 @@ def is_shelf_place(shelf: object) -> bool:
             and isinstance(shelf.get("lean", False), bool) and isinstance(shelf.get("turn", 0), (int, float)))
 
 
+def on_shelf(part: dict) -> bool:
+    """Whether a published part stands on the index's shelf: an earlier version of another is reached from that one's page."""
+    return "version_of" not in part
+
+
+def newest_id(part: dict) -> str:
+    """The part a page's versions go by, whose game they share: the one this is an earlier version of, else itself."""
+    return part.get("version_of", part["id"])
+
+
+def versions(part: dict, parts: list[dict]) -> list[dict]:
+    """The versions of a thing among `parts`, the newest first; only it stands on the shelf."""
+    newest = newest_id(part)
+    return sorted((other for other in parts if newest_id(other) == newest), key=lambda other: (on_shelf(other), other["id"]), reverse=True)
+
+
+def version_problems(parts: list[dict]) -> list[str]:
+    """Why a part's `version_of` does not lead to a page: it names no published part, or one that is an earlier version itself."""
+    newest = {part["id"] for part in parts if part.get("published") and on_shelf(part)}
+    return [f"{part['id']}: version_of names no published part that is the newest of its versions"
+            for part in parts if part.get("published") and newest_id(part) not in newest]
+
+
 def shelf_problems(part: dict) -> list[str]:
     """What is wrong with a published part's place in the cabinet: how it stands, and its mesh data."""
     if not is_shelf_place(part.get("shelf")):
@@ -426,7 +449,7 @@ def shelf_picture_problems(parts: list[dict]) -> list[str]:
     again = f"; run scripts/shelf_picture.py and commit {SHELF_PICTURES}/"
     if not manifest["shapes"]:
         return [f"the index has no picture of its shelf{again}"]
-    drawn, wanted = set(manifest["stl"]), {part["id"] for part in parts}
+    drawn, wanted = set(manifest["stl"]), {part["id"] for part in parts if on_shelf(part)}
     problems = [f"the shelf's picture {what} {', '.join(sorted(ids))}{again}"
                 for what, ids in (("lacks", wanted - drawn), ("still shows", drawn - wanted)) if ids]
     for part in parts:
@@ -921,7 +944,11 @@ def published_problems(part: dict) -> list[str]:
             problems.append(f"published/{name} is missing; run scripts/card.mjs {part['id']} --plates")
         elif (folder / name).stat().st_size > PLATE_BUDGET:
             problems.append(f"published/{name} is over {PLATE_BUDGET} bytes")
-    problems += parameter_problems(part) + shelf_problems(part) + document_problems(part) + game_problems(part)
+    if on_shelf(part):
+        problems += shelf_problems(part)
+    elif "shelf" in part or (folder / SHELF_FILE).exists():
+        problems.append(f"an earlier version does not stand on the shelf, so it has no shelf and no published/{SHELF_FILE}")
+    problems += parameter_problems(part) + document_problems(part) + game_problems(part)
     build = read_published(part, "build.json")
     if build is None:
         return ["published/build.json is missing or unreadable; run scripts/build.py"]

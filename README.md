@@ -6,7 +6,7 @@ The things we 3D print, designed here or adapted from openly licensed models, as
 source code, and
 **Töökoda**, the room at [khe.ee/workshop](https://khe.ee/workshop/) that lets
 a visitor take a part off the shelf, turn each published part, cut it open, scrub through its
-print layer by layer and download it. Four of them, the puzzle Over the Edge, the games Blind Scale and Windmill and the KHE calendar, are also played there.
+print layer by layer and download it. Four of them, the puzzle Over the Edge, the games Blind Scale and Windmill and the KHE calendar, in both its versions, are also played there.
 
 [![Töökoda at khe.ee/workshop, the printed parts on the shelves of a red box](docs/screenshot.png)](https://khe.ee/workshop/)
 

@@ -10,7 +10,6 @@ const flipped = ([a, b]) => [a + b, -b]; // left and right change places
 const middle = (points) => [0, 1].map((k) => points.reduce((sum, point) => sum + point[k], 0) / points.length);
 const lowest = (cells) => { for (let i = 0; ; i++) if (!(cells[i < HALF ? 0 : 1] >> (i % HALF) & 1)) return i; };
 
-export const FULL = 2 ** HALF - 1;
 export const meets = (a, b) => (a[0] & b[0]) !== 0 || (a[1] & b[1]) !== 0;
 export const joined = (a, b) => [a[0] | b[0], a[1] | b[1]];
 
@@ -24,6 +23,7 @@ export function setOf(list) {
 // `x` and `y` of its middle in mm, and its `cells`. `homes[k]` is its middle as the source draws it.
 export function board(layout) {
   const { cells, pieces, months, days, weekdays } = layout;
+  const full = setOf(cells.keys());
   const key = (a, b, t) => ((a + 32) * 64 + b + 32) * 2 + t;
   const index = new Map(cells.map(([a, b, t], i) => [key(a, b, t), i]));
   const cellOf = (points) => {
@@ -64,12 +64,12 @@ export function board(layout) {
   });
   const middles = cells.map((cell) => middle(corners(cell).map(at)));
 
-  // The cells that stay open on a day.
-  const openOn = (date) => [weekdays[(date.getDay() + 6) % 7], days[date.getDate() - 1], months[date.getMonth()]];
+  // The cells that stay open on a day; the first version has no weekdays.
+  const openOn = (date) => [...(weekdays ? [weekdays[(date.getDay() + 6) % 7]] : []), days[date.getDate() - 1], months[date.getMonth()]];
 
   // Calls `found` with each way to lay the pieces of `left` on what `covered` leaves, until it returns true.
   function search(covered, left, found, laid = []) {
-    if (covered[0] === FULL && covered[1] === FULL) return found(laid);
+    if (covered[0] === full[0] && covered[1] === full[1]) return found(laid);
     const cell = lowest(covered);
     for (const k of left) {
       for (const way of byCell[k][cell]) {

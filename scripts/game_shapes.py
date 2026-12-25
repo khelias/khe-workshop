@@ -22,13 +22,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import workshop as ws  # noqa: E402
 
 SMOOTH = math.cos(math.radians(40))
-TOP_ONLY = {"labels-et", "labels-en", "road", "daisy"}  # lie flat on the board, so only their upper side is seen
+TOP_ONLY = {"labels-et", "labels-en", "months-et", "months-en", "days", "lines", "mark", "road", "daisy"}  # lie flat on the board, so only their upper side is seen
 SHAPES = {
     "blind-scale": {name: {"what": name} for name in ("bat", "cup", "bar", "moon", "ground", "rack", "moth", "spots", "moon-sign", "star-sign")}
     | {f"number-{n}": {"what": "number", "n": n} for n in range(3, 10)},
     "khe-calendar": {name: {"part": name, "$fn": 16} for name in ("blue", "edges", "stand")}
     | {f"labels-{lang}": {"part": "labels", "language": lang} for lang in ("et", "en")}
     | {f"piece-{k + 1}": {"part": "piece", "piece": k, "$fn": 16} for k in range(9)},
+    "khe-calendar-v1": {name: {"part": name} for name in ("floor", "rim", "mark", "lines", "days")}
+    | {f"months-{lang}": {"part": "months", "language": lang} for lang in ("et", "en")}
+    | {f"piece-{k + 1}": {"part": "piece", "piece": k} for k in range(8)},
     "windmill": {name: {"what": name} for name in ("board", "peg", "road", "daisy", "gear", "stone", "handle", "wheel", "tower", "sails", "cloth", "roof")},
 }
 assert set(SHAPES) == set(ws.LIVE_GAMES)

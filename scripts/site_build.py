@@ -54,7 +54,7 @@ TEXT = {
         "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
         "shelf_lead": "Kodus prinditud asjad. Võta mõni riiulist.",
         "shelf": {"loading": "Laadin riiulit", "apart": "Võta lahti", "together": "Pane kokku", "more": "Vaata lähemalt", "play": "Mängi", "back": "Pane tagasi"},
-        "other": "English", "back": "Kõik asjad", "views": "Vaade",
+        "other": "English", "versions": "Versioonid", "version": "Versioon {n}", "back": "Kõik asjad", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
         "why": "Lähemalt", "rights": "Litsents", "rights_sources": "Litsents ja allikad",
         "own": "Oma kavand", "remix": "Kohandus", "licence": "litsents", "source": "Lähtekood", "original": "Algmudel",
@@ -86,7 +86,7 @@ TEXT = {
         "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
         "shelf_lead": "Things printed at home. Take one off the shelf.",
         "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "play": "Play", "back": "Put back"},
-        "other": "Eesti", "back": "All parts", "views": "View",
+        "other": "Eesti", "versions": "Versions", "version": "Version {n}", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
         "why": "About it", "rights": "Licence", "rights_sources": "Licence and sources",
         "own": "Our design", "remix": "Remix", "licence": "licence", "source": "Source", "original": "Source model",
@@ -221,6 +221,8 @@ class Site:
                 continue
             self.parts.append(part)
         if not preview:
+            if problems := ws.version_problems(self.parts):
+                raise SystemExit(f"FAIL {'; '.join(problems)}")
             for part in self.parts:
                 problems = ws.published_problems(part)
                 if problems:
@@ -441,8 +443,8 @@ class Site:
     def index(self, lang: str) -> str:
         t = TEXT[lang]
         depth = PREFIX[lang].count("/")
-        # Newest print first, then drafts; a day's prints by id.
-        parts = sorted(self.parts, key=lambda part: part["id"])
+        # Newest print first, then drafts; a day's prints by id. An earlier version is reached from the newest one's page.
+        parts = sorted((part for part in self.parts if ws.on_shelf(part)), key=lambda part: part["id"])
         parts.sort(key=lambda part: (part.get("proof") or {}).get("printed", ""), reverse=True)
         body = f'<h1 class="visually-hidden">{t["room"]}</h1>\n'
         if problems := ws.shelf_picture_problems(parts):
@@ -765,20 +767,32 @@ class Site:
 <p>{how}</p>
 </section>"""
 
+    def version_links(self, versions: list[dict], lang: str, depth: int, part: dict) -> str:
+        """The way between the versions of one thing, the newest first."""
+        if len(versions) < 2:
+            return ""
+        t = TEXT[lang]
+        links = ""
+        for number, other in zip(range(len(versions), 0, -1), versions):
+            here = ' aria-current="page"' if other is part else ""
+            links += f'<a href="{self.link(depth, PREFIX[lang] + other["id"])}/"{here}>{t["version"].format(n=number)}</a>'
+        return f'\n<nav class="part__versions" aria-label="{t["versions"]}">{links}</nav>'
+
     def part_page(self, part: dict, lang: str) -> str:
         t = TEXT[lang]
+        versions = ws.versions(part, self.parts)
         prefix = PREFIX[lang]
         depth = 1 + prefix.count("/")
         metas = self.plate_metas(part)
         photo = self.photo(part, lang, depth)
         photo_html = f'<figure class="photo">{photo}</figure>\n' if photo else ""
         played = part.get("game")
-        script = f'<script type="module" src="{self.link(depth, f"assets/src/{part["id"]}.js")}"></script>\n' if played else ""
+        script = f'<script type="module" src="{self.link(depth, f"assets/src/{ws.newest_id(part)}.js")}"></script>\n' if played else ""
         above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES))}\n<h2 class="band__next">{t["game_to_print" if part.get("draft") else "printed_game"]}</h2>' if played else ""
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
-<h1>{esc(part['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>
+<h1>{esc(versions[0]['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>{self.version_links(versions, lang, depth, part)}
 <p class="part__summary">{esc(part['summary'][lang])}</p>
 </header>{above}
 {self.stage(part, lang, depth, metas, rows=self.plate_rows(part, lang, depth, metas))}

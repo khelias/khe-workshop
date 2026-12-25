@@ -48,6 +48,14 @@ parts/khe-calendar
   too. Its fonts, Barlow Condensed and the KHE mark's Familjen Grotesk, are under the
   SIL Open Font License in fonts/BarlowCondensed-OFL.txt and fonts/OFL.txt.
 
+parts/khe-calendar-v1
+  Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Copyright (c) 2026 Kaido Henrik Elias
+  Commercial use stays with the author. It covers the shapes of the game in web/game/
+  too. It includes the KHE calendar's cube, and its font, Barlow Condensed, is under the
+  SIL Open Font License in fonts/BarlowCondensed-OFL.txt.
+
 parts/over-the-edge
   Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
   https://creativecommons.org/licenses/by-nc/4.0/

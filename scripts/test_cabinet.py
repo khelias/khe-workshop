@@ -72,6 +72,21 @@ class Cabinet(unittest.TestCase):
             self.assertEqual([problem.split(";")[0] for problem in ws.shelf_picture_problems([part])],
                              ["web/shelf/wide-day.webp is missing", f"web/shelf/wide-night.webp is over {ws.SHELF_PICTURE_BUDGET} bytes"])
 
+    def test_an_earlier_version_stays_off_the_shelf(self) -> None:
+        part = {**self.part(), "published": True, "version_of": "newest"}
+        said = lambda: [problem for problem in ws.published_problems(part) if "shelf" in problem]  # noqa: E731
+        with mock.patch.object(ws, "source_sha256", lambda part: ""):
+            self.assertIn("does not stand on the shelf", said()[0])
+            del part["shelf"]
+            self.assertIn("does not stand on the shelf", said()[0], "it still has the data")
+            (part["_dir"] / "published" / ws.SHELF_FILE).unlink()
+            self.assertEqual(said(), [])
+        newest = {"id": "newest", "published": True}
+        self.assertEqual(ws.versions(newest, [part, newest]), [newest, part])
+        self.assertEqual(ws.version_problems([part, newest]), [])
+        self.assertEqual(len(ws.version_problems([part, {**newest, "published": False}])), 1)
+        self.assertEqual(len(ws.version_problems([part, newest, {"id": "older", "published": True, "version_of": part["id"]}])), 1, "a version of a version")
+
     def test_a_game_s_pictures(self) -> None:
         part = {**self.part(), "game": True}
         name = ws.item_file(part, ws.shelf_items(part)[0])
