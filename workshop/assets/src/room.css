@@ -359,10 +359,12 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :is(.game__step, .game__action):disabled { opacity: 0.35; cursor: default; }
 .game__view {
-  --foot: 2.5;
   /* The middle of the picture, in cm from the edge. */
   --mid: -1.4;
-  --cm: calc(100cqh / var(--tall));
+  /* As large as the picture's height and the 15.7 cm the towers need beside each other allow; what is left over is sky and sea. */
+  --cm: min(100cqh / var(--tall), 100cqw / 15.7);
+  --spare: calc((100cqh - var(--tall) * var(--cm)) * 0.35);
+  --foot: calc(2.5 * var(--cm) + var(--spare));
   container-type: size;
   position: relative;
   aspect-ratio: 1.8;
@@ -376,7 +378,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__scene {
   position: absolute;
   inset-inline-start: calc(50% + (var(--left) - var(--mid)) * var(--cm));
-  inset-block-end: calc((var(--bottom) + var(--foot)) * var(--cm));
+  inset-block-end: calc(var(--bottom) * var(--cm) + var(--foot));
   width: calc(var(--width) * var(--cm));
   max-width: none;
   height: calc(var(--height) * var(--cm));
@@ -386,8 +388,8 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__aim {
   position: absolute;
   inset-inline-start: calc(50% + (var(--aim, 2) - var(--mid)) * var(--cm));
-  inset-block-end: calc(0.9 * var(--cm));
-  height: calc(14 * var(--cm));
+  inset-block-end: calc(0.9 * var(--cm) + var(--spare));
+  height: calc(var(--mark) * var(--cm));
   border-inline-start: 2px dashed rgb(20 24 27 / 0.55);
   pointer-events: none;
 }
@@ -409,7 +411,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__tower {
   position: absolute;
   inset-inline-start: calc(50% - var(--mid) * var(--cm));
-  inset-block-end: calc((var(--ground) * var(--rise) + var(--foot)) * var(--cm));
+  inset-block-end: calc(var(--ground) * var(--rise) * var(--cm) + var(--foot));
   width: 0;
   height: 0;
   transform-origin: 0 0;
@@ -458,6 +460,14 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__actions { display: flex; gap: 8px; }
 .game__action { padding-inline: 18px; transition: opacity 0.15s; }
 .game__action--main { min-width: 11.5em; border-color: var(--obsidian-ink); background: var(--obsidian-ink); color: #14181b; }
+/* The way to the whole window, for a finger; it stays while a panel leaves the buttons beside it nothing to do. */
+.game__big { display: none; flex: none; visibility: visible; }
+.game__big[aria-pressed="false"] .game__big-out, .game__big[aria-pressed="true"] .game__big-in { display: none; }
+@media (max-width: 620px), (any-pointer: coarse) {
+  .game__big { display: grid; }
+  .game__foot { column-gap: 12px; }
+  .game__status { flex-basis: 0; }
+}
 .game:not([data-ready]) :is(.game__step, .game__action, .game__all) { visibility: hidden; }
 .game__hint { margin: 14px 0 0; max-width: 42rem; font-size: 15px; line-height: 1.5; }
 .game__all, .game__rules { margin-block-start: 8px; }
@@ -523,7 +533,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__board + .game__foot .game__status { min-height: 2.8em; align-content: center; }
 /* Before a game and after it only its panel has something to press. */
 .game__board:has(.game__panel:not([hidden])) + .game__foot { visibility: hidden; }
-.game[data-failed] .game__board, .game[data-failed] .game__actions { display: none; }
+.game[data-failed] :is(.game__board, .game__big, .game__actions) { display: none; }
 .game__steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 18px; margin: 8px 0 20px; padding: 0; list-style: none; }
 .game__steps img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .game__steps p, .game__notes p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
@@ -535,8 +545,12 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
   /* A game, from its first line to its buttons, is one window under the header, where "Play" brings the reader.
      --rest is what stands over and under its board. */
   .game__view, .game__board { aspect-ratio: auto; height: clamp(var(--least, 300px), 100svh - var(--header) - 4px - var(--rest), var(--most)); }
-  .game__view { --rest: 214px; --most: 104vw; }
+  .game__view { --rest: 238px; --most: 104vw; }
   .game__board { --rest: 126px; --most: 116vw; }
+  /* The status line has the room its longest words take on a phone, or the board would change its size with them, even under a finger. */
+  .game .game__foot .game__status { min-height: 48px; align-content: center; }
+  .game:is(.game--scale, .game--calendar) .game__foot .game__status { min-height: 72px; }
+  .game--scale .game__board { --least: 365px; --rest: 150px; }
 }
 
 /* The KHE calendar: its board stands on a table (khe-calendar-scene.js), and a button lies over each piece for the keyboard. */
@@ -548,14 +562,16 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 .game__piece:focus-visible { outline: 3px solid #14181b; outline-offset: 2px; }
 [data-pointer] > .game__piece:focus-visible { outline: none; }
 @media (max-width: 620px) {
-  .game--calendar .game__board { aspect-ratio: auto; --least: 360px; --rest: 196px; --most: 125vw; }
+  .game--calendar .game__board { aspect-ratio: auto; --least: 360px; --rest: 205px; --most: 125vw; }
+  .game--calendar .game__action { padding-inline: 10px; }
+}
+@media (max-width: 620px), (max-height: 520px) and (orientation: landscape) {
   .game--calendar .game__head { flex-wrap: nowrap; gap: 8px; }
   .game--calendar .game__pick { display: contents; }
   .game--calendar [data-game-back] { order: -1; }
   .game--calendar .game__goal { flex: 1; font-size: 18px; text-align: center; }
   .game--calendar :is(.game__step, [data-game-today]) { flex: none; }
   .game--calendar [data-game-today]:disabled { display: none; }
-  .game--calendar .game__action { padding-inline: 10px; }
 }
 
 /* Windmill: its board lies in a sunny meadow by any theme (windmill-scene.js); a finger turns it sideways and scrolls the page up and down. */
@@ -595,6 +611,41 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
   .game--mills .game__panel { padding: 12px; }
   .game--mills .game__title { font-size: 19px; }
   .game__side { gap: 6px; padding-inline: 9px; font-size: 16px; }
+}
+
+/* A game in the whole window (fullWindow in game.js): its first line, its board as large as it gets and its buttons, nothing else.
+   The page behind it is hidden, so that neither a finger nor the keyboard reaches it, and what follows it is gone, or the 3D stage would
+   come up behind it and load. */
+html:has(.game[data-big]) { overflow: hidden; overscroll-behavior: none; }
+html:has(.game[data-big]) body { visibility: hidden; }
+.game[data-big] ~ * { display: none; }
+/* However wide the window has become, or there is no way back. */
+.game[data-big] .game__big { display: grid; }
+.game[data-big] {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: 100dvh;
+  padding-block: env(safe-area-inset-top) max(12px, env(safe-area-inset-bottom));
+  background: var(--obsidian);
+  visibility: visible;
+}
+.game[data-big] :is(.game__view, .game__board) { flex: 1; aspect-ratio: auto; height: auto; min-height: 0; margin: 0; border-radius: 0; touch-action: pinch-zoom; }
+.game[data-big] > :is(.game__head, .game__foot) { padding: 10px var(--gutter); }
+.game[data-big] > .game__foot { padding-block-end: 0; }
+.game[data-big] > :is(.game__hint, .game__all, .game__warning, .game__rules) { display: none; }
+/* On its side a phone is low: the words and the buttons stand beside the board. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .game[data-big] { display: grid; grid-template: auto 1fr / 1fr calc(272px + env(safe-area-inset-right)); padding-inline-start: env(safe-area-inset-left); }
+  .game[data-big] > :is(.game__view, .game__board) { grid-area: 1 / 1 / 3 / 2; }
+  .game[data-big] > :is(.game__head, .game__foot) { padding-inline: 12px max(12px, env(safe-area-inset-right)); }
+  .game[data-big] > .game__head { grid-area: 1 / 2; }
+  .game[data-big] > .game__foot { grid-area: 2 / 2; align-content: end; }
+  .game[data-big] .game__actions { flex-wrap: wrap; width: 100%; }
+  .game[data-big] .game__action { flex: 1 1 auto; min-width: 0; padding-inline: 12px; }
 }
 
 .stage { color: #e6eaec; }

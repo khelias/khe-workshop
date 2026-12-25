@@ -1,6 +1,6 @@
 // The KHE calendar's page: nine pieces cover all but the day's weekday, date and month. Pieces are dragged with a finger or the
 // mouse and turned by a tap; each is a button too, for the keyboard.
-import { fill, openBoard, stayAtGame } from '/workshop/assets/src/game.js?v=98f96c6ed6';
+import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=1dbd550d43';
 import { board as makeRules, joined, meets, setOf } from '/workshop/assets/src/khe-calendar-rules.js?v=ace3ff7d0f';
 
 const KEY = 'khe-calendar';
@@ -18,7 +18,7 @@ async function startGame(root) {
   const [canvas, over, title, status, flipIt, hintIt, clear, now] = ['board', 'over', 'date', 'status', 'flip', 'hint', 'clear', 'today'].map(find);
   // With nothing to say it tells how to play.
   const say = (message, kind = '') => { status.textContent = message || text.how; status.dataset.kind = message ? kind : 'quiet'; };
-  function fail() { root.dataset.failed = ''; say(text.failed); }
+  function fail() { failed(root); say(text.failed); }
 
   // The rules are worked out while the scene and the shapes load.
   const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=f3602cfee9'),
@@ -231,4 +231,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }
+play(startGame);
