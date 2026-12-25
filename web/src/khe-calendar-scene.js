@@ -16,7 +16,8 @@ const leaning = new THREE.Quaternion().setFromAxisAngle(X, LEAN), flat = new THR
 const onBoard = (x, y, z) => V(x, y + OUTER, z).applyQuaternion(leaning).add(V(0, 0, 4)); // 4 mm is the stand's `lift`
 // Where the pieces wait: at both sides of the calendar, or in front of it where the picture is narrow.
 const BESIDE = [[-94, -22], [-94, 42], [94, -22], [94, 42], [-146, 10], [146, 10], [-94, 106], [94, 106], [-146, 74]];
-const BEFORE = [0, 1, 2].flatMap((row) => [-1, 0, 1].map((column) => [column * 50, -42 - row * 44]));
+// There they lie close, in an order in which none touches another however they are turned.
+const BEFORE = [[-76, -38], [38, -38], [-69, -82], [-38, -38], [-23, -82], [76, -38], [0, -38], [23, -82], [69, -82]];
 
 // A table top of oak: boards from side to side with their grain, a little different each.
 function wood() {
@@ -147,9 +148,9 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
     size = [w, h]; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
     const narrow = w / h < 1.15, was = slots; slots = narrow ? BEFORE : BESIDE;
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    const aim = V(0, 30, 0), reach = 25;
+    const aim = V(0, 30, 0), reach = 21;
     const points = [onBoard(0, OUTER, 5), ...[-60, 60].flatMap((x) => [onBoard(x, 35, 5), onBoard(x, -35, 5)]), ...slots.flatMap(([x, y]) => [-reach, reach].flatMap((dx) => [-reach, reach].map((dy) => V(x + dx, y + dy, 0))))].map((point) => root.localToWorld(point).sub(aim).toArray());
-    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(narrow ? 52 : 46), camera.fov, camera.aspect, Math.min(1 - 20 / w, 1 - 28 / h));
+    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(narrow ? 48 : 46), camera.fov, camera.aspect, Math.min(1 - 20 / w, 1 - 28 / h));
     aim.addScaledVector(V(...up), lift);
     camera.position.copy(aim).addScaledVector(V(...back), distance); camera.lookAt(aim); camera.updateMatrixWorld();
     if (was !== slots) for (const [k, piece] of where.entries()) put(k, piece, 0);

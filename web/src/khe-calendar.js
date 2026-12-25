@@ -1,6 +1,6 @@
 // The KHE calendar's page: nine pieces cover all but the day's weekday, date and month. Pieces are dragged with a finger or the
 // mouse and turned by a tap; each is a button too, for the keyboard.
-import { fill, openBoard } from './game.js';
+import { fill, openBoard, stayAtGame } from './game.js';
 import { board as makeRules, joined, meets, setOf } from './khe-calendar-rules.js';
 
 const KEY = 'khe-calendar';
@@ -231,4 +231,4 @@ async function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) startGame(root);
+for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }

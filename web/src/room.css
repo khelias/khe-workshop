@@ -23,7 +23,10 @@
   --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   /* The family header's row (khe-sites --khe-header-max-width, 1080px, less its 1rem gutters), so the room's left edge is the header's. */
   --column: min(calc(1080px - 2rem), 100% - 2 * var(--gutter));
+  /* How high the family header stands, which stays on top (site-header.css in @khelias/ui). */
+  --header: 73px;
 }
+@media (min-width: 900px) { :root { --header: 93px; } }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -303,10 +306,25 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .shelf__names li:nth-child(-n + 2) a { font-size: 1.2em; }
 .shelf__names a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .shelf__names a[aria-busy] { cursor: progress; }
+/* A game's own way in, at the end of its board; its box is the thing's, and only the sign takes a press. */
+.shelf__names .shelf__play { justify-content: flex-end; pointer-events: none; }
+.shelf__names .shelf__play > span { position: relative; z-index: 0; display: flex; flex: none; gap: 0.4em; align-items: center; padding-inline: 0.8em 1.2em; color: #f6f3ea; font-size: 14px; pointer-events: auto; }
+.shelf__play > span::before { position: absolute; z-index: -1; inset: 50% 0.4em auto 0; height: 1.75em; border-radius: 999px; background: #14181b; translate: 0 -50%; content: ''; }
+.shelf__play > span::after { position: absolute; inset: 50% 0 auto -4px; height: 44px; translate: 0 -50%; content: ''; }
+.shelf__play svg { width: 0.7em; height: 0.85em; fill: currentColor; }
+.shelf__play b { font-weight: 600; }
+[data-shelf-play] { justify-content: center; min-width: 8em; }
 @media (max-width: 639px) {
   .shelf--picture .shelf__view { width: min(var(--column), 480px); aspect-ratio: var(--narrow); font-size: clamp(10.5px, 3.2vw, 15px); }
   .shelf__names a { inset: var(--ny) auto auto var(--nx); width: var(--nw); height: var(--nh); line-height: 1; }
   .shelf__names a > span { height: var(--nn); }
+  .shelf__play[data-short] b { display: none; }
+  .shelf__names a:has(+ .shelf__play[data-short]) > span { padding-inline-end: 1.8em; }
+  .shelf__names .shelf__play[data-short] > span { padding-inline: 0.65em 0.95em; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .shelf__play[data-short-wide] b { display: none; }
+  .shelf__names .shelf__play[data-short-wide] > span { padding-inline: 0.65em 0.95em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shelf--picture .shelf__view :is(picture, .shelf__emptied) { transition: none; }
@@ -315,10 +333,10 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 /* A game on its part's page: a picture 16.4 cm high of the printed pieces, everything on it placed by the centimetre from the
    cliff's edge. Its script (over-the-edge.js) sets each plank's --x and --row, scripts/game.py the measures of the picture. */
 .game, .band__next { width: var(--column); margin-inline: auto; }
+.game { scroll-margin-block-start: calc(var(--header) + 4px); }
 .band__next { margin-block: clamp(40px, 6vw, 64px) 16px; color: var(--obsidian-ink); }
 /* The statistics question, khe.ee's own, hangs under the header here: at the window's foot it lay over the game's buttons. */
-body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--gutter) auto auto; z-index: 1; transform: none; }
-@media (min-width: 900px) { body:has(.game) .khe-analytics-consent { inset-block-start: 93px; } }
+body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header) var(--gutter) auto auto; z-index: 1; transform: none; }
 /* On a phone it reaches the link back to the shelf, so the page makes room for it; on the narrowest it takes two rows. */
 @media (max-width: 479px) { body:has(.game):has(.khe-analytics-consent) main { padding-block-start: 56px; } }
 @media (max-width: 359px) { body:has(.game):has(.khe-analytics-consent) main { padding-block-start: 100px; } }
@@ -477,7 +495,7 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 }
 @media (max-width: 620px) {
   /* To the window's edges, and closer: a plank is easier to take. */
-  .game__view { --mid: 0; aspect-ratio: 0.96; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  .game__view { --mid: 0; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
   .game__goal { font-size: 20px; }
   .game__pick { justify-content: space-between; width: 100%; }
   .game__actions { width: 100%; }
@@ -511,9 +529,14 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 .game__steps p, .game__notes p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
 .game__steps p { color: var(--obsidian-ink); }
 @media (max-width: 620px) {
-  .game__board { aspect-ratio: 0.86; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  .game__board { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
   .game__steps { grid-template-columns: 1fr; }
   .game--scale [data-game-hint] { flex: 0 1 auto; padding-inline: 24px; }
+  /* A game, from its first line to its buttons, is one window under the header, where "Play" brings the reader.
+     --rest is what stands over and under its board. */
+  .game__view, .game__board { aspect-ratio: auto; height: clamp(var(--least, 300px), 100svh - var(--header) - 4px - var(--rest), var(--most)); }
+  .game__view { --rest: 214px; --most: 104vw; }
+  .game__board { --rest: 126px; --most: 116vw; }
 }
 
 /* The KHE calendar: its board stands on a table (khe-calendar-scene.js), and a button lies over each piece for the keyboard. */
@@ -525,9 +548,13 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 .game__piece:focus-visible { outline: 3px solid #14181b; outline-offset: 2px; }
 [data-pointer] > .game__piece:focus-visible { outline: none; }
 @media (max-width: 620px) {
-  .game--calendar .game__board { aspect-ratio: 0.7; }
-  .game--calendar .game__pick .game__action { flex: 1; }
-  .game--calendar .game__goal { flex: 1 1 100%; font-size: 23px; }
+  .game--calendar .game__board { aspect-ratio: auto; --least: 360px; --rest: 196px; --most: 125vw; }
+  .game--calendar .game__head { flex-wrap: nowrap; gap: 8px; }
+  .game--calendar .game__pick { display: contents; }
+  .game--calendar [data-game-back] { order: -1; }
+  .game--calendar .game__goal { flex: 1; font-size: 18px; text-align: center; }
+  .game--calendar :is(.game__step, [data-game-today]) { flex: none; }
+  .game--calendar [data-game-today]:disabled { display: none; }
   .game--calendar .game__action { padding-inline: 10px; }
 }
 
@@ -558,13 +585,13 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: 73px var(--g
 .game__starts .game__action { min-width: 0; margin: 0; padding-inline: 6px; }
 .game__warning { margin: 6px 0 0; color: var(--obsidian-muted); font-size: 15px; }
 @media (max-width: 620px) {
-  .game--mills .game__board { aspect-ratio: 0.8; }
+  .game--mills .game__board { --least: 425px; --most: 125vw; }
   .game--mills .game__panel { padding-inline: 16px; }
   .game--mills .game__panel p { font-size: 15px; line-height: 1.35; }
   .game--mills .game__title { font-size: 21px; }
 }
 @media (max-width: 359px) {
-  .game--mills .game__board { aspect-ratio: 0.72; }
+  .game--mills .game__board { height: 139vw; }
   .game--mills .game__panel { padding: 12px; }
   .game--mills .game__title { font-size: 19px; }
   .game__side { gap: 6px; padding-inline: 9px; font-size: 16px; }

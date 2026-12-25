@@ -385,7 +385,7 @@ const shelfOf = (name) => {
 test('the index is a picture of the shelf with a link over every published part, by day and by night, wide and narrow', () => {
   const { page, config } = shelfOf('index.html');
   const manifest = JSON.parse(readFileSync(join(root, 'web', 'shelf', 'shelf.json'), 'utf8'));
-  const links = [...page.matchAll(/<a data-part="([\w-]+)" href="([^"]+)" style="([^"]+)"><span>([^<]+)</g)];
+  const links = [...page.matchAll(/<li style="([^"]+)"><a data-part="([\w-]+)" href="([^"]+)"><span>([^<]+)</g)].map(([all, style, ...rest]) => [all, ...rest.slice(0, 2), style, rest[2]]);
   const ids = publishedIds();
   assert.deepEqual(links.map(([, id]) => id).sort(), ids.sort());
   assert.equal(links[0][1], 'over-the-edge', 'the newest first');
@@ -394,6 +394,9 @@ test('the index is a picture of the shelf with a link over every published part,
     for (const [side, value] of [...style.matchAll(/--([nw][xywhn]): ([\d.]+)%/g)].map(([, name, percent]) => [name, Number(percent)])) assert.ok(value >= 0 && value <= 100, `${id} ${side}`);
     assert.equal(style.split(';').length, 10, id);
   }
+  const played = [...page.matchAll(/<a class="shelf__play" href="\/workshop\/([\w-]+)\/#game"/g)].map(([, id]) => id);
+  assert.deepEqual(played.sort(), ['blind-scale', 'khe-calendar', 'over-the-edge', 'windmill'], 'every game is played from the shelf');
+  for (const id of played) assert.match(readFileSync(join(shelved, id, 'index.html'), 'utf8'), /<section class="game[^>]* id="game"/, id);
   // Every picture, those of the config too, is there and versioned.
   const pictures = [...page.matchAll(/\/workshop\/assets\/shelf\/([\w-]+\.webp)\?v=[0-9a-f]{10}/g)].map(([, name]) => name);
   assert.deepEqual([...new Set(pictures)].sort(), Object.keys(manifest.shapes).flatMap((shape) => ['day', 'day-empty', 'night', 'night-empty'].map((what) => `${shape}-${what}.webp`)).sort());

@@ -181,9 +181,10 @@ The public index is a picture of the landing's workshop box from the inside, eve
 (ADR-001 point 3), in the order `SHELVES` in `shelf_picture.py` has them, the newest first in line. `Site.shelf()` lays a link over each thing from `web/shelf/shelf.json`, so the
 page works without JavaScript or WebGL; CSS picks the day's or the night's picture, by the site's theme switch and the system, and the
 narrow one below 640 px (`NARROW_SHELF` in `site_build.py`, the same width in `room.css`). A pressed thing comes to hand in 3D over
-the picture (`picture.js`, `picture-hand.js`), its place emptied behind it, and turns and comes apart along its `assembly` paths; three.js
+the picture (`picture.js`, `picture-hand.js`), a game with "Mängi" as its first button, its place emptied behind it, and turns and comes apart along its `assembly` paths; three.js
 and the part's data load then, or when the mouse or the keyboard rests on it, and a press that fails or takes 4 seconds follows the link. A build whose parts are not
-those of the picture, as `--preview`'s are, shows a card per part instead and says so.
+those of the picture, as `--preview`'s are, shows a card per part instead and says so. A game also has a "Mängi" link at the end of its name board, straight to `#game` on its page, only its sign where the place is
+narrow (`data-short`, `data-short-wide`).
 
 A part's `shelf` in `part.json` is how it stands in the private room's cabinet and in hand: its `size` (its longest side, 0.2 to 0.9 of a place, less for one too deep to leave its name in sight), `"lean": true` for
 a flat one against the wall, and an optional `turn` in radians. A part's display colours are
@@ -210,7 +211,7 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. Over the Edge plays
+- Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`). Over the Edge plays
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.

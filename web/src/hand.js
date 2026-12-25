@@ -62,6 +62,11 @@ export function makeHand(root, text, scene) {
     find('apart').hidden = !item.loose;
     find('apart').textContent = text.apart;
     find('more').href = pageOf(item);
+    // A game is played first of all, and its page is where that is.
+    find('play').href = `${pageOf(item)}#game`;
+    find('play').hidden = !item.game;
+    find('more').hidden = Boolean(item.game);
+    find('apart').classList.toggle('shelf__action--main', !item.game);
     showMore(item);
     names.style.visibility = 'hidden';
     hand.showModal();

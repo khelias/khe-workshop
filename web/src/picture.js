@@ -31,7 +31,7 @@ export function startPicture(root) {
     }
   }
 
-  for (const link of root.querySelectorAll('[data-shelf-names] a')) {
+  for (const link of root.querySelectorAll('[data-shelf-names] a[data-part]')) {
     let rests;
     const rest = () => { clearTimeout(rests); rests = setTimeout(fetchAhead, RESTS, link); };
     link.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType === 'mouse') rest(); });

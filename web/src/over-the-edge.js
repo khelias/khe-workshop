@@ -1,6 +1,6 @@
 // Over the Edge's page: its tasks played with pictures of the printed pieces. Planks are dragged, or moved by the arrow
 // keys, by the centimetre; let go, the tower stands and the lighthouse is lit, or it falls where it fails.
-import { fill } from './game.js';
+import { fill, stayAtGame } from './game.js';
 import { calm } from './motion.js';
 import { LEFT, RIGHT, judge, lacks, pivotOf } from './over-the-edge-rules.js';
 
@@ -246,4 +246,4 @@ function startGame(root) {
   root.dataset.ready = '';
 }
 
-for (const root of document.querySelectorAll('[data-game]')) startGame(root);
+for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); startGame(root); }

@@ -53,7 +53,7 @@ TEXT = {
         "room": "Töökoda",
         "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
         "shelf_lead": "Kodus prinditud asjad. Võta mõni riiulist.",
-        "shelf": {"loading": "Laadin riiulit", "apart": "Võta lahti", "together": "Pane kokku", "more": "Vaata lähemalt", "back": "Pane tagasi"},
+        "shelf": {"loading": "Laadin riiulit", "apart": "Võta lahti", "together": "Pane kokku", "more": "Vaata lähemalt", "play": "Mängi", "back": "Pane tagasi"},
         "other": "English", "back": "Kõik asjad", "views": "Vaade",
         "model": "Mudel", "cut": "Lõige", "print": "Printimine",
         "why": "Lähemalt", "rights": "Litsents", "rights_sources": "Litsents ja allikad",
@@ -85,7 +85,7 @@ TEXT = {
         "room": "Workshop",
         "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
         "shelf_lead": "Things printed at home. Take one off the shelf.",
-        "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "back": "Put back"},
+        "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "play": "Play", "back": "Put back"},
         "other": "Eesti", "back": "All parts", "views": "View",
         "model": "Model", "cut": "Cut", "print": "Print",
         "why": "About it", "rights": "Licence", "rights_sources": "Licence and sources",
@@ -114,6 +114,9 @@ TEXT = {
                              "plate": "Eggs on the plate"}},
     },
 }
+
+
+PLAY = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1v10l8-5z"/></svg>'
 
 
 def totals(metas: list[tuple[dict, dict]]) -> tuple[float, float | None]:
@@ -463,9 +466,13 @@ class Site:
             part, places = by_id[id_], {shape: spots[shape][id_] for shape in shapes}
             sides = "; ".join(f"--{shape[0]}{side}: {value}%" for shape, place in places.items() for side, value in zip("xywhn", (*place["box"], place["name"])))
             draft = f'<span class="visually-hidden">, {t["draft_short"]}</span>' if part.get("draft") else ""
-            links.append(f'<li><a data-part="{id_}" href="{self.link(depth, f"{PREFIX[lang]}{id_}/")}" style="{sides}"><span>{esc(part["title"][lang])}{draft}</span></a></li>')
+            # A game is played from the shelf; a place that shares its shelf may have room for the sign alone.
+            href = self.link(depth, f"{PREFIX[lang]}{id_}/")
+            play = (f'<a class="shelf__play" href="{href}#game"{" data-short" if places["narrow"]["box"][2] < 60 else ""}{" data-short-wide" if places["wide"]["box"][2] < 40 else ""}'
+                    f' aria-label="{t["shelf"]["play"]}: {esc(part["title"][lang])}"><span>{PLAY}<b>{t["shelf"]["play"]}</b></span></a>') if part.get("game") else ""
+            links.append(f'<li style="{sides}"><a data-part="{id_}" href="{href}"><span>{esc(part["title"][lang])}{draft}</span></a>{play}</li>')
             entries.append({"id": id_, "name": part["title"][lang], "about": part["summary"][lang], "data": self.data_link(part, depth, ws.SHELF_FILE),
-                            "draft": bool(part.get("draft")), **part["shelf"], "items": self.shelf_items(part), "places": places})
+                            "draft": bool(part.get("draft")), "game": bool(part.get("game")), **part["shelf"], "items": self.shelf_items(part), "places": places})
         width, height = shapes["wide"]["size"]
         # Only the shown one of the two is laid out, so only that is fetched.
         images = "\n".join(f'<picture class="shelf__{time}"><source media="{NARROW_SHELF}" srcset="{picture(f"narrow-{time}.webp")}">'
@@ -502,6 +509,7 @@ class Site:
 <p data-shelf-about></p>
 </div>
 <div class="shelf__actions">
+<a class="shelf__action shelf__action--main" data-shelf-play href="" hidden>{t['shelf']['play']}</a>
 <button type="button" class="shelf__action shelf__action--main" data-shelf-apart>{t['shelf']['apart']}</button>
 <a class="shelf__action" data-shelf-more href="">{more}</a>
 <button type="button" class="shelf__action" data-shelf-back>{t['shelf']['back']}</button>

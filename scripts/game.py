@@ -195,7 +195,7 @@ def rules_block(part: dict, lang: str, picture: Callable[[str], str], title: str
 def blind_scale(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = SCALE[lang]
     rules = json.loads((part["_dir"] / "rules.json").read_text(encoding="utf-8"))
-    return f"""<section class="game game--scale" data-game aria-label="{t['aria']}">
+    return f"""<section class="game game--scale" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", {"shapes": picture(ws.game_shapes(part)), "text": t["play"]})}
 <div class="game__board">
 <canvas data-game-board aria-hidden="true"></canvas>
@@ -233,7 +233,7 @@ def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
         return f'<fieldset class="game__choice"><legend class="visually-hidden">{title}</legend>{picks}</fieldset>'
     sides = "\n".join(f'<p class="game__side" data-game-side role="group">{way}<span></span><span class="game__score-dots" aria-hidden="true"></span></p>' for way in (CLOCKWISE, ANTICLOCKWISE))
     starts = "\n".join(f'<button type="button" class="game__action{" game__action--main" if i == 0 else ""}" data-game-start>{words}</button>' for i, words in enumerate(t["starts"]))
-    return f"""<section class="game game--mills" data-game aria-label="{t['aria']}">
+    return f"""<section class="game game--mills" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__board">
 <canvas data-game-board tabindex="0" role="application" aria-label="{t['board']}"></canvas>
@@ -267,7 +267,7 @@ def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     t = CALENDAR[lang]
     # The board and the pieces are the model's own, so the two cannot differ.
     config = {"shapes": picture(ws.game_shapes(part)), "lang": lang, "text": t["play"], "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
-    return f"""<section class="game game--calendar" data-game aria-label="{t['aria']}">
+    return f"""<section class="game game--calendar" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__head">
 <p class="game__goal" data-game-date aria-live="polite"></p>
@@ -305,7 +305,7 @@ def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
     left, bottom, width, height = pieces["scene"]
     measures = {"tall": TALL, "rise": pieces["rise"], "plank": pieces["plank"], "ground": pieces["ground"], "sheet-w": pieces["sheet"][0], "sheet-h": pieces["sheet"][1],
                 "piece-x": pieces["piece"][0], "piece-y": pieces["piece"][1], "light-x": pieces["lighthouse"][0]}
-    return f"""<section class="game" data-game aria-label="{t['aria']}">
+    return f"""<section class="game" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__head">
 <p class="game__goal" data-game-goal aria-live="polite">{html.escape(t['play']['goal'].format(cm=first['reach']))}</p>

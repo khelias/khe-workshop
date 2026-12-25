@@ -13,7 +13,7 @@ const followed = (page, id) => page.waitForURL(pageOf(id), { timeout: 8000 }).th
 export async function checkPublic({ check, url, engines, pictures }) {
   const page = await engines.chromium.newPage();
   await page.goto(url);
-  const ids = await page.locator('[data-shelf-names] a').evaluateAll((links) => links.map((one) => one.dataset.part));
+  const ids = await page.locator('[data-shelf-names] a[data-part]').evaluateAll((links) => links.map((one) => one.dataset.part));
   await page.close();
 
   const fits = (width, height, colorScheme, engine) => check(`${engine} ${width} px ${colorScheme}`, { viewport: { width, height }, colorScheme, reducedMotion: 'reduce', deviceScaleFactor: pictures ? 2 : 1 }, async (page) => {
@@ -27,7 +27,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       const found = [];
       if (document.documentElement.scrollWidth > innerWidth) found.push(`the page is ${document.documentElement.scrollWidth} px wide`);
       const view = document.querySelector('[data-shelf-view]').getBoundingClientRect();
-      for (const one of document.querySelectorAll('[data-shelf-names] a')) {
+      for (const one of document.querySelectorAll('[data-shelf-names] a[data-part]')) {
         const place = one.getBoundingClientRect();
         const name = one.querySelector('span');
         const text = document.createRange();
@@ -36,6 +36,8 @@ export async function checkPublic({ check, url, engines, pictures }) {
         if (place.left < view.left || place.right > view.right || place.top < view.top || place.bottom > view.bottom) found.push(`${one.dataset.part} is off the shelf`);
         if (words.left < place.left || words.right > place.right || words.height > name.getBoundingClientRect().height + 3) found.push(`the name ${name.textContent} does not fit its board`);
         if (Math.min(place.width, place.height) < 44) found.push(`${one.dataset.part} is too small to press`);
+        const play = one.parentElement.querySelector('.shelf__play > span')?.getBoundingClientRect();
+        if (play && play.left < words.right) found.push(`the way to play covers the name ${name.textContent}`);
       }
       return found;
     }));
@@ -152,6 +154,21 @@ export async function checkPublic({ check, url, engines, pictures }) {
       const [title, name] = [await page.locator('[data-shelf-title]').textContent(), await link(page, ids[1]).locator('span').first().textContent()];
       return !name.startsWith(title) && `${title} is in hand, not ${name}`;
     }),
+    ...['over-the-edge', 'blind-scale', 'khe-calendar', 'windmill'].map((id) => check(`${id} is played from the shelf, whole in a phone's window`, { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }, async (page) => {
+      await page.goto(url);
+      // Over the Edge at a task whose goal takes two lines.
+      await page.evaluate(() => localStorage.setItem('khe-over-the-edge', '{"last":7}'));
+      await page.locator(`li:has([data-part="${id}"]) .shelf__play > span`).tap();
+      await followed(page, id);
+      await page.waitForSelector('[data-game][data-ready]');
+      // khe.ee's statistics question, which is not in this build, comes late and makes room for itself over the game.
+      await page.evaluate(() => { document.body.append(Object.assign(document.createElement('section'), { className: 'khe-analytics-consent' })); });
+      await page.waitForTimeout(200);
+      return page.evaluate(() => {
+        const under = document.querySelector('.game__board, .game__view').getBoundingClientRect(), foot = document.querySelector('.game__actions').getBoundingClientRect(), top = document.querySelector('[data-game]').getBoundingClientRect().top;
+        return (top < 73 || under.top < top || foot.bottom > innerHeight) && `it stands from ${top} to ${foot.bottom} px`;
+      });
+    })),
     check('Back puts the thing back', {}, async (page) => {
       await page.goto(url);
       await page.waitForSelector('[data-shelf-picture][data-ready]');
@@ -167,7 +184,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       await page.waitForSelector('[data-shelf-picture][data-ready]');
       await link(page, ids[0]).click();
       await inHand(page);
-      await page.locator('[data-shelf-more]').click();
+      await page.locator('.shelf__actions a:not([hidden])').click();
       await page.waitForURL(pageOf(ids[0]));
       await page.goBack();
       await page.waitForFunction(() => !history.state?.kheHand && history.scrollRestoration === 'auto', null, { timeout: 3000 });
