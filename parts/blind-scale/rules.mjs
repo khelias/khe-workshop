@@ -2,7 +2,7 @@
 // The rules' pictures and the two PDFs, from the words in rules.json and the page's own board. By hand, after a change to either:
 //   PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node parts/blind-scale/rules.mjs
 // with what scripts/printed_rules.mjs needs. It writes the steps' pictures into web/game/ and
-// blind-scale-rules-<lang>.pdf into published/: page 1 is the rules twice, to cut across, a half for each player, and page 2
+// blind-scale-rules-<lang>.pdf into published/: one page, the rules and under them
 // how to put the scale together, whose pictures only the PDF has.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,17 +20,19 @@ for (const step of [...rules.steps, ...rules.build.steps]) {
   if (rules.steps.includes(step)) writeFileSync(join(root, 'web', 'game', `blind-scale-${step.picture}.jpg`), taken);
 }
 
-const styles = `body { font: 500 8.9pt/1.27 'Familjen Grotesk'; color: #15151c; -webkit-print-color-adjust: exact }
-.half { height: 148.4mm; padding: 8mm 12mm 5mm; overflow: hidden } .half + .half { border-top: .2mm dashed #8a93a5 }
-header { display: flex; align-items: baseline; gap: 6mm; margin-bottom: 4mm } header p { flex: 1; font-size: 10.5pt; font-weight: 600 } h1 { font-size: 21pt; font-weight: 700; line-height: 1 } .cube { width: 9mm; height: 9mm; align-self: center }
-ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.8mm 5mm } img { display: block; width: 100%; aspect-ratio: 5/3; border-radius: 2.5mm } li p { display: flex; gap: 2mm; margin-top: 1.6mm } b { font-size: 13.5pt; line-height: .95; font-weight: 700; color: #2a3fd0 }
-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 3mm; font-size: 8.2pt; line-height: 1.25; color: #3c4252 }
-.build { break-before: page; height: 296mm; padding: 16mm 15mm } .build header { display: block } .build header p { margin-top: 3mm } .build ol { grid-template-columns: 1fr 1fr; gap: 9mm 8mm; margin-top: 8mm } .build li p { font-size: 11pt; margin-top: 3mm } .build footer { grid-template-columns: 1fr 1fr; gap: 8mm; font-size: 11pt; margin-top: 10mm }
+const styles = `body { font: 500 10.8pt/1.3 'Familjen Grotesk'; color: #15151c; -webkit-print-color-adjust: exact }
+section { width: 210mm; height: 296mm; padding: 12mm 13mm 8mm; overflow: hidden }
+header { display: flex; align-items: center; gap: 6mm; margin-bottom: 5mm } header p { flex: 1; font-size: 11.5pt; font-weight: 600 } h1 { font-size: 24pt; font-weight: 700; line-height: 1 } .cube { width: 10mm; height: 10mm } .name { margin-left: -3.5mm; font-size: 15pt; font-weight: 700 }
+ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 5mm } img { display: block; width: 100%; aspect-ratio: 5/3; border-radius: 2.5mm } li p { display: flex; gap: 2mm; margin-top: 1.8mm } b { font-size: 14pt; line-height: .95; font-weight: 700; color: #2a3fd0 }
+footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 4mm; font-size: 9.8pt; line-height: 1.28; color: #3c4252 }
+h2 { margin-top: 6mm; padding-top: 5mm; border-top: .25mm solid #8a93a5; font-size: 16pt; font-weight: 700; line-height: 1 } h2 + p { margin: 1.8mm 0 4mm }
+.build { grid-template-columns: 1fr 1fr; gap: 4mm 6mm } .build li { display: grid; grid-template-columns: 42mm 1fr; gap: 3mm; align-items: start } .build li p { margin: 0 } .build + footer { grid-template-columns: 1fr 1fr; gap: 6mm }
 `;
 for (const lang of ['et', 'en']) {
   const steps = (all) => all.map((step, i) => `<li><img src="${pictures[step.picture]}"><p><b>${i + 1}</b><span>${step[lang]}</span></p></li>`).join('');
-  const notes = (all) => all[lang].map((note) => `<p>${note}</p>`).join('');
-  const half = `<section class="half"><header><h1>${rules.title[lang]}</h1><p>${rules.goal[lang]}</p>${CUBE}</header><ol>${steps(rules.steps)}</ol><footer>${notes(rules.notes)}</footer></section>`;
-  await pdf(join(here, 'published', `blind-scale-rules-${lang}.pdf`), { lang, title: rules.title[lang], styles, body: `${half}${half}<section class="build"><header><h1>${rules.build.title[lang]}</h1><p>${rules.build.lead[lang]}</p></header><ol>${steps(rules.build.steps)}</ol><footer>${notes(rules.build.notes)}</footer></section>` });
+  const notes = (all) => `<footer>${all[lang].map((note) => `<p>${note}</p>`).join('')}</footer>`;
+  await pdf(join(here, 'published', `blind-scale-rules-${lang}.pdf`), { lang, title: rules.title[lang], styles, body: `<section>
+<header><h1>${rules.title[lang]}</h1><p>${rules.goal[lang]}</p>${CUBE}<span class="name">KHE.ee</span></header><ol>${steps(rules.steps)}</ol>${notes(rules.notes)}
+<h2>${rules.build.title[lang]}</h2><p>${rules.build.lead[lang]}</p><ol class="build">${steps(rules.build.steps)}</ol>${notes(rules.build.notes)}</section>` });
 }
 await close();

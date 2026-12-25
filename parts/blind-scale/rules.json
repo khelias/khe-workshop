@@ -1,27 +1,27 @@
 {
   "title": {"et": "Pime kaal", "en": "Blind Scale"},
-  "goal": {"et": "Tee nii, et sinu kauss oleks raskem. Kolm võitu ja mäng on sinu.", "en": "Make your cup the heavier one. Three wins and the game is yours."},
+  "goal": {"et": "Sinu kauss peab jääma raskemaks kui vastase oma. Kes võidab kolm vooru, võidab mängu.", "en": "Make your cup the heavier one. Three wins and the game is yours."},
   "steps": [
-    {"picture": "rack", "et": "Pane kõik oma kivid alusele, numbrid enda poole. Number on kivi kaal. Teisele neid ei näita.", "en": "Stand all your stones on your rack, numbers toward you. The number is the stone's weight. Keep it secret."},
-    {"picture": "first", "et": "Alustaja paneb oma kaussi ühe kivi, number allpool.", "en": "The starter lays one stone in their own cup, number down."},
-    {"picture": "add", "et": "Kelle kauss on üleval, see lisab ühekaupa kive, kuni tema kauss vajub alla. Siis on teise kord. Kaussi mahub neli kivi.", "en": "Whoever's cup is up adds stones one by one until it goes down. Then it is the other's turn. A cup holds four stones."},
-    {"picture": "prize", "et": "Kes ei saa või ei taha kivi lisada, annab vooru ära. Teine saab ööliblika.", "en": "Whoever cannot or will not add a stone gives the round away. The other takes a moth."},
-    {"picture": "aside", "et": "Kausis olnud kive enam ei kasutata. Pane need kõrvale, number allpool. Kaotaja alustab uut vooru.", "en": "The stones from both cups are out of the game. Lay them aside, number down. The loser starts the next round."},
-    {"picture": "three", "et": "Kes saab enne kolm ööliblikat, võidab mängu.", "en": "The first to three moths wins the game."}
+    {"picture": "rack", "et": "Lao kõik oma kivid alusele, numbrid enda poole. Number näitab, kui raske kivi on. Ära näita numbreid teisele mängijale.", "en": "Stand all your stones on your rack, numbers toward you. The number is the stone's weight. Keep it secret."},
+    {"picture": "first", "et": "Alustaja paneb oma kaussi ühe kivi, number allapoole.", "en": "The starter lays one stone in their own cup, number down."},
+    {"picture": "add", "et": "Mängija, kelle kauss on üleval, lisab ühekaupa kive, kuni tema kauss vajub alla. Siis on teise mängija kord. Kaussi mahub neli kivi.", "en": "Whoever's cup is up adds stones one by one until it goes down. Then it is the other's turn. A cup holds four stones."},
+    {"picture": "prize", "et": "Kes ei saa või ei taha kivi lisada, annab vooru ära. Teine mängija saab ööliblika.", "en": "Whoever cannot or will not add a stone gives the round away. The other takes a moth."},
+    {"picture": "aside", "et": "Kaussides olnud kive selles mängus enam ei kasutata. Pange need kõrvale, number allapoole. Järgmist vooru alustab kaotaja.", "en": "The stones from both cups are out of the game. Lay them aside, number down. The loser starts the next round."},
+    {"picture": "three", "et": "Kes saab esimesena kolm ööliblikat, võidab mängu.", "en": "The first to three moths wins the game."}
   ],
   "notes": {
-    "et": ["Kaal on tasakaalus? See pole veel võit: sama mängija lisab veel kivi või annab vooru ära.", "Mõlemal said kivid otsa? Võidab see, kellel on rohkem ööliblikaid. Viigi korral võidab viimase vooru võitja.", "Pane kivi kaussi õrnalt. Kui mõni jääb viltu, sea see otseks."],
+    "et": ["Kui kaal jääb tasakaalu, peab sama mängija lisama veel ühe kivi või vooru ära andma.", "Kui mõlemal saavad kivid otsa, võidab see, kellel on rohkem ööliblikaid. Viigi korral võidab viimase vooru võitja.", "Pane kivi kaussi ettevaatlikult. Kui kivi jääb viltu, säti see otseks."],
     "en": ["The scale hangs level? That is not a win yet: the same player adds another stone or gives the round away.", "Both out of stones? The one with more moths wins; with as many, the winner of the last round.", "Lay a stone in gently. If one lands askew, set it straight."]
   },
   "build": {
     "title": {"et": "Kokkupanek", "en": "Putting it together"},
-    "lead": {"et": "Tehakse üks kord, enne esimest mängu. Liimi pole vaja: osad käivad tihedalt.", "en": "Done once, before the first game. No glue: the parts fit tightly."},
+    "lead": {"et": "Kaal pannakse kokku üks kord, enne esimest mängu. Liimi pole vaja, osad püsivad ise koos.", "en": "Done once, before the first game. No glue: the parts fit tightly."},
     "steps": [
-      {"picture": "frame", "et": "Suru mõlema nahkhiire tiivaotsad altpoolt kausside põhjas olevatesse piludesse, kuni need on põhjaga tasa. Nupud rinnal jäävad vastamisi.", "en": "Push the wing tips of both bats up through the slots in the cups' floors until they are level with the floor. The knobs on their chests face each other."},
-      {"picture": "moon", "et": "Suru kuu künka pilusse, kuni see seisab põhjas.", "en": "Press the moon into the slot in the hill, all the way down."},
-      {"picture": "lower", "et": "Lase raam üle kuu alla, nii et üks nahkhiir jääb kuu ette ja teine taha.", "en": "Lower the frame over the moon, one bat in front of it and one behind."},
-      {"picture": "bar", "et": "Suru sinine tera läbi nahkhiirte ja kuu, teravik ülespoole. Mõlemalt poolt jääb seda välja ühepalju.", "en": "Press the blue bar through the bats and the moon, its edge up. It sticks out equally on both sides."}
+      {"picture": "frame", "et": "Suru mõlema nahkhiire tiivaotsad altpoolt kausside põhjas olevatesse piludesse, kuni otsad on kausi põhjaga tasa. Nupud nahkhiirte rinnal jäävad vastamisi.", "en": "Push the wing tips of both bats up through the slots in the cups' floors until they are level with the floor. The knobs on their chests face each other."},
+      {"picture": "moon", "et": "Suru kuu lõpuni künka pilusse.", "en": "Press the moon into the slot in the hill, all the way down."},
+      {"picture": "lower", "et": "Lase nahkhiired koos kaussidega üle kuu alla, nii et üks nahkhiir jääb kuu ette ja teine selle taha.", "en": "Lower the frame over the moon, one bat in front of it and one behind."},
+      {"picture": "bar", "et": "Suru sinine tera läbi nahkhiirte ja kuu, terav serv ülespoole. Tera peab ulatuma mõlemalt poolt ühepalju välja.", "en": "Press the blue bar through the bats and the moon, its edge up. It sticks out equally on both sides."}
     ],
-    "notes": {"et": ["Tühi kaal peab seisma otse. Kui ei seisa, kleebi üleval oleva kausi alla tükk teipi.", "Kivid ja ööliblikad on väikesed. Alla 3-aastasele neid ei anta."], "en": ["The empty scale has to hang level. If it does not, stick a piece of tape under the cup that is up.", "The stones and moths are small parts, not for children under 3."]}
+    "notes": {"et": ["Tühi kaal peab olema tasakaalus. Kui ei ole, kleebi üleval oleva kausi alla tükk teipi.", "Kivid ja ööliblikad on väikesed osad. Ära anna neid alla kolmeaastasele lapsele."], "en": ["The empty scale has to hang level. If it does not, stick a piece of tape under the cup that is up.", "The stones and moths are small parts, not for children under 3."]}
   }
 }
