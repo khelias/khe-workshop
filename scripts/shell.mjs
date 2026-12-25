@@ -48,6 +48,22 @@ mkdirSync(assets, { recursive: true });
 for (const name of ['fonts', 'menu', 'mark.svg', 'theme.js']) cpSync(join(dist, name), join(assets, name), { recursive: true });
 writeFileSync(join(assets, 'shell.css'), rooted([...['font.css', 'site-header.css', 'site-footer.css'].map((name) => read(dist, name)), read(own, 'shell.css')].join('\n')));
 writeFileSync(join(assets, 'shell.js'), rooted(read(own, 'shell.js')));
+// The room on a phone's home screen: a page opened from there has no browser's bars around it, which an iPhone allows no other way.
+// It works online only, so it has no worker (estate ADR-041).
+if (base) {
+  const icons = [180, 192, 512].map((size) => {
+    const name = `icon-${size}.png`;
+    cpSync(join(own, name), join(assets, name));
+    return { src: `${base}assets/shell/${name}?v=${hash(readFileSync(join(own, name)))}`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' };
+  });
+  for (const lang of Object.keys(PREFIX)) {
+    writeFileSync(join(assets, `manifest-${lang}.json`), `${JSON.stringify({
+      id: base, name: COPY[lang].title, short_name: COPY[lang].title, lang, start_url: `${base}${PREFIX[lang]}?lang=${lang}`, scope: base,
+      display: 'standalone', background_color: '#f6f6f2', theme_color: '#f6f6f2',
+      icons,
+    })}\n`);
+  }
+}
 if (!base) writeFileSync(join(assets, 'theme-init.js'), `${themeInit}\n`);
 
 function shell(lang, root) {
@@ -57,6 +73,12 @@ function shell(lang, root) {
     'khe:head': [
       ...(base ? [REDIRECT] : []),
       `<link rel="icon" href="${folder}mark.svg" type="image/svg+xml" sizes="any">`,
+      ...(base ? [
+        `<link rel="manifest" href="${folder}manifest-${lang}.json">`,
+        `<link rel="apple-touch-icon" href="${folder}icon-180.png">`,
+        '<meta name="apple-mobile-web-app-capable" content="yes">',
+        `<meta name="apple-mobile-web-app-title" content="${copy.title}">`,
+      ] : []),
       '<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">',
       '<meta name="theme-color" content="#0c0e0f" media="(prefers-color-scheme: dark)">',
       base ? `<script>${themeInit}</script>` : `<script src="${folder}theme-init.js"></script>`,

@@ -168,7 +168,7 @@ packages (ADR-003).
   `e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65`
 - `web/src/` - the room: plain ES modules and CSS, served as they are
 - `web/shell/` - what both rooms add to the family header: `shell.css` (the room's accent) and
-  `shell.js` (the theme toggle and the languages); `scripts/shell.mjs` writes them into `assets/shell/`
+  `shell.js` (the theme toggle and the languages), and the public room's home screen icons, drawn from the package's `menu/workshop.svg`; `scripts/shell.mjs` writes them into `assets/shell/`
   with the package's header, footer, pictures and typeface
 - `web/private/` - the private room's extra styles, copied only into that build
 - `web/vendor/three/` - three.js as published on npm; only `OrbitControls.js` and the three
@@ -213,7 +213,8 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
 - Four parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
   For a finger each has a button beside its status line that gives it the whole window (`fullWindow` in `game.js`, `data-big` in `room.css`), and the
-  whole screen too where the browser allows it, which Safari on an iPhone does not. Over the Edge plays
+  whole screen too where the browser allows it, which no browser on an iPhone does. There the room is put on the home screen, where it opens without the browser's bars: `scripts/shell.mjs` writes its manifest for each
+  language, with the icons in `web/shell/`. It has no service worker, so it needs the network. Over the Edge plays
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.

@@ -143,9 +143,20 @@ export async function checkPublic({ check, url, engines, pictures }) {
         // The window itself is a moment later out of the full screen, and only then takes another size.
         if (engine === 'chromium') await page.waitForTimeout(800);
         await page.setViewportSize({ width: 750, height: 340 });
+        // As an iPhone with its camera on the left, on the home screen.
+        if (engine === 'chromium') await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59, bottom: 21 } });
         await page.locator('[data-game-big]').tap();
         await page.waitForTimeout(200);
         await look('on its side');
+        if (engine === 'chromium') {
+          // The board goes under the camera, what is pressed does not.
+          found.push(...await page.evaluate(() => {
+            const at = (one) => one.getBoundingClientRect(), board = at(document.querySelector('.game__board, .game__view'));
+            const hidden = [...document.querySelectorAll('.game__piece, .game__stone, .game__side, .game__panel:not([hidden])')].filter((one) => at(one).width && (at(one).left < 59 || at(one).bottom > innerHeight - 21));
+            return [(board.left || board.top || board.bottom < innerHeight) && 'the board leaves an edge of the screen empty', hidden.length && `${hidden.length} things are under the camera or the bar at the foot`, document.querySelector('[data-game]').hasAttribute('data-kept') && 'it takes the browser for one that keeps clear',
+              at(document.querySelector('.game__actions')).right > innerWidth - 59 && 'a button is under the edge'].filter(Boolean);
+          }));
+        }
         await page.locator('[data-game-big]').tap();
         await page.waitForFunction(() => !history.state?.kheHand, null, { timeout: 3000 });
         return [...found, await pressed() && 'its button does not end it'];
@@ -154,6 +165,17 @@ export async function checkPublic({ check, url, engines, pictures }) {
   };
   await Promise.all([
     ...Object.keys(engines).filter((engine) => engines[engine]).flatMap(either),
+    check('a browser that keeps the page off the camera itself has no room left for it twice', { ...PHONE, viewport: { width: 600, height: 340 } }, async (page, context) => {
+      await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, bottom: 21 } });
+      await page.addInitScript(() => { Object.defineProperty(screen, 'width', { value: 700 }); window.zoom = 1; Object.defineProperty(window, 'outerWidth', { get: () => innerWidth * window.zoom }); });
+      await ready(page, `${url}windmill/`);
+      await page.locator('[data-game-big]').tap();
+      const start = () => page.evaluate(() => document.querySelector('.game__panel').getBoundingClientRect().left);
+      const kept = await start();
+      await page.evaluate(() => { window.zoom = 1.15; dispatchEvent(new Event('resize')); });
+      const zoomed = await start();
+      return [kept !== 16 && `the panel starts at ${kept} px`, zoomed !== 75 && `zoomed in it starts at ${zoomed} px, under the camera`];
+    }),
     check('a mouse in a narrow window finds the way back from the full screen', { viewport: { width: 600, height: 700 } }, async (page) => {
       await ready(page, `${url}windmill/`);
       await page.locator('[data-game-big]').click();

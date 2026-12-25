@@ -569,6 +569,7 @@ test('the room as khe.ee serves it: every page in both languages with its header
       const page = readFileSync(join(site, path, 'index.html'), 'utf8');
       assert.ok(!/<!-- khe:|noindex/.test(page), `${path} has its markers filled and may be indexed`);
       assert.match(page, path.startsWith('en/') ? /site-header__title-text">Workshop</ : /site-header__title-text">Töökoda</, path);
+      assert.match(page, path.startsWith('en/') ? /rel="manifest" href="[^"]*manifest-en\.json/ : /rel="manifest" href="[^"]*manifest-et\.json/, `${path} opens from a home screen`);
       assert.equal((page.match(/data-analytics-token=/g) ?? []).length, 1, `${path} has the consent banner`);
       const part = path.replace(/^en\//, '');
       const card = part && `${BASE}data/${part}card.jpg?v=${hash(join(site, 'data', part, 'card.jpg'))}`;
@@ -577,7 +578,7 @@ test('the room as khe.ee serves it: every page in both languages with its header
     }
 
     const three = new Set();
-    const linked = pages.concat(readdirSync(site, { recursive: true }).map(String).filter((name) => /\.(?:js|css)$/.test(name) && !name.includes('vendor')));
+    const linked = pages.concat(readdirSync(site, { recursive: true }).map(String).filter((name) => /\.(?:js|css)$|manifest-\w+\.json$/.test(name) && !name.includes('vendor')));
     for (const name of linked) {
       const text = readFileSync(join(site, name), 'utf8').replaceAll('&amp;', '&');
       // Anywhere in the text, srcset and the pages' JSON too: the server caches both folders for 30 days.

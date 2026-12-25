@@ -1,7 +1,7 @@
 // Blind Scale's board on its page: the printed shapes (web/game/blind-scale.json) at night, lit by the moon. Millimetres, z up inside
 // `root`, as in the part's source.
 import * as THREE from '../vendor/three/three.module.js';
-import { whileSeen } from './game.js';
+import { keepClear, whileSeen } from './game.js';
 import { calm as calmly } from './motion.js';
 import { STONES, isOpen } from './blind-scale-rules.js';
 import { unpack } from './shapes.js';
@@ -159,7 +159,7 @@ export function makeBoard(canvas, data) {
     camera.aspect = w / h; camera.fov = THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(0.25 / camera.aspect)), 26, 56); camera.clearViewOffset();
     const tall = THREE.MathUtils.clamp((1.15 - w / h) / 0.6, 0, 1), up = rad(28), aim = V(0, 30, 0);
     const pts = [[80, -124, 0], [80, -76, 40], [91, -50, 34], [91, 50, 62], [44, 0, 78], [48, 156, 112]].flatMap(([x, y, z]) => [V(x, z, -y), V(-x, z, -y)]);
-    const [top, bottom] = inset, room = [w - 16, h - top - bottom]; let lo = 200, hi = 3000, box;
+    const top = inset[0], bottom = inset[1] + keepClear(canvas)[1], room = [w - 16, h - top - bottom]; let lo = 200, hi = 3000, box;
     for (let i = 0; i < 24; i++) {
       const d = (lo + hi) / 2; camera.position.set(0, aim.y + Math.sin(up) * d, Math.cos(up) * d); camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
       const q = pts.map((p) => p.clone().project(camera)); box = [0, 1].map((k) => [Math.min(...q.map((p) => p.getComponent(k))), Math.max(...q.map((p) => p.getComponent(k)))]);
