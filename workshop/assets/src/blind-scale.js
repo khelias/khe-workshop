@@ -1,5 +1,5 @@
 // Blind Scale's page: a game against the owl. Whose turn it is, the buttons over the stones and what is said; player 0 is the reader.
-import { fill, make, openBoard, play, showRules } from '/workshop/assets/src/game.js?v=1dbd550d43';
+import { fill, make, openBoard, play, showRules } from '/workshop/assets/src/game.js?v=b764991390';
 import { calm } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { CUP, STONES, WIN, add, canAdd, choose, giveUp, isOpen, newGame, range, sum, tilt } from '/workshop/assets/src/blind-scale-rules.js?v=129684c544';
 
@@ -13,7 +13,7 @@ async function startGame(root) {
   const say = (message) => { status.textContent = message; };
 
   const canvas = root.querySelector('[data-game-board]');
-  const board = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/blind-scale-scene.js?v=daaa1688ae'), open: ({ makeBoard }, data) => makeBoard(canvas, data) });
+  const board = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/blind-scale-scene.js?v=8732dc7364'), open: ({ makeBoard }, data) => makeBoard(canvas, data) });
   if (!board) return;
 
   let game = newGame(0);

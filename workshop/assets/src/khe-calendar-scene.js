@@ -2,6 +2,7 @@
 // the part's source. A piece lies on the table or on the board, or is held just above the board; nothing here knows the rules.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { fitPoints } from '/workshop/assets/src/frame.js?v=e8e4f30714';
+import { keepClear } from '/workshop/assets/src/game.js?v=b764991390';
 import { motions } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 
@@ -146,11 +147,12 @@ export function makeBoard(canvas, data, { lang, homes, middles }) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     size = [w, h]; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
-    const narrow = w / h < 1.15, was = slots; slots = narrow ? BEFORE : BESIDE;
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const [clear, under] = keepClear(canvas), free = w - clear, low = h - under;
+    const narrow = free / low < 1.15, was = slots; slots = narrow ? BEFORE : BESIDE;
+    camera.setViewOffset(free, low, -clear, 0, w, h);
     const aim = V(0, 30, 0), reach = 21;
     const points = [onBoard(0, OUTER, 5), ...[-60, 60].flatMap((x) => [onBoard(x, 35, 5), onBoard(x, -35, 5)]), ...slots.flatMap(([x, y]) => [-reach, reach].flatMap((dx) => [-reach, reach].map((dy) => V(x + dx, y + dy, 0))))].map((point) => root.localToWorld(point).sub(aim).toArray());
-    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(narrow ? 48 : 46), camera.fov, camera.aspect, Math.min(1 - 20 / w, 1 - 28 / h));
+    const { distance, lift, back, up } = fitPoints(points, 0, THREE.MathUtils.degToRad(narrow ? 48 : 46), camera.fov, free / low, Math.min(1 - 20 / free, 1 - 28 / low));
     aim.addScaledVector(V(...up), lift);
     camera.position.copy(aim).addScaledVector(V(...back), distance); camera.lookAt(aim); camera.updateMatrixWorld();
     if (was !== slots) for (const [k, piece] of where.entries()) put(k, piece, 0);

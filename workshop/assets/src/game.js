@@ -58,6 +58,11 @@ function fullWindow(root) {
     opened({ close });
     if (document.fullscreenEnabled && !('standalone' in navigator)) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { whole = isBig(); return whole || document.exitFullscreen(); }).catch(() => {});
   });
+  // Some of an iPhone's browsers keep the page clear of the camera themselves and still report the room it needs, which would be left twice.
+  // A page zoomed in is narrower than the screen too.
+  const measure = () => root.toggleAttribute('data-kept', outerWidth / innerWidth < 1.09 && document.documentElement.clientWidth + 1 < Math.max(screen.width, screen.height));
+  measure();
+  addEventListener('resize', measure);
   document.addEventListener('fullscreenchange', () => { if (whole && !document.fullscreenElement) close(); });
   document.addEventListener('keydown', ({ key }) => { if (key === 'Escape') close(); });
 }
@@ -76,6 +81,12 @@ export async function openBoard(canvas, { load, shapes, open, fail }) {
     fail();
     return null;
   }
+}
+
+// How much of a board's start and foot, in pixels, lies under a phone's camera and the bar at its screen's foot.
+export function keepClear(canvas) {
+  const { paddingInlineStart, paddingBlockEnd } = getComputedStyle(canvas.parentElement);
+  return [parseFloat(paddingInlineStart) || 0, parseFloat(paddingBlockEnd) || 0];
 }
 
 // Calls `frame` with the seconds since the last one and the time now, only while the canvas is on the screen. A device that cannot

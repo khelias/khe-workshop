@@ -2,7 +2,7 @@
 // `root` and 0 where the gears lie, as in the part's source.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { fitPoints } from '/workshop/assets/src/frame.js?v=e8e4f30714';
-import { whileSeen } from '/workshop/assets/src/game.js?v=1dbd550d43';
+import { keepClear, whileSeen } from '/workshop/assets/src/game.js?v=b764991390';
 import { calm as calmly } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 import { CRANK, NEAR, PEGS } from '/workshop/assets/src/windmill-rules.js?v=36010ad194';
@@ -251,10 +251,10 @@ export async function makeBoard(canvas, data, model) {
   }
 
   // The camera: the whole board in the picture under the players' names, turned by a drag.
-  const view = { turn: 0.12, up: 1, size: [1, 1] }, NAMES = 54, ROOM = 10, rim = [], p = V();
+  const view = { turn: 0.12, up: 1, size: [1, 1], under: 0 }, NAMES = 54, ROOM = 10, rim = [], p = V();
   for (let k = 0; k < 16; k += 1) for (const z of [FLOOR, GEAR + 8]) rim.push([130 * Math.cos(k * FULL / 16), z, 130 * Math.sin(k * FULL / 16)]);
   function aim() {
-    const [w, h] = view.size, low = h - NAMES;
+    const [w, h] = view.size, low = h - NAMES - view.under;
     const { distance, lift, back, up } = fitPoints(rim, view.turn, view.up, camera.fov, w / low, 1 - 2 * ROOM / Math.min(w, low));
     const middle = V(...up).multiplyScalar(lift);
     camera.position.set(...back).multiplyScalar(distance).add(middle); camera.lookAt(middle);
@@ -264,7 +264,7 @@ export async function makeBoard(canvas, data, model) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    view.size = [w, h];
+    view.size = [w, h]; [, view.under] = keepClear(canvas);
     if (narrow !== w < h * 1.2) { narrow = w < h * 1.2; view.up = narrow ? 1.12 : 0.9; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, sharp)); renderer.setSize(w, h, false);
     aim();

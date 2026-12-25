@@ -616,8 +616,15 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
 /* A game in the whole window (fullWindow in game.js): its first line, its board as large as it gets and its buttons, nothing else.
    The page behind it is hidden, so that neither a finger nor the keyboard reaches it, and what follows it is gone, or the 3D stage would
    come up behind it and load. */
-html:has(.game[data-big]) { overflow: hidden; overscroll-behavior: none; }
+/* Where a browser keeps the page off the screen's edge it shows this colour there, so it is the board's, or the middle of its sky. */
+html:has(.game[data-big]) { overflow: hidden; overscroll-behavior: none; background: #d3eaf4; }
 html:has(.game[data-big]) body { visibility: hidden; }
+html:has(.game[data-big] [data-time="evening"]) { background: #c79fae; }
+html:has(.game[data-big] [data-time="night"]) { background: #1a2849; }
+html:has(.game[data-big] [data-time="aurora"]) { background: #12303f; }
+html:has(.game--scale[data-big]) { background: #1a2590; }
+html:has(.game--calendar[data-big]) { background: #7d5a3c; }
+html:has(.game--mills[data-big]) { background: #5f9c3f; }
 .game[data-big] ~ * { display: none; }
 /* However wide the window has become, or there is no way back. */
 .game[data-big] .game__big { display: grid; }
@@ -629,21 +636,29 @@ html:has(.game[data-big]) body { visibility: hidden; }
   flex-direction: column;
   width: auto;
   height: 100dvh;
+  --clear-start: env(safe-area-inset-left);
+  --clear-end: env(safe-area-inset-right);
   padding-block: env(safe-area-inset-top) max(12px, env(safe-area-inset-bottom));
   background: var(--obsidian);
   visibility: visible;
 }
+.game[data-big][data-kept] { --clear-start: 0px; --clear-end: 0px; }
 .game[data-big] :is(.game__view, .game__board) { flex: 1; aspect-ratio: auto; height: auto; min-height: 0; margin: 0; border-radius: 0; touch-action: pinch-zoom; }
 .game[data-big] > :is(.game__head, .game__foot) { padding: 10px var(--gutter); }
 .game[data-big] > .game__foot { padding-block-end: 0; }
 .game[data-big] > :is(.game__hint, .game__all, .game__warning, .game__rules) { display: none; }
 /* On its side a phone is low: the words and the buttons stand beside the board. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .game[data-big] { display: grid; grid-template: auto 1fr / 1fr calc(272px + env(safe-area-inset-right)); padding-inline-start: env(safe-area-inset-left); }
+  .game[data-big] { display: grid; grid-template: auto 1fr / 1fr calc(272px + var(--clear-end)); padding-block-end: 0; }
+  /* The board goes to the screen's edges, under the camera and the bar at the foot; what is read or pressed keeps clear of them, the
+     drawn things too, whose scenes read this padding (`keepClear` in game.js). */
+  .game[data-big] .game__board { padding: 0 0 env(safe-area-inset-bottom) var(--clear-start); }
+  .game[data-big] .game__sides { margin-inline-start: var(--clear-start); }
+  .game[data-big] .game__panel { inset: 0 auto env(safe-area-inset-bottom) calc(16px + var(--clear-start)); width: min(400px, 100% - 32px - var(--clear-start)); max-height: calc(100% - 24px - env(safe-area-inset-bottom)); }
   .game[data-big] > :is(.game__view, .game__board) { grid-area: 1 / 1 / 3 / 2; }
-  .game[data-big] > :is(.game__head, .game__foot) { padding-inline: 12px max(12px, env(safe-area-inset-right)); }
+  .game[data-big] > :is(.game__head, .game__foot) { padding-inline: 12px max(12px, var(--clear-end)); }
   .game[data-big] > .game__head { grid-area: 1 / 2; }
-  .game[data-big] > .game__foot { grid-area: 2 / 2; align-content: end; }
+  .game[data-big] > .game__foot { grid-area: 2 / 2; align-content: end; padding-block-end: max(12px, env(safe-area-inset-bottom)); }
   .game[data-big] .game__actions { flex-wrap: wrap; width: 100%; }
   .game[data-big] .game__action { flex: 1 1 auto; min-width: 0; padding-inline: 12px; }
 }
