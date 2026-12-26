@@ -76,7 +76,7 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   square tile of its `card.jpg`, else of its first plate. One with neither is a plain row under them. The
   tiles are two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
-- `PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
+- `PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
   writes a published part's card picture, `published/card.jpg`, shown beside its plates and on an index without its shelf
   picture: its stage at 1120 x 700 in the Model view unless `--view` names another
   (ADR-001 point 3). By hand only, never in the check or CI; retake it in the commit

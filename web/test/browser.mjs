@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // What the index does in a real browser, for either room. The private one's cabinets stand, fit and open in hand at each width, one
 // theme each, and every failure gives the page back its tiles; the public one's shelf and its game are in browser-public.mjs. By hand only, since it needs Playwright and a graphics card:
-//   PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node web/test/browser.mjs <built room> [--pictures <folder>]
+//   PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node web/test/browser.mjs <built room> [--pictures <folder>]
 // WEBKIT=<path of Playwright's pw_run.sh> adds Safari's engine for the widths.
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';

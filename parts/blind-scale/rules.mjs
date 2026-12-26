@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The rules' pictures and the two PDFs, from the words in rules.json and the page's own board. By hand, after a change to either:
-//   PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node parts/blind-scale/rules.mjs
+//   PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node parts/blind-scale/rules.mjs
 // with what scripts/printed_rules.mjs needs. It writes the steps' pictures into web/game/ and
 // blind-scale-rules-<lang>.pdf into published/: one page, the rules and under them
 // how to put the scale together, whose pictures only the PDF has.

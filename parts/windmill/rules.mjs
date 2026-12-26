@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The rules' pictures and the two PDFs, from the words in rules.json and the page's own shapes. By hand, after a change to either:
-//   PLAYWRIGHT_PATH=<khe-trips>/node_modules/playwright node parts/windmill/rules.mjs
+//   PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node parts/windmill/rules.mjs
 // with what scripts/printed_rules.mjs needs. It writes the steps' pictures into web/game/ and windmill-rules-<lang>.pdf, one page each,
 // into published/.
 import { readFileSync, writeFileSync } from 'node:fs';

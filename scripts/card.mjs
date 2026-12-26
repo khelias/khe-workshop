@@ -6,7 +6,7 @@
 // project has nothing for the stage to draw (k2_import_3mf.py extract makes them from a 3MF). Run by hand,
 // never in the check or CI. With --plates it writes the pictures of a part's plates instead,
 // published/plate-<id>.jpg, each plate alone on the stage at 320 x 320. Playwright comes from
-// PLAYWRIGHT_PATH, e.g. khe-trips' node_modules/playwright.
+// PLAYWRIGHT_PATH, e.g. khe-retk's node_modules/playwright.
 import { execFileSync } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -33,7 +33,7 @@ const [id] = positionals;
 if (values.stl.length && !values.projects) throw new Error('--stl draws a project card, so it needs --projects');
 if (values.plates && values.projects) throw new Error('--plates draws a public part, so it goes without --projects');
 if (!id) throw new Error('usage: scripts/card.mjs <part id> [--view parts --at 1000] | <part id> --plates | --projects <data> <project id> [--stl <file>[:#rrggbb] ...] [--drag dx,dy]');
-if (!process.env.PLAYWRIGHT_PATH) throw new Error('PLAYWRIGHT_PATH names a Playwright package, e.g. ../khe-trips/node_modules/playwright');
+if (!process.env.PLAYWRIGHT_PATH) throw new Error('PLAYWRIGHT_PATH names a Playwright package, e.g. ../khe-retk/node_modules/playwright');
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
