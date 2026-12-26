@@ -42,6 +42,11 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   printer's identity left out (ADR-001 point 3). Each entry of `project_3mf` is
   `{"exports": [...]}`, with the `plate` it is when there are several and `"layer_tools": true`
   for a colour change at a layer.
+- `python3 scripts/portal_build.py over-the-edge <out>` - the English game alone as a zip for a game
+  portal ([ADR-006](docs/decisions/006-games-also-ship-to-portals.md)). Upload is by hand.
+- `uv run --with playwright==1.55.0 --with imageio-ffmpeg==0.6.0 python scripts/clip.py <out>` - Over the
+  Edge's four short films, CrazyGames' two preview videos and three covers, played in the installed Chrome.
+  The files stay out of git.
 - `python3 scripts/site_build.py <out> [--preview] [--base /workshop/ [--shell]]` - writes the
   room's pages. `--preview` includes unpublished parts that have a replay and
   names the ones it leaves out; without it the build verifies
@@ -223,6 +228,8 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   `tasks.json` with the pictures in `web/game/`, and `over-the-edge-rules.js` says whether a tower stands, by the rule
   `tasks.py` proves the tasks with (a test holds the two equal). Everything on its picture is placed in cm from the
   cliff's edge. Solved tasks stay in the browser's `localStorage`.
+  On khe.ee it fetches `step/start.txt` at the first plank moved and `step/first.txt` at the first tower that stands, each once per
+  load, which khe-homelab `scripts/players.py` counts from the server's log.
 - Blind Scale is played against an owl in live 3D: `blind-scale-scene.js` draws the shapes in `web/game/blind-scale.json`, only while
   on the screen, and `blind-scale-rules.js` holds the rules and the owl, who reasons only from what the scale has said. The first
   game explains itself; that it did is all `localStorage` keeps. Without WebGL the page opens the rules.

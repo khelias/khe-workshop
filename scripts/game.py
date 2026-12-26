@@ -187,9 +187,12 @@ def foot(lang: str, actions: str) -> str:
 </div>"""
 
 
-def section(part: dict, lang: str, picture: Callable[[str], str]) -> str:
-    """The game's part of a page; `picture` gives the URL of a file in web/game/."""
-    return {"over-the-edge": over_the_edge, "blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[ws.newest_id(part)](part, lang, picture)
+def section(part: dict, lang: str, picture: Callable[[str], str], steps: str = "") -> str:
+    """The game's part of a page; `picture` gives the URL of a file in web/game/, and `steps` the folder of the
+    files that count who plays (Over the Edge only, none where nothing is counted)."""
+    if ws.newest_id(part) == "over-the-edge":
+        return over_the_edge(part, lang, picture, steps)
+    return {"blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[ws.newest_id(part)](part, lang, picture)
 
 
 def paragraphs(lines: list[str]) -> str:
@@ -301,13 +304,13 @@ def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 </section>"""
 
 
-def over_the_edge(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+def over_the_edge(part: dict, lang: str, picture: Callable[[str], str], steps: str = "") -> str:
     t = EDGE[lang]
     pieces = json.loads((ws.ROOT / ws.GAME_PICTURES / "pieces.json").read_text(encoding="utf-8"))
     tasks = json.loads((part["_dir"] / "tasks.json").read_text(encoding="utf-8"))
     lights = {light: {"scene": picture(f"{light}.webp"), "pieces": picture(f"{light}-pieces.webp")} for light in ws.GAME_LIGHTS}
     config = {"tasks": [{key: task[key] for key in ("number", "planks", "on", "reach", "answer")} for task in tasks], "text": t["play"],
-              "pictures": lights, "pieces": {"mark": MARK, **{key: pieces[key] for key in ("rise", "plank", "ground", "at")}}}
+              "pictures": lights, "pieces": {"mark": MARK, **{key: pieces[key] for key in ("rise", "plank", "ground", "at")}}} | ({"steps": steps} if steps else {})
     first = tasks[0]
     left, bottom, width, height = pieces["scene"]
     measures = {"tall": TALL, "mark": MARK, "rise": pieces["rise"], "plank": pieces["plank"], "ground": pieces["ground"], "sheet-w": pieces["sheet"][0], "sheet-h": pieces["sheet"][1],

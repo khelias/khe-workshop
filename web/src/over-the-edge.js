@@ -20,7 +20,7 @@ function load() {
 }
 
 function startGame(root) {
-  const { tasks, text, pictures, pieces } = JSON.parse(root.querySelector('[data-game-config]').textContent);
+  const { tasks, text, pictures, pieces, steps } = JSON.parse(root.querySelector('[data-game-config]').textContent);
   const find = (name) => root.querySelector(`[data-game-${name}]`);
   const [view, scene, tower, light, goal, status, go, answer, list] = ['view', 'scene', 'tower', 'light', 'goal', 'status', 'go', 'answer', 'list'].map(find);
   const { solved, last } = load();
@@ -32,6 +32,14 @@ function startGame(root) {
   let state = 'build'; // or 'busy' while it stands or falls, or 'solved'
   let shown = false; // the answer was, so this one does not count
   let turn = 0; // a new task leaves the old one's movements behind
+
+  // Each once per load: the server's log of these files is how who plays is counted.
+  const counted = new Set();
+  function count(name) {
+    if (!steps || counted.has(name)) return;
+    counted.add(name);
+    fetch(`${steps}${name}.txt`, { cache: 'no-store' }).catch(() => {});
+  }
 
   // How high a level and the cliff's top are on the picture, which draws heights `rise` times as long.
   const step = pieces.plank * pieces.rise;
@@ -119,6 +127,7 @@ function startGame(root) {
     const [x, level] = [clamp(end, LEFT + plank.long, RIGHT), clamp(row, 0, planks.length - 1)];
     if (x === plank.end && level === from) return false;
     build();
+    count('start');
     plank.end = x;
     planks.splice(level, 0, ...planks.splice(from, 1));
     draw();
@@ -208,6 +217,8 @@ function startGame(root) {
       say(fill(pivot.plank ? (pivot.outward ? text.fell : text.fell_back) : text.fell_edge, { long: pivot.plank }), 'fell');
       return;
     }
+    // Not the stack as it was dealt, which stands untouched.
+    if (!shown && counted.has('start')) count('first');
     const lack = lacks(planks, reach, task);
     if (!lack) {
       state = 'solved';

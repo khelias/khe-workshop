@@ -224,6 +224,7 @@ class ProjectsSite(site_build.Site):
     asset_folders = ("src", "vendor", "private")
     # Its cabinets load a file for each project (copy_files), not one for each part.
     copies_shelves = False
+    counts = False
     # The family header switches language (scripts/shell.mjs).
     language_link = False
 

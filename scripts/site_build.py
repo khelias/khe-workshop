@@ -203,6 +203,8 @@ class Site:
     copies_shelves = True
     # A room whose header does not switch language links the page in the other one.
     language_link = True
+    # The files a game fetches so that the server's log can count who plays (khe-homelab scripts/players.py).
+    counts = True
     # The room as khe.ee serves it, with its header, share cards and sitemap.
     shell = False
 
@@ -788,7 +790,7 @@ class Site:
         photo_html = f'<figure class="photo">{photo}</figure>\n' if photo else ""
         played = part.get("game")
         script = f'<script type="module" src="{self.link(depth, f"assets/src/{ws.newest_id(part)}.js")}"></script>\n' if played else ""
-        above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES))}\n<h2 class="band__next">{t["game_to_print" if part.get("draft") else "printed_game"]}</h2>' if played else ""
+        above = f'\n{game.section(part, lang, functools.partial(self.asset_link, depth, ws.GAME_PICTURES), self.link(depth, "step/") if self.counts else "")}\n<h2 class="band__next">{t["game_to_print" if part.get("draft") else "printed_game"]}</h2>' if played else ""
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
@@ -824,6 +826,10 @@ class Site:
             for module in sorted(assets.rglob("*.js")):
                 self.root_imports(module)
         self.copy_files()
+        if self.counts:
+            (self.out / "step").mkdir(exist_ok=True)
+            for name in ("start", "first"):
+                (self.out / "step" / f"{name}.txt").write_text("1\n", encoding="utf-8")
         for lang in LANGS:
             base = self.out if lang == "et" else self.out / "en"
             base.mkdir(parents=True, exist_ok=True)
