@@ -5,8 +5,9 @@
 //
 // With --base it is the public room: a page opens in the language asked for or stored, carries
 // khe.ee's consent banner, and every file it links has its hash in the URL, since the server caches
-// them for 30 days. Without it, it is the private room, whose CSP allows no inline script, so its
-// theme script is a file.
+// them for 30 days. With --kit it fills no page: it writes assets/shell/ and shell.json, the
+// markers' contents by language with {root} for the way up to the room's own folder, from which
+// projects_site.py fills the private room without Node. That room's CSP allows no inline script, so its theme script is a file.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
@@ -16,8 +17,8 @@ import { renderSiteFooter } from '@khelias/ui/site-footer';
 import { renderSiteHeader } from '@khelias/ui/site-header';
 import { themeInitScript } from '@khelias/ui/theme';
 
-const { values: { base }, positionals: [out] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' } } });
-if (!out) throw new Error('usage: scripts/shell.mjs <out> [--base /workshop/]');
+const { values: { base, kit }, positionals: [out] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, kit: { type: 'boolean' } } });
+if (!out || Boolean(base) === Boolean(kit)) throw new Error('usage: scripts/shell.mjs <out> --base /workshop/ | --kit');
 const dist = dirname(fileURLToPath(import.meta.resolve('@khelias/ui/site-header')));
 
 const COPY = {
@@ -91,7 +92,7 @@ function shell(lang, root) {
       brand: { href: `${kheEe(lang)}?lang=${lang}`, label: copy.home },
       rooms: { current: 'workshop', locale: lang },
       // The private room's name leads to its own index, not to the public workshop.
-      ...(!base && { context: { title: copy.title, href: `${root}${PREFIX[lang]}` || './' } }),
+      ...(!base && { context: { title: copy.title, href: `${root}${PREFIX[lang]}` } }),
       themeToggle: { label: copy.theme },
       locales: [{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }],
       activeLocale: lang,
@@ -130,19 +131,25 @@ function version(path, from) {
 }
 const versioned = (text, from) => text.replace(LINKED, (path) => (path.startsWith(base) ? `${path}?v=${version(path, from)}` : path));
 
+if (kit) {
+  const contents = Object.fromEntries(Object.keys(PREFIX).map((lang) => [lang, shell(lang, '{root}')]));
+  writeFileSync(join(out, 'shell.json'), `${JSON.stringify(contents, null, 1)}\n`);
+  console.log('wrote the private room\'s shell');
+  process.exit();
+}
+
 const paths = readdirSync(out, { recursive: true }).map((name) => String(name).split(sep).join('/')).filter((name) => /(?:^|\/)index\.html$/.test(name)).map((name) => name.slice(0, -'index.html'.length));
 for (const path of paths) {
   const file = join(out, path, 'index.html');
   let html = read(file);
   const lang = html.match(/<html\b[^>]*\slang="(et|en)"/)?.[1];
   if (!lang) throw new Error(`${path}index.html has no <html lang="et|en">`);
-  const root = base ?? '../'.repeat(path.split('/').length - 1);
-  for (const [marker, content] of Object.entries(shell(lang, root))) {
+  for (const [marker, content] of Object.entries(shell(lang, base))) {
     const comment = `<!-- ${marker} -->`;
     if (html.split(comment).length !== 2) throw new Error(`${path}index.html has no single ${comment}`);
     html = html.replace(comment, () => content);
   }
-  writeFileSync(file, base ? versioned(html, `${path}index.html`) : html);
+  writeFileSync(file, versioned(html, `${path}index.html`));
 }
 
 console.log(`filled the shell of ${paths.length} page(s)`);

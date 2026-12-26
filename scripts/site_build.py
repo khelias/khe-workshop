@@ -279,22 +279,19 @@ class Site:
             shutil.copyfile(shelf, folder / ws.SHELF_FILE)
         for name in ws.document_files(part) if part.get("published") else []:
             shutil.copyfile(part["_dir"] / "published" / name, folder / name)
-        for export in ws.published_exports(part):
-            target = folder / export["file"]
-            if part.get("published"):
-                shutil.copyfile(part["_dir"] / "published" / export["file"], target)
-            else:
-                ws.render_or_exit(part, target, export["defines"], export["id"])
-        for item in ws.rendered_items(part):
-            name = ws.item_file(part, item)
+        for name, defines, what in ws.mesh_files(part):
             if part.get("published"):
                 shutil.copyfile(part["_dir"] / "published" / name, folder / name)
             else:
-                ws.render_or_exit(part, folder / name, item["defines"], f"assembly {item['id']}")
+                self.unpublished_mesh(part, folder / name, defines, what)
 
-    def stage_files(self, part: dict) -> list[str]:
+    def unpublished_mesh(self, part: dict, target: Path, defines: dict, what: str) -> None:
+        ws.render_or_exit(part, target, defines, what)
+
+    @classmethod
+    def stage_files(cls, part: dict) -> list[str]:
         """The files that make the stage's one mesh: its `stage_export`, else its `stage_items` together."""
-        return [ws.item_file(part, {"export": part["stage_export"]})] if "stage_export" in part else self.item_files(part)
+        return [ws.item_file(part, {"export": part["stage_export"]})] if "stage_export" in part else cls.item_files(part)
 
     @staticmethod
     def item_files(part: dict) -> list[str]:
@@ -302,9 +299,10 @@ class Site:
         items = {item["id"]: item for item in (part.get("assembly") or {}).get("items", [])}
         return [ws.item_file(part, items[name]) for name in part.get("stage_items") or []]
 
-    def stage_meshes(self, part: dict) -> set[str]:
+    @classmethod
+    def stage_meshes(cls, part: dict) -> set[str]:
         """Every STL the stage draws in any view."""
-        return {*self.stage_files(part), *(ws.item_file(part, item) for item in ws.view_items(part))}
+        return {*cls.stage_files(part), *(ws.item_file(part, item) for item in ws.view_items(part))}
 
     def pack_meshes(self, part: dict) -> None:
         """Gzip what the stage fetches, about a quarter of its size; no server compresses an STL on its way."""
@@ -837,16 +835,17 @@ class Site:
         if self.shell:
             self.drop_unlinked_stls()
             self.write_sitemap()
-            self.fill_shell("--base", self.base)
+            self.run_shell(self.out, "--base", self.base)
 
-    def fill_shell(self, *options: str) -> None:
-        """Put the family header and footer into the built pages (shell.mjs)."""
+    @staticmethod
+    def run_shell(out: Path, *options: str) -> None:
+        """Put the family header and footer into the built pages, or write the private room's (shell.mjs)."""
         node = shutil.which("node")
         if not node:
             raise SystemExit("FAIL: the room's header needs Node, which is not on PATH")
         if not (ws.ROOT / "node_modules" / "@khelias" / "ui").is_dir():
             raise SystemExit(f"FAIL: the room's header needs @khelias/ui; run npm ci in {ws.ROOT}")
-        done = subprocess.run([node, str(ws.ROOT / "scripts" / "shell.mjs"), str(self.out), *options],
+        done = subprocess.run([node, str(ws.ROOT / "scripts" / "shell.mjs"), str(out), *options],
                               capture_output=True, text=True)
         if done.returncode:
             raise SystemExit(f"FAIL: the room's header: {done.stderr.strip()}")
@@ -872,19 +871,30 @@ def main() -> int:
     parser.add_argument("--base", help="the root-relative path the room is served at, such as /workshop/")
     parser.add_argument("--shell", action="store_true", help="add khe.ee's header, footer, share cards and sitemap; needs --base")
     parser.add_argument("--projects", type=Path, help="write the private room from this khe-workshop-data checkout")
+    parser.add_argument("--make-kit", action="store_true", help="write what the private room needs Node and OpenSCAD for")
+    parser.add_argument("--kit", type=Path, help="with --projects: use this kit, so neither Node nor OpenSCAD is needed")
     args = parser.parse_args()
     if args.base is not None and not re.fullmatch(r"/(?:[\w-]+/)*", args.base):
         parser.error("--base is a root-relative path that starts and ends with /")
     if args.shell and (not args.base or args.preview or args.projects):
         parser.error("--shell is for the published room, with --base")
+    if args.kit and not args.projects:
+        parser.error("--kit is for the private room, with --projects")
+    if args.make_kit and (args.base or args.preview or args.projects):
+        parser.error("--make-kit goes alone")
     if args.shell and args.out.exists() and any(args.out.iterdir()):
         # An earlier build's page of a part that has left would go out with this one.
         parser.error(f"--shell needs an empty folder, and {args.out} is not")
-    if (args.preview or args.projects) and not ws.require_openscad():
+    if (args.preview or args.make_kit or (args.projects and not args.kit)) and not ws.require_openscad():
         return 2
+    if args.make_kit:
+        import projects_site
+        projects_site.make_kit(args.out)
+        print(f"wrote the private room's kit into {args.out}")
+        return 0
     if args.projects:
         import projects_site
-        private = projects_site.ProjectsSite(args.out, args.projects, args.base)
+        private = projects_site.ProjectsSite(args.out, args.projects, args.base, args.kit)
         private.build()
         print(f"built {len(private.projects)} project(s) into {args.out}")
         return 0

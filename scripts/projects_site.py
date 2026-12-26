@@ -6,6 +6,8 @@ the model of its public part, or the project's own model in colours, or of an ST
 else shows its card. Beside it are the project's plates, those that wait for the printer first, each shown on
 the stage when pressed, from its `plates/` data (scripts/plate_data.py). Under it come
 the printer's record of its prints and its latest decisions.
+What it needs Node or OpenSCAD for comes from a kit (`make_kit`), which khe-workshop's CI publishes and the deploy at
+home uses, so that build runs on Python alone; without `--kit` the build makes one first.
 Nothing here goes into the public build.
 """
 from __future__ import annotations
@@ -18,6 +20,7 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
 import zoneinfo
 from pathlib import Path
 
@@ -196,6 +199,27 @@ def card_path(project: dict) -> str | None:
     return f"cards/{project['id']}.jpg" if project["_card"] else None
 
 
+def only_drawn(part: dict) -> dict:
+    """The part with only the exports that the stage draws, since the private room offers no downloads."""
+    drawn = site_build.Site.stage_meshes(part)
+    return part | {"exports": [export for export in part["exports"] if export["file"] in drawn]}
+
+
+def make_kit(out: Path, ids: set[str] | None = None) -> None:
+    """The private room's shell (shell.mjs --kit) and, under `parts/`, the meshes that the stage draws of the parts not
+    published, those in `ids` or all."""
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        raise SystemExit(f"FAIL: a kit needs an empty folder, and {out} is not")
+    site_build.Site.run_shell(out, "--kit")
+    for part in ws.load_parts():
+        if part.get("published") or (ids is not None and part["id"] not in ids):
+            continue
+        folder = out / "parts" / part["id"]
+        folder.mkdir(parents=True)
+        ws.render_meshes(only_drawn(part), folder)
+
+
 class ProjectsSite(site_build.Site):
     asset_folders = ("src", "vendor", "private")
     # Its cabinets load a file for each project (copy_files), not one for each part.
@@ -203,8 +227,8 @@ class ProjectsSite(site_build.Site):
     # The family header switches language (scripts/shell.mjs).
     language_link = False
 
-    def __init__(self, out: Path, data: Path, base: str | None = None) -> None:
-        self.out, self.base, self.data = out, base, data
+    def __init__(self, out: Path, data: Path, base: str | None = None, kit: Path | None = None) -> None:
+        self.out, self.base, self.data, self.kit = out, base, data, kit
         paths = sorted((data / "projects").glob("*/project.json"))
         if not paths:
             raise SystemExit(f"FAIL: no projects under {data}/projects")
@@ -319,10 +343,7 @@ class ProjectsSite(site_build.Site):
             if not ws.plates(part) and not part.get("stage_colour"):
                 items = (part.get("assembly") or {}).get("items") or [{}]
                 part["stage_colour"] = items[0].get("colour", ws.STL_COLOUR)
-            # The page offers no downloads, so only what the stage draws is copied or rendered.
-            drawn = self.stage_meshes(part)
-            part["exports"] = [export for export in part["exports"] if export["file"] in drawn]
-            return part
+            return only_drawn(part)
         meshes = sorted((project["_dir"] / "model").glob("*.stl"), key=lambda path: (-path.stat().st_size, path.name))
         if not meshes:
             return None
@@ -793,9 +814,34 @@ class ProjectsSite(site_build.Site):
                 for suffix in (".bin.gz", ".png"):
                     shutil.copyfile(project["_dir"] / "plates" / f"{item['name']}{suffix}", folder / f"{item['name']}{suffix}")
 
+    def unpublished_mesh(self, part: dict, target: Path, defines: dict, what: str) -> None:
+        source = self.kit / "parts" / part["id"] / target.name
+        if not source.is_file():
+            raise SystemExit(f"FAIL {part['id']}: the kit has no {target.name}")
+        shutil.copyfile(source, target)
+
     def build(self) -> None:
+        if self.kit:
+            self.build_from_kit()
+            return
+        with tempfile.TemporaryDirectory() as folder:
+            self.kit = Path(folder)
+            make_kit(self.kit, {project["_part"]["id"] for project in self.projects if project["_part"]})
+            self.build_from_kit()
+
+    def build_from_kit(self) -> None:
+        self.shells = json.loads((self.kit / "shell.json").read_text(encoding="utf-8"))
         super().build()
-        self.fill_shell()
+        shutil.copytree(self.kit / "assets", self.out / "assets", dirs_exist_ok=True)
+
+    def page(self, lang: str, depth: int, *args) -> str:
+        page = super().page(lang, depth, *args)
+        for marker, content in self.shells[lang].items():
+            comment = f"<!-- {marker} -->"
+            if page.count(comment) != 1:
+                raise SystemExit(f"FAIL: a page has no single {comment}")
+            page = page.replace(comment, content.replace("{root}", "../" * depth or "./"))
+        return page
 
     def pages(self, lang: str):
         for project in self.projects:

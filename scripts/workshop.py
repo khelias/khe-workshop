@@ -19,6 +19,7 @@ import zipfile
 import zlib
 from collections import Counter
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -539,6 +540,20 @@ def item_file(part: dict, item: dict) -> str:
             raise SystemExit(f"FAIL {part['id']}: assembly item {item.get('id')} names no export {item['export']!r}")
         return file
     return f"assembly-{item['id']}.stl"
+
+
+def mesh_files(part: dict) -> list[tuple[str, dict, str]]:
+    """Every mesh a page has of a part, its exports and the assembly items rendered from their own defines: the file,
+    its defines and what a failure calls it."""
+    return [(export["file"], export["defines"], export["id"]) for export in published_exports(part)] + [
+        (item_file(part, item), item["defines"], f"assembly {item['id']}") for item in rendered_items(part)]
+
+
+def render_meshes(part: dict, folder: Path) -> None:
+    with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        jobs = [pool.submit(render_or_exit, part, folder / file, defines, what) for file, defines, what in mesh_files(part)]
+    for job in jobs:
+        job.result()
 
 
 def render_or_exit(part: dict, out: Path, defines: dict, what: str) -> None:

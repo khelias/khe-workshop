@@ -64,6 +64,12 @@ execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), out, '--project
   { stdio: 'pipe', env: { ...process.env, TZ: 'UTC' } });
 
 const read = (...path) => readFileSync(join(out, ...path), 'utf8');
+const filesIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile()).map((entry) => relative(folder, join(entry.parentPath, entry.name))).sort();
+const sameFiles = (one, other) => {
+  assert.deepEqual(filesIn(one), filesIn(other));
+  for (const name of filesIn(one)) assert.ok(readFileSync(join(one, name)).equals(readFileSync(join(other, name))), name);
+};
 const tileOf = (index, id) => index.slice(index.indexOf(`href="${id}/"`), index.indexOf('</li>', index.indexOf(`href="${id}/"`)));
 const rowsOf = (page) => [...page.matchAll(/<button type="button" class="plate" data-pick="(\d*)" aria-pressed="(true|false)" disabled>(.*?)<\/button>/g)]
   .map(([, pick, pressed, html]) => ({ pick, pressed, html, text: html.replace(/<[^>]+>/g, '|').split('|').filter(Boolean) }));
@@ -513,6 +519,28 @@ test('every page asks not to be indexed and links only files the build wrote', (
   for (const url of urls) assert.ok(existsSync(join(out, 'assets', 'shell', url)), url);
 });
 
+test('from a ready kit the room is the same, built where there is neither Node nor OpenSCAD', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'workshop-kit-'));
+  try {
+    const [kit, room, bin] = ['kit', 'room', 'bin'].map((name) => join(folder, name));
+    const build = (...args) => execFileSync('python3', [join(copy, 'scripts', 'site_build.py'), ...args], { stdio: 'pipe' });
+    // Only the made-up draft is needed, and the real ones take seconds to render.
+    for (const id of readdirSync(join(copy, 'parts'))) {
+      const file = join(copy, 'parts', id, 'part.json');
+      if (id !== 'fixture-draft' && existsSync(file) && !JSON.parse(readFileSync(file, 'utf8')).published) rmSync(join(copy, 'parts', id), { recursive: true });
+    }
+    build(kit, '--make-kit');
+    mkdirSync(bin);
+    const python = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim();
+    execFileSync(python, [join(copy, 'scripts', 'site_build.py'), room, '--projects', data, '--kit', kit], { stdio: 'pipe', env: { PATH: bin, TZ: 'UTC' } });
+    sameFiles(room, out);
+    rmSync(join(kit, 'parts', 'fixture-draft'), { recursive: true });
+    assert.throws(() => build(join(folder, 'short'), '--projects', data, '--kit', kit), /fixture-draft: the kit has no/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 test('the public build is the same with and without the private room in the repo', () => {
   const [published, without, bare] = ['public', 'bare-out', 'bare-repo'].map((name) => mkdtempSync(join(tmpdir(), `workshop-${name}-`)));
   try {
@@ -521,10 +549,7 @@ test('the public build is the same with and without the private room in the repo
     rmSync(join(bare, 'web', 'private'), { recursive: true });
     execFileSync('python3', [join(root, 'scripts', 'site_build.py'), published], { stdio: 'pipe' });
     execFileSync('python3', [join(bare, 'scripts', 'site_build.py'), without], { stdio: 'pipe' });
-    const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile()).map((entry) => relative(folder, join(entry.parentPath, entry.name))).sort();
-    assert.deepEqual(files(published), files(without));
-    for (const name of files(published)) assert.ok(readFileSync(join(published, name)).equals(readFileSync(join(without, name))), name);
+    sameFiles(published, without);
     assert.doesNotMatch(readFileSync(join(published, 'index.html'), 'utf8'), /noindex|Loobutud|class="group"/);
   } finally {
     [published, without, bare].forEach((folder) => rmSync(folder, { recursive: true, force: true }));

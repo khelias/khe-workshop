@@ -14,10 +14,7 @@ import workshop as ws  # noqa: E402
 def build(part: dict) -> None:
     folder = part["_dir"] / "published"
     folder.mkdir(exist_ok=True)
-    for export in ws.published_exports(part):
-        ws.render_or_exit(part, folder / export["file"], export["defines"], export["id"])
-    for item in ws.rendered_items(part):
-        ws.render_or_exit(part, folder / ws.item_file(part, item), item["defines"], f"assembly {item['id']}")
+    ws.render_meshes(part, folder)
     named = set()
     for plate in ws.plates_or_exit(part):
         replay = ws.replay_path(part, plate)

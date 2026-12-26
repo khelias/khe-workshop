@@ -70,12 +70,17 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   ignored, month by month, and its filament and electricity with their prices, the wattage called
   an estimate while `costs.json` lists it in `estimated`. Without the file there is no euro text. An unpublished part is rendered with OpenSCAD. The public build
   never reads that repo. `scripts/shell.mjs` gives it the same header and footer, without
-  inline scripts, which its CSP refuses. Its index is "Ootab printerit" (every project with waiting slices),
+  inline scripts, which its CSP refuses. What needs Node or OpenSCAD comes from a kit: `--kit <dir>` takes a
+  ready one, else the build makes its own first. Its index is "Ootab printerit" (every project with waiting slices),
   "Pooleli ja ideed", "Valmis" and "Loobutud", with how many plates wait at its head and on each project.
   All but the last stand in a cabinet each ("What the index shows"); where 3D cannot run a project is a
   square tile of its `card.jpg`, else of its first plate. One with neither is a plain row under them. The
   tiles are two up on a phone and four from 860px: an exception to the
   family's grids of two columns and one below 760px (estate ADR-035 point 5).
+- `python3 scripts/site_build.py <out> --make-kit` - writes that kit: `assets/shell/`, `shell.json`, the header and
+  footer by language with `{root}` for the way up to the room's folder, and `parts/`, the meshes of the parts not published. CI commits it to the
+  branch `site` beside `workshop/`, and khe-workshop-data's deploy builds the private room with it at home, where
+  only Python runs ([estate ADR-001](https://github.com/khelias/khe-architecture/blob/main/decisions/001-repo-per-product.md)).
 - `PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node scripts/card.mjs <id> [--view parts --at 1000]` -
   writes a published part's card picture, `published/card.jpg`, shown beside its plates and on an index without its shelf
   picture: its stage at 1120 x 700 in the Model view unless `--view` names another
@@ -142,7 +147,7 @@ The scripts in `scripts/` use the Python standard library and OpenSCAD only, exc
 `shelf.py`, run by hand with pinned numpy and fast-simplification (ADR-001 point 3), the three
 that Blender's own Python runs (`shelf_picture.py`, `game_picture.py`, `blender_parts.py`), and three
 in Node: `card.mjs` and `printed_rules.mjs`, run by hand with Playwright, and `shell.mjs`, which
-every `--shell` and `--projects` build runs. A part's `data/prep.py` may use pinned third-party
+every `--shell` build and every kit runs. A part's `data/prep.py` may use pinned third-party
 packages (ADR-003).
 
 ## Layout
