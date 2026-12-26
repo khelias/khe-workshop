@@ -2,7 +2,7 @@
 // the part's source. A piece lies on the table or on the board, or is held just above the board; nothing here knows the rules.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { fitPoints } from '/workshop/assets/src/frame.js?v=e8e4f30714';
-import { keepClear } from '/workshop/assets/src/game.js?v=b764991390';
+import { keepClear } from '/workshop/assets/src/game.js?v=95d1b35475';
 import { motions } from '/workshop/assets/src/motion.js?v=f8792ab88b';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 

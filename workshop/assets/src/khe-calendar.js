@@ -1,6 +1,6 @@
 // The KHE calendar's page, of either version: the pieces cover all but the day's own cells. Pieces are dragged with a finger or the
 // mouse and turned by a tap; each is a button too, for the keyboard.
-import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=b764991390';
+import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=95d1b35475';
 import { board as makeRules, joined, meets, setOf } from '/workshop/assets/src/khe-calendar-rules.js?v=ca8e916748';
 
 const KEPT = 10; // days whose pieces are remembered
@@ -20,7 +20,7 @@ async function startGame(root) {
   function fail() { failed(root); say(text.failed); }
 
   // The rules are worked out while the scene and the shapes load.
-  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=2fd9c3f9dc'),
+  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=8d4a2da575'),
     open: ({ makeBoard }, data) => makeBoard(canvas, data, { id, lang, homes: rules.homes, middles: rules.middles }) });
   const rules = makeRules(layout);
   const scene = await opening;

@@ -40,6 +40,7 @@ function stayAtGame(root) {
 // it stays a window; only Apple's browsers know `standalone`.
 function fullWindow(root) {
   const button = root.querySelector('[data-game-big]');
+  if (!button) return; // a portal's frame has its own (scripts/portal_build.py)
   let whole = false; // the browser gave this game the whole screen; the end of an earlier one may come late
   const isBig = () => root.hasAttribute('data-big');
   const set = (big) => { root.toggleAttribute('data-big', big); button.setAttribute('aria-pressed', big); };
