@@ -41,7 +41,7 @@
       "after_label": { "et": "valge tempel", "en": "stamp in white" },
       "note": {
         "et": "Siin on päris prinditöö kuni 1238. kihini. Viimases neljas kihis oli pere oma tempel, need kihid jäid välja ja nende asemel on avalik tempel.",
-        "en": "The replay is the real print up to layer 1238. The last four layers were the family's own stamp, so they are left out and the public stamp appears instead."
+        "en": "The replay is the real print up to layer 1238. The last layers are left out of the replay."
       }
     },
     { "id": "base", "title": { "et": "Alus", "en": "Base" }, "colour": "#1f5fe0", "last_layer": 210, "rotate_deg": 90 }

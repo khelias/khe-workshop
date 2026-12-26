@@ -190,7 +190,7 @@ test('a project page has a row for the whole and each waiting plate, and folds t
   assert.match(rows[1].html, /<img src="\.\.\/data\/plates\/made-up-egg\/egg_second\.png"/);
   assert.match(rows[4].html, /<img class="is-grey" src/, 'a plate sliced without its colours is grey');
   assert.doesNotMatch(page, /gcode\.3mf|elsewhere/, 'no file paths');
-  assert.deepEqual(rowsOf(read('en', 'made-up-egg', 'index.html'))[0].text, ['The whole']);
+  assert.deepEqual(rowsOf(read('en', 'made-up-egg', 'index.html'))[0].text, ['Assembled']);
 });
 
 test("the public part's plates stay under its Print tab, and a project without slices has no rows", () => {

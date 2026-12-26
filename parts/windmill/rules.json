@@ -13,7 +13,7 @@
       "Put the crank on the middle peg and the sails on the mills, brown side up. Leave the roofs beside the board.",
       "One player puts three mills on the board, with at least two pegs between a mill and the crank and at least one between two mills.",
       "The other picks a colour. Mills that turn clockwise are blue's, those that turn anticlockwise are red's.",
-      "The one who put the mills starts."
+      "Whoever placed the mills starts."
     ]
   },
   "turn": {
@@ -26,7 +26,7 @@
     "en": [
       "Take turns to put one gear on any free peg. A gear that is on stays where it is.",
       "A gear may not go where the gears would jam. If in doubt, try the crank and take the gear back if you have to.",
-      "When a mill gets joined to the crank, take your fingers off the gears and turn the crank clockwise. The mill gets the roof of the player whose way it turns."
+      "When a mill connects to the crank, take your fingers off the gears and turn the crank clockwise. The mill gets the roof of the player whose way it turns."
     ]
   },
   "steps": [
@@ -37,7 +37,7 @@
   "win": {
     "title": {"et": "Võit", "en": "Winning"},
     "et": "Võiduks on vaja kaht katust. Kui ühtegi ratast enam panna ei saa, võidab see, kellel on rohkem katuseid. Viigi korral võidab viimase ratta panija. Järgmises mängus paneb tuulikud ja alustab kaotaja.",
-    "en": "Two roofs win. If no gear can go anywhere, the one with more roofs wins, and with as many the one who put the last gear. The loser puts the mills and starts the next game."
+    "en": "Two roofs win. If no gear can go anywhere, the one with more roofs wins; if tied, whoever placed the last gear. The loser places the mills and starts the next game."
   },
   "harder": {
     "title": {"et": "Raskemaks", "en": "Harder"},

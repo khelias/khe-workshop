@@ -6,7 +6,7 @@
   },
   "summary": {
     "et": "Mäng kahele: pane kaalule salajasi kive ja püüa jääda raskemaks.",
-    "en": "A game for two: lay secret stones on a scale and try to stay the heavier one."
+    "en": "Outweigh the owl: a bluffing game with hidden stones. Play it here, or print it for two."
   },
   "story": {
     "et": "Kaal ei ütle, kui palju kivid kaaluvad, vaid ainult seda, kumb pool on raskem. Kõik kivid näevad välja ühesugused, sest kaalu määrab õõnsus nende sees.",
@@ -520,7 +520,7 @@
       "rotate_deg": 0,
       "note": {
         "et": "Prindi 100 % täidisega, muidu ei ole kivide kaalud õiged.",
-        "en": "Print with 100 % infill, or the stones weigh wrong."
+        "en": "Print with 100 % infill, or the stones will weigh the wrong amount."
       }
     },
     {

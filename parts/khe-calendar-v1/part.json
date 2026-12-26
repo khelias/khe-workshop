@@ -23,6 +23,7 @@
     { "id": "pieces", "title": { "et": "Kaheksa tükki", "en": "Eight pieces" }, "colour": "#2b2b2b", "last_layer": 20, "rotate_deg": 0 }
   ],
   "project_3mf": [{ "plate": "tray", "exports": ["white", "ink", "rim", "mark"] }, { "plate": "pieces", "exports": ["pieces"] }],
+  "files_note": {"en": "The files print the Estonian board. For English, set language = \"en\" in OpenSCAD."},
   "parameters": [
     { "name": "language", "default": "et", "label": { "et": "Kuude keel, et või en", "en": "The months' language, et or en" } }
   ],

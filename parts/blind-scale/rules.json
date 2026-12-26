@@ -5,13 +5,13 @@
     {"picture": "rack", "et": "Lao kõik oma kivid alusele, numbrid enda poole. Number näitab, kui raske kivi on. Ära näita numbreid teisele mängijale.", "en": "Stand all your stones on your rack, numbers toward you. The number is the stone's weight. Keep it secret."},
     {"picture": "first", "et": "Alustaja paneb oma kaussi ühe kivi, number allapoole.", "en": "The starter lays one stone in their own cup, number down."},
     {"picture": "add", "et": "Mängija, kelle kauss on üleval, lisab ühekaupa kive, kuni tema kauss vajub alla. Siis on teise mängija kord. Kaussi mahub neli kivi.", "en": "Whoever's cup is up adds stones one by one until it goes down. Then it is the other's turn. A cup holds four stones."},
-    {"picture": "prize", "et": "Kes ei saa või ei taha kivi lisada, annab vooru ära. Teine mängija saab ööliblika.", "en": "Whoever cannot or will not add a stone gives the round away. The other takes a moth."},
+    {"picture": "prize", "et": "Kes ei saa või ei taha kivi lisada, annab vooru ära. Teine mängija saab ööliblika.", "en": "Whoever cannot or will not add a stone gives up the round. The other player wins the round and takes a moth."},
     {"picture": "aside", "et": "Kaussides olnud kive selles mängus enam ei kasutata. Pange need kõrvale, number allapoole. Järgmist vooru alustab kaotaja.", "en": "The stones from both cups are out of the game. Lay them aside, number down. The loser starts the next round."},
     {"picture": "three", "et": "Kes saab esimesena kolm ööliblikat, võidab mängu.", "en": "The first to three moths wins the game."}
   ],
   "notes": {
     "et": ["Kui kaal jääb tasakaalu, peab sama mängija lisama veel ühe kivi või vooru ära andma.", "Kui mõlemal saavad kivid otsa, võidab see, kellel on rohkem ööliblikaid. Viigi korral võidab viimase vooru võitja.", "Pane kivi kaussi ettevaatlikult. Kui kivi jääb viltu, säti see otseks."],
-    "en": ["The scale hangs level? That is not a win yet: the same player adds another stone or gives the round away.", "Both out of stones? The one with more moths wins; with as many, the winner of the last round.", "Lay a stone in gently. If one lands askew, set it straight."]
+    "en": ["The scale hangs level? That is not a win yet: the same player adds another stone or gives up the round.", "Both out of stones? The one with more moths wins; if tied, whoever won the last round.", "Lay a stone in gently. If one lands askew, set it straight."]
   },
   "build": {
     "title": {"et": "Kokkupanek", "en": "Putting it together"},

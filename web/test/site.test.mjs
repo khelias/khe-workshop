@@ -160,7 +160,7 @@ test('a part printed on several plates has a row for the whole and each of them,
     assert.equal(rows(name).length, plates.length > 1 ? plates.length + 1 : 0, name);
     assert.equal(slices, undefined, `${name} has no slices of its own`);
   }
-  assert.deepEqual(rows(join('en', 'poker-chip', 'index.html')).map((row) => text(row)[2]), ['The whole', 'Black half', 'Gold half']);
+  assert.deepEqual(rows(join('en', 'poker-chip', 'index.html')).map((row) => text(row)[2]), ['Assembled', 'Black half', 'Gold half']);
 });
 
 // The print's one line under the story, its no-break spaces made plain.
@@ -198,7 +198,7 @@ test('a page says what the part is, then offers it, then tells about it, and end
     const own = part.parameters ? [lang === 'et' ? 'Tee oma versioon' : 'Make your own version'] : [];
     const rights = lang === 'et' ? ['Litsents', ' ja allikad'] : ['Licence', ' and sources'];
     const plates = stageConfig(name).plates.length > 1 ? [lang === 'et' ? 'Plaadid' : 'Plates'] : [];
-    assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Lähemalt'] : ['Download', ...own, 'About it']), rights[0] + (part.credit ? rights[1] : '')], name);
+    assert.deepEqual(headings, [...plates, ...(lang === 'et' ? ['Laadi alla', ...own, 'Lähemalt'] : ['Download', ...own, 'About']), rights[0] + (part.credit ? rights[1] : '')], name);
     // A game's list of tasks and its rules are no table of settings.
     assert.doesNotMatch(page.replace(/<details class="game__(?:all|rules)"/, ''), /<table|<details/, `${name}: no table of checks or settings`);
   }

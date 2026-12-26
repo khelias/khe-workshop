@@ -66,7 +66,7 @@
       "rotate_deg": 0,
       "note": {
         "et": "Must pool: neli esimest kihti jäid välja, neis oli meie seltskonna nimi või selle jälg.",
-        "en": "Black half: the first four layers are left out, they held our group's name or its trace."
+        "en": "Black half: the first layers are left out of the replay."
       }
     },
     {
@@ -86,7 +86,7 @@
       },
       "note": {
         "et": "Kuldne pool: kolm esimest kihti jäid välja, neis oli sõbra nimi või selle jälg.",
-        "en": "Gold half: the first three layers are left out, they held a friend's name or its trace."
+        "en": "Gold half: the first layers are left out of the replay."
       }
     }
   ],

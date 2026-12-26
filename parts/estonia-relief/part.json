@@ -3,7 +3,7 @@
   "title": { "et": "Eesti reljeefkaart", "en": "Estonia relief map" },
   "summary": {
     "et": "Eesti maapind seinale, saared ja meri ühes tükis.",
-    "en": "Estonia's land for the wall, with the islands and the sea in one piece."
+    "en": "A relief map of Estonia for the wall, islands and sea in one piece."
   },
   "story": {
     "et": "Kõrgused on umbes 28 korda võimendatud, muidu oleks Suur Munamägi vaid üks prindikiht. Ruhnu jäi välja, sest see oleks olnud eraldi tükk. Südame koha ja nime saab OpenSCADis ise muuta.",
@@ -128,7 +128,7 @@
     "rotate_deg": 0,
     "note": {
       "et": "Siin on viilutus, mille järgi kaart prinditakse. Meie oma kaartidel oli süda ja kiri teises kohas.",
-      "en": "This is the slice the map is printed from. Ours had the heart and the label in another place."
+      "en": "This shows the file you can download. Our own print differed slightly."
     },
     "last_layer": 41
   },

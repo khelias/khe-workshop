@@ -14,11 +14,11 @@ WORDS = {
         answers='Vastused', one='Iga kaardi kohta on näidatud üks õige torn. Mõnel kaardil on õigeid torne rohkem.'),
     'en': dict(title='Over the Edge', size=8.2, cards='task cards', rules='How to play', steps=[
         ['Take a card and the planks it shows.'], ['Stack the planks at the edge of the cliff, one on each level,', 'so that the tower reaches out over the sea. Use every plank.'],
-        ['Stand the lighthouse on the sea end of the top plank.'], ['If the tower stands and the top plank ends above the right', 'number, the task is solved. The answers are on a sheet apart.']],
+        ['Stand the lighthouse on the sea end of the top plank.'], ['If the tower stands and the top plank ends above the right', 'number, the task is solved. The answers are on a separate sheet.']],
         example=[('Lay plank 5 on the cliff', 'so that it reaches', '1 cm over the edge.'), ('Lay plank 4 on top of it', 'so that it reaches', '2 cm over the edge.'), ('Stand the lighthouse on', 'the end of plank 4. The', 'first card is solved.')],
         reading='How to read a card', read=[['The number on the sea says how many centimetres', 'the tower has to reach over the edge.'], ['If the lighthouse already stands on a plank, that plank', 'has to be the top one.'],
         ['Day cards have two planks, evening cards three and', 'night cards four. Cards with northern lights have five.']],
-        answers='Answers', one='Each card shows one tower that is right. Some cards have more.'),
+        answers='Answers', one='One solution is shown for each card. Some cards have more.'),
 }
 W, H, S, TOP, LAYER, SEA = 96, 41, 4.3, 27.4, 3.44, 34   # mm; S is a centimetre of plank
 BLUE, INK, LAMP = '#2f6fb5', '#1b1d22', '#ffd45c'

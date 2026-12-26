@@ -26,6 +26,7 @@
       "note": {"et": "Jala all on neli pesa 8 mm kleebitavatele kummijalgadele.", "en": "Underneath are four seats for 8 mm stick-on rubber feet."}}
   ],
   "project_3mf": [{"plate": "board", "exports": ["board-blue", "board-white", "board-mark"]}, {"plate": "pieces", "exports": ["pieces"]}, {"plate": "stand", "exports": ["stand-white", "stand-mark"]}],
+  "files_note": {"en": "The files print the Estonian board. For English, set language = \"en\" in OpenSCAD."},
   "parameters": [{"name": "language", "default": "et", "label": {"et": "Kuude ja nädalapäevade keel, et või en", "en": "The language of the months and weekdays, et or en"}}],
   "exports": [
     {

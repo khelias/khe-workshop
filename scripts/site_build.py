@@ -70,7 +70,7 @@ TEXT = {
                   "CC-BY-NC-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid, aga mitte ärilisel eesmärgil.",
                   "CC-BY-SA-4.0": "Võid seda kasutada, muuta ja jagada, kui nimetad autorid ja jagad oma versiooni sama litsentsiga."},
         "whole": "Tervik", "printed_game": "Prinditud mäng", "game_to_print": "Prinditav mäng", "plates": "Plaadid", "plate": "Plaat", "plates_row": "{n} plaati, {time}", "stls": "Kõik STL-id", "stls_tests": "Kõik STL-id ja sobivusproovid",
-        "draft": "Kavand, veel printimata", "draft_short": "Kavand",
+        "draft": "Kavand, veel printimata", "draft_game": "Kavand, veel printimata", "draft_short": "Kavand",
         "stage": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.",
                   "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest",
                   "print": "{time}, kiht {layer}/{layers}",
@@ -87,12 +87,12 @@ TEXT = {
         "shelf_lead": "Things printed at home. Take one off the shelf.",
         "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "play": "Play", "back": "Put back"},
         "other": "Eesti", "versions": "Versions", "version": "Version {n}", "back": "All parts", "views": "View",
-        "model": "Model", "cut": "Cut", "print": "Print",
-        "why": "About it", "rights": "Licence", "rights_sources": "Licence and sources",
+        "model": "Model", "cut": "Cross-section", "print": "Print",
+        "why": "About", "rights": "Licence", "rights_sources": "Licence and sources",
         "own": "Our design", "remix": "Remix", "licence": "licence", "source": "Source", "original": "Source model",
-        "project": "3MF with our K2 settings",
-        "project_note": "Creality K2, with our settings. Another printer's software opens only the shapes; the colours are in the STL files.",
-        "project_other": "Another printer's software opens only the shapes.",
+        "project": "3MF for the Creality K2",
+        "project_note": "Creality K2, with our settings. Other slicers will open the shapes but not the settings; the colours are in the STL files.",
+        "project_other": "Other slicers will open the shapes but not the settings.",
         "parameters": "Make your own version",
         "parameters_how": "Download {zip}, open {file} in it with OpenSCAD and change the values in the Customizer panel.",
         "zip": "the whole repository as a zip",
@@ -101,8 +101,8 @@ TEXT = {
         "terms": {"CC-BY-4.0": "You may use, change and share it if you credit the author.",
                   "CC-BY-NC-4.0": "You may use, change and share it if you credit the authors, but not commercially.",
                   "CC-BY-SA-4.0": "You may use, change and share it if you credit the authors and share your version under the same licence."},
-        "whole": "The whole", "printed_game": "The printed game", "game_to_print": "The game to print", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
-        "draft": "Draft, not printed yet", "draft_short": "Draft",
+        "whole": "Assembled", "printed_game": "The printed game", "game_to_print": "Print the game", "plates": "Plates", "plate": "Plate", "plates_row": "{n} plates, {time}", "stls": "All STLs", "stls_tests": "All STLs and fit tests",
+        "draft": "Draft, not printed yet", "draft_game": "Playable here, not printed yet", "draft_short": "Draft",
         "stage": {"play": "Play", "pause": "Pause", "loading": "Loading the print", "loading_model": "Loading the model", "loading_parts": "Loading the parts", "error": "The view could not be loaded.",
                   "turned": "Turned {deg}°", "cut": "Cut {mm} mm from the centre",
                   "print": "{time}, layer {layer} of {layers}",
@@ -727,8 +727,10 @@ class Site:
         notes = sorted({path.parent / "SOURCE.md" for path in meshes if (path.parent / "SOURCE.md").exists()})
         if meshes:
             rows.append(f'<li>{t["original"]}: {links(path.relative_to(ws.PARTS.resolve()).as_posix() for path in meshes + notes)}</li>')
+        note = part.get("files_note", {}).get(lang)
         return f"""<section class="block download">
 <h2>{t['download']}</h2>
+{f'<p>{esc(note)}</p>' if note else ''}
 {documents and f'<ul class="download__files download__files--first">{documents}</ul>'}{"".join(cards)}
 <ul class="download__files">{''.join(files)}</ul>
 <ul class="download__rows">{''.join(rows)}</ul>
@@ -792,7 +794,7 @@ class Site:
         body = f"""<section class="band">
 <header class="room__head part__head">
 <p class="label"><a href="{self.link(depth, PREFIX[lang])}">{t['back']}</a></p>
-<h1>{esc(versions[0]['title'][lang])}{f' <span class="room__draft">{t["draft"]}</span>' if part.get("draft") else ""}</h1>{self.version_links(versions, lang, depth, part)}
+<h1>{esc(versions[0]['title'][lang])}{f' <span class="room__draft">{t["draft_game" if played else "draft"]}</span>' if part.get("draft") else ""}</h1>{self.version_links(versions, lang, depth, part)}
 <p class="part__summary">{esc(part['summary'][lang])}</p>
 </header>{above}
 {self.stage(part, lang, depth, metas, rows=self.plate_rows(part, lang, depth, metas))}
