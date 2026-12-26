@@ -98,7 +98,7 @@ function startGame(root) {
     find('back').disabled = at === 0;
     find('next').disabled = at === tasks.length - 1;
     build();
-    say('');
+    say(text.start ?? '');
     draw();
     save();
     mark();

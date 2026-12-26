@@ -88,7 +88,7 @@
 <button type="button" class="stage__home" data-stage-home hidden>Reset view</button>
 </div>
 <div class="stage__controls">
-<div class="stage__tabs" role="group" aria-label="View"><button type="button" class="stage__tab" data-view="model" aria-pressed="true">Model</button><button type="button" class="stage__tab" data-view="cut" aria-pressed="false">Cut</button><button type="button" class="stage__tab" data-view="print" aria-pressed="false">Print</button><button type="button" class="stage__tab" data-view="parts" aria-pressed="false">Colours</button></div>
+<div class="stage__tabs" role="group" aria-label="View"><button type="button" class="stage__tab" data-view="model" aria-pressed="true">Model</button><button type="button" class="stage__tab" data-view="cut" aria-pressed="false">Cross-section</button><button type="button" class="stage__tab" data-view="print" aria-pressed="false">Print</button><button type="button" class="stage__tab" data-view="parts" aria-pressed="false">Colours</button></div>
 <div class="stage__timeline">
 <input class="stage__slider" data-stage-slider type="range" min="0" max="1000" step="1" value="0">
 </div>
@@ -98,13 +98,14 @@
 </div>
 </div>
 <div class="stage__plates"><div class="block__head"><h2>Plates</h2><p class="fact">3 plates, 2 h 30 min, 33 g</p></div>
-<ul class="plates"><li><button type="button" class="plate" data-pick="" aria-pressed="true" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/card.jpg?v=a0a6e069ad" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">The whole</span></span></button></li><li><button type="button" class="plate" data-pick="0" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-bunny.jpg?v=eb5d88e2f0" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two bunnies in Santa hats</span><span class="fact">52 min, 11 g</span></span></button></li><li><button type="button" class="plate" data-pick="1" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-bauble.jpg?v=6933f293a5" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two eight-point star baubles</span><span class="fact">39 min, 11 g</span></span></button></li><li><button type="button" class="plate" data-pick="2" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-tree.jpg?v=cd947f017f" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two trees</span><span class="fact">58 min, 11 g</span></span></button></li></ul></div>
+<ul class="plates"><li><button type="button" class="plate" data-pick="" aria-pressed="true" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/card.jpg?v=a0a6e069ad" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Assembled</span></span></button></li><li><button type="button" class="plate" data-pick="0" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-bunny.jpg?v=eb5d88e2f0" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two bunnies in Santa hats</span><span class="fact">52 min, 11 g</span></span></button></li><li><button type="button" class="plate" data-pick="1" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-bauble.jpg?v=6933f293a5" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two eight-point star baubles</span><span class="fact">39 min, 11 g</span></span></button></li><li><button type="button" class="plate" data-pick="2" aria-pressed="false" disabled><span class="plate__picture"><img src="/workshop/data/blocky-ornaments/plate-tree.jpg?v=cd947f017f" alt="" loading="lazy"></span><span class="plate__text"><span class="plate__title">Two trees</span><span class="fact">58 min, 11 g</span></span></button></li></ul></div>
 </section>
 </section>
 <div class="part">
 <div class="part__column">
 <section class="block download">
 <h2>Download</h2>
+
 
 <ul class="download__files"><li><a href="/workshop/data/blocky-ornaments/blocky-ornaments-stl.zip?v=a023ccba38" download><span>All STLs</span><span class="fact">ZIP</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li><li><a href="/workshop/data/blocky-ornaments/blocky-ornaments-one-colour.stl?v=59d5e0be62" download><span>All three in one colour, without the picture</span><span class="fact">STL</span><svg class="download__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></a></li></ul>
 <ul class="download__rows"><li>Source: <a href="https://github.com/khelias/khe-workshop/blob/main/parts/blocky-ornaments/blocky-ornaments.scad">blocky-ornaments.scad</a> <span class="fact">OpenSCAD</span></li></ul>
@@ -113,7 +114,7 @@
 </div>
 <div class="part__column">
 <section class="block">
-<h2>About it</h2>
+<h2>About</h2>
 <p>The ornaments are 57 to 84 mm tall and 4.2 mm thick, and one pixel is 3 mm. The picture is on both sides: the colours are in the bottom three and top three layers, with only the base colour between. Print each on a plate of its own, and the colour changes only in those layers.</p>
 <p class="fact part__facts">PLA, 168 x 84 x 4.2 mm</p>
 </section>
