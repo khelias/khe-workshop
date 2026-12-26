@@ -21,9 +21,9 @@ if (!out) throw new Error('usage: scripts/shell.mjs <out> [--base /workshop/]');
 const dist = dirname(fileURLToPath(import.meta.resolve('@khelias/ui/site-header')));
 
 const COPY = {
-  et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Töökoda', links: 'Lehe lingid',
+  et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Riiul', links: 'Lehe lingid',
         privacy: 'Privaatsus', footer: 'Töötab koduserveris Eestis' },
-  en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Workshop', links: 'Page links',
+  en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Shelf', links: 'Page links',
         privacy: 'Privacy', footer: 'Runs on a home server in Estonia' },
 };
 const PREFIX = { et: '', en: 'en/' };

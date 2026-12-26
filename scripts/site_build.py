@@ -50,7 +50,7 @@ LICENCES = {
 }
 TEXT = {
     "et": {
-        "room": "Töökoda",
+        "room": "Riiul",
         "lead": "Kodus prinditud asjad: oma kavandid ja kohandused teiste vabadest mudelitest. Iga eset saab keerata, lahti võtta ja alla laadida.",
         "shelf_lead": "Kodus prinditud asjad. Võta mõni riiulist.",
         "shelf": {"loading": "Laadin riiulit", "apart": "Võta lahti", "together": "Pane kokku", "more": "Vaata lähemalt", "play": "Mängi", "back": "Pane tagasi"},
@@ -82,7 +82,7 @@ TEXT = {
                              "plate": "Mune plaadil"}},
     },
     "en": {
-        "room": "Workshop",
+        "room": "Shelf",
         "lead": "Things printed at home: our own designs and remixes of models others share openly. Turn each one, take it apart and download it.",
         "shelf_lead": "Things printed at home. Take one off the shelf.",
         "shelf": {"loading": "Loading the shelf", "apart": "Take apart", "together": "Put together", "more": "Look closer", "play": "Play", "back": "Put back"},

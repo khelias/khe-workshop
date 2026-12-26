@@ -4,7 +4,7 @@ Workspace-wide rules (push, review, docs, estate ADRs) are in [khe-workspace
 `AGENTS.md`](https://github.com/khelias/khe-workspace/blob/main/AGENTS.md).
 
 The household's 3D-printable parts as public OpenSCAD source, their checks and
-the Töökoda room. Why the repo is public and how its two rooms are published:
+the room Riiul (Shelf in English). Why the repo is public and how its two rooms are published:
 [estate ADR-056](https://github.com/khelias/khe-architecture/blob/main/decisions/056-the-workshop-publishes-its-own-rooms.md).
 This repo's own decisions: [docs/decisions/](docs/decisions/).
 

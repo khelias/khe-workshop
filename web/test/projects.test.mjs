@@ -250,7 +250,7 @@ test('a project with a public part shows its model, the part, its prints by day 
   const page = read('made-up-egg', 'index.html');
   assert.match(config(page).stl.join(), /data\/soma-egg\/soma-egg\.stl\.gz$/);
   assert.ok(page.includes('data-view="print"') && page.includes('data-view="parts"'));
-  assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
+  assert.match(page, /<p class="project__public">Avalikul Riiulil: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   assert.match(read('en', 'made-up-egg', 'index.html'), /href="https:\/\/khe\.ee\/workshop\/en\/soma-egg\/"/);
   assert.match(page, /<h2>Printimised<\/h2><p class="fact">3, kokku 2 h 1 min, 36 g<\/p>/);
   const days = [...page.matchAll(/<h3>(.*?)<\/h3>/g)].map((match) => match[1]);
@@ -277,7 +277,7 @@ test('a part that is not published is rendered, with a colour for its stage and 
   assert.equal(stage.colour, '#c42d26');
   assert.ok(!page.includes('data-view="print"'));
   assert.match(page, /<span>vase_plate_1<span class="print__status">, G-kood alles<\/span><\/span>/);
-  assert.match(page, /<p class="project__public">Avalikus Töökojas: Näidiskarp <span class="room__draft">kavand<\/span><\/p>/, 'no link to a part the public room does not have');
+  assert.match(page, /<p class="project__public">Avalikul Riiulil: Näidiskarp <span class="room__draft">kavand<\/span><\/p>/, 'no link to a part the public room does not have');
 });
 
 test('a project without a part shows the biggest STL in its model folder, and its source', () => {
@@ -289,7 +289,7 @@ test('a project without a part shows the biggest STL in its model folder, and it
 
 test('a project with its own model shows it in its colours, in place of its public part, and its parts move apart', () => {
   const page = read('made-up-chip', 'index.html');
-  assert.match(page, /<p class="project__public">Avalikus Töökojas: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
+  assert.match(page, /<p class="project__public">Avalikul Riiulil: <a href="https:\/\/khe\.ee\/workshop\/soma-egg\/">Soma muna<\/a><\/p>/);
   const stage = config(page);
   assert.deepEqual(stage.assembly.items.map((item) => item.colour), ['#1a1a1a', '#c9a65a']);
   assert.deepEqual(stage.assembly.items[1].path, [[0, 0, 0, 0], [1, 0, 0, 12]]);
@@ -497,7 +497,7 @@ test('every page asks not to be indexed and links only files the build wrote', (
     const page = read(name);
     assert.ok(page.includes('<meta name="robots" content="noindex">'), name);
     assert.equal((page.match(/<header class="site-header/g) ?? []).length, 1, `${name} has one header`);
-    assert.match(page, name.startsWith('en') ? /site-header__title-text">Workshop</ : /site-header__title-text">Töökoda</, name);
+    assert.match(page, name.startsWith('en') ? /site-header__title-text">Shelf</ : /site-header__title-text">Riiul</, name);
     assert.ok(!/<!-- khe:/.test(page) && !page.includes('room__lang'), `${name} has its markers filled and no language link of its own`);
     // The room's CSP is script-src 'self': an inline script runs only as data.
     for (const [tag] of page.matchAll(/<script\b[^>]*>/g)) assert.ok(/\bsrc="|type="application\/json"/.test(tag), `${name}: inline ${tag}`);

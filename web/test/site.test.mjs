@@ -359,7 +359,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as dst:
 test('an index whose parts are not those of the shelf\'s picture is a card per part, newest print first and drafts last, with no stage', () => {
   const index = readFileSync(join(out, 'index.html'), 'utf8');
   assert.equal([...index.matchAll(STAGE_CONFIG)].length, 0, 'no stage on the index');
-  assert.match(index, /<h1 class="visually-hidden">Töökoda<\/h1>/);
+  assert.match(index, /<h1 class="visually-hidden">Riiul<\/h1>/);
   const order = [...index.matchAll(/<a class="card__link" href="\/workshop\/([\w-]+)\/">/g)].map((match) => match[1]);
   assert.deepEqual(order, ['khe-calendar', 'over-the-edge', 'estonia-puzzle', 'estonia-relief', 'poker-chip', 'relief-egg', 'soma-egg', 'capsule-tower', 'yarn-bowl', 'u6lr-schuko-mount', 'blind-scale', 'blocky-ornaments', 'fixture-draft', 'windmill']);
   const card = (page, id) => {
@@ -590,7 +590,7 @@ test('the room as khe.ee serves it: every page in both languages with its header
     for (const path of paths) {
       const page = readFileSync(join(site, path, 'index.html'), 'utf8');
       assert.ok(!/<!-- khe:|noindex/.test(page), `${path} has its markers filled and may be indexed`);
-      assert.match(page, path.startsWith('en/') ? /site-header__title-text">Workshop</ : /site-header__title-text">Töökoda</, path);
+      assert.match(page, path.startsWith('en/') ? /site-header__title-text">Shelf</ : /site-header__title-text">Riiul</, path);
       assert.match(page, path.startsWith('en/') ? /rel="manifest" href="[^"]*manifest-en\.json/ : /rel="manifest" href="[^"]*manifest-et\.json/, `${path} opens from a home screen`);
       assert.equal((page.match(/data-analytics-token=/g) ?? []).length, 1, `${path} has the consent banner`);
       const part = path.replace(/^en\//, '');
