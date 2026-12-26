@@ -244,7 +244,7 @@ html:has(.site-header--fixed) {
 .site-header__logo[data-khe-logo="workshop"] { background-image: url('/workshop/assets/shell/menu/workshop.svg?v=2319cdb443'); }
 .site-header__logo[data-khe-logo="stories"] { background-image: url('/workshop/assets/shell/menu/stories.svg?v=b70fb9ef35'); }
 .site-header__logo[data-khe-logo="trips"] { background-image: url('/workshop/assets/shell/menu/trips.svg?v=7f40197d7d'); }
-.site-header__logo[data-khe-logo="study"] { background-image: url('/workshop/assets/shell/menu/study.svg?v=234fe675be'); }
+.site-header__logo[data-khe-logo="study"] { background-image: url('/workshop/assets/shell/menu/study.svg?v=531cb63fb0'); }
 .site-header__logo[data-khe-logo="adventure"] { background-image: url('/workshop/assets/shell/menu/adventure.svg?v=459a6d10d7'); }
 .site-header__logo[data-khe-logo="server"] { background-image: url('/workshop/assets/shell/menu/server.svg?v=27a0b78cc0'); }
 .site-header__logo[data-khe-logo="agents"] { background-image: url('/workshop/assets/shell/menu/agents.svg?v=da4b20457d'); }
