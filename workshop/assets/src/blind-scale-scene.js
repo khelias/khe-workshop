@@ -2,7 +2,7 @@
 // `root`, as in the part's source.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { keepClear, whileSeen } from '/workshop/assets/src/game.js?v=95d1b35475';
-import { calm as calmly } from '/workshop/assets/src/motion.js?v=f8792ab88b';
+import { calm as calmly } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { STONES, isOpen } from '/workshop/assets/src/blind-scale-rules.js?v=129684c544';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 

@@ -9,7 +9,7 @@ export function startPicture(root) {
   const parts = new Map(config.parts.map((part) => [part.id, part]));
   let engine = null;
   let waiting = null;
-  const load = () => { engine ??= import('/workshop/assets/src/picture-hand.js?v=a13b982f3c').then(({ startHand }) => startHand(root, config)); return engine; };
+  const load = () => { engine ??= import('/workshop/assets/src/picture-hand.js?v=15a7770cd9').then(({ startHand }) => startHand(root, config)); return engine; };
   const fetchAhead = (link) => { load().then((hand) => hand.fetch(parts.get(link.dataset.part))).catch(() => {}); };
 
   async function press(link) {

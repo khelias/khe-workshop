@@ -1,7 +1,7 @@
 // Windmill's page: a game against the miller or for two at one screen. Player 0's mills turn with the crank; against the miller that is
 // the reader.
 import { fill, make, openBoard, play, showRules } from '/workshop/assets/src/game.js?v=95d1b35475';
-import { calm } from '/workshop/assets/src/motion.js?v=f8792ab88b';
+import { calm } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { Board, CRANK, Miller, deal } from '/workshop/assets/src/windmill-rules.js?v=36010ad194';
 
 const LOOKS = [40, 220, 6000]; // how many games the miller plays on in his head, by his strength
@@ -13,7 +13,7 @@ async function startGame(root) {
   const say = (message) => { status.textContent = message; };
   const picked = (name) => Number(root.querySelector(`[data-game-${name}]:checked`).value);
 
-  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=6018e74d35'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
+  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=ef5f3b0021'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
   if (!scene) return;
 
   let board;

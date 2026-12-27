@@ -99,5 +99,5 @@ export function board(layout) {
     }
     return null;
   }
-  return { ways, homes, middles, openOn, solve, count, hint };
+  return { ways, homes, middles, turns: 6, meets, joined, openOn, solve, count, hint };
 }

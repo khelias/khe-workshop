@@ -34,8 +34,9 @@
 <link rel="modulepreload" href="/workshop/assets/shell/theme.js?v=e7b4c5a03a">
 <link rel="stylesheet" href="/workshop/assets/shell/shell.css?v=71b531508e">
 <script type="module" src="/workshop/assets/shell/shell.js?v=b8c7e5a1a2"></script>
-<link rel="stylesheet" href="/workshop/assets/src/room.css?v=5a6a293720">
-<script type="module" src="/workshop/assets/src/main.js?v=57fb6b5ba3"></script>
+<link rel="stylesheet" href="/workshop/assets/src/room.css?v=ffaeccd34a">
+<script type="module" src="/workshop/assets/src/main.js?v=5db8a5906d"></script>
+<script type="module" src="/workshop/assets/src/estonia-puzzle.js?v=781658ab7c"></script>
 </head>
 <body>
 <header class="site-header">
@@ -77,6 +78,33 @@
 <h1>Eesti pusle</h1>
 <p class="part__summary">Kaheksa tükki ja süda, mis mahuvad Eesti kujusse ainult ühel viisil.</p>
 </header>
+<section class="game game--laying" id="game" data-game aria-label="Mäng">
+<script type="application/json" data-game-config>{"shapes": "/workshop/assets/game/estonia-puzzle.json?v=df2e983649", "text": {"number": "Voor {n}/{all}", "watch": "Vaata, kust tükid välja hüppavad!", "how": "Lohista tükid tagasi Eestisse.", "how_turn": "Lohista tükid tagasi Eestisse. Puudutus keerab tükki.", "how_flip": "Mõni tükk on tagurpidi. Puuduta seda ja vajuta „Pööra ümber“.", "left": "Veel {n} tükki.", "left_one": "Veel üks tükk.", "stuck": "Ükski tükk enam ei mahu. Võta mõni ära või küsi vihjet.", "failed": "Mängu ei saanud avada. Proovi teist brauserit.", "piece": "Tükk {n}, aluse kõrval", "piece_laid": "Tükk {n}, alusel", "no_room": "Niipidi see tükk praegu alusele ei mahu.", "lift": "Kollased tükid on vales kohas. Võta need ära.", "lift_one": "Kollane tükk on vales kohas. Võta see ära.", "solved": "Eesti on terve ja süda lööb!", "solved_all": "Sa panid kogu Eesti kokku!", "go": "Järgmine voor", "go_first": "Mängi uuesti"}, "layout": {"pieces": [[[10, 9], [10, 10], [11, 9], [12, 9], [13, 8], [13, 9], [14, 8], [14, 9], [15, 9]], [[4, 5], [4, 6], [4, 7], [4, 8], [5, 4], [5, 5], [5, 6], [5, 8], [6, 4], [6, 5], [7, 2], [7, 3], [7, 4], [8, 3]], [[6, 9], [7, 8], [7, 9], [8, 9], [9, 8], [9, 9], [10, 8], [11, 7], [11, 8], [12, 7], [12, 8], [13, 7]], [[8, 4], [9, 3], [9, 4], [10, 3], [10, 4], [11, 3], [12, 3], [13, 3], [13, 4], [13, 5], [14, 3]], [[10, 2], [11, 1], [11, 2], [12, 0], [12, 1], [12, 2], [13, 1], [13, 2], [14, 1], [14, 2]], [[8, 5], [9, 5], [9, 6], [10, 5], [10, 6], [10, 7], [11, 4], [11, 5], [11, 6], [12, 4], [12, 5], [12, 6]], [[0, 4], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5]], [[1, 7], [2, 7]]], "heart": [[5, 7], [6, 6], [6, 7], [6, 8], [7, 5], [7, 6], [7, 7], [8, 6], [8, 7], [8, 8], [9, 7]]}}</script>
+<div class="game__head">
+<p class="game__goal" data-game-number aria-live="polite"></p>
+<div class="game__pick">
+<button type="button" class="game__step" data-game-back aria-label="Eelmine voor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+<button type="button" class="game__step" data-game-next aria-label="Järgmine voor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+</div>
+</div>
+<div class="game__board">
+<canvas data-game-board aria-hidden="true"></canvas>
+<div class="game__over" data-game-over></div>
+<noscript><p class="game__noscript">Mängimiseks on vaja JavaScripti.</p></noscript>
+</div>
+<div class="game__foot">
+<p class="game__status" data-game-status role="status"></p>
+<button type="button" class="game__step game__big" data-game-big aria-pressed="false" aria-label="Täisekraan"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="game__big-in" d="M6 2H2v4M10 2h4v4M14 10v4h-4M2 10v4h4"/><path class="game__big-out" d="M2 6h4V2M14 6h-4V2M10 14v-4h4M6 14v-4H2"/></svg></button>
+<div class="game__actions">
+<button type="button" class="game__action" data-game-again>Algusest</button>
+<button type="button" class="game__action" data-game-flip hidden>Pööra ümber</button>
+<button type="button" class="game__action" data-game-hint>Vihje</button>
+<button type="button" class="game__action game__action--main" data-game-go hidden></button>
+</div>
+</div>
+<p class="visually-hidden">Klaviatuuril liigutavad valitud tükki nooleklahvid, R keerab ja F pöörab selle ümber, Enter paneb alusele või võtab ära.</p>
+</section>
+<h2 class="band__next">Prinditud mäng</h2>
 <section class="stage stage--beside" data-stage data-flat aria-label="Eesti pusle">
 <script type="application/json" data-stage-config>{"lang": "et", "plates": [{"replay": "/workshop/data/estonia-puzzle/replay-tray.bin.gz?v=544b7b6807", "colour": "#f2f0eb", "rotate": 0, "first": 1, "title": "Alus", "stage": false}, {"replay": "/workshop/data/estonia-puzzle/replay-pieces.bin.gz?v=5896b27b2f", "colour": "#2b2b2b", "rotate": 0, "first": 1, "title": "Kaheksa tükki", "stage": false}, {"replay": "/workshop/data/estonia-puzzle/replay-heart.bin.gz?v=1c8d34df50", "colour": "#f2f0eb", "rotate": 0, "first": 1, "title": "Süda", "stage": false}], "bed": 260.0, "text": {"play": "Esita", "pause": "Paus", "loading": "Laadin prinditööd", "loading_model": "Laadin mudelit", "loading_parts": "Laadin osi", "error": "Vaadet ei õnnestunud laadida.", "turned": "Pööratud {deg}°", "cut": "Lõige {mm} mm keskjoonest", "print": "{time}, kiht {layer}/{layers}", "print_plates": "{time} / {total}, plaat {plate}/{plates}, kiht {layer}/{layers}", "plate_mark": "Järgmine plaat", "colour_change": "Värvivahetus", "apart": "Lahti võetud {pct}%", "zoom_hint": "Suurendamiseks hoia {key} all ja keri", "home": "Algvaade", "batch": "{n} poolikut", "batch_sliced": "{n} poolikut, {time}, {changes} värvivahetust", "slider": {"model": "Pööra detaili", "cut": "Liiguta lõiget", "print": "Keri prinditööd", "parts": "Võta osadeks", "plate": "Mune plaadil"}}, "stl": ["/workshop/data/estonia-puzzle/estonia-puzzle-tray.stl.gz?v=815f0f918f"], "size": [122.0, 89.5, 5.0], "assembly": {"start": 0, "items": [{"stl": "/workshop/data/estonia-puzzle/estonia-puzzle-base.stl.gz?v=bc0eb7031b", "colour": "#f2f0eb", "path": null}, {"stl": "/workshop/data/estonia-puzzle/estonia-puzzle-sea.stl.gz?v=40ef2ee455", "colour": "#1f5fe0", "path": null}, {"stl": "/workshop/data/estonia-puzzle/estonia-puzzle-cube.stl.gz?v=51192ccbad", "colour": "#2b2b2b", "path": null}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-1.stl.gz?v=c6e8152ac8", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.333, 0, 0, 0], [0.361, 0, 0, 12], [0.422, 64.495, 23.0, 12], [0.444, 64.495, 23.0, -1], [1, 64.495, 23.0, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-2.stl.gz?v=c2b649098f", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.778, 0, 0, 0], [0.806, 0, 0, 12], [0.867, -100.548, -17.018, 12], [0.889, -100.548, -17.018, -1], [1, -100.548, -17.018, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-3.stl.gz?v=dad6f33cd2", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.222, 0, 0, 0], [0.25, 0, 0, 12], [0.311, 25.306, 72.59, 12], [0.333, 25.306, 72.59, -1], [1, 25.306, 72.59, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-4.stl.gz?v=3699f45b3c", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.556, 0, 0, 0], [0.583, 0, 0, 12], [0.644, 49.242, -68.572, 12], [0.667, 49.242, -68.572, -1], [1, 49.242, -68.572, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-5.stl.gz?v=3af673a2b6", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.667, 0, 0, 0], [0.694, 0, 0, 12], [0.756, -29.25, -72.0, 12], [0.778, -29.25, -72.0, -1], [1, -29.25, -72.0, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-6.stl.gz?v=0ca7b40c94", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.444, 0, 0, 0], [0.472, 0, 0, 12], [0.533, 94.048, -20.268, 12], [0.556, 94.048, -20.268, -1], [1, 94.048, -20.268, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-7.stl.gz?v=8592dc7998", "colour": "#2b2b2b", "path": [[0, 0, 0, 0], [0.111, 0, 0, 0], [0.139, 0, 0, 12], [0.2, -29.742, -68.572, 12], [0.222, -29.742, -68.572, -1], [1, -29.742, -68.572, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-piece-8.stl.gz?v=e2d054bf7b", "colour": "#2b2b2b", "path": [[0.0, 0, 0, 0], [0.028, 0, 0, 12], [0.089, -57.995, 36.0, 12], [0.111, -57.995, 36.0, -1], [1, -57.995, 36.0, -1]]}, {"stl": "/workshop/data/estonia-puzzle/assembly-heart-placed.stl.gz?v=2dc2e83666", "colour": "#f2f0eb", "path": [[0, 0, 0, 0], [0.889, 0, 0, 0], [0.917, 0, 0, 12], [0.978, -35.056, 82.34, 12], [1.0, -35.056, 82.34, -1]]}]}, "stageItems": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}</script>
 <div class="stage__view">

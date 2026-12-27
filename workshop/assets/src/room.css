@@ -323,6 +323,9 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
   .shelf__names a:has(+ .shelf__play[data-short]) > span { padding-inline-end: 1.8em; }
   .shelf__names .shelf__play[data-short] > span { padding-inline: 0.65em 0.95em; }
 }
+@media (min-width: 1100px) {
+  .shelf__names a:has(+ .shelf__play[data-tight]) > span { padding-inline-end: 4.4em; }
+}
 @media (min-width: 640px) and (max-width: 1099px) {
   .shelf__play[data-short-wide] b { display: none; }
   .shelf__names .shelf__play[data-short-wide] > span { padding-inline: 0.65em 0.95em; }
@@ -550,29 +553,29 @@ body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header
   .game__board { --rest: 126px; --most: 116vw; }
   /* The status line has the room its longest words take on a phone, or the board would change its size with them, even under a finger. */
   .game .game__foot .game__status { min-height: 48px; align-content: center; }
-  .game:is(.game--scale, .game--calendar) .game__foot .game__status { min-height: 72px; }
+  .game:is(.game--scale, .game--laying) .game__foot .game__status { min-height: 72px; }
   .game--scale .game__board { --least: 365px; --rest: 150px; }
 }
 
-/* The KHE calendar: its board stands on a table (khe-calendar-scene.js), and a button lies over each piece for the keyboard. */
-.game--calendar .game__board { aspect-ratio: 1.62; margin-block: 14px; background: #7d5a3c; touch-action: pan-y pinch-zoom; }
-.game--calendar .game__goal { font-size: 26px; }
-.game--calendar .game__pick { gap: 8px; }
+/* The KHE calendar and the Estonia puzzle: the board is on a table (laying-scene.js), and a button lies over each piece for the keyboard. */
+.game--laying .game__board { aspect-ratio: 1.62; margin-block: 14px; background: #7d5a3c; touch-action: pan-y pinch-zoom; }
+.game--laying .game__goal { font-size: 26px; }
+.game--laying .game__pick { gap: 8px; }
 .game__piece { position: absolute; padding: 0; border: 0; border-radius: 8px; background: transparent; pointer-events: none; }
 .game__piece:focus { outline: none; }
 .game__piece:focus-visible { outline: 3px solid #14181b; outline-offset: 2px; }
 [data-pointer] > .game__piece:focus-visible { outline: none; }
 @media (max-width: 620px) {
-  .game--calendar .game__board { aspect-ratio: auto; --least: 360px; --rest: 205px; --most: 125vw; }
-  .game--calendar .game__action { padding-inline: 10px; }
+  .game--laying .game__board { aspect-ratio: auto; --least: 360px; --rest: 205px; --most: 125vw; }
+  .game--laying .game__action { padding-inline: 10px; }
 }
 @media (max-width: 620px), (max-height: 520px) and (orientation: landscape) {
-  .game--calendar .game__head { flex-wrap: nowrap; gap: 8px; }
-  .game--calendar .game__pick { display: contents; }
-  .game--calendar [data-game-back] { order: -1; }
-  .game--calendar .game__goal { flex: 1; font-size: 18px; text-align: center; }
-  .game--calendar :is(.game__step, [data-game-today]) { flex: none; }
-  .game--calendar [data-game-today]:disabled { display: none; }
+  .game--laying .game__head { flex-wrap: nowrap; gap: 8px; }
+  .game--laying .game__pick { display: contents; }
+  .game--laying [data-game-back] { order: -1; }
+  .game--laying .game__goal { flex: 1; font-size: 18px; text-align: center; }
+  .game--laying :is(.game__step, [data-game-today]) { flex: none; }
+  .game--laying [data-game-today]:disabled { display: none; }
 }
 
 /* Windmill: its board lies in a sunny meadow by any theme (windmill-scene.js); a finger turns it sideways and scrolls the page up and down. */
@@ -624,7 +627,7 @@ html:has(.game[data-big] [data-time="evening"]) { background: #c79fae; }
 html:has(.game[data-big] [data-time="night"]) { background: #1a2849; }
 html:has(.game[data-big] [data-time="aurora"]) { background: #12303f; }
 html:has(.game--scale[data-big]) { background: #1a2590; }
-html:has(.game--calendar[data-big]) { background: #7d5a3c; }
+html:has(.game--laying[data-big]) { background: #7d5a3c; }
 html:has(.game--mills[data-big]) { background: #5f9c3f; }
 .game[data-big] ~ * { display: none; }
 /* However wide the window has become, or there is no way back. */

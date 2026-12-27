@@ -1,7 +1,7 @@
 // The 3D side of the public index's picture: the thing in hand on a clear canvas, and its place emptied behind it.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
-import { makeHand } from '/workshop/assets/src/hand.js?v=9b387b45de';
-import { motions } from '/workshop/assets/src/motion.js?v=f8792ab88b';
+import { makeHand } from '/workshop/assets/src/hand.js?v=39233e61a1';
+import { motions } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { loadParts } from '/workshop/assets/src/shelf-layout.js?v=9983965320';
 import { thingView } from '/workshop/assets/src/studio.js?v=46aa5dad69';
 import { makeThing, pose, standing } from '/workshop/assets/src/things.js?v=38ce74ab92';

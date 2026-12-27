@@ -1,7 +1,7 @@
 // The thing in hand: a dialog with its words over the shelf, the thing itself drawn on the shelf's canvas behind it.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { closed, opened } from '/workshop/assets/src/hand-history.js?v=a5acbf379b';
-import { calm } from '/workshop/assets/src/motion.js?v=f8792ab88b';
+import { calm } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { element, loosen, mix, pose, poseOf } from '/workshop/assets/src/things.js?v=38ce74ab92';
 
 // How many px of the shelf a thing in hand needs above its words.
