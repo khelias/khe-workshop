@@ -399,7 +399,7 @@ test('the index is a picture of the shelf with a link over every published part,
     assert.equal(style.split(';').length, 10, id);
   }
   const played = [...page.matchAll(/<a class="shelf__play" href="\/workshop\/([\w-]+)\/#game"/g)].map(([, id]) => id);
-  assert.deepEqual(played.sort(), ['blind-scale', 'khe-calendar', 'over-the-edge', 'windmill'], 'every game is played from the shelf');
+  assert.deepEqual(played.sort(), ['blind-scale', 'estonia-puzzle', 'khe-calendar', 'over-the-edge', 'windmill'], 'every game is played from the shelf');
   for (const id of played) assert.match(readFileSync(join(shelved, id, 'index.html'), 'utf8'), /<section class="game[^>]* id="game"/, id);
   // Every picture, those of the config too, is there and versioned.
   const pictures = [...page.matchAll(/\/workshop\/assets\/shelf\/([\w-]+\.webp)\?v=[0-9a-f]{10}/g)].map(([, name]) => name);
@@ -438,12 +438,12 @@ test('the game is first on its part\'s page, with its tasks, its pieces and its 
   const english = readFileSync(join(out, 'en', 'over-the-edge', 'index.html'), 'utf8');
   assert.match(page, /<h2>Laadi alla<\/h2>\s*<ul class="download__files download__files--first"><li><a href="[^"]*over-the-edge-cards-et\.pdf\?v=[0-9a-f]{10}" download>/);
   assert.match(english, /over-the-edge-cards-en\.pdf\?v=[0-9a-f]{10}" download>/);
-  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/khe-calendar-v1/index.html', 'en/khe-calendar/index.html', 'en/over-the-edge/index.html', 'en/windmill/index.html', 'khe-calendar-v1/index.html', 'khe-calendar/index.html', 'over-the-edge/index.html', 'windmill/index.html']);
+  assert.deepEqual(files.filter((name) => name.endsWith('index.html') && readFileSync(join(out, name), 'utf8').includes('data-game')).sort(), ['blind-scale/index.html', 'en/blind-scale/index.html', 'en/estonia-puzzle/index.html', 'en/khe-calendar-v1/index.html', 'en/khe-calendar/index.html', 'en/over-the-edge/index.html', 'en/windmill/index.html', 'estonia-puzzle/index.html', 'khe-calendar-v1/index.html', 'khe-calendar/index.html', 'over-the-edge/index.html', 'windmill/index.html']);
 });
 
-// What a game's script says is there, in both languages.
-function sameWords(id, [estonian, english]) {
-  for (const [, key] of readFileSync(join(root, 'web', 'src', `${id}.js`), 'utf8').matchAll(/\btext\.(\w+)/g)) assert.ok(estonian[key], key);
+// What a game's script says, and those it shares, is there in both languages.
+function sameWords(id, [estonian, english], ...shared) {
+  for (const name of [id, ...shared]) for (const [, key] of readFileSync(join(root, 'web', 'src', `${name}.js`), 'utf8').matchAll(/\btext\.(\w+)/g)) assert.ok(estonian[key], key);
   const keys = (said) => (typeof said === 'object' ? Object.entries(said).map(([key, value]) => [key, keys(value)]) : typeof said);
   assert.deepEqual(keys(estonian), keys(english));
 }
@@ -487,8 +487,18 @@ test('the calendar is played in the page\'s language, on the board its model has
       assert.doesNotMatch(page, /Kavand|Draft/);
       return text;
     });
-    sameWords('khe-calendar', said);
+    sameWords('khe-calendar', said, 'laying');
   }
+});
+
+test('the puzzle is played with the pieces its model has', () => {
+  sameWords('estonia-puzzle', ['', 'en'].map((lang) => {
+    const page = readFileSync(join(out, lang, 'estonia-puzzle', 'index.html'), 'utf8');
+    const { shapes, text, layout } = JSON.parse(page.match(/data-game-config>(.*?)<\/script>/s)[1]);
+    assert.ok(resolves(shapes) && shapes.includes('/estonia-puzzle.json'), shapes);
+    assert.deepEqual([layout.pieces.length, layout.heart.length], [8, 11]);
+    return text;
+  }), 'laying');
 });
 
 test('an earlier version is off the index, and it and the newest one lead to each other', () => {

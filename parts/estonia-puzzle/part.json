@@ -16,6 +16,7 @@
     ]
   },
   "source": "estonia-puzzle.scad",
+  "game": true,
   "published": true,
   "proof": {
     "printed": "2026-12-21",

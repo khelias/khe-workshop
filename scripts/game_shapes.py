@@ -5,7 +5,7 @@ By hand after a change to the part, once scripts/build.py has written its STLs; 
 
   python3 scripts/game_shapes.py [<part>]
 
-A shape is a render of the source's mode "shape". Its points are 16-bit steps within its box and its normals one byte a side,
+A shape is a render of the source's mode "shape", or of the mode it names itself. Its points are 16-bit steps within its box and its normals one byte a side,
 smooth where faces meet at under 40 degrees. The file names the hash of every STL of the part, so the check knows when it is old.
 """
 from __future__ import annotations
@@ -26,6 +26,8 @@ TOP_ONLY = {"labels-et", "labels-en", "months-et", "months-en", "days", "lines",
 SHAPES = {
     "blind-scale": {name: {"what": name} for name in ("bat", "cup", "bar", "moon", "ground", "rack", "moth", "spots", "moon-sign", "star-sign")}
     | {f"number-{n}": {"what": "number", "n": n} for n in range(3, 10)},
+    "estonia-puzzle": {name: {"mode": name} for name in ("base", "sea", "cube")}
+    | {f"piece-{k + 1}": {"mode": "placed", "piece": k} for k in range(9)},
     "khe-calendar": {name: {"part": name, "$fn": 16} for name in ("blue", "edges", "stand")}
     | {f"labels-{lang}": {"part": "labels", "language": lang} for lang in ("et", "en")}
     | {f"piece-{k + 1}": {"part": "piece", "piece": k, "$fn": 16} for k in range(9)},

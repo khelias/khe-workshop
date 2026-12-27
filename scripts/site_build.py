@@ -470,7 +470,8 @@ class Site:
             draft = f'<span class="visually-hidden">, {t["draft_short"]}</span>' if part.get("draft") else ""
             # A game is played from the shelf; a place that shares its shelf may have room for the sign alone.
             href = self.link(depth, f"{PREFIX[lang]}{id_}/")
-            play = (f'<a class="shelf__play" href="{href}#game"{" data-short" if places["narrow"]["box"][2] < 60 else ""}{" data-short-wide" if places["wide"]["box"][2] < 40 else ""}'
+            narrow, wide = (places[shape]["box"][2] for shape in ("narrow", "wide"))
+            play = (f'<a class="shelf__play" href="{href}#game"{" data-short" if narrow < 60 else ""}{" data-short-wide" if wide < 40 else ""}{" data-tight" if wide < 30 else ""}'
                     f' aria-label="{t["shelf"]["play"]}: {esc(part["title"][lang])}"><span>{PLAY}<b>{t["shelf"]["play"]}</b></span></a>') if part.get("game") else ""
             links.append(f'<li style="{sides}"><a data-part="{id_}" href="{href}"><span>{esc(part["title"][lang])}{draft}</span></a>{play}</li>')
             entries.append({"id": id_, "name": part["title"][lang], "about": part["summary"][lang], "data": self.data_link(part, depth, ws.SHELF_FILE),

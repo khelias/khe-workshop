@@ -104,7 +104,7 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
 - `PLAYWRIGHT_PATH=... node web/test/browser.mjs <built room> [--pictures <folder>]` - checks either room's index
   in Chromium, and with `WEBKIT` in Safari's engine, from 320 to 1920 px: things come to hand, and each failure
   leaves a page that works. The public room's checks, the game's among them, are in `browser-public.mjs`. By hand,
-  after a change to `picture*.js`, `hand*.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `khe-calendar*.js`, `windmill*.js`, `game.js`, `shapes.js`, `main.js`, `first.js` or their styles.
+  after a change to `picture*.js`, `hand*.js`, `shelf.js`, `over-the-edge.js`, `blind-scale*.js`, `khe-calendar*.js`, `estonia-puzzle*.js`, `laying*.js`, `windmill*.js`, `game.js`, `shapes.js`, `main.js`, `first.js` or their styles.
 - `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 --python
   scripts/shelf_picture.py` - draws the public index's shelf into `web/shelf/`, eight pictures and their
   manifest, in about two minutes; `-- --look <file.png> --shape wide --time day` is a quick look. Each part has
@@ -113,8 +113,8 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   (`blender_parts.py`). The check fails when a part was added, removed or changed since.
 - `python3 parts/over-the-edge/tasks.py`, then `python3 parts/over-the-edge/cards.py` - prove the game's tasks
   and write `tasks.json`, and print the cards into `published/` with Chrome (`npm ci` first). By hand.
-- `python3 scripts/game_shapes.py [<id>]` - writes the shapes of a part played live, Blind Scale, the KHE calendar or Windmill, from its
-  source's mode `shape`; for Blind Scale and Windmill then `PLAYWRIGHT_PATH=... node parts/<id>/rules.mjs` writes, from `rules.json` and
+- `python3 scripts/game_shapes.py [<id>]` - writes the shapes of a part played live, Blind Scale, the KHE calendar, the Estonia puzzle or Windmill, from its
+  source's mode `shape`, or the Estonia puzzle's from the modes its exports use; for Blind Scale and Windmill then `PLAYWRIGHT_PATH=... node parts/<id>/rules.mjs` writes, from `rules.json` and
   the game's own board, the pictures of its rules and their PDFs (`npm ci` first; `scripts/printed_rules.mjs` holds what the two share).
   By hand, after a change to the part, its rules or `<id>-scene.js`.
 - `python3 scripts/test_khe_calendar.py --all` - counts the solutions of all 2604 dates against the calendar's `counts.json`,
@@ -221,7 +221,7 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   published export (`site_build.py` packs it, fit tests in `test/`), any export with
   `"link": true`, and the source. `link` is for an STL that no 3MF holds and the texts promise.
 - `documents` are a part's PDFs, each a `title` and a `file` in et and en, offered before its other files.
-- Five parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, for an earlier version the newest one's, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
+- Six parts have a `game`, whose words and markup are in `game.py` and whose script is `web/src/<id>.js`, for an earlier version the newest one's, with what they share in `game.js`. On a phone a game with its buttons fits one window under the header (`--rest`, `--least` and `--most` in `room.css`).
   For a finger each has a button beside its status line that gives it the whole window (`fullWindow` in `game.js`, `data-big` in `room.css`), and the
   whole screen too where the browser allows it, which no browser on an iPhone does. There the room is put on the home screen, where it opens without the browser's bars: `scripts/shell.mjs` writes its manifest for each
   language, with the icons in `web/shell/`. It has no service worker, so it needs the network. Over the Edge plays
@@ -237,6 +237,10 @@ the repo ([ADR-002](docs/decisions/002-the-print-and-its-use-are-the-proof.md) p
   `khe-calendar-scene.js` says how each stands and looks, the rest follows from its board. The board and pieces come from the part's `layout.scad` through the page's config,
   `khe-calendar-rules.js` finds the ways a piece lies and the hints, and `khe-calendar-scene.js` draws, a frame only when something
   moves. A touch that starts on a piece holds it and any other scrolls the page. `localStorage` keeps the pieces of ten days, under the part's id.
+  What it shares with the Estonia puzzle is in `laying.js` (dragging, turning, the keyboard) and `laying-scene.js` (the table, the pieces, the hand).
+- The Estonia puzzle stands whole for a second, then its loose pieces hop out, so the player sees where each belongs. `ROUNDS` in
+  `estonia-puzzle-rules.js` says which are loose in its seven rounds, 3 to all 9, and the hint needs no search, since the cut has one solution.
+  The cube on the tray's floor is drawn faint, so that a hole reads as one. `localStorage` `khe-estonia-puzzle` keeps the round, the game's number and the laid pieces.
 - Windmill is played against a miller or by two at one screen. `windmill-rules.js` holds the rules and the miller, who plays games on in
   his head, `windmill-scene.js` draws the board in a meadow, only while on the screen, and the mills start where `layouts.json` in the part
   puts them, places that were even when programs played them. A drag turns the board. Nothing is kept in the browser.

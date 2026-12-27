@@ -1,10 +1,11 @@
 // The public room in a real browser: the shelf's picture and its links, a thing in hand over it, what a press does when 3D
 // cannot help, and the game. browser.mjs runs it when the built room is the public one.
 import { join } from 'node:path';
+import { ROUNDS, board as puzzleBoard } from '../src/estonia-puzzle-rules.js';
 import { board } from '../src/khe-calendar-rules.js';
 
 const SIZES = [[320, 568], [390, 844], [600, 900], [640, 900], [820, 1180], [1280, 860], [1920, 1080]];
-const GAMES = ['over-the-edge', 'blind-scale', 'khe-calendar', 'khe-calendar-v1', 'windmill'];
+const GAMES = ['over-the-edge', 'blind-scale', 'estonia-puzzle', 'khe-calendar', 'khe-calendar-v1', 'windmill'];
 const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 const link = (page, id) => page.locator(`[data-shelf-names] a[data-part="${id}"]`);
 const inHand = (page) => page.waitForFunction(() => document.querySelector('dialog[open]'), null, { timeout: 8000 });
@@ -101,6 +102,7 @@ export async function checkPublic({ check, url, engines, pictures }) {
       ...(ids.includes('blind-scale') ? scales({ check: on, url: `${url}blind-scale/` }) : []),
       ...(ids.includes('windmill') ? mills({ check: on, url: `${url}windmill/` }) : []),
       ...(ids.includes('khe-calendar') ? CALENDARS.flatMap((version) => calendar({ check: on, url: `${url}${version.id}/`, engine, version })) : []),
+      ...(ids.includes('estonia-puzzle') ? puzzle({ check: on, url: `${url}estonia-puzzle/`, engine }) : []),
       ...GAMES.map((id) => on(`${id} takes the whole window, on its side too, and Back gives the page back`, PHONE, async (page, context) => {
         const asked = [];
         page.on('request', (request) => { if (/\/stage\.js/.test(request.url())) asked.push(request.url()); });
@@ -583,6 +585,30 @@ const CALENDARS = [
 const boxes = (page) => page.locator('.game__piece').evaluateAll((all) => all.map((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width / 2, top + height / 2, width, height]; }));
 const middle = (page) => page.locator('.game__board').evaluate((one) => one.scrollIntoView({ block: 'center' }));
 
+// By the keyboard: piece k turned and flipped until it reaches the cells of `way`. `laid` gives the pieces on the board as the page keeps them.
+async function walkTo(page, k, way, rules, laid) {
+  await page.locator('.game__piece').nth(k).focus();
+  const at = async () => { const mine = (await laid()).find(([piece]) => piece === k); return mine && rules.ways[k][mine[1]]; };
+  const there = (one) => String(one?.cells) === String(way.cells);
+  for (let i = 0; i < 2 * rules.turns && !there(await at()); i += 1) {
+    if (i) await page.keyboard.press(i === rules.turns ? 'f' : 'r');
+    if (!await at()) await page.keyboard.press('Enter');
+    const first = await at();
+    for (let n = 0; first && n < 90 && !there(await at()); n += 1) {
+      await page.keyboard.press('ArrowRight');
+      if ((await at()) === first) break;
+    }
+  }
+  return there(await at());
+}
+// A game that has no rules to show without its board.
+const saysWithoutWebGL = ({ check, url }, game) => check(`without WebGL ${game} says so`, {}, async (page) => {
+  await withoutWebGL(page);
+  await page.goto(url);
+  await page.waitForSelector('[data-game][data-failed]');
+  return [!/brauserit/.test(await status(page)) && 'it does not say why', await page.locator('.game__board').isVisible() && 'the empty board stays'];
+});
+
 function calendar({ check: on, url, engine, version: { id, day, pieces, today, tomorrow, white } }) {
   const check = (name, ...rest) => on(`${id}: ${name}`, ...rest);
   const laidOn = (page) => page.evaluate(([key, name]) => JSON.parse(localStorage.getItem(key) ?? '{}')[name] ?? [], [id, `2026-12-${day}`]);
@@ -677,19 +703,7 @@ function calendar({ check: on, url, engine, version: { id, day, pieces, today, t
       const { layout } = await page.evaluate(() => JSON.parse(document.querySelector('[data-game-config]').textContent));
       const rules = board(layout);
       for (const { piece, way } of rules.solve(rules.openOn(new Date(2026, 11, day)), [])) {
-        await page.locator('.game__piece').nth(piece).focus();
-        const at = async () => { const found = (await laidOn(page)).find(([k]) => k === piece); return found && rules.ways[piece][found[1]]; };
-        const there = (one) => String(one?.cells) === String(way.cells);
-        for (let i = 0; i < 12 && !there(await at()); i += 1) {
-          if (i) await page.keyboard.press(i === 6 ? 'f' : 'r');
-          if (!await at()) await page.keyboard.press('Enter');
-          const first = await at();
-          for (let n = 0; first && n < 60 && !there(await at()); n += 1) {
-            await page.keyboard.press('ArrowRight');
-            if ((await at()) === first) break;
-          }
-        }
-        if (!there(await at())) return `piece ${piece + 1} did not reach its place`;
+        if (!await walkTo(page, piece, way, rules, () => laidOn(page))) return `piece ${piece + 1} did not reach its place`;
       }
       return solved(page);
     }),
@@ -735,17 +749,188 @@ function calendar({ check: on, url, engine, version: { id, day, pieces, today, t
       const beside = await scrolled(left + 14, top + 300);
       return [held !== start && `the page went ${held - start} px with a piece`, beside === held && 'the page did not scroll beside one'];
     })] : []),
-    check('without WebGL the calendar says so', {}, async (page) => {
-      await withoutWebGL(page);
-      await page.goto(url);
-      await page.waitForSelector('[data-game][data-failed]');
-      return [!/brauserit/.test(await status(page)) && 'it does not say why', await page.locator('.game__board').isVisible() && 'the empty board stays'];
-    }),
+    saysWithoutWebGL({ check, url }, 'the calendar'),
     check('at rest the calendar draws nothing', {}, async (page) => {
       await openCalendar(page);
       await page.waitForTimeout(600);
       const drawn = await draws(page);
       return drawn && `${drawn} draws`;
+    }),
+  ];
+}
+
+// The Estonia puzzle, opened where a visitor left it. A round begins once the loose pieces have left the board.
+function puzzle({ check, url, engine }) {
+  const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('khe-estonia-puzzle')));
+  const apart = (page) => page.waitForFunction(() => !document.querySelector('[data-game-hint]').disabled);
+  const openPuzzle = async (page, round = 0, game = 0) => {
+    await page.addInitScript((start) => { if (!localStorage.getItem('khe-estonia-puzzle')) localStorage.setItem('khe-estonia-puzzle', start); }, JSON.stringify({ round, game, laid: [] }));
+    await ready(page, url);
+    await middle(page);
+    await apart(page);
+  };
+  const shown = (page) => page.evaluate(() => [...document.querySelectorAll('.game__piece')].flatMap((one, k) => (one.hidden ? [] : [k])));
+  const whole = async (page) => [await page.locator('[data-game-status]').getAttribute('data-kind') !== 'lit' && `it says ${await status(page)}`, !await page.locator('[data-game-go]').isVisible() && 'there is no way on'];
+  // Where the loose pieces wait and where they belong, by way of the hints.
+  const places = async (page) => {
+    const from = await boxes(page), loose = await shown(page);
+    for (const _ of loose) await page.locator('[data-game-hint]').click();
+    const to = await boxes(page);
+    await page.waitForSelector('[data-game-status][data-kind="lit"]');
+    await page.evaluate(() => localStorage.setItem('khe-estonia-puzzle', JSON.stringify({ round: 0, game: 0, laid: [] })));
+    await ready(page, url);
+    await middle(page);
+    await apart(page);
+    return loose.map((k) => ({ from: from[k], to: to[k] }));
+  };
+  const still = { reducedMotion: 'reduce' };
+  return [
+    ...[[320, 568, 1], [390, 844, 3], [820, 1180, 1], [1280, 860, 3]].flatMap(([width, height, games]) => ROUNDS.flatMap((sets, round) => sets.slice(0, games).map((_, game) => check(`the puzzle's round ${round + 1}, set ${game + 1}, at ${width} px`, { viewport: { width, height }, ...still }, async (page) => {
+      await openPuzzle(page, round, game);
+      return page.evaluate(() => {
+        const view = document.querySelector('.game__board').getBoundingClientRect(), found = [document.documentElement.scrollWidth > innerWidth && `the page is ${document.documentElement.scrollWidth} px wide`];
+        const all = [...document.querySelectorAll('.game__piece:not([hidden])')].map((one) => [one.ariaLabel, one.getBoundingClientRect()]);
+        for (const [i, [name, a]] of all.entries()) {
+          if (a.left < view.left || a.right > view.right || a.top < view.top || a.bottom > view.bottom) found.push(`${name} is out of the picture`);
+          for (const [other, b] of all.slice(i + 1)) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) found.push(`${name} lies on ${other}`);
+        }
+        return found;
+      });
+    })))),
+    check('Estonia is put together by dragging, and the next round has other pieces', { viewport: { width: 1280, height: 900 }, ...still }, async (page) => {
+      await openPuzzle(page);
+      const found = [];
+      for (const { from, to } of await places(page)) {
+        await page.mouse.move(from[0], from[1]);
+        await page.mouse.down();
+        await page.mouse.move(to[0], to[1], { steps: 8 });
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(100);
+      found.push(...await whole(page));
+      const before = String(await shown(page));
+      await page.locator('[data-game-go]').click();
+      await apart(page);
+      return [...found, (await kept(page)).round !== 1 && 'it did not go on', String(await shown(page)) === before && 'the same pieces are loose'];
+    }),
+    ...(engine === 'chromium' ? [check('Estonia is put together with a finger', { ...PHONE, ...still }, async (page, context) => {
+      await openPuzzle(page);
+      const touch = await context.newCDPSession(page), pieces = await places(page), start = await page.evaluate(() => scrollY), found = [];
+      // A finger holds a piece 15 mm lower than it lies, and the heart is 32.2 mm wide.
+      const low = 15 * pieces.at(-1).to[2] / 32.2 * 0.9;
+      // One taken away by the system first, which must change nothing.
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pieces[0].from[0], y: pieces[0].from[1] }] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: pieces[0].to[0], y: pieces[0].to[1] + low }] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      found.push((await kept(page)).laid.length && 'a drag taken away laid the piece');
+      for (const { from: [x, y], to } of pieces) await stroke(touch, x, y, { dx: to[0] - x, dy: to[1] + low - y });
+      await page.waitForTimeout(100);
+      return [...found, ...await whole(page), await page.evaluate(() => scrollY) !== start && 'the page went along'];
+    })] : []),
+    check('Estonia is put together by the keyboard, turned and flipped', still, async (page) => {
+      await openPuzzle(page, 3);
+      const { layout } = await page.evaluate(() => JSON.parse(document.querySelector('[data-game-config]').textContent));
+      const rules = puzzleBoard(layout);
+      for (const k of await shown(page)) {
+        if (!await walkTo(page, k, rules.home[k], rules, async () => (await kept(page)).laid)) return `piece ${k + 1} did not reach its place`;
+      }
+      await page.waitForTimeout(100);
+      return whole(page);
+    }),
+    check('a hint lifts a piece from a wrong place, and a round goes on after a reload', still, async (page) => {
+      await openPuzzle(page, 3);
+      const heart = page.locator('.game__piece').nth(8), hint = page.locator('[data-game-hint]');
+      await heart.focus();
+      await page.keyboard.press('Enter');
+      await hint.click();
+      const said = await status(page);
+      await heart.focus();
+      await page.keyboard.press('Enter');
+      const off = (await kept(page)).laid.length;
+      for (let i = 0; i < 2; i += 1) await hint.click();
+      const before = [JSON.stringify(await boxes(page)), await status(page)];
+      await page.reload();
+      await page.waitForSelector('[data-game][data-ready]');
+      await middle(page);
+      const after = [JSON.stringify(await boxes(page)), await status(page)];
+      return [!/vales kohas/.test(said) && `it said ${said}`, off && 'the piece stayed', !/^Veel 2 /.test(before[1]) && `it says ${before[1]}`, String(after) !== String(before) && 'a reload changed it'];
+    }),
+    ...[[390, 844], [1280, 860]].map(([width, height]) => check(`the arrows change the round with pieces still loose, at ${width} px`, { viewport: { width, height }, ...still }, async (page) => {
+      await openPuzzle(page);
+      const seen = [], went = async (name) => { await page.locator(`[data-game-${name}]`).click(); await apart(page); seen.push((await shown(page)).length); };
+      await page.locator('[data-game-hint]').click();
+      for (let i = 0; i < 6; i += 1) await went('next');
+      for (let i = 0; i < 6; i += 1) await went('back');
+      await went('again');
+      return [String(seen) !== '3,4,4,5,6,9,6,5,4,4,3,3,3' && `loose were ${seen}`, (await kept(page)).laid.length && 'a round left is not begun anew', !await page.locator('[data-game-back]').isDisabled() && 'there is a round before the first'];
+    })),
+    ...[[null], [[8]], [['8', 0]], [[8, 9999], 'x']].map((laid) => check(`what the browser kept may be broken: ${JSON.stringify(laid)}`, still, async (page) => {
+      await page.addInitScript((broken) => { localStorage.setItem('khe-estonia-puzzle', JSON.stringify({ round: 2, game: 0, laid: broken })); }, laid);
+      await ready(page, url);
+      await apart(page);
+      return [(await shown(page)).length !== 4 && 'the round is not dealt', !await status(page) && 'it says nothing'];
+    })),
+    check('a round kept as a word begins the game', still, async (page) => {
+      await page.addInitScript(() => { localStorage.setItem('khe-estonia-puzzle', JSON.stringify({ round: '1', game: 'x', laid: 3 })); });
+      await ready(page, url);
+      await apart(page);
+      return !/1\/7/.test(await page.locator('[data-game-number]').textContent()) && 'it is another round';
+    }),
+    check('a piece in the hand is not laid by a key or a hint', { viewport: { width: 1280, height: 900 }, ...still }, async (page) => {
+      await openPuzzle(page);
+      for (let i = 0; i < 2; i += 1) await page.locator('[data-game-hint]').click();
+      const [x, y] = (await boxes(page))[8];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 60, y + 90, { steps: 4 });
+      await page.keyboard.press('Enter');
+      await page.evaluate(() => document.querySelector('[data-game-hint]').click());
+      const { laid } = await kept(page);
+      await page.mouse.up();
+      return [laid.length !== 2 && `${laid.length} pieces lie`, !/^Veel üks/.test(await status(page)) && `it says ${await status(page)}`];
+    }),
+    check('a phone turned while the last piece lands still ends the round', { viewport: { width: 390, height: 844 } }, async (page) => {
+      await openPuzzle(page);
+      for (let i = 0; i < 3; i += 1) await page.locator('[data-game-hint]').click();
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForSelector('[data-game-status][data-kind="lit"]', { timeout: 4000 }).catch(() => {});
+      return whole(page);
+    }),
+    check('with reduced motion too Estonia stands whole until it is seen', { viewport: { width: 390, height: 844 }, ...still }, async (page) => {
+      await page.addInitScript(() => { addEventListener('DOMContentLoaded', () => { document.querySelector('.game').style.marginTop = '2000px'; }); });
+      await ready(page, url);
+      await page.waitForTimeout(2600);
+      const early = !await page.locator('[data-game-hint]').isDisabled();
+      await middle(page);
+      await apart(page);
+      return early && 'it came apart off the screen';
+    }),
+    check('the last round ends the game, and a new one has other loose pieces', still, async (page) => {
+      await openPuzzle(page);
+      const first = String(await shown(page));
+      await page.evaluate(() => localStorage.setItem('khe-estonia-puzzle', JSON.stringify({ round: 6, game: 0, laid: [] })));
+      await page.reload();
+      await page.waitForSelector('[data-game][data-ready]');
+      await apart(page);
+      for (let i = 0; i < 9; i += 1) await page.locator('[data-game-hint]').click();
+      await page.waitForTimeout(100);
+      const found = await whole(page);
+      await page.locator('[data-game-go]').click();
+      await apart(page);
+      const { round, game } = await kept(page);
+      return [...found, (round || game !== 1) && `it went to round ${round} of game ${game}`, String(await shown(page)) === first && 'the same pieces are loose'];
+    }),
+    saysWithoutWebGL({ check, url }, 'the puzzle'),
+    check('the pieces hop out and the heart beats, and then nothing is drawn', {}, async (page) => {
+      await openPuzzle(page);
+      await page.waitForTimeout(1500);
+      const waiting = await draws(page);
+      for (let i = 0; i < 3; i += 1) await page.locator('[data-game-hint]').click();
+      await page.waitForTimeout(2500);
+      const beating = await draws(page);
+      await page.waitForTimeout(6500);
+      const after = await draws(page);
+      return [waiting && `${waiting} draws before a move`, !beating && 'the heart does not beat', after && `${after} draws after the beats`];
     }),
   ];
 }

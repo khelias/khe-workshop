@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import test from 'node:test';
 import { board, joined, meets, setOf } from '../src/khe-calendar-rules.js';
+import { read, scadLists } from './scad-lists.mjs';
 
-const read = (id, name) => readFileSync(join(import.meta.dirname, '..', '..', 'parts', id, name), 'utf8');
 const version = (id) => {
-  const layout = Object.fromEntries([...read(id, 'layout.scad').matchAll(/^(\w+) = (.*);$/gm)].map(([, name, list]) => [name, JSON.parse(list)]));
+  const layout = scadLists(id);
   return { layout, counts: JSON.parse(read(id, 'counts.json')), rules: board(layout) };
 };
 const { layout, counts, rules } = version('khe-calendar');

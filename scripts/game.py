@@ -130,6 +130,36 @@ CALENDAR_VERSIONS = {"khe-calendar-v1": {
     "et": {"date": "{day}. {month}", "how": "Lohista tükid lauale nii, et lahti jäävad ainult kollased kolmnurgad. Puudutus keerab tükki."},
     "en": {"date": "{day} {month}", "how": "Drag the pieces onto the board so that only the yellow triangles stay open. A tap turns a piece."},
 }}
+PUZZLE = {
+    "et": {
+        "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "back": "Eelmine voor", "next": "Järgmine voor",
+        "again": "Algusest", "flip": "Pööra ümber", "hint": "Vihje",
+        "keys": "Klaviatuuril liigutavad valitud tükki nooleklahvid, R keerab ja F pöörab selle ümber, Enter paneb alusele või võtab ära.",
+        "play": {
+            "number": "Voor {n}/{all}", "watch": "Vaata, kust tükid välja hüppavad!", "how": "Lohista tükid tagasi Eestisse.",
+            "how_turn": "Lohista tükid tagasi Eestisse. Puudutus keerab tükki.", "how_flip": "Mõni tükk on tagurpidi. Puuduta seda ja vajuta „Pööra ümber“.",
+            "left": "Veel {n} tükki.", "left_one": "Veel üks tükk.", "stuck": "Ükski tükk enam ei mahu. Võta mõni ära või küsi vihjet.",
+            "failed": "Mängu ei saanud avada. Proovi teist brauserit.",
+            "piece": "Tükk {n}, aluse kõrval", "piece_laid": "Tükk {n}, alusel", "no_room": "Niipidi see tükk praegu alusele ei mahu.",
+            "lift": "Kollased tükid on vales kohas. Võta need ära.", "lift_one": "Kollane tükk on vales kohas. Võta see ära.",
+            "solved": "Eesti on terve ja süda lööb!", "solved_all": "Sa panid kogu Eesti kokku!", "go": "Järgmine voor", "go_first": "Mängi uuesti",
+        },
+    },
+    "en": {
+        "aria": "The game", "noscript": "Playing needs JavaScript.", "back": "Previous round", "next": "Next round",
+        "again": "Start over", "flip": "Flip", "hint": "Hint",
+        "keys": "On a keyboard the arrow keys move the chosen piece, R turns it, F flips it, and Enter lays it or takes it off.",
+        "play": {
+            "number": "Round {n}/{all}", "watch": "Watch where the pieces jump out!", "how": "Drag the pieces back into Estonia.",
+            "how_turn": "Drag the pieces back into Estonia. A tap turns a piece.", "how_flip": "Some pieces are upside down. Tap one and press Flip.",
+            "left": "{n} pieces to go.", "left_one": "One piece to go.", "stuck": "No piece fits any more. Take one off or ask for a hint.",
+            "failed": "The game could not be opened. Try another browser.",
+            "piece": "Piece {n}, beside the tray", "piece_laid": "Piece {n}, on the tray", "no_room": "The piece doesn't fit this way round.",
+            "lift": "The yellow pieces are in the wrong place. Take them off.", "lift_one": "The yellow piece is in the wrong place. Take it off.",
+            "solved": "Estonia is whole and its heart beats!", "solved_all": "You put all of Estonia together!", "go": "Next round", "go_first": "Play again",
+        },
+    },
+}
 MILLS = {
     "et": {
         "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "rules": "Reeglid", "undo": "Võta tagasi",
@@ -192,7 +222,7 @@ def section(part: dict, lang: str, picture: Callable[[str], str], steps: str = "
     files that count who plays (Over the Edge only, none where nothing is counted)."""
     if ws.newest_id(part) == "over-the-edge":
         return over_the_edge(part, lang, picture, steps)
-    return {"blind-scale": blind_scale, "khe-calendar": khe_calendar, "windmill": windmill}[ws.newest_id(part)](part, lang, picture)
+    return {"blind-scale": blind_scale, "estonia-puzzle": estonia_puzzle, "khe-calendar": khe_calendar, "windmill": windmill}[ws.newest_id(part)](part, lang, picture)
 
 
 def paragraphs(lines: list[str]) -> str:
@@ -276,21 +306,14 @@ def windmill(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 </section>"""
 
 
-def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
-    t = CALENDAR[lang]
-    # The board and the pieces are the model's own, so the two cannot differ.
-    text = t["play"] | CALENDAR_VERSIONS.get(part["id"], {}).get(lang, {})
-    config = {"id": part["id"], "shapes": picture(ws.game_shapes(part)), "lang": lang, "text": text, "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
-    actions = f"""<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
-<button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
-<button type="button" class="game__action" data-game-hint>{t['hint']}</button>"""
-    return f"""<section class="game game--calendar" id="game" data-game aria-label="{t['aria']}">
+def laying(lang: str, t: dict, config: dict, goal: str, actions: str, between: str = "") -> str:
+    """A game of laying pieces (web/src/laying.js): its first line, whose words `goal` takes, its board and `actions`; `between` stands between the arrows."""
+    return f"""<section class="game game--laying" id="game" data-game aria-label="{t['aria']}">
 {ws.config_script("game", config)}
 <div class="game__head">
-<p class="game__goal" data-game-date aria-live="polite"></p>
+<p class="game__goal" data-game-{goal} aria-live="polite"></p>
 <div class="game__pick">
-<button type="button" class="game__step" data-game-back aria-label="{t['back']}">{BACK}</button>
-<button type="button" class="game__action" data-game-today>{t['today']}</button>
+<button type="button" class="game__step" data-game-back aria-label="{t['back']}">{BACK}</button>{between}
 <button type="button" class="game__step" data-game-next aria-label="{t['next']}">{NEXT}</button>
 </div>
 </div>
@@ -302,6 +325,30 @@ def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
 {foot(lang, actions)}
 <p class="visually-hidden">{t['keys']}</p>
 </section>"""
+
+
+def khe_calendar(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = CALENDAR[lang]
+    # The board and the pieces are the model's own, so the two cannot differ.
+    text = t["play"] | CALENDAR_VERSIONS.get(part["id"], {}).get(lang, {})
+    config = {"id": part["id"], "shapes": picture(ws.game_shapes(part)), "lang": lang, "text": text, "layout": ws.scad_lists(part["_dir"] / "layout.scad")}
+    actions = f"""<button type="button" class="game__action" data-game-clear disabled>{t['clear']}</button>
+<button type="button" class="game__action" data-game-flip disabled>{t['flip']}</button>
+<button type="button" class="game__action" data-game-hint>{t['hint']}</button>"""
+    return laying(lang, t, config, "date", actions, f"""
+<button type="button" class="game__action" data-game-today>{t['today']}</button>""")
+
+
+def estonia_puzzle(part: dict, lang: str, picture: Callable[[str], str]) -> str:
+    t = PUZZLE[lang]
+    # The pieces are the model's own, so the two cannot differ.
+    lists = ws.scad_lists(part["_dir"] / "layout.scad")
+    config = {"shapes": picture(ws.game_shapes(part)), "text": t["play"], "layout": {name: lists[name] for name in ("pieces", "heart")}}
+    actions = f"""<button type="button" class="game__action" data-game-again>{t['again']}</button>
+<button type="button" class="game__action" data-game-flip hidden>{t['flip']}</button>
+<button type="button" class="game__action" data-game-hint>{t['hint']}</button>
+<button type="button" class="game__action game__action--main" data-game-go hidden></button>"""
+    return laying(lang, t, config, "number", actions)
 
 
 def over_the_edge(part: dict, lang: str, picture: Callable[[str], str], steps: str = "") -> str:
