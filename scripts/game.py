@@ -15,7 +15,7 @@ EDGE = {
         "keys": "Nooleklahvid liigutavad lauda.", "noscript": "Mängimiseks on vaja JavaScripti.",
         "all": "Kõik ülesanded", "back": "Eelmine ülesanne", "next": "Järgmine ülesanne", "answer": "Näita vastust",
         "play": {
-            "number": "Ülesanne {n}/{all}", "goal": "Vii majakas {cm} cm üle serva.", "goal_on": "Vii majakas {cm} cm üle serva nii, et see seisab laual {on}.",
+            "number": "Ülesanne {n}/{all}", "start": "Lohista lauad mere kohale ja vaata, kas torn püsib.", "goal": "Vii majakas {cm} cm üle serva.", "goal_on": "Vii majakas {cm} cm üle serva nii, et see seisab laual {on}.",
             "go": "Lase lahti", "again": "Järgmine ülesanne", "lit": "Torn püsib ja majakas põleb!",
             "short": "Torn püsib, aga ulatub ainult {cm} cm üle serva.", "dry": "Torn püsib, aga ei ulatu veel mere kohale.",
             "top": "Torn püsib, aga majakas peab seisma laual {on}.",

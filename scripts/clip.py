@@ -29,15 +29,22 @@ import workshop as ws
 FPS = 30
 TICK = round(1000 / FPS)
 END = "Play it: link in profile"
-# The words a film has over the picture, and nothing of the page that a viewer cannot use.
+# The end card and a cover's name, over the game; the plank's own line is for a screen reader, and upright
+# pictures show more sea, where the towers go.
 STYLE = """
-.game__pick, .game__hint, .game__all, [data-game-answer] { display: none !important; }
 .game__status[data-kind="quiet"] { visibility: hidden; }
-#cap { position: fixed; z-index: 9; inset: 0 0 auto; padding: 6vh 6vw 2vh; text-align: center; font: 700 8.5vmin/1.12 var(--sans); color: #f3f3ee; background: var(--obsidian); transition: none; }
-#cap:empty { display: none; }
-body .game { padding-block-start: var(--words, 8px); }
 @media (orientation: portrait) { body .game > .game__view { --mid: 1.5; } }
+#cap { position: fixed; z-index: 9; inset: 0 0 auto; text-align: center; font: 700 8.5vmin/1.12 var(--sans); color: #f3f3ee; transition: none; }
+#cap:empty { display: none; }
 #end { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; padding: 8vw; text-align: center; font: 700 9vmin/1.2 var(--sans); color: #f3f3ee; background: var(--obsidian); }
+"""
+# A clip is the picture alone, the whole screen of it, closer than on the page, and its words over the sky.
+CLIP = """
+.game__head, .game__foot, .game__hint, .game__all { display: none !important; }
+body .game { width: 100vw; height: 100svh; padding: 0; overflow: hidden; }
+body .game > .game__view { margin: 0; border-radius: 0; --mid: 1.2; --cm: calc(100cqw / 14); --spare: 9cqh; }
+#cap { padding: 11vh 6vw 0; }
+#cap span { display: inline-block; padding: 0.25em 0.5em; border-radius: 0.3em; background: rgb(18 20 22 / 0.88); white-space: pre-line; }
 """
 # Holds every CSS animation and transition to the film's own clock.
 STEP = """(tick) => {
@@ -70,7 +77,7 @@ class Film:
 
     def say(self, words: str) -> None:
         if self.words:
-            self.page.evaluate("(words) => { document.querySelector('#cap').textContent = words; }", words)
+            self.page.evaluate("(words) => { document.querySelector('#cap').replaceChildren(Object.assign(document.createElement('span'), { textContent: words })); }", words)
 
     def task(self, number: int) -> None:
         self.page.evaluate("(n) => { document.querySelectorAll('.game__list button')[n - 1].click(); }", number)
@@ -96,14 +103,40 @@ class Film:
         for long, end in answer:
             self.press(long, "ArrowRight" if end > 0 else "ArrowLeft", abs(end), every)
 
-    def test(self, seconds: float = 3.0, then: str = "") -> str:
-        """Presses the button and holds; `then` is said once the tower has had time to show what it does."""
-        self.page.locator("[data-game-go]").click()
-        self.hold(2)
-        if then:
-            self.say(then)
-        self.hold(seconds - 2)
+    def press_go(self) -> None:
+        # Not a click of the mouse: a clip hides the button.
+        self.page.evaluate("() => document.querySelector('[data-game-go]').click()")
+
+    def status(self) -> str:
         return self.page.locator("[data-game-status]").text_content()
+
+    def test(self, seconds: float = 3.0) -> str:
+        self.press_go()
+        self.hold(seconds)
+        return self.status()
+
+    def fall(self, then: str) -> None:
+        """Presses the button and films the fall; what has fallen stays gone, and `then` is said over the bare cliff."""
+        self.press_go()
+        # Every piece that fell, not the first of them: the fall sets an opacity on each.
+        gone = "() => document.querySelector('[data-game-light]').style.opacity === '0' && [...document.querySelectorAll('.game__plank')].every((plank) => ['', '0'].includes(plank.style.opacity))"
+        for _ in range(4 * FPS):
+            self.frame()
+            if self.page.evaluate(gone):
+                break
+        else:
+            raise SystemExit(f"FAIL: the tower that should fall does not: {self.status()}")
+        # The game then puts the pieces back where they failed, which would undo the fall.
+        self.page.evaluate("() => { for (const piece of document.querySelectorAll('.game__plank, .game__light')) if (piece.style.opacity === '0') piece.style.visibility = 'hidden'; }")
+        self.say(then)
+        self.hold(1.4)
+        fell(self.status())
+
+    def again(self, number: int) -> None:
+        """The task from the start: its planks stacked, the lighthouse on them."""
+        self.page.evaluate("() => { document.querySelector('[data-game-light]').style.visibility = ''; }")
+        self.task(number % 44 + 1)
+        self.task(number)
 
     def end(self, seconds: float = 2.5) -> None:
         self.page.evaluate("(words) => { document.body.append(Object.assign(document.createElement('div'), { id: 'end', textContent: words })); }", END)
@@ -129,60 +162,41 @@ def fell(status: str) -> None:
         raise SystemExit(f"FAIL: the tower that should fall says: {status}")
 
 
-def clip_1(film: Film, all_tasks: dict) -> None:
-    """A tower already stands at the edge: will it hold? It does, and the lamp is lit."""
+def falls_first(film: Film, all_tasks: dict, number: int, by: int, opening: str, fallen: str, hold: str, won: str) -> None:
+    """A tower already too far out falls within two seconds; then the same planks are built to stand."""
     film.kept = False
-    film.task(8)
-    film.build(all_tasks[8]["answer"], 0.05)
+    film.task(number)
+    film.build(pushed(all_tasks[number]["answer"], by), 0.05)
+    film.say(opening)
     film.kept = True
-    film.say("Will it hold?")
-    film.hold(4)
-    lit(film.test(8.5, "It holds. Just."))
-    film.end()
+    film.hold(0.2)
+    film.fall(fallen)
+    film.again(number)
+    film.say("Try again.")
+    film.hold(0.8)
+    film.build(all_tasks[number]["answer"], 0.12)
+    film.say(hold)
+    film.hold(0.8)
+    lit(film.test(1.8))
+    film.say(won)
+    film.hold(1.8)
+    film.end(2)
+
+
+def clip_1(film: Film, all_tasks: dict) -> None:
+    falls_first(film, all_tasks, 8, 2, "Will it hold?", "No.", "Will it hold now?", "It holds.")
 
 
 def clip_2(film: Film, all_tasks: dict) -> None:
-    """The planks go out one by one, one too far."""
-    film.task(20)
-    film.say("One plank too far?")
-    film.hold(2)
-    film.build(pushed(all_tasks[20]["answer"], 2), 0.2)
-    film.say("Will it hold?")
-    film.hold(1.5)
-    fell(film.test(5.5, "No."))
-    film.end()
+    falls_first(film, all_tasks, 20, 2, "One plank too far", "Too far.", "Will it hold?", "Just.")
 
 
 def clip_3(film: Film, all_tasks: dict) -> None:
-    """A fall first, then the same planks the right way."""
-    film.kept = False
-    film.task(12)
-    film.build(pushed(all_tasks[12]["answer"], 3), 0.05)
-    film.kept = True
-    film.say("Watch this fall")
-    film.hold(2)
-    fell(film.test(3.5))
-    film.say("Same planks. Again.")
-    film.task(1)
-    film.task(12)
-    film.hold(1)
-    film.build(all_tasks[12]["answer"], 0.2)
-    film.say("Will it hold?")
-    film.hold(0.8)
-    lit(film.test(3.5))
-    film.end()
+    falls_first(film, all_tasks, 1, 2, "Watch this fall", "Gone.", "Will it hold this time?", "Lit.")
 
 
 def clip_4(film: Film, all_tasks: dict) -> None:
-    """Five planks and the hardest task: how far can the lighthouse go?"""
-    film.task(44)
-    film.say("How far out can\na lighthouse stand?")
-    film.hold(3)
-    film.build(all_tasks[44]["answer"], 0.18)
-    film.say("Will it hold?")
-    film.hold(1.5)
-    lit(film.test(4.5, "That far."))
-    film.end()
+    falls_first(film, all_tasks, 44, 2, "Five planks,\none mistake", "One was enough.", "Will it hold?", "That is how far.")
 
 
 def preview(film: Film, all_tasks: dict) -> None:
@@ -209,7 +223,7 @@ COVERS = {"cover-landscape": ((640, 360), 3), "cover-portrait": ((400, 600), 2),
 # A cover is the lit tower and the game's name, nothing to press.
 COVER = """.game__head, .game__foot, .game__hint, .game__all { display: none !important; }
 body .game { padding: 0; width: 100vw; } body .game > .game__view { margin: 0; border-radius: 0; }
-#cap { inset: 6vh 0 auto; background: none; color: #14181b; font-size: 11vmin; }"""
+#cap { inset: 6vh 0 auto; padding: 6vh 6vw 2vh; color: #14181b; font-size: 11vmin; }"""
 
 
 def open_game(browser, url: str, size: tuple[int, int], scale: int, style: str) -> Page:
@@ -271,7 +285,7 @@ def main() -> int:
                     page.screenshot(path=args.out / f"{name}.png", animations="disabled")
                 else:
                     size, scale, play, words = FILMS[name]
-                    page = open_game(browser, url, size, scale, "body { --words: 20vh; }" if words else "#cap { display: none; }")
+                    page = open_game(browser, url, size, scale, CLIP if words else ".game__pick, .game__hint, .game__all, [data-game-answer] { display: none !important; } #cap { display: none; }")
                     frames = Path(temporary) / name
                     frames.mkdir()
                     film = Film(page, frames, words)
