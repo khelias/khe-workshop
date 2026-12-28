@@ -607,6 +607,7 @@ test('the room as khe.ee serves it: every page in both languages with its header
       const card = part && `${BASE}data/${part}card.jpg?v=${hash(join(site, 'data', part, 'card.jpg'))}`;
       for (const name of ['property="og:image"', 'name="twitter:image"']) assert.ok(page.includes(`<meta ${name} content="https://khe.ee${card || '/share/workshop.jpg'}">`), `${path} ${name}`);
       assert.ok(page.includes(`<meta property="og:url" content="https://khe.ee${BASE}${path}">`), path);
+      assert.deepEqual(page.match(/<link rel="canonical"[^>]*>/g), [`<link rel="canonical" href="https://khe.ee${BASE}${path}">`], path);
     }
 
     const three = new Set();

@@ -378,14 +378,15 @@ class Site:
         """A part is shared with its own card, the index with the room's picture, one of khe.ee's."""
         image, width, height = (SITE + card, 1120, 700) if card else (f"{SITE}/share/workshop.jpg", 1200, 630)
         other = next(code for code in LANGS if code != lang)
+        url = SITE + self.link(0, paths[lang])
         tags = [("property", "og:type", "website"), ("property", "og:site_name", "KHE"),
-                ("property", "og:url", SITE + self.link(0, paths[lang])),
+                ("property", "og:url", url),
                 ("property", "og:locale", OG_LOCALES[lang]), ("property", "og:locale:alternate", OG_LOCALES[other]),
                 ("property", "og:title", title), ("property", "og:description", description),
                 ("property", "og:image", image), ("property", "og:image:width", width), ("property", "og:image:height", height),
                 ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", title),
                 ("name", "twitter:description", description), ("name", "twitter:image", image)]
-        return "".join(f'<meta {kind}="{name}" content="{esc(str(value))}">\n' for kind, name, value in tags)
+        return f'<link rel="canonical" href="{esc(url)}">\n' + "".join(f'<meta {kind}="{name}" content="{esc(str(value))}">\n' for kind, name, value in tags)
 
     def drop_unlinked_stls(self) -> None:
         """The stage reads gzipped copies and a zip holds the downloads, so most plain STLs would only be copied to the server."""
