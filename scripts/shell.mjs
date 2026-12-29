@@ -23,11 +23,14 @@ const dist = dirname(fileURLToPath(import.meta.resolve('@khelias/ui/site-header'
 
 const COPY = {
   et: { home: 'KHE.ee avaleht', theme: 'Tume teema', language: 'Keel', title: 'Riiul', links: 'Lehe lingid',
-        privacy: 'Privaatsus', footer: 'Töötab koduserveris Eestis' },
+        privacy: 'Privaatsus', code: 'Kood GitHubis', footer: 'Töötab koduserveris Eestis' },
   en: { home: 'KHE.ee home', theme: 'Dark theme', language: 'Language', title: 'Shelf', links: 'Page links',
-        privacy: 'Privacy', footer: 'Runs on a home server in Estonia' },
+        privacy: 'Privacy', code: 'Code on GitHub', footer: 'Runs on a home server in Estonia' },
 };
 const PREFIX = { et: '', en: 'en/' };
+// The public room links its own code (estate ADR-035 point 6); the private one, whose code is private, the profile.
+const PROFILE = 'https://github.com/khelias';
+const CODE = base && `${PROFILE}/khe-workshop`;
 // khe.ee's pages in a language; the public room is on the same host.
 const kheEe = (lang) => `${base ? '' : 'https://khe.ee'}/${PREFIX[lang]}`;
 const themeInit = themeInitScript('khe-theme');
@@ -93,6 +96,7 @@ function shell(lang, root) {
       rooms: { current: 'workshop', locale: lang },
       // The private room's name leads to its own index, not to the public workshop.
       ...(!base && { context: { title: copy.title, href: `${root}${PREFIX[lang]}` } }),
+      code: CODE ? { href: CODE } : undefined,
       themeToggle: { label: copy.theme },
       locales: [{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }],
       activeLocale: lang,
@@ -100,8 +104,9 @@ function shell(lang, root) {
     }).trimEnd(),
     'khe:footer': renderSiteFooter({
       label: copy.links,
+      code: CODE ? { label: copy.code, href: CODE } : undefined,
       links: [
-        { label: 'GitHub', href: 'https://github.com/khelias', icon: 'github' },
+        ...(CODE ? [] : [{ label: 'GitHub', href: PROFILE, icon: 'github' }]),
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaido-henrik-elias/', icon: 'linkedin' },
         { label: copy.privacy, href: `${kheEe(lang)}privacy/?lang=${lang}` },
       ],

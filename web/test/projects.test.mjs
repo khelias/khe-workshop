@@ -503,6 +503,7 @@ test('every page asks not to be indexed and links only files the build wrote', (
     const page = read(name);
     assert.ok(page.includes('<meta name="robots" content="noindex">'), name);
     assert.equal((page.match(/<header class="site-header/g) ?? []).length, 1, `${name} has one header`);
+    assert.ok(!/site-(?:header|footer)__(?:menu-)?code/.test(page), `${name} is private and links no code`);
     assert.match(page, name.startsWith('en') ? /site-header__title-text">Shelf</ : /site-header__title-text">Riiul</, name);
     assert.ok(!/<!-- khe:/.test(page) && !page.includes('room__lang'), `${name} has its markers filled and no language link of its own`);
     // The room's CSP is script-src 'self': an inline script runs only as data.
