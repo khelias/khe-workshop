@@ -577,12 +577,6 @@ html:has(.site-header--fixed) {
     color: var(--khe-header-text);
   }
 
-  .site-header__theme:hover {
-    border-color: var(--khe-header-menu-border);
-    background: var(--khe-header-menu-current-bg);
-    color: var(--khe-header-text);
-  }
-
   .language-switcher button[aria-pressed="true"]:hover {
     color: var(--khe-header-button-pressed-text);
   }
