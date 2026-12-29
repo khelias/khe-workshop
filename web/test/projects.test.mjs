@@ -381,7 +381,7 @@ test('with costs.json every row shows its euros, waiting plates what they are ex
     const overview = index.slice(index.indexOf('<section class="overview" id="kulu">'));
     assert.match(overview, /<h2>Kulu<\/h2>\n<p class="overview__total">umbes 17,32 €<\/p>\n<p class="fact">12 printimist alates 15\.9\.2025, 14 h 1 min, 1,3 kg<\/p>/);
     assert.match(overview, /<span class="spend__name">Filament<\/span><span class="fact money">15,64 €<\/span><span class="spend__basis">12 €\/kg, siid 20 €\/kg, 15 €\/kg<\/span>/);
-    assert.match(overview, /<span class="spend__name">Elekter<\/span><span class="fact money">1,68 €<\/span><span class="spend__basis">300 W × 0,4 €\/kWh\. Võimsus on hinnang\.<\/span>/);
+    assert.match(overview, /<span class="spend__name">Elekter<\/span><span class="fact money">1,68 €<\/span><span class="spend__basis">300 W × 0,4 €\/kWh\. Võimsus on hinnanguline\.<\/span>/);
     const months = [...overview.matchAll(/<span class="month__name">(.*?)<\/span>.*?<span class="fact money">(.*?)<\/span>/g)].map((match) => `${match[1]} ${match[2]}`);
     assert.deepEqual(months, ['Veebruar 0,11 €', 'Jaanuar 16,59 €', 'Detsember 2025 0,39 €', 'November 2025 0,00 €', 'Oktoober 2025 0,08 €', 'September 2025 0,15 €']);
     assert.match(overview, /<summary>Varasemad kuud \(3\)<\/summary>/);

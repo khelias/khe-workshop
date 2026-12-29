@@ -1,6 +1,6 @@
 {
   "title": {"et": "Tuulik", "en": "Windmill"},
-  "goal": {"et": "2 mängijat. Võidab see, kes saab enamiku tuulikuid enda poole käima.", "en": "2 players. Whoever gets most of the mills to turn their way wins."},
+  "goal": {"et": "2 mängijat. Võidab see, kes saab enamiku tuulikuid oma suunas käima.", "en": "2 players. Whoever gets most of the mills to turn their way wins."},
   "start": {
     "title": {"et": "Alustamine", "en": "Setting up"},
     "et": [
@@ -21,7 +21,7 @@
     "et": [
       "Pange kordamööda üks ratas ükskõik millisele vabale tihvtile. Pandud ratas jääb paigale.",
       "Kohta, kus rattad kinni jookseksid, uut ratast panna ei tohi. Kui kahtlete, proovige vänta ja võtke ratas vajadusel tagasi.",
-      "Kui tuulik saab vändaga ühendatud, võtke sõrmed ratastelt ja keerake vänta päripäeva. Tuulik saab selle mängija värvi katuse, kelle poole ta käib."
+      "Kui tuulik saab vändaga ühendatud, võtke sõrmed ratastelt ja keerake vänta päripäeva. Tuulik saab sinise katuse, kui see käib päripäeva, ja punase, kui vastupäeva."
     ],
     "en": [
       "Take turns to put one gear on any free peg. A gear that is on stays where it is.",

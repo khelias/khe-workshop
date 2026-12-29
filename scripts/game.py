@@ -11,7 +11,7 @@ TALL = 16.4  # how much of the game's world its picture shows from its foot up, 
 MARK = 14  # and how high the mark is that the tower has to reach
 EDGE = {
     "et": {
-        "aria": "Mäng", "hint": "Lohista laudu külgedele ja üles-alla. Laud kaalub nii palju, kui ta on pikk, ja majakas sama palju kui 2 cm lauda.",
+        "aria": "Mäng", "hint": "Lohista laudu vasakule-paremale ja üles-alla. Laud kaalub nii palju, kui ta on pikk, ja majakas sama palju kui 2 cm lauda.",
         "keys": "Nooleklahvid liigutavad lauda.", "noscript": "Mängimiseks on vaja JavaScripti.",
         "all": "Kõik ülesanded", "back": "Eelmine ülesanne", "next": "Järgmine ülesanne", "answer": "Näita vastust",
         "play": {
@@ -101,7 +101,7 @@ CALENDAR = {
         "flip": "Pööra ümber", "hint": "Vihje", "clear": "Tühjenda",
         "keys": "Klaviatuuril liigutavad valitud tükki nooleklahvid, R keerab ja F pöörab selle ümber, Enter paneb lauale või võtab ära.",
         "play": {
-            "how": "Lohista tükid lauale nii, et lahti jäävad ainult kollase äärega kolmnurgad. Puudutus keerab tükki.",
+            "how": "Lohista tükid lauale nii, et katmata jääksid ainult kollase äärega kolmnurgad. Puudutus keerab tükki.",
             "failed": "Mängu ei saanud avada. Proovi teist brauserit.", "date": "{weekday}, {day}. {month}",
             "weekdays": ["Esmaspäev", "Teisipäev", "Kolmapäev", "Neljapäev", "Reede", "Laupäev", "Pühapäev"],
             "months": ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
@@ -127,7 +127,7 @@ CALENDAR = {
 }
 # What a version says otherwise: the first has no weekdays, and its open triangles are yellow all over, since its floor is white.
 CALENDAR_VERSIONS = {"khe-calendar-v1": {
-    "et": {"date": "{day}. {month}", "how": "Lohista tükid lauale nii, et lahti jäävad ainult kollased kolmnurgad. Puudutus keerab tükki."},
+    "et": {"date": "{day}. {month}", "how": "Lohista tükid lauale nii, et katmata jääksid ainult kollased kolmnurgad. Puudutus keerab tükki."},
     "en": {"date": "{day} {month}", "how": "Drag the pieces onto the board so that only the yellow triangles stay open. A tap turns a piece."},
 }}
 PUZZLE = {
@@ -136,8 +136,8 @@ PUZZLE = {
         "again": "Algusest", "flip": "Pööra ümber", "hint": "Vihje",
         "keys": "Klaviatuuril liigutavad valitud tükki nooleklahvid, R keerab ja F pöörab selle ümber, Enter paneb alusele või võtab ära.",
         "play": {
-            "number": "Voor {n}/{all}", "watch": "Vaata, kust tükid välja hüppavad!", "how": "Lohista tükid tagasi Eestisse.",
-            "how_turn": "Lohista tükid tagasi Eestisse. Puudutus keerab tükki.", "how_flip": "Mõni tükk on tagurpidi. Puuduta seda ja vajuta „Pööra ümber“.",
+            "number": "Voor {n}/{all}", "watch": "Vaata, kust tükid välja hüppavad!", "how": "Lohista tükid tagasi alusele.",
+            "how_turn": "Lohista tükid tagasi alusele. Puudutus keerab tükki.", "how_flip": "Mõni tükk on tagurpidi. Puuduta seda ja vajuta „Pööra ümber“.",
             "left": "Veel {n} tükki.", "left_one": "Veel üks tükk.", "stuck": "Ükski tükk enam ei mahu. Võta mõni ära või küsi vihjet.",
             "failed": "Mängu ei saanud avada. Proovi teist brauserit.",
             "piece": "Tükk {n}, aluse kõrval", "piece_laid": "Tükk {n}, alusel", "no_room": "Niipidi see tükk praegu alusele ei mahu.",
@@ -164,7 +164,7 @@ MILLS = {
     "et": {
         "aria": "Mäng", "noscript": "Mängimiseks on vaja JavaScripti.", "rules": "Reeglid", "undo": "Võta tagasi",
         "board": "Mängulaud. Vali tihvt nooleklahvidega ja pane ratas sisestusklahviga.",
-        "title": "Pane tuulikud enda poole käima", "level": "Möldri tugevus", "levels": ["Kerge", "Keskmine", "Raske"], "mills": "Tuulikuid laual", "mill": "{n} tuulikut",
+        "title": "Pane tuulikud oma suunas käima", "level": "Möldri tugevus", "levels": ["Kerge", "Keskmine", "Raske"], "mills": "Tuulikuid laual", "mill": "{n} tuulikut",
         "starts": ["Mängi möldriga", "Mängi kahekesi"],
         "intro": ["Pange kordamööda rattaid tihvtidele. Kõrvuti rattad pöörlevad eri suunas.",
                   "Vändaga ühendatud tuulik hakkab käima. Päripäeva käiv on sinise oma, vastupäeva käiv punase oma.",
