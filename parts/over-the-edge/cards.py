@@ -1,8 +1,9 @@
 """The task cards to print, a PDF per language in published/: `python3 cards.py` with node_modules/@khelias/ui installed
 and Chrome at CHROME. Four sheets of cards to cut out, the rules among them, and two of answers. By hand, after tasks.py."""
-import json, os, pathlib, subprocess, tempfile
+import json, os, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent
-deck = json.loads((HERE / 'tasks.json').read_text()); FONTS = (HERE.parents[1] / 'node_modules/@khelias/ui/dist/fonts').as_uri()
+FONT = HERE.parents[1] / 'node_modules/@khelias/ui/dist/fonts/familjen-grotesk-latin-wght-normal.woff2'
+deck = json.loads((HERE / 'tasks.json').read_text())
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 WORDS = {
     'et': dict(title='Üle panga', size=9.4, cards='ülesandekaardid', rules='Mängureeglid', steps=[
@@ -116,13 +117,15 @@ def page(lang):
     return HTML.replace('LANG', lang).replace('TITLE', f'{T["title"]}, {T["cards"]}').replace('BODY', beams + sheets + answers)
 beams = '<svg width="0" height="0" style="position:absolute">' + ''.join(f'<linearGradient id="beam{k}"><stop offset="0" stop-color="{c}" stop-opacity="{o}"/><stop offset="1" stop-color="{c}" stop-opacity="{e}"/></linearGradient>' for k, c, o, e in ((3, '#fff3c4', .95, .12), (4, '#ffdf7e', .95, .1), (5, '#ffdf7e', .95, .1))) + '</svg>'
 HTML = (f'''<!doctype html><html lang="LANG"><meta charset="utf-8"><title>TITLE</title><style>
-@font-face {{ font-family: Familjen; src: url({FONTS}/familjen-grotesk-latin-wght-normal.woff2); font-weight: 400 700 }}
+@font-face {{ font-family: Familjen; src: url({FONT.as_uri()}); font-weight: 400 700 }}
 @page {{ size: A4; margin: 0 }} * {{ box-sizing: border-box; margin: 0 }} body {{ -webkit-print-color-adjust: exact }}
 svg {{ display: block; font-family: Familjen, sans-serif; overflow: hidden }}
 section {{ width: 210mm; height: 296mm; break-after: page; overflow: hidden }} section:last-child {{ break-after: auto }}
 .cards {{ padding: 15mm 7mm; display: grid; grid-template-columns: 96mm 96mm; grid-auto-rows: 41mm; gap: 4mm; align-content: start }} .cards > svg {{ outline: .15mm solid #b9bec2 }}
 .answers {{ padding: 18mm 12mm; font-family: Familjen, sans-serif; color: {INK} }} h1 {{ font-size: 22pt }} p {{ font-size: 12pt; margin: 1mm 0 7mm }} .answers div {{ display: grid; grid-template-columns: repeat(3, 59mm); gap: 4.5mm }}
 </style><body>BODY</body></html>''')
+# Chrome would print a missing typeface as sans-serif over the published PDFs and still exit 0.
+if not FONT.is_file(): sys.exit(f'FAIL: {FONT} is missing, run npm ci first; the published PDFs stay as they were')
 for lang, T in WORDS.items():
     with tempfile.TemporaryDirectory() as folder:
         html = pathlib.Path(folder) / 'cards.html'; html.write_text(page(lang), encoding='utf-8')
