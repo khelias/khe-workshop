@@ -371,6 +371,25 @@ function games({ check, url, engine }) {
       await stroke(await context.newCDPSession(page), box.x + box.width / 2, box.y + box.height * 0.7, { dx: 3 * await cmOf(page) });
       const at = await ends(page);
       return at !== '5 -5 0,4 -1 1' && `the planks are at ${at}`;
+    }), check('a second finger on the held plank does not take it away', { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, async (page, context) => {
+      await ready(page, url);
+      await page.locator('[data-game-view]').scrollIntoViewIfNeeded();
+      const box = await page.locator('.game__plank').nth(1).boundingBox();
+      const [x, y, far] = [box.x + box.width / 2, box.y + box.height * 0.7, 3 * await cmOf(page)];
+      const session = await context.newCDPSession(page);
+      const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+      const held = (part) => ({ id: 1, x: x + far * part, y });
+      await touch('touchStart', held(0));
+      for (let i = 1; i <= 5; i += 1) await touch('touchMove', held(i / 10));
+      // A second finger lands on the same plank and lifts while the first stays down. CDP cannot lift one
+      // finger of two, so this one is the page's own pointer events, as the browser would send them.
+      await page.locator('.game__plank').nth(1).evaluate((plank) => {
+        for (const type of ['pointerdown', 'pointerup']) plank.dispatchEvent(new PointerEvent(type, { pointerId: 99, pointerType: 'touch', isPrimary: false, bubbles: true }));
+      });
+      for (let i = 6; i <= 10; i += 1) await touch('touchMove', held(i / 10));
+      await touch('touchEnd');
+      const at = await ends(page);
+      return at !== '5 -5 0,4 -1 1' && `the planks are at ${at}`;
     })] : []),
     check('a tower too far falls, comes back as it was and says over what', {}, async (page) => {
       await ready(page, url);
