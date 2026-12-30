@@ -403,12 +403,8 @@ html:has(.site-header--fixed) {
   outline-offset: 3px;
 }
 
-.site-header__room:not([href]) {
-  cursor: default;
-}
-
-/* The word on the board that hangs in the picture of a room not open yet, sized by the box; the board is as white in both themes. */
-.site-header__room:not([href]) > .site-header__room-box {
+/* The word on the board that hangs in the picture of a `soon` room, sized by the box; the board is as white in both themes. */
+.site-header__room-box:has(> .site-header__room-soon) {
   container-type: inline-size;
 }
 
@@ -423,7 +419,7 @@ html:has(.site-header--fixed) {
   line-height: 1;
 }
 
-.site-header__room[href]:active > .site-header__room-box {
+.site-header__room:active > .site-header__room-box {
   transform: scale(0.96);
 }
 
@@ -658,7 +654,7 @@ html:has(.site-header--fixed) {
     color: var(--khe-header-text);
   }
 
-  .site-header__room[href]:hover > .site-header__room-box {
+  .site-header__room:hover > .site-header__room-box {
     transform: scale(1.03);
   }
 
