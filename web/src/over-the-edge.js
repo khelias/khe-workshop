@@ -145,7 +145,11 @@ function startGame(root) {
       if (state === 'busy' || drag?.id !== event.pointerId) return;
       put(plank, drag.end + Math.round((event.clientX - drag.x) / drag.cm), drag.row + Math.round((drag.y - event.clientY) / (step * drag.cm)));
     });
-    for (const kind of ['pointerup', 'pointercancel']) button.addEventListener(kind, () => { drag = null; delete button.dataset.held; });
+    for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, (event) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = null;
+      delete button.dataset.held;
+    });
     button.addEventListener('keydown', (event) => {
       const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key] ?? [];
       if (dx === undefined || state === 'busy') return;
