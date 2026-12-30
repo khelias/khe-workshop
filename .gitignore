@@ -3,3 +3,5 @@ node_modules/
 __pycache__/
 *.gcode
 .DS_Store
+# A rules.mjs run that was killed mid-print leaves these beside the published files.
+*.part

@@ -1,23 +1,24 @@
 #!/usr/bin/env node
 // The rules' pictures and the two PDFs, from the words in rules.json and the page's own board. By hand, after a change to either:
 //   PLAYWRIGHT_PATH=<khe-retk>/node_modules/playwright node parts/blind-scale/rules.mjs
-// with what scripts/printed_rules.mjs needs. It writes the steps' pictures into web/game/ and
-// blind-scale-rules-<lang>.pdf into published/: one page, the rules and under them
-// how to put the scale together, whose pictures only the PDF has.
-import { readFileSync, writeFileSync } from 'node:fs';
+// with what scripts/printed_rules.mjs needs. Only once both sheets have passed their checks it writes the steps' pictures into
+// web/game/ and blind-scale-rules-<lang>.pdf into published/: one page, the rules and under them how to put the scale together,
+// whose pictures only the PDF has.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CUBE, openRules, root } from '../../scripts/printed_rules.mjs';
+import { CUBE, openRules, printThenWrite, root } from '../../scripts/printed_rules.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const rules = JSON.parse(readFileSync(join(here, 'rules.json'), 'utf8'));
 const { page, pdf, close } = await openRules('parts/blind-scale/rules.html', { width: 600, height: 360 });
 const pictures = {};
+const staged = [];
 for (const step of [...rules.steps, ...rules.build.steps]) {
   await page.evaluate((one) => window.show(one), step.picture);
   const taken = await page.screenshot({ type: 'jpeg', quality: 86 });
   pictures[step.picture] = `data:image/jpeg;base64,${taken.toString('base64')}`;
-  if (rules.steps.includes(step)) writeFileSync(join(root, 'web', 'game', `blind-scale-${step.picture}.jpg`), taken);
+  if (rules.steps.includes(step)) staged.push([join(root, 'web', 'game', `blind-scale-${step.picture}.jpg`), taken]);
 }
 
 const styles = `body { font: 500 10.8pt/1.3 'Familjen Grotesk'; color: #15151c; -webkit-print-color-adjust: exact }
@@ -28,11 +29,12 @@ footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-
 h2 { margin-top: 6mm; padding-top: 5mm; border-top: .25mm solid #8a93a5; font-size: 16pt; font-weight: 700; line-height: 1 } h2 + p { margin: 1.8mm 0 4mm }
 .build { grid-template-columns: 1fr 1fr; gap: 4mm 6mm } .build li { display: grid; grid-template-columns: 42mm 1fr; gap: 3mm; align-items: start } .build li p { margin: 0 } .build + footer { grid-template-columns: 1fr 1fr; gap: 6mm }
 `;
-for (const lang of ['et', 'en']) {
+try {
+  await printThenWrite(async (lang) => {
   const steps = (all) => all.map((step, i) => `<li><img src="${pictures[step.picture]}"><p><b>${i + 1}</b><span>${step[lang]}</span></p></li>`).join('');
   const notes = (all) => `<footer>${all[lang].map((note) => `<p>${note}</p>`).join('')}</footer>`;
-  await pdf(join(here, 'published', `blind-scale-rules-${lang}.pdf`), { lang, title: rules.title[lang], styles, body: `<section>
+  return pdf(join(here, 'published', `blind-scale-rules-${lang}.pdf`), { lang, title: rules.title[lang], styles, body: `<section>
 <header><h1>${rules.title[lang]}</h1><p>${rules.goal[lang]}</p>${CUBE}<span class="name">KHE.ee</span></header><ol>${steps(rules.steps)}</ol>${notes(rules.notes)}
 <h2>${rules.build.title[lang]}</h2><p>${rules.build.lead[lang]}</p><ol class="build">${steps(rules.build.steps)}</ol>${notes(rules.build.notes)}</section>` });
-}
-await close();
+}, ['et', 'en'], staged);
+} finally { await close(); }
