@@ -10,7 +10,7 @@ import { CRANK, NEAR, PEGS } from './windmill-rules.js';
 const FULL = Math.PI * 2;
 const KINDS = { gear: ['gear'], crank: ['stone', 'handle'], mill: ['wheel', 'tower', 'sails', 'cloth'], roof: ['roof'] };
 // The colour of each shape is that of its item in part.json's assembly.
-const ITEMS = { board: 'board', peg: 'board', road: 'road', daisy: 'daisies', gear: 'gears', stone: 'stone', handle: 'handle', wheel: 'wheels', tower: 'towers', sails: 'sails', cloth: 'cloths' };
+const ITEMS = { board: 'board', peg: 'board', 'crank-peg': 'board', road: 'road', daisy: 'daisies', gear: 'gears', stone: 'stone', handle: 'handle', wheel: 'wheels', tower: 'towers', sails: 'sails', cloth: 'cloths' };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 const shaped = (list) => { const made = new THREE.BufferGeometry(); made.setAttribute('position', new THREE.Float32BufferAttribute(list, 3)); made.computeVertexNormals(); return made; };
@@ -39,9 +39,10 @@ export function printed(data, model) {
     shapes, xy, sides, colour: of,
     board() {
       const board = new THREE.Group(), ground = new THREE.Mesh(shapes.board, plastic(of('board'))), road = new THREE.Mesh(shapes.road, plastic(of('road'), flat));
-      const pegs = instances(shapes.peg, ground.material, PEGS.length, (one, i) => one.position.set(...xy[i], 0));
-      ground.castShadow = pegs.castShadow = ground.receiveShadow = road.receiveShadow = true;
-      board.add(ground, road, pegs, instances(shapes.daisy, plastic(of('daisy'), flat), daisies.length, (one, i) => {
+      const thin = xy.filter((_, i) => i !== CRANK), pegs = instances(shapes.peg, ground.material, thin.length, (one, i) => one.position.set(...thin[i], 0));
+      const middle = new THREE.Mesh(shapes['crank-peg'], ground.material);
+      ground.castShadow = pegs.castShadow = middle.castShadow = ground.receiveShadow = road.receiveShadow = true;
+      board.add(ground, road, pegs, middle, instances(shapes.daisy, plastic(of('daisy'), flat), daisies.length, (one, i) => {
         const [x, y, size, turn] = daisies[i];
         one.position.set(x, y, 0); one.scale.set(size, size, 1); one.rotation.z = THREE.MathUtils.degToRad(turn);
       }));

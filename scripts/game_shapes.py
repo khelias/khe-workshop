@@ -34,7 +34,7 @@ SHAPES = {
     "khe-calendar-v1": {name: {"part": name} for name in ("floor", "rim", "mark", "lines", "days")}
     | {f"months-{lang}": {"part": "months", "language": lang} for lang in ("et", "en")}
     | {f"piece-{k + 1}": {"part": "piece", "piece": k} for k in range(8)},
-    "windmill": {name: {"what": name} for name in ("board", "peg", "road", "daisy", "gear", "stone", "handle", "wheel", "tower", "sails", "cloth", "roof")},
+    "windmill": {name: {"what": name} for name in ("board", "peg", "crank-peg", "road", "daisy", "gear", "stone", "handle", "wheel", "tower", "sails", "cloth", "roof")},
 }
 assert set(SHAPES) == set(ws.LIVE_GAMES)
 

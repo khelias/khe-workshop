@@ -235,8 +235,8 @@
         "mode": "trial"
       },
       "title": {
-        "et": "Proovitükk: laua keskmine rida",
-        "en": "Test piece: the board's middle row"
+        "et": "Proovitükk: vända tihvt ja 18 tihvti selle ümber",
+        "en": "Test piece: the crank's peg and the 18 round it"
       },
       "test": true
     }
@@ -569,12 +569,26 @@
       {
         "id": "on-peg",
         "label": {
-          "et": "Rattad, vänt ja tuulik mahuvad tihvtile ka 0,19 mm nihkes",
-          "en": "Gears, crank and mill fit a peg, 0.19 mm aside too"
+          "et": "Rattad ja tuulik mahuvad tihvtile ka 0,19 mm nihkes",
+          "en": "Gears and mill fit a peg, 0.19 mm aside too"
         },
         "defines": {
           "mode": "probe",
           "what": "on-peg",
+          "slip": 0.19
+        },
+        "expect": "clear",
+        "max_mm3": 0.001
+      },
+      {
+        "id": "crank-on-peg",
+        "label": {
+          "et": "Vänt mahub oma jämedamale tihvtile ka 0,19 mm nihkes",
+          "en": "The crank fits its own thicker peg, 0.19 mm aside too"
+        },
+        "defines": {
+          "mode": "probe",
+          "what": "crank-on-peg",
           "slip": 0.19
         },
         "expect": "clear",

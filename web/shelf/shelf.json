@@ -211,8 +211,8 @@
      "thing": [
       73.9,
       81.26,
-      19.47,
-      11.93
+      19.55,
+      11.88
      ]
     }
    ]
@@ -268,7 +268,7 @@
      "thing": [
       31.13,
       32.55,
-      37.82,
+      37.81,
       5.06
      ]
     },
@@ -540,13 +540,13 @@
   },
   "windmill": {
    "assembly-blue-roof.stl": "705625b2fb0264a7a9b755f841efe42081e7577d8b86c684500e53d944701d31",
-   "assembly-board.stl": "d194e858e8c82ada4cd627a64b7bf26c0cefb2c314931b078bb96b19e8504126",
+   "assembly-board.stl": "6b38e98844aa28b60727ee94216ec345d580401238f83303b3214eed8c2931cf",
    "assembly-cloths.stl": "9b877000b226409539c57d100a6a9287c37ec31d232a139a7446f019bd5ef2d7",
    "assembly-gears.stl": "16886b2ad8ec58cf044f7448a25bda78429f1f6823d7f4821fc195e532431a96",
-   "assembly-handle.stl": "c092a20c83169f33f277dcea81515c9f63ff1f726e7bd85d1c1b76dd0d4ccc22",
+   "assembly-handle.stl": "a83c8e1a4b084c96d660919f269b3625342299c3643f3e8149772abd3b05b6df",
    "assembly-red-roofs.stl": "7b21bf2e736b03d27c7c49fbbb1b3c9a440a48bd8cabc6a16942050bda90c8a0",
    "assembly-sails.stl": "13d046af2a61f1b49010d1326bba1108d58ee43c35cde72a1bcc31036308c9fe",
-   "assembly-stone.stl": "079bef323d47cc87bf8bf546b1576f12bbcf63b6541ff97a1667666079a62194",
+   "assembly-stone.stl": "b15678b6d701d392cb55d1b875bc679320e5d8a19dcc43b3c8cd193e75099bf8",
    "assembly-towers.stl": "15018a172f2d5f37f3fca92da72c5c4e89797672a448001e3229801974ad8f30",
    "assembly-wheels.stl": "405cfad1c93bfe5a2f435f99811702ce0474e5037e9538d68c191cef156fc264",
    "windmill-board-brown.stl": "c4d7df9fa2a94da082de7799e6c3f7393cfa1a8946c5dff4cba3ca363c2b9ca3",

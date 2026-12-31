@@ -11,6 +11,9 @@ use <../../fonts/FamiljenGrotesk-SemiBold.ttf>
 peg = 6.4;
 // The hole in everything that stands on a peg, mm
 hole = 6.8;
+// The crank's own peg and the hole for it, mm. It is thicker, since a jammed machine is pushed through it
+crank_peg = 10;
+crank_hole = 10.4;
 // How much thinner a tooth is than the gap it meshes with, mm
 slack = 0.28;
 
@@ -29,6 +32,8 @@ ground = 0.6;                    // the bank round the rim
 inlay = 0.4;                     // depth of the road and the daisies
 rim = 122.5;
 stone_top = 11;                  // the crank's millstone
+crank_top = 14;                  // the top of the crank's peg
+hub = 8.5; hub_top = 17;         // the wood round its hole, above the stone
 boss = 6;                        // the square that carries the sails and the roof
 cloth = 0.8; sails_top = roof_foot - tower;
 F = "Familjen Grotesk:style=SemiBold";
@@ -74,6 +79,10 @@ module wheel() let(c = 0.5, rings = [[outline(c), 0], [outline(0), c], [outline(
 module bore() rotate_extrude() let(top = peg_top + 0.6, r = hole / 2)
     polygon([[0, -1], [r + 0.5, -1], [r + 0.5, 0], [r, 0.5], [r, top], [0.4, top + r - 0.4], [0, top + r - 0.4]]);
 
+// The crank's hole goes up into the handle, so its cone ends in a small flat before it comes out on top
+module crank_bore() rotate_extrude($fn = fine ? 48 : 16) let(top = crank_top + 0.6, r = crank_hole / 2)
+    polygon([[0, -1], [r + 0.5, -1], [r + 0.5, 0], [r, 0.5], [r, top], [2, top + r - 2], [0, top + r - 2]]);
+
 module gear() difference() {
     wheel();
     translate([0, 0, thick - 1.2]) linear_extrude(2) difference() {
@@ -93,17 +102,25 @@ module crank_stone() difference() {
     translate([0, 0, stone_top - 0.8]) linear_extrude(2) difference() {
         spin(9) hull() { translate([3.4, 0.6]) circle(0.5, $fn = 8); translate([12, 3.4]) circle(0.5, $fn = 8); }
         translate([-9, -5.5]) square([40, 11]);
+        circle(hub);
     }
-    bore();
+    crank_bore();
 }
 module crank_handle() {
-    rotate([90, 0, 0]) translate([0, 0, -5.5]) bevelled(11, 1.2, 1.2) polygon([[-8, 11], [9.6, 11], [21.4, 22.8], [21.4, 25], [9, 25], [-8, 15]]);
+    difference() {
+        union() {
+            translate([0, 0, stone_top]) bevelled(hub_top - stone_top, 0, 1) circle(hub, $fn = fine ? 48 : 16);
+            handle_foot();
+        }
+        crank_bore();
+    }
     translate([15.6, 0, 24.6]) hull() {
         linear_extrude(eps) octagon(11);
         translate([0, 0, 15.4]) linear_extrude(eps) octagon(8.2);
         translate([0, 0, 16.4 - eps]) linear_extrude(eps) octagon(6);
     }
 }
+module handle_foot() rotate([90, 0, 0]) translate([0, 0, -5.5]) bevelled(11, 1.2, 1.2) polygon([[-8, 11], [9.6, 11], [21.4, 22.8], [21.4, 25], [9, 25], [-8, 15]]);
 
 /* A mill: a gear below, a tower above it, and flat sails that turn with it */
 module mill_wheel() difference() { wheel(); bore(); }
@@ -188,6 +205,8 @@ module mark_plan() translate([-52, 0]) {   // read from below
 module inlays(z, h) translate([0, 0, z]) linear_extrude(h) children();
 module underside(z, h) translate([0, 0, z]) mirror([0, 1, 0]) linear_extrude(h) mark_plan();
 module peg_on(p) translate([p[0], p[1], -0.4]) bevelled(peg_top + 0.4, 0, 0.8) circle(d = peg, $fn = fine ? 32 : 12);
+module crank_peg_on() translate([0, 0, -0.4]) bevelled(crank_top + 0.4, 0, 1) circle(d = crank_peg, $fn = fine ? 48 : 16);
+module all_pegs() { crank_peg_on(); for (p = pegs) if (norm(p) > 1) peg_on(p); }
 around = fine ? 144 : 72;
 module meadow() {
     translate([0, 0, base]) bevelled(grass - base, 0.8, 0) circle(rim, $fn = around);
@@ -200,7 +219,7 @@ module meadow() {
         linear_extrude(0.4 - grass) rings();
     }
 }
-module board_whole() { meadow(); for (p = pegs) peg_on(p); scenery(); }
+module board_whole() { meadow(); all_pegs(); scenery(); }
 module board_road() inlays(grass - inlay, inlay) road_plan();
 module board_daisies() inlays(grass - inlay, inlay) daisies_plan();
 module board_mark() underside(base, 0.6);
@@ -213,7 +232,15 @@ module board_green() difference() {
 
 /* What is printed: each colour apart and lying on the bed. The board, the crank, 32 gears, five mills, five sails, three blue roofs and three red */
 module on_bed() translate([0, 0, -base]) children();
-module trial() on_bed() intersection() { board_green(); translate([-130, -step / 2, base - 1]) cube([260, step, 40]); }   // the middle row, nine pegs
+// The test piece: the crank's peg and the two rings round it, so that a chain of gears can take every turn
+near = [for (c = cells) if (max(abs(c[0]), abs(c[1]), abs(c[0] + c[1])) <= 2) xy(c)];
+module trial() on_bed() {
+    for (p = near) translate([p[0], p[1], base]) bevelled(grass - base, 0.6, 0) circle(d = 15, $fn = 32);
+    for (a = near, b = near) if (a[0] * 7 + a[1] < b[0] * 7 + b[1] && norm(a - b) < step + 1)
+        translate([0, 0, base]) linear_extrude(grass - base) hull() { translate(a) circle(d = 7); translate(b) circle(d = 7); }
+    for (p = near) { translate([p[0], p[1], grass - eps]) cylinder(d = 12.6, h = eps - grass); if (norm(p) > 1) peg_on(p); }
+    crank_peg_on();
+}
 
 /* A game that red has won with two mills of three: [q, s, 1 for what turns against the crank] */
 gears = [[1, 0, 1], [2, 0, 0], [0, -1, 1], [1, -2, 0], [1, -3, 1], [-1, 1, 1], [-2, 2, 0], [4, -2, 0], [-4, 1, 0], [-1, 4, 0], [2, 2, 0]];
@@ -235,6 +262,7 @@ module placed(name) on_bed() {
 module shape(name) {
     if (name == "board") { meadow(); scenery(); }
     if (name == "peg") peg_on([0, 0]);
+    if (name == "crank-peg") crank_peg_on();
     if (name == "road") board_road();
     if (name == "daisy") inlays(grass - inlay, inlay) daisy();
     if (name == "gear") gear();
@@ -250,7 +278,8 @@ module shape(name) {
 /* Probes: what two things have in common */
 turns = [0 : 5 : 25];
 module probe(name) {
-    if (name == "on-peg") intersection() { peg_on([0, 0]); translate([slip, 0, 0.01]) { gear(); mill_wheel(); mill_tower(); crank_stone(); } }
+    if (name == "on-peg") intersection() { peg_on([0, 0]); translate([slip, 0, 0.01]) { gear(); mill_wheel(); mill_tower(); } }
+    if (name == "crank-on-peg") intersection() { crank_peg_on(); translate([slip, 0, 0.01]) { crank_stone(); crank_handle(); } }
     if (name == "in-mesh") for (t = turns) intersection() { rotate(t) wheel(); translate([step - slip, 0, 0]) rotate(180 / teeth - t) wheel(); }
     if (name == "past-the-stone") for (t = turns) intersection() { rotate(t) crank_stone(); translate([step - slip, 0, 0]) rotate(180 / teeth - t) wheel(); }
     if (name == "clear-of-the-meadow") intersection() { union() { meadow(); scenery(); } for (p = pegs) translate([p[0], p[1], 0.02]) cylinder(r = tip + slip, h = thick); }
