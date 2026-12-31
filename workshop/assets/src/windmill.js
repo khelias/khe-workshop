@@ -13,7 +13,7 @@ async function startGame(root) {
   const say = (message) => { status.textContent = message; };
   const picked = (name) => Number(root.querySelector(`[data-game-${name}]:checked`).value);
 
-  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=ef5f3b0021'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
+  const scene = await openBoard(canvas, { shapes, fail: () => showRules(root, text.failed), load: () => import('/workshop/assets/src/windmill-scene.js?v=7bcbf96925'), open: ({ makeBoard }, data) => makeBoard(canvas, data, model) });
   if (!scene) return;
 
   let board;
