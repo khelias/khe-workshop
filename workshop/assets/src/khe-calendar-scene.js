@@ -1,6 +1,6 @@
 // The KHE calendar on its table (laying-scene.js): how each version stands and looks, and its open cells.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
-import { BLUE, GOLD, INK, SOOT, WHITE, layingScene } from '/workshop/assets/src/laying-scene.js?v=41c2cfa691';
+import { BLUE, GOLD, INK, SOOT, WHITE, layingScene } from '/workshop/assets/src/laying-scene.js?v=fc8ac430b5';
 
 const DEEP = '#0f3a96';
 // Where the pieces wait: at both sides of the calendar, or in front of it where the picture is narrow.

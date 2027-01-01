@@ -1,6 +1,6 @@
 // A cabinet of the index: the landing's workshop box from the inside, a part in each place, any of them to take in hand.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
-import { makeHand } from '/workshop/assets/src/hand.js?v=39233e61a1';
+import { makeHand } from '/workshop/assets/src/hand.js?v=8dd8571166';
 import { calm, motions } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { BOARD, DEEP, EDGE, cells, nameSize } from '/workshop/assets/src/shelf-layout.js?v=9983965320';
 import { thingView } from '/workshop/assets/src/studio.js?v=46aa5dad69';

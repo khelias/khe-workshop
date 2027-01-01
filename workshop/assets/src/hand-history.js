@@ -8,7 +8,8 @@ let leaving = false; // a step back of our own is on its way
 function mark() {
   // The page may move under the hand, so putting back leaves it where it is by then; coming back from a link does not.
   history.scrollRestoration = 'manual';
-  history.pushState({ ...history.state, kheHand: true }, '');
+  // The mark of a closed rooms menu (@khelias/ui/back) belongs to the entry below.
+  history.pushState({ ...history.state, kheLayers: undefined, kheHand: true }, '');
   history.scrollRestoration = 'auto';
 }
 function leave() {

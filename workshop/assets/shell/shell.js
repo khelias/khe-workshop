@@ -1,11 +1,13 @@
-// The header's behaviour: the theme toggle, and the language buttons, which keep the choice for every
+// The header's behaviour: the theme toggle, the phone's "Back" that closes the rooms menu, and the language buttons, which keep the choice for every
 // page of the site and go to this page in the other language.
+import { wireRoomsMenu } from '/workshop/assets/shell/back.js?v=efdaaf93f6';
 import { wireThemeToggle } from '/workshop/assets/shell/theme.js?v=e7b4c5a03a';
 
 const lang = document.documentElement.lang;
 const room = new URL('../../', import.meta.url).pathname;
 
 wireThemeToggle({ storageKey: 'khe-theme' });
+wireRoomsMenu();
 // iOS Safari applies :active only once the page listens for touchstart.
 document.addEventListener('touchstart', () => {}, { passive: true });
 

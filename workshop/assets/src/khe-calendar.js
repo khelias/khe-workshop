@@ -1,7 +1,7 @@
 // The KHE calendar's page, of either version: the pieces cover all but the day's own cells.
-import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=4782d875d5';
+import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=339767be11';
 import { board as makeRules, setOf } from '/workshop/assets/src/khe-calendar-rules.js?v=ead6d34b64';
-import { layingTable } from '/workshop/assets/src/laying.js?v=9a8c5687fd';
+import { layingTable } from '/workshop/assets/src/laying.js?v=a69a0cf277';
 
 const KEPT = 10; // days whose pieces are remembered
 const NEAR = 13; // mm, how far a dropped piece slides to a place it fits
@@ -19,7 +19,7 @@ async function startGame(root) {
   function fail() { failed(root); say(text.failed); }
 
   // The rules are worked out while the scene and the shapes load.
-  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=6e296ffff6'),
+  const opening = openBoard(canvas, { shapes, fail, load: () => import('/workshop/assets/src/khe-calendar-scene.js?v=3309c16e9c'),
     open: ({ makeBoard }, data) => makeBoard(canvas, data, { id, lang, homes: rules.homes, turns: rules.turns, middles: rules.middles }) });
   const rules = makeRules(layout);
   const scene = await opening;

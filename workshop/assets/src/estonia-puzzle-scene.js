@@ -1,7 +1,7 @@
 // The Estonia puzzle on its table (laying-scene.js): the tray lies flat, and its heart beats.
 import { Color } from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { HEART } from '/workshop/assets/src/estonia-puzzle-rules.js?v=9cdd535890';
-import { BLUE, INK, SOOT, WHITE, layingScene } from '/workshop/assets/src/laying-scene.js?v=41c2cfa691';
+import { BLUE, INK, SOOT, WHITE, layingScene } from '/workshop/assets/src/laying-scene.js?v=fc8ac430b5';
 
 const BLUSH = '#d8344a';
 const FAINT = '#d3cfc6'; // the cube on the tray's floor, so that a hole reads as one

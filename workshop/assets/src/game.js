@@ -1,5 +1,5 @@
 // What the games on a part's page share.
-import { closed, opened } from '/workshop/assets/src/hand-history.js?v=a5acbf379b';
+import { closed, opened } from '/workshop/assets/src/hand-history.js?v=654dea079e';
 
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 export const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });

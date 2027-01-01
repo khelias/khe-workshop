@@ -1,7 +1,7 @@
 // The Estonia puzzle's page: Estonia comes apart and is put together again, with more loose pieces each round.
-import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=4782d875d5';
+import { failed, fill, openBoard, play } from '/workshop/assets/src/game.js?v=339767be11';
 import { FLIPPED, ROUNDS, TURNED, board as makeRules, looseIn } from '/workshop/assets/src/estonia-puzzle-rules.js?v=9cdd535890';
-import { layingTable } from '/workshop/assets/src/laying.js?v=9a8c5687fd';
+import { layingTable } from '/workshop/assets/src/laying.js?v=a69a0cf277';
 import { calm, wait } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 
 const KEY = 'khe-estonia-puzzle';
@@ -17,7 +17,7 @@ async function startGame(root) {
   function fail() { failed(root); say(text.failed); }
 
   // The rules are worked out while the scene and the shapes load, and the table both games share is asked for at once.
-  const load = () => Promise.all([import('/workshop/assets/src/estonia-puzzle-scene.js?v=c4640da78d'), import('/workshop/assets/src/laying-scene.js?v=41c2cfa691')]).then(([own]) => own);
+  const load = () => Promise.all([import('/workshop/assets/src/estonia-puzzle-scene.js?v=052461ad13'), import('/workshop/assets/src/laying-scene.js?v=fc8ac430b5')]).then(([own]) => own);
   const opening = openBoard(canvas, { shapes, fail, load, open: ({ makeBoard }, data) => makeBoard(canvas, data, { homes: rules.home.map(({ x, y }) => [x, y]), turns: rules.turns }) });
   const rules = makeRules(layout);
   let round = 0, game = 0; // a game begun again has other loose pieces
