@@ -2,7 +2,7 @@
 """A game on its own, as a zip for a game portal (docs/decisions/006): `portal_build.py over-the-edge <out>`.
 
 The English game from the same source as its page on the room, with relative paths only and without
-the header, the statistics question, the step files, any link or the full-window button."""
+the header, the step files, any link or the full-window button."""
 from __future__ import annotations
 
 import argparse

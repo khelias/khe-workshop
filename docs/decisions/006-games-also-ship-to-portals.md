@@ -15,7 +15,7 @@ game's own.
 1. **`scripts/portal_build.py <id> <out>` builds a game alone, in English, from the
    same markup, scripts and pictures as its page.** No copy of the game is kept.
 2. **The portal build has relative paths only and nothing of the site:** no header,
-   statistics question, step files, links or full-window button.
+   step files, links or full-window button.
 3. **Over the Edge is the first.** Another game joins by name in the script.
 4. The licences stay: the code MIT, the game CC BY-NC.
 

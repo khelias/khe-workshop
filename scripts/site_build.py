@@ -369,7 +369,6 @@ class Site:
 {switch}{body}
 </main>
 <!-- khe:footer -->
-<!-- khe:consent -->
 </body>
 </html>
 """

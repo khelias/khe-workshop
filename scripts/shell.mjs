@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Fills the four khe: markers of every page of a built room with the family shell from
+// Fills the three khe: markers of every page of a built room with the family shell from
 // @khelias/ui: the header with the rooms menu, theme toggle and language buttons, and the footer
 // (estate ADR-056). Its font, styles and behaviour go into assets/shell/.
 //
-// With --base it is the public room: a page opens in the language asked for or stored, carries
-// khe.ee's consent banner, and every file it links has its hash in the URL, since the server caches
-// them for 30 days. With --kit it fills no page: it writes assets/shell/ and shell.json, the
+// With --base it is the public room: a page opens in the language asked for or stored,
+// and every file it links has its hash in the URL, since the server caches them for 30 days. With --kit it fills no page: it writes assets/shell/ and shell.json, the
 // markers' contents by language with {root} for the way up to the room's own folder, from which
 // projects_site.py fills the private room without Node. That room's CSP allows no inline script, so its theme script is a file.
 import { createHash } from 'node:crypto';
@@ -34,8 +33,6 @@ const CODE = base && `${PROFILE}/khe-workshop`;
 // khe.ee's pages in a language; the public room is on the same host.
 const kheEe = (lang) => `${base ? '' : 'https://khe.ee'}/${PREFIX[lang]}`;
 const themeInit = themeInitScript('khe-theme');
-// khe.ee's Cloudflare Web Analytics token, public in each of its pages.
-const ANALYTICS_TOKEN = '58734ed4ae1e4b4e8a8f8f7d50ff74f2';
 // Opens the page in the language asked for, else the stored one, before it loads anything: the first
 // script in <head>, after the alternates it reads. By pathname, so a local preview stays local.
 const REDIRECT = `<script>try{const q=new URLSearchParams(location.search);const l=[q.get('lang'),q.get('locale'),localStorage.getItem('app_locale')].find((v)=>v==='et'||v==='en');const a=l&&l!==document.documentElement.lang&&document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(a){q.delete('locale');q.set('lang',l);location.replace(new URL(a.getAttribute('href'),location.href).pathname+'?'+q+location.hash)}}catch(e){}</script>`;
@@ -112,8 +109,6 @@ function shell(lang, root) {
       ],
       lines: [{ text: copy.footer }],
     }).trimEnd(),
-    // khe.ee's own banner and file (estate ADR-019 point 5). The private room counts no visits.
-    'khe:consent': base ? `<script defer src="/assets/analytics-consent.js" data-analytics-token="${ANALYTICS_TOKEN}" data-analytics-privacy-url="${kheEe(lang)}privacy/"></script>` : '',
   };
 }
 

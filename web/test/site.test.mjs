@@ -602,7 +602,7 @@ test('the room as khe.ee serves it: every page in both languages with its header
       assert.ok(!/<!-- khe:|noindex/.test(page), `${path} has its markers filled and may be indexed`);
       assert.match(page, path.startsWith('en/') ? /site-header__title-text">Shelf</ : /site-header__title-text">Riiul</, path);
       assert.match(page, path.startsWith('en/') ? /rel="manifest" href="[^"]*manifest-en\.json/ : /rel="manifest" href="[^"]*manifest-et\.json/, `${path} opens from a home screen`);
-      assert.equal((page.match(/data-analytics-token=/g) ?? []).length, 1, `${path} has the consent banner`);
+      assert.ok(!/analytics-consent|cloudflareinsights/.test(page), `${path} loads no third-party statistics (estate ADR-061)`);
       assert.deepEqual([...page.matchAll(/<a class="site-(?:header__(?:menu-)?|footer__)code" href="([^"]*)"/g)].map(([, href]) => href), Array(3).fill('https://github.com/khelias/khe-workshop'), `${path} links its code in the header, the menu and the footer`);
       const part = path.replace(/^en\//, '');
       const card = part && `${BASE}data/${part}card.jpg?v=${hash(join(site, 'data', part, 'card.jpg'))}`;

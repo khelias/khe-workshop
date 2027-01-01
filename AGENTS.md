@@ -54,11 +54,11 @@ branch `site`, and khe.ee's server fetches it from there. The way back is a reve
   root-relative URLs in the pages and the modules' imports, `?v=` on the data files, and no
   language link, since the site header switches language. `--shell` is the room as khe.ee
   serves it: `scripts/shell.mjs`, run with Node, fills the marker comments (`khe:head`, `khe:header`,
-  `khe:footer`, `khe:consent`) with the family header and footer from the repo's own
-  `node_modules/@khelias/ui` (`npm ci` first), the language redirect and khe.ee's consent
-  banner, and gives every linked file its hash, since the server caches them for 30 days. Each page has its share card,
+  `khe:footer`) with the family header and footer from the repo's own
+  `node_modules/@khelias/ui` (`npm ci` first) and the language redirect,
+  and gives every linked file its hash, since the server caches them for 30 days. Each page has its share card,
   `sitemap.xml` lists them, and an STL no page links stays out. From
-  khe.ee it uses `/assets/analytics-consent.js` and `/share/workshop.jpg`, which khe-sites builds. `<out>` must be empty.
+  khe.ee it uses `/share/workshop.jpg`, which khe-sites builds. `<out>` must be empty.
 - `python3 scripts/site_build.py <out> --projects ../khe-workshop-data` - writes the
   private room instead: every project there grouped by state, each with its model
   (its own `model` in colours with a Parts view, else its public part, else the biggest

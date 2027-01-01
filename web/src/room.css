@@ -339,11 +339,6 @@ h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .game, .band__next { width: var(--column); margin-inline: auto; }
 .game { scroll-margin-block-start: calc(var(--header) + 4px); }
 .band__next { margin-block: clamp(40px, 6vw, 64px) 16px; color: var(--obsidian-ink); }
-/* The statistics question, khe.ee's own, hangs under the header here: at the window's foot it lay over the game's buttons. */
-body:has(.game) .khe-analytics-consent { position: absolute; inset: var(--header) var(--gutter) auto auto; z-index: 1; transform: none; }
-/* On a phone it reaches the link back to the shelf, so the page makes room for it; on the narrowest it takes two rows. */
-@media (max-width: 479px) { body:has(.game):has(.khe-analytics-consent) main { padding-block-start: 56px; } }
-@media (max-width: 359px) { body:has(.game):has(.khe-analytics-consent) main { padding-block-start: 100px; } }
 .game__head, .game__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
 .game__goal { flex: 1 1 260px; margin: 0; color: var(--obsidian-ink); font-size: 22px; font-weight: 500; line-height: 1.25; }
 .game__pick { display: flex; align-items: center; gap: 4px; }

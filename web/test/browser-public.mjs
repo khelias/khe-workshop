@@ -248,9 +248,6 @@ export async function checkPublic({ check, url, engines, pictures }) {
       await page.locator(`li:has([data-part="${id}"]) .shelf__play > span`).tap();
       await followed(page, id);
       await page.waitForSelector('[data-game][data-ready]');
-      // khe.ee's statistics question, which is not in this build, comes late and makes room for itself over the game.
-      await page.evaluate(() => { document.body.append(Object.assign(document.createElement('section'), { className: 'khe-analytics-consent' })); });
-      await page.waitForTimeout(200);
       return page.evaluate(() => {
         const under = document.querySelector('.game__board, .game__view').getBoundingClientRect(), foot = document.querySelector('.game__actions').getBoundingClientRect(), top = document.querySelector('[data-game]').getBoundingClientRect().top;
         return (top < 73 || under.top < top || foot.bottom > innerHeight) && `it stands from ${top} to ${foot.bottom} px`;
