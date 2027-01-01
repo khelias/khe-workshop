@@ -1,6 +1,6 @@
 // Laying pieces on a board, as a game on a part's page plays it: they are dragged with a finger or the mouse and turned by a tap, and
 // each is a button too, for the keyboard. Which pieces and places there are, and what it means, is the game's.
-import { fill } from '/workshop/assets/src/game.js?v=95d1b35475';
+import { fill } from '/workshop/assets/src/game.js?v=4782d875d5';
 
 const STILL = 7; // px, how far a tap may move
 

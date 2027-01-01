@@ -1,6 +1,6 @@
 // Over the Edge's page: its tasks played with pictures of the printed pieces. Planks are dragged, or moved by the arrow
 // keys, by the centimetre; let go, the tower stands and the lighthouse is lit, or it falls where it fails.
-import { fill, play } from '/workshop/assets/src/game.js?v=95d1b35475';
+import { fill, play } from '/workshop/assets/src/game.js?v=4782d875d5';
 import { calm, wait } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { LEFT, RIGHT, judge, lacks, pivotOf } from '/workshop/assets/src/over-the-edge-rules.js?v=7223f4af4f';
 

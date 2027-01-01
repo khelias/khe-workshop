@@ -8,7 +8,7 @@ let leaveWindow = () => {}; // the page's game back into the page
 
 // Every page of a game starts it with this.
 export function play(startGame) {
-  for (const root of document.querySelectorAll('[data-game]')) { stayAtGame(root); fullWindow(root); startGame(root); }
+  for (const root of document.querySelectorAll('[data-game]')) { fullWindow(root); startGame(root); }
 }
 
 export function failed(root) {
@@ -21,18 +21,6 @@ export function showRules(root, why) {
   root.querySelector('[data-game-panel]').hidden = true;
   root.querySelector('[data-game-rules]').open = true;
   root.querySelector('[data-game-status]').textContent = why;
-}
-
-// "Play" brings the reader to #game, and then khe.ee's statistics question makes room for itself over it and pushes it down.
-function stayAtGame(root) {
-  if (location.hash !== '#game') return;
-  const back = () => {
-    if (!document.querySelector('.khe-analytics-consent')) return false;
-    const pushed = root.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollMarginBlockStart);
-    if (pushed > 1 && pushed <= parseFloat(getComputedStyle(root.closest('main')).paddingBlockStart) + 1) root.scrollIntoView({ behavior: 'instant' });
-    return true;
-  };
-  if (!back()) new MutationObserver((_, seen) => { if (back()) seen.disconnect(); }).observe(document.body, { childList: true });
 }
 
 // The game's button gives it the whole window, and the whole screen where the browser lets a page have it. The button, Back and

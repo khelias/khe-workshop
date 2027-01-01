@@ -3,7 +3,7 @@
 // here knows the rules, and what a game adds to its board it adds to what this returns.
 import * as THREE from '/workshop/assets/vendor/three/three.module.js?v=ed61d57035';
 import { fitPoints } from '/workshop/assets/src/frame.js?v=e8e4f30714';
-import { keepClear } from '/workshop/assets/src/game.js?v=95d1b35475';
+import { keepClear } from '/workshop/assets/src/game.js?v=4782d875d5';
 import { motions } from '/workshop/assets/src/motion.js?v=93e2a34bd2';
 import { unpack } from '/workshop/assets/src/shapes.js?v=84fe9841c1';
 
