@@ -46,7 +46,7 @@ const own = join(dirname(dirname(fileURLToPath(import.meta.url))), 'web', 'shell
 // Relative URLs become root-relative under the base, where the hashes below reach them.
 const rooted = (text) => (base ? text.replace(/(['"])\.\//g, `$1${base}assets/shell/`) : text);
 mkdirSync(assets, { recursive: true });
-for (const name of ['fonts', 'menu', 'mark.svg', 'theme.js']) cpSync(join(dist, name), join(assets, name), { recursive: true });
+for (const name of ['fonts', 'menu', 'mark.svg', 'theme.js', 'back.js']) cpSync(join(dist, name), join(assets, name), { recursive: true });
 writeFileSync(join(assets, 'shell.css'), rooted([...['font.css', 'site-header.css', 'site-footer.css'].map((name) => read(dist, name)), read(own, 'shell.css')].join('\n')));
 writeFileSync(join(assets, 'shell.js'), rooted(read(own, 'shell.js')));
 // The room on a phone's home screen: a page opened from there has no browser's bars around it, which an iPhone allows no other way.

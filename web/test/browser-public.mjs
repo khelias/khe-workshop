@@ -262,6 +262,31 @@ export async function checkPublic({ check, url, engines, pictures }) {
       await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 3000 });
       return page.url() !== url && `it went to ${page.url()}`;
     }),
+    check('Back closes the rooms menu, and a menu closed before a thing was taken holds nothing up', {}, async (page) => {
+      // The browser tells of an open or a closed menu a moment after it shows.
+      const toggled = async (act) => {
+        const told = page.evaluate(() => new Promise((done) => { document.addEventListener('toggle', () => done(), { capture: true, once: true }); }));
+        await act();
+        await told;
+      };
+      const menuOpen = () => page.evaluate(() => Boolean(document.querySelector('#khe-rooms:popover-open')));
+      await page.goto(`${url}404`);
+      await page.goto(url);
+      await page.waitForSelector('[data-shelf-picture][data-ready]');
+      await toggled(() => page.locator('.site-header__rooms').click());
+      await page.goBack();
+      if (await menuOpen() || page.url() !== url) return `the menu is ${await menuOpen() ? 'open' : 'closed'} at ${page.url()}`;
+      await toggled(() => page.locator('.site-header__rooms').click());
+      await toggled(() => page.keyboard.press('Escape'));
+      await link(page, ids[0]).click();
+      await inHand(page);
+      await page.goBack();
+      await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 3000 });
+      if (page.url() !== url) return `the thing's Back went to ${page.url()}`;
+      await page.goBack();
+      await page.waitForURL('**/404', { timeout: 3000 });
+      return false;
+    }),
     check('coming back from a thing\'s page leaves no empty step behind', {}, async (page) => {
       await page.goto(`${url}404`);
       await page.goto(url);
